@@ -10119,10 +10119,17 @@ void AIGListenerGreyboxDirector::RunArrivalProbe()
 		}
 		// 앞의 단서 확인이 플레이어를 편의점까지 옮기면서 첫 외출이 이미 걸렸다가 「샛길을 지났다」로
 		// 접혔다. 실제로는 현관에서 동쪽으로 걸어가는 길이라 그 사이에 오토바이가 나온다. 다시 건다.
-		Neighborhood->RearmOutdoorSequenceForTesting();
 		// 공동현관(X 643)에서 동쪽으로 몇 걸음, 골목 가운데다. 오토바이는 X 820~1500에서 띄운다.
-		// 캡슐 중심을 바닥 1 m 위에 두면 몇 프레임 안에 내려선다.
-		Player->SetActorLocation(FVector(1000.0f, -540.0f, 100.0f), false, nullptr, ETeleportType::TeleportPhysics);
+		// CharacterMovement에도 순간 이동을 알려 이전 자리의 바닥과 속도를 이어 쓰지 않게 한다.
+		// 위치만 바꾸면 프레임 순서에 따라 검사 캐릭터가 골목 밖으로 튕겨 나갔다.
+		Player->GetCharacterMovement()->StopMovementImmediately();
+		if (!Player->TeleportTo(FVector(1000.0f, -540.0f, 100.0f), Player->GetActorRotation()))
+		{
+			FailProbe(TEXT("첫 외출 검사 시작 위치에 설 수 없음"));
+			return;
+		}
+		Player->GetCharacterMovement()->StopMovementImmediately();
+		Neighborhood->RearmOutdoorSequenceForTesting();
 		UE_LOG(LogTemp, Display, TEXT("MISSINGFLOOR_ARRIVAL near_miss_setup at=%s"), *Player->GetActorLocation().ToCompactString());
 		// 마지막 단서까지 비동기 저장이 끝난 뒤 프로세스를 종료한다.
 		const double StartedAt = FPlatformTime::Seconds();
