@@ -3,8 +3,8 @@
     python Scripts/make_release_zip.py <배포 폴더> <판 번호> [--edition playtest|release]
         [--date YYYY-MM-DD] [--trailer <mp4>]
 
-- ZIP에는 manifest.json의 files 목록만 해시를 다시 확인하며 넣는다. 검사 실행이 배포
-  폴더에 남긴 파일(아이콘 PNG, 컨테이너 목록 등)은 들어가지 않는다.
+- ZIP에는 manifest.json의 실행 파일 목록을 해시로 확인하며 넣는다. 검사용 파일과
+  엔딩 에셋 이름까지 적힌 빌드 목록은 제외한다.
 - Windows/ 아래를 ZIP 루트에 두고, Build/Windows/Guides의 안내문 둘(UTF-8 BOM, CRLF)과
   Build/Windows/Kit의 테스트 도구를 「테스트 도구」 폴더로 넣는다.
 - 결과는 Saved/Releases/<판 번호>/에 쓴다. 공개는 사람이 따로 승인한다.
@@ -23,6 +23,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GUIDES = os.path.join(ROOT, "Build", "Windows", "Guides")
 KIT = os.path.join(ROOT, "Build", "Windows", "Kit")
 KIT_FOLDER = "테스트 도구"
+BUILD_INVENTORIES = {
+    "Windows/Manifest_UFSFiles_Win64.txt",
+    "Windows/Manifest_NonUFSFiles_Win64.txt",
+}
 EDITIONS = {
     "playtest": {"EDITION_KO": "플레이 테스트", "EDITION_EN": "playtest", "EDITION_JA": "プレイテスト",
                  "EDITION_ZH_HANS": "试玩版", "EDITION_ZH_HANT": "試玩版"},
@@ -90,8 +94,9 @@ def main(argv=None):
     zip_name = f"MissingFloor-{args.version}-Windows.zip"
     zip_path = os.path.join(out, zip_name)
     if os.path.exists(zip_path):
-        os.remove(zip_path)
-    files = manifest["files"]
+        print("같은 판의 ZIP이 이미 있습니다. 새 판 번호를 지정해 주세요.")
+        return 1
+    files = [entry for entry in manifest["files"] if entry["path"] not in BUILD_INVENTORIES]
     stamp = (day.year, day.month, day.day, 12, 0, 0)
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for entry in sorted(files, key=lambda item: item["path"]):
