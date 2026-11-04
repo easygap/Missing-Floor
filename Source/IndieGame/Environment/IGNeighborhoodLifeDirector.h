@@ -72,6 +72,8 @@ public:
 	 * 오토바이가 이미 지나간 회차면 걸지 않는다.
 	 */
 	void RearmOutdoorSequenceForTesting();
+	/** 배포본 검사에서 첫 외출이 끝나지 않았을 때의 상태. */
+	FString DescribeOutdoorSequenceForTesting() const;
 
 protected:
 	virtual void BeginPlay() override;

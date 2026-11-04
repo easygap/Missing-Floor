@@ -88,7 +88,11 @@ function Invoke-GameCase([string]$Name, [string[]]$ExtraArguments, [switch]$Audi
         if ($waveformExitCode -ne 0) { throw '배포 파일의 실제 믹서 녹음이 검사를 통과하지 못했습니다.' }
     }
     elseif (-not (Test-Path -LiteralPath $receipt) -or (Get-Content -Raw -LiteralPath $receipt).Trim() -notmatch '^MISSINGFLOOR_GREYBOX PASS step=[0-9]+$') {
-        throw "게임 진행 검사 결과가 없습니다: $Name"
+        $failurePath = [IO.Path]::ChangeExtension($receipt, 'failure.txt')
+        $failure = if (Test-Path -LiteralPath $failurePath) { (Get-Content -Raw -LiteralPath $failurePath).Trim() }
+            elseif (Test-Path -LiteralPath $receipt) { (Get-Content -Raw -LiteralPath $receipt).Trim() }
+            else { '검사 결과 파일이 없습니다.' }
+        throw "게임 진행 검사 실패: $Name — $failure"
     }
     if ((Get-Item -LiteralPath $receipt).LastWriteTimeUtc -lt $started) { throw "이전 검사 결과가 남아 있습니다: $Name" }
     $results.Add([ordered]@{ name = $Name; passed = $true; seconds = [math]::Round(([DateTime]::UtcNow - $started).TotalSeconds, 2); receipt = $receipt; receiptSha256 = (Get-FileHash -LiteralPath $receipt -Algorithm SHA256).Hash })

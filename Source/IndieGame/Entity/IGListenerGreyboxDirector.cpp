@@ -9850,6 +9850,19 @@ void AIGListenerGreyboxDirector::FailProbe(const FString& Reason)
 	GetWorldTimerManager().ClearTimer(ProbeTimer);
 	ProbeStep = EProbeStep::Done;
 	UE_LOG(LogTemp, Error, TEXT("MISSINGFLOOR_GREYBOX FAIL: %s"), *Reason);
+	// Shipping은 일반 로그를 남기지 않는다. 실패 이유와 당시 위치를 검사 결과 옆에 보존한다.
+	FString ResultPath;
+	if (FParse::Value(FCommandLine::Get(), TEXT("IGMissingFloorResultPath="), ResultPath))
+	{
+		ResultPath.TrimQuotesInline();
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(ResultPath), true);
+		const AIGNeighborhoodLifeDirector* Neighborhood =
+			WorldScene.IsValid() ? WorldScene->GetNeighborhoodLifeDirector() : nullptr;
+		const FString Details = FString::Printf(TEXT("%s\nplayer=%s world_seconds=%.3f\nneighborhood=%s\n"),
+			*Reason, Player.IsValid() ? *Player->GetActorLocation().ToString() : TEXT("none"),
+			GetWorld()->GetTimeSeconds(), Neighborhood ? *Neighborhood->DescribeOutdoorSequenceForTesting() : TEXT("none"));
+		FFileHelper::SaveStringToFile(Details, *FPaths::ChangeExtension(ResultPath, TEXT("failure.txt")));
+	}
 	RequestExit(true);
 }
 

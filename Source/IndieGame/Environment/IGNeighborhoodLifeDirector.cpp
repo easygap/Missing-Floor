@@ -1004,6 +1004,20 @@ void AIGNeighborhoodLifeDirector::RearmOutdoorSequenceForTesting()
 	PrimeOutdoorSequence();
 }
 
+FString AIGNeighborhoodLifeDirector::DescribeOutdoorSequenceForTesting() const
+{
+	int32 Active = 0;
+	int32 Parked = 0;
+	for (const FScooterRuntime& Scooter : ScooterRuntime)
+	{
+		Active += Scooter.bActive ? 1 : 0;
+		Parked += Scooter.bParked ? 1 : 0;
+	}
+	return FString::Printf(TEXT("pools=%d primed=%d armed=%d played=%d slots=%d active=%d parked=%d armed_at=%.3f"),
+		bPoolsInitialized, bOutdoorSequencePrimed, bNearMissArmed, HasNearMissPlayed(),
+		ScooterRuntime.Num(), Active, Parked, NearMissArmedSeconds);
+}
+
 bool AIGNeighborhoodLifeDirector::LaunchAlleyNearMiss()
 {
 	using namespace IGNeighborhoodLife;
