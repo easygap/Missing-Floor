@@ -23,6 +23,7 @@
 #include "Narrative/IGMissingFloorNarrativeSubsystem.h"
 #include "Player/IGHorrorHUD.h"
 #include "Player/IGPlayerCharacter.h"
+#include "Player/IGStressComponent.h"
 #include "ShaderCompiler.h"
 #include "TimerManager.h"
 #include "UnrealClient.h"
@@ -387,6 +388,16 @@ void AIGNightFlowProbe::Tick(const float DeltaSeconds)
 				&& Prompt.ToString() == NSLOCTEXT("IGMissingFloor", "SleepPrompt", "눕기").ToString(),
 				TEXT("day_bed_prompt_is_sleep"));
 		}
+		// 전날 공포가 높은 채 누워도 잠을 자고 나면 가라앉아야 한다.
+		if (UIGStressComponent* Stress = Player->GetStress())
+		{
+			Stress->ApplyScare(1.0f);
+		}
+		Next(44);
+		return;
+	case 44:
+		if (PhaseSeconds < 0.4f) { return; }
+		Check(Player->GetStress() && Player->GetStress()->GetStress() > 0.85f, TEXT("sleep_starts_with_high_stress"));
 		// 낮의 침대로 둘째 밤을 연다.
 		Check(Use(Bed), TEXT("day_bed_sleep_used"));
 		Next(5);
@@ -405,6 +416,8 @@ void AIGNightFlowProbe::Tick(const float DeltaSeconds)
 		{
 			Entity->SetDormant(true);
 		}
+		if (PhaseSeconds < 1.5f) { return; }
+		Check(Player->GetStress() && Player->GetStress()->GetStress() < 0.35f, TEXT("sleep_clears_previous_night_stress"));
 		Check(Bed && !Bed->IsInteractionEnabled(), TEXT("night_two_bed_closed_before_goal"));
 		Check(GetNightTwoPapersState() == 1, TEXT("p2_papers_open_on_night_two"));
 		// 문서를 읽는 동안 이야기 시계가 서는가.

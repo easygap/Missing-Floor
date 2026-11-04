@@ -944,6 +944,7 @@ private:
 	float PoseLegFromYaw = 0.0f;
 	FVector PoseLegTarget = FVector(TNumericLimits<float>::Max());
 	float PoseLegTargetYaw = 0.0f;
+	bool bPoseLegReversed = false;
 	float PoseLegDone = 0.0f;
 	FVector NavGoal = FVector::ZeroVector;
 	double NavPlannedSeconds = -1000.0;

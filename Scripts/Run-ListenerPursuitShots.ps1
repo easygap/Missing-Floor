@@ -14,19 +14,23 @@ $editor = & (Join-Path $PSScriptRoot 'Resolve-UnrealEditor.ps1') -Commandlet
 $logPath = Join-Path $projectRoot 'Saved/Logs/ListenerPursuitShots.log'
 $probeUser = Join-Path $projectRoot ('Saved/Validation/ListenerPursuitShots-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '/User')
 Add-IGArtifactDirectory -Scope $igArtifactScope -Directory (Split-Path -Parent $probeUser) -Variant ((Split-Path -Leaf (Split-Path -Parent $probeUser)) -replace '-20\d{6}.*$', '')
-$settingsPath = Join-Path $projectRoot 'Saved/Config/WindowsEditor/GameUserSettings.ini'
-$settingsBytes = if (Test-Path -LiteralPath $settingsPath) { [IO.File]::ReadAllBytes($settingsPath) } else { $null }
-try {
-	& $editor $projectPath -game -unattended -nosplash -NoLoadingScreen -RenderOffscreen -d3d12 -nosound `
-		-Windowed -ResX=1600 -ResY=900 -ForceRes -IGListenerGreybox -IGListenerPursuitProbe -IGListenerPursuitShots `
-		-IGSkipFrontend -UseFixedTimeStep -FPS=30 `
-		'-ExecCmds=Scalability 2,sg.ResolutionQuality 100,r.ScreenPercentage 100' `
-		"-UserDir=$probeUser" "-abslog=$logPath" | Out-Null
-} finally {
-	if ($null -ne $settingsBytes) { [IO.File]::WriteAllBytes($settingsPath, $settingsBytes) }
-	elseif (Test-Path -LiteralPath $settingsPath) { Remove-Item -LiteralPath $settingsPath }
+$arguments = @(
+	('"{0}"' -f $projectPath), '-game', '-unattended', '-nosplash', '-NoLoadingScreen', '-RenderOffscreen', '-d3d12', '-nosound',
+	'-Windowed', '-ResX=1600', '-ResY=900', '-ForceRes', '-IGListenerGreybox', '-IGListenerPursuitProbe', '-IGListenerPursuitShots',
+	'-IGSkipFrontend', '-UseFixedTimeStep', '-FPS=30',
+	'"-ExecCmds=Scalability 2,sg.ResolutionQuality 100,r.ScreenPercentage 100"',
+	('"-UserDir={0}"' -f $probeUser), ('"-abslog={0}"' -f $logPath)
+)
+$process = Start-Process -FilePath $editor -ArgumentList $arguments -WindowStyle Hidden -PassThru
+$null = $process.Handle
+if (-not $process.WaitForExit(600000)) {
+	& taskkill.exe /PID $process.Id /T /F | Out-Null
+	throw "위층 사람 추격 화면 검사 시간 초과: $logPath"
 }
 Select-String -LiteralPath $logPath -Pattern 'PURSUIT_(SHOT|PROBE|CHECK)|Failed to compile Material' | ForEach-Object { Write-Host $_.Line }
+if ($process.ExitCode -ne 0 -or -not (Select-String -LiteralPath $logPath -Pattern 'PURSUIT_PROBE PASS failures=0')) {
+	throw "위층 사람 추격 화면 검사에 실패했습니다: $logPath"
+}
 
 $igArtifactSucceeded = $true
 }

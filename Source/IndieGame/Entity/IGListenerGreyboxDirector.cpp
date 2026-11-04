@@ -1641,6 +1641,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 			DayParameters);
 		if (SleepTarget)
 		{
+			SleepTarget->Tags.Add(FName(TEXT("MissingFloor.Verb.Sleep")));
 			SleepTarget->Configure(
 				CubeMesh,
 				nullptr,
@@ -4860,16 +4861,16 @@ void AIGListenerGreyboxDirector::PlayFirstReportSent()
 			? NSLOCTEXT(
 				"IGMissingFloor",
 				"FirstReportSentCover",
-				"무영로 27-3 달빛빌라입니다. 옥상에 방이 하나 있어요. 작년 7월에 실종된 오빠 백도하가 살던 곳인데, 벽 안에서 두드리는 소리가 나요. 사람일 수도 있어요. 벽 옆 구석에 덧판이 박혀 있는데, 제가 가진 덮개가 그 자리에 딱 맞아요. 와 주세요.")
+				"무영로 27-3 달빛빌라 옥상 벽 안에서 두드리는 소리가 나요. 작년 7월에 실종된 오빠 백도하가 살던 방입니다. 벽 옆 덧판 자리에 맞는 덮개도 갖고 있어요. 안에 사람이 있는 것 같아요. 와 주세요.")
 			: bCoverAssembled
 			? NSLOCTEXT(
 				"IGMissingFloor",
 				"FirstReportSentAssembled",
-				"무영로 27-3 달빛빌라입니다. 옥상에 방이 하나 있어요. 작년 7월에 실종된 오빠 백도하가 살던 곳인데, 벽 안에서 두드리는 소리가 나요. 사람일 수도 있어요. 건물에서 나온 덮개 조각을 맞춰 보니 통기 구멍을 막아 놓은 덮개였어요. 그 덮개는 제가 갖고 있어요. 와 주세요.")
+				"무영로 27-3 달빛빌라 옥상 벽 안에서 두드리는 소리가 나요. 작년 7월에 실종된 오빠 백도하가 살던 방입니다. 여기서 찾은 덮개에 통풍구를 막은 흔적이 있어요. 제가 갖고 있어요. 안에 사람이 있는 것 같아요. 와 주세요.")
 			: NSLOCTEXT(
 				"IGMissingFloor",
 				"FirstReportSent",
-				"무영로 27-3 달빛빌라입니다. 옥상에 방이 하나 있어요. 작년 7월에 실종된 오빠 백도하가 살던 곳인데, 벽 안에서 두드리는 소리가 나요. 사람일 수도 있어요. 와 주세요."),
+				"무영로 27-3 달빛빌라 옥상 벽 안에서 두드리는 소리가 나요. 작년 7월에 실종된 오빠 백도하가 살던 방입니다. 안에 사람이 있는 것 같아요. 와 주세요."),
 		EIGDialogueChannel::Device,
 		0.0f,
 		EIGDialoguePriority::Story);
@@ -5391,6 +5392,15 @@ void AIGListenerGreyboxDirector::WakeIntoNight()
 	APlayerController* Controller = PlayerCharacter
 		? Cast<APlayerController>(PlayerCharacter->GetController())
 		: nullptr;
+	// 하룻밤 잤는데 전날의 공포가 그대로 남으면 눈을 뜨자마자 심박 소음으로 들킨다.
+	// 실제로 자고 일어나는 경로에서만 가라앉힌다. 저장 복원과 붙잡힌 뒤의 긴장은 유지한다.
+	if (PlayerCharacter)
+	{
+		if (UIGStressComponent* Stress = PlayerCharacter->GetStress())
+		{
+			Stress->ApplyRelief(0.0f, 0.1f);
+		}
+	}
 	if (!bProbeRequested && PlayerCharacter && NightLoop
 		&& NightLoop->HasWakeTransform())
 	{
@@ -12938,7 +12948,7 @@ void AIGListenerGreyboxDirector::RefreshPhonePosts()
 				NSLOCTEXT("IGMissingFloor", "PostSensorComment1", "ㄴ 빌라 센서등 원래 그래요 고장임"),
 				NSLOCTEXT("IGMissingFloor", "PostSensorComment2", "ㄴ 꺼졌을 때 계단 아래 쳐다보지 마세요. 진짜로"),
 				NSLOCTEXT("IGMissingFloor", "PostSensorComment3", "ㄴ 왜요"),
-				NSLOCTEXT("IGMissingFloor", "PostSensorComment4", "ㄴ 보면 커져요"),
+				NSLOCTEXT("IGMissingFloor", "PostSensorComment4", "ㄴ 저도 거기서 뭔가 봤어요"),
 				NSLOCTEXT("IGMissingFloor", "PostSensorComment5", "ㄴ ㅋㅋㅋ 무슨 소리"),
 				FText::GetEmpty(),
 				NSLOCTEXT("IGMissingFloor", "PostSensorMeta", "무영동 주민 · 댓글 5")}});

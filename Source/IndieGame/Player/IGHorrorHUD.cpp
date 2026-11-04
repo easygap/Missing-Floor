@@ -2742,14 +2742,16 @@ void AIGHorrorHUD::DrawNightClock()
 		EIGHudTextRole::Objective,
 		GetResolutionTextScale(0.85f),
 		false);
-	// 그 밤의 일을 마쳤으면 낮의 목표 줄 자리(위 가운데)에 밤을 끝내는 법과 그 결과를 적는다.
-	// 아래쪽은 대사와 소리 자막이 쓴다.
-	if (Narrative->HasBeatPlayed(AIGNightPhaseDirector::GoalBeatId(Narrative->GetNightIndex())))
+	// 침대를 보고 있으면 가운데 상호작용 안내만으로 충분하다.
+	const UIGInteractionComponent* Interaction = InteractionComponent.Get();
+	const AActor* Focused = Interaction ? Interaction->GetFocusedActor() : nullptr;
+	const bool bLookingAtBed = Focused && Focused->ActorHasTag(FName(TEXT("MissingFloor.Verb.Sleep")));
+	if (!bLookingAtBed && Narrative->HasBeatPlayed(AIGNightPhaseDirector::GoalBeatId(Narrative->GetNightIndex())))
 	{
 		FLinearColor RestColour = IGHorrorHUD::PaleGray;
 		RestColour.A *= Guidance.ObjectiveAlpha();
 		DrawCenteredText(
-			NSLOCTEXT("IGHUD", "NightRestAvailable", "403호 침대에서 쉬기 · 쉬면 이 밤이 끝난다"),
+			NSLOCTEXT("IGHUD", "NightRestAvailable", "403호에서 아침까지 쉬기"),
 			42.0f,
 			RestColour,
 			EIGHudTextRole::Objective);

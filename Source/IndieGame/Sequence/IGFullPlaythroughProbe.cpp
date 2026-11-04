@@ -166,7 +166,8 @@ T* AIGFullPlaythroughProbe::FindFirst() const
 
 bool AIGFullPlaythroughProbe::IsTalkBusy() const
 {
-	return AIGHorrorHUD::IsPresentingDialogue(this);
+	// IsPresentingDialogue는 HUD가 그려지는지 본다. 대사가 끝나도 참이므로 매번 제한 시간까지 서 있었다.
+	return AIGHorrorHUD::IsHoldingStoryDialogue(this);
 }
 
 bool AIGFullPlaythroughProbe::IsRestBlocked() const
@@ -1520,10 +1521,10 @@ void AIGFullPlaythroughProbe::BuildNightOne()
 	Stage(TEXT("night1_lobby"));
 	// 복도에 위층 사람이 있으면 현관 안에서 지나가기를 기다렸다가 나선다. 밤에는 엘리베이터가 서 있다.
 	const FVector HomeEntry(131.0f, -160.0f, FourthZ);
+	Crouch(TEXT("night1_sneak"));
 	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(3), 28.0f, TEXT("night1_to_stairs"), HomeEntry);
 	// 3.5층 참에 그가 엎드려 있다(첫 목격). 소리를 내지 않으면 그는 모른다는 것이 이 장면이 가르치는 규칙이라, 그
 	// 곁은 쪼그리고 내려간다. 걸어 내려가면 발소리에 기어 나와 참 가운데를 막았다.
-	Crouch(TEXT("night1_sneak"));
 	TakeStairs(3, 2);
 	StandUp(TEXT("night1_sneak"));
 	TakeStairs(2, 0);
@@ -1560,7 +1561,9 @@ void AIGFullPlaythroughProbe::BuildNightOne()
 	Stage(TEXT("night1_ceiling"));
 	GoTo(FVector(-45.0f, -305.0f, 0.0f), 30.0f, TEXT("night1_back_to_stairs"));
 	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(0), 28.0f, TEXT("night1_ground_stair_door"));
+	Crouch(TEXT("night1_return_sneak"));
 	TakeStairs(0, 3);
+	StandUp(TEXT("night1_return_sneak"));
 	UseNamed(TEXT("ceiling_listen"), TEXT("MissingFloorNightOneCeilingListen"), FVector::ZeroVector,
 		Beat(TEXT("Night1.AboveConfirmed")), 4.0f);
 	Listen(TEXT("night1_above"), 15.0f);
@@ -1642,8 +1645,10 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 	Listen(TEXT("night2_after_door"), 20.0f);
 
 	Stage(TEXT("night2_booth"));
+	Crouch(TEXT("night2_sneak"));
 	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(3), 28.0f, TEXT("night2_to_stairs"), FVector(131.0f, -160.0f, FourthZ));
 	TakeStairs(3, 0);
+	StandUp(TEXT("night2_sneak"));
 	GoTo(FVector(-45.0f, -305.0f, 0.0f), 30.0f, TEXT("night2_ground_connector"));
 	GoTo(FVector(165.0f, -300.0f, 0.0f), 30.0f, TEXT("night2_booth_front"));
 	UseNamed(TEXT("night2_carbon"), TEXT("MissingFloorCarbonLedger"), FVector::ZeroVector, [WeakThis]()
@@ -1665,6 +1670,15 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 		return Narrative && Narrative->IsPuzzleSolved(FName(TEXT("P2")));
 	}, 10.0f, TEXT("night2_p2"));
 	// 「아저씨가 깼어. 숨어야 해.」 책상 밑으로.
+	AddLeg(TEXT("light:night2_hide"), [this]()
+	{
+		const UIGFlashlightComponent* Light = Player.IsValid() ? Player->GetFlashlight() : nullptr;
+		if (Light && Light->IsProvidingLight())
+		{
+			// 책상 밑에서도 켜 둔 불빛은 보인다. 숨기 전에 사람이 누르는 F로 끈다.
+			Route.Press(0.15f, TEXT("key:night2_light_off"), nullptr, EKeys::F);
+		}
+	});
 	Use(TEXT("night2_hide"), [WeakThis]() -> AActor*
 	{
 		if (!WeakThis.IsValid())
@@ -1684,7 +1698,8 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 		const AIGPlayerCharacter* Character = WeakThis.IsValid() ? WeakThis->Player.Get() : nullptr;
 		return Character && Character->IsInHidingSpot();
 	}, 6.0f);
-	WaitUntil(Beat(TEXT("Leftover.N2.Errand")), 150.0f, TEXT("night2_errand_over"));
+	// 사슬을 푸는 125초에 나가고 돌아오는 시간, 숨기 전에 시작한 수색 시간을 더 둔다.
+	WaitUntil(Beat(TEXT("Leftover.N2.Errand")), 210.0f, TEXT("night2_errand_over"));
 	WaitSeconds(3.0f, TEXT("night2_settle"));
 	PressKey(TEXT("night2_leave_hiding"), EKeys::E, 0.15f);
 	WaitUntil([WeakThis]()
@@ -1693,14 +1708,24 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 		return Character && !Character->IsInHidingSpot();
 	}, 6.0f, TEXT("night2_out_of_hiding"));
 	StandUp(TEXT("night2_stand"));
+	AddLeg(TEXT("light:night2_leave"), [this]()
+	{
+		const UIGFlashlightComponent* Light = Player.IsValid() ? Player->GetFlashlight() : nullptr;
+		if (Light && !Light->IsProvidingLight())
+		{
+			Route.Press(0.15f, TEXT("key:night2_light_on"), nullptr, EKeys::F);
+		}
+	});
 
 	Stage(TEXT("night2_return"));
 	GoTo(FVector(165.0f, -300.0f, 0.0f), 30.0f, TEXT("night2_booth_out"));
 	GoTo(FVector(-45.0f, -305.0f, 0.0f), 30.0f, TEXT("night2_back_to_stairs"));
 	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(0), 28.0f, TEXT("night2_ground_stair_door"));
+	Crouch(TEXT("night2_return_sneak"));
 	TakeStairs(0, 3);
 	// 위층 사람이 집 문 앞에 있으면 복도 서쪽으로 물러나 기다렸다가 들어간다. 곁에 서 있으면 심장 소리가 그를 붙든다.
 	GoTo(FVector(131.0f, -160.0f, FourthZ), 30.0f, TEXT("night2_home"), FVector(-200.0f, -305.0f, FourthZ));
+	StandUp(TEXT("night2_return_sneak"));
 	WaitUntil([WeakThis]()
 	{
 		return WeakThis.IsValid() && WeakThis->NightPhase.IsValid() && WeakThis->NightPhase->IsGoalComplete();

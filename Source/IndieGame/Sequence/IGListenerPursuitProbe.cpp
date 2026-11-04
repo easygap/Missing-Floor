@@ -183,6 +183,34 @@ void AIGListenerPursuitProbe::UpdateShots()
 		UpdateClipShots(At, Feet);
 		return;
 	}
+	if (Phase == 10)
+	{
+		if (ViewFromShotCamera(0) || TotalSeconds - LastShotSeconds < 0.12)
+		{
+			return;
+		}
+		// 같은 시점에서 뒤로 기는 몸과 디딤판, 양쪽 벽을 함께 본다.
+		for (int32 Shot = 0; Shot < 3; ++Shot)
+		{
+			const FString Name = FString::Printf(TEXT("stair-reverse-%d"), Shot + 1);
+			if (PhaseSeconds > 0.3f + Shot * 0.4f && !ShotsTaken.Contains(FName(*Name)))
+			{
+				Shoot(*Name);
+				break;
+			}
+		}
+		return;
+	}
+	if (Phase == 11)
+	{
+		if (!ViewFromShotCamera(IGPursuitProbe::BoothDoorwayCamera)
+			&& TotalSeconds - LastShotSeconds > 0.12 && PhaseSeconds > 2.0f
+			&& !ShotsTaken.Contains(FName(TEXT("desk-noise-search"))))
+		{
+			Shoot(TEXT("desk-noise-search"));
+		}
+		return;
+	}
 	// 1층 로비에서 크게 돌아서는 것은 돌기 시작한 때부터 0.3초마다 찍는다. 그녀가 계단을 오르는 발소리(6단계)를 듣고
 	// 돌아서는 일이 많다.
 	const bool bInLobby = Phase >= 3 && Phase <= 6 && Feet < 60.0f && At.X > 455.0f;
@@ -363,7 +391,7 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 		UpdateShots();
 	}
 	const EIGListenerState State = Listener->GetListenerState();
-	if (State == EIGListenerState::CaptureHold)
+	if (State == EIGListenerState::CaptureHold && Phase != 9)
 	{
 		Check(false, TEXT("no_capture_during_probe"));
 		Finish();
@@ -608,7 +636,12 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 		};
 		if (UTurnCase >= static_cast<int32>(UE_ARRAY_COUNT(Cases)))
 		{
-			Finish();
+			// 3.5층에서 4층으로 오르는 계단 한가운데. 아래를 보던 몸 뒤에서 소리를 낸다.
+			Listener->ParkForBeat(FVector(-407.5f, -135.0f, 825.0f), 90.0f);
+			bHasLast = false;
+			Phase = 10;
+			PhaseSeconds = 0.0f;
+			ClimbNoiseSeconds = 1.0f;
 			break;
 		}
 		const FUTurnCase& Case = Cases[UTurnCase];
@@ -639,6 +672,91 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 			bUTurnParked = false;
 			// 다음 경우의 첫 컷이 이번 경우가 끝난 자리를 찍지 않게 한다.
 			PhaseSeconds = 0.0f;
+		}
+		break;
+	}
+
+	case 10:
+	{
+		ClimbNoiseSeconds += DeltaSeconds;
+		if (ClimbNoiseSeconds >= 0.45f)
+		{
+			ClimbNoiseSeconds = 0.0f;
+			Report(AIGPrologueWorldScene::GetStairDoorwayFeet(3) + FVector(0.0f, 0.0f, 96.0f), 0.95f);
+		}
+		const FVector At = Listener->GetActorLocation();
+		if (AIGPrologueWorldScene::IsOnStairFlight(At))
+		{
+			StairReversalMaxYaw = FMath::Max(StairReversalMaxYaw,
+				FMath::Abs(FMath::FindDeltaAngleDegrees(90.0f, Listener->GetActorRotation().Yaw)));
+			bStairBacktrackSeen |= At.Y < -145.0f && StairReversalMaxYaw < 25.0f;
+		}
+		const bool bOnLanding = At.X > -315.0f && At.Y < -270.0f && FeetZ() > 895.0f;
+		if (bOnLanding || PhaseSeconds > 8.0f)
+		{
+			Check(bStairBacktrackSeen, TEXT("stair_reversal_backs_toward_landing"));
+			Check(StairReversalMaxYaw < 25.0f, TEXT("stair_reversal_does_not_pivot_on_flight"));
+			Check(bOnLanding, TEXT("stair_reversal_reaches_landing"));
+			UE_LOG(LogIndieGame, Display, TEXT("PURSUIT_STAIR_REVERSE seconds=%.2f max_yaw=%.1f at=%s"),
+				PhaseSeconds, StairReversalMaxYaw, *At.ToCompactString());
+			// 포획은 다음 검사를 방해하는 복구 타이머를 켜므로 맨 마지막에 본다.
+			Listener->ParkForBeat(FVector(160.0f, -215.0f, 0.0f), 90.0f);
+			bHasLast = false;
+			Phase = 11;
+			PhaseSeconds = 0.0f;
+			ClimbNoiseSeconds = 1.0f;
+		}
+		break;
+	}
+
+	case 9:
+	{
+		ClimbNoiseSeconds += DeltaSeconds;
+		if (ClimbNoiseSeconds >= 0.45f)
+		{
+			ClimbNoiseSeconds = 0.0f;
+			Report(Character->GetActorLocation(), 0.95f);
+		}
+		bCloseTurnSeen |= Listener->IsTurningAround();
+		bCloseTurnFaced |= FMath::Abs(FMath::FindDeltaAngleDegrees(0.0f, Listener->GetActorRotation().Yaw)) > 120.0f;
+		if (State == EIGListenerState::CaptureHold || PhaseSeconds > 8.0f)
+		{
+			Check(bCloseTurnSeen, TEXT("close_chase_needs_turn"));
+			Check(bCloseTurnFaced, TEXT("close_chase_finishes_turn"));
+			Check(State == EIGListenerState::CaptureHold, TEXT("close_chase_reaches_player"));
+			UE_LOG(LogIndieGame, Display, TEXT("PURSUIT_CLOSE_TURN seconds=%.2f yaw=%.0f distance=%.1f"),
+				PhaseSeconds, Listener->GetActorRotation().Yaw,
+				FVector::Dist(Listener->GetActorLocation(), Character->GetActorLocation()));
+			Finish();
+		}
+		break;
+	}
+	case 11:
+	{
+		// 책상 밑에 숨은 몸의 소리. 아래로 그은 선이 상판을 바닥으로 잡아도 올라가면 안 된다.
+		ClimbNoiseSeconds += DeltaSeconds;
+		if (ClimbNoiseSeconds >= 0.45f)
+		{
+			ClimbNoiseSeconds = 0.0f;
+			Report(FVector(133.0f, -113.5f, 48.0f), 0.95f);
+		}
+		FurnitureMaxFeetZ = FMath::Max(FurnitureMaxFeetZ, FeetZ());
+		bFurnitureNoiseHeard |= State == EIGListenerState::Investigating || State == EIGListenerState::Chasing;
+		if (PhaseSeconds > 6.0f)
+		{
+			Check(bFurnitureNoiseHeard, TEXT("desk_noise_is_investigated"));
+			Check(FurnitureMaxFeetZ < 10.0f, TEXT("desk_noise_does_not_become_stair"));
+			UE_LOG(LogIndieGame, Display, TEXT("PURSUIT_DESK max_feet_z=%.1f at=%s"),
+				FurnitureMaxFeetZ, *Listener->GetActorLocation().ToCompactString());
+			// 복도에서 바로 뒤의 사람을 쫓는다. 돌아서기와 덮치기가 서로를 취소하던 자리다.
+			Character->GetCharacterMovement()->StopMovementImmediately();
+			Character->SetActorLocation(FVector(95.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ + 98.0f),
+				false, nullptr, ETeleportType::TeleportPhysics);
+			Listener->ParkForBeat(FVector(276.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ), 0.0f);
+			bHasLast = false;
+			Phase = 9;
+			PhaseSeconds = 0.0f;
+			ClimbNoiseSeconds = 1.0f;
 		}
 		break;
 	}

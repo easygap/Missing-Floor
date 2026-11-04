@@ -52,8 +52,8 @@ function Invoke-GameCase([string]$Name, [string[]]$ExtraArguments, [switch]$Audi
         '-Windowed', '-ResX=1280', '-ResY=720', '-ForceRes', '-IGSkipFrontend', '-IGCulture=ko',
         "-UserDir=$UserDirectory", "-IGMissingFloorResultPath=$receipt") + $ExtraArguments
     if ($Audio) {
-        $arguments += @('-d3d12', '-AudioMixer', '-AllowCommandletAudio',
-            '-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0', '-ExecCmds=t.MaxFPS 60')
+        $arguments += @('-d3d12', '-AudioMixer', '-AllowCommandletAudio', '-DeterministicAudio',
+            '-ini:Engine:[Audio]:UnfocusedVolumeMultiplier=1.0', '-UseFixedTimeStep', '-FPS=30', '-ExecCmds=t.MaxFPS 30')
     }
     else { $arguments += '-nosound' }
     $quoted = @($arguments | ForEach-Object {

@@ -32,11 +32,19 @@ Add-IGArtifactDirectory -Scope $igArtifactScope -Directory (Split-Path -Parent $
 $render = @(if ($Shots) { '-d3d12', '-Windowed', '-ResX=1280', '-ResY=720', '-ForceRes', '-IGNightFlowShots' })
 $extra = @()
 if ($Culture) { $extra += ('-IGCulture=' + $Culture) }
-& $editor $projectPath -game -unattended -nosplash -nosound -NoLoadingScreen -RenderOffscreen @render `
-	-IGListenerGreybox -IGNightFlowProbe -IGSkipFrontend -UseFixedTimeStep "-FPS=$FrameRate" `
-	"-UserDir=$probeUser" "-abslog=$logPath" @extra | Out-Null
+$arguments = @(
+	('"{0}"' -f $projectPath), '-game', '-unattended', '-nosplash', '-nosound', '-NoLoadingScreen', '-RenderOffscreen',
+	'-IGListenerGreybox', '-IGNightFlowProbe', '-IGSkipFrontend', '-UseFixedTimeStep', "-FPS=$FrameRate",
+	('"-UserDir={0}"' -f $probeUser), ('"-abslog={0}"' -f $logPath)
+) + $render + $extra
+$process = Start-Process -FilePath $editor -ArgumentList $arguments -WindowStyle Hidden -PassThru
+$null = $process.Handle
+if (-not $process.WaitForExit(600000)) {
+	& taskkill.exe /PID $process.Id /T /F | Out-Null
+	throw "밤 흐름 검사 시간 초과: $logPath"
+}
 Select-String -LiteralPath $logPath -Pattern 'NIGHTFLOW_(CHECK|PROBE|LISTENER)' | ForEach-Object { Write-Host $_.Line }
-if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath $logPath -Pattern 'NIGHTFLOW_PROBE PASS failures=0')) {
+if ($process.ExitCode -ne 0 -or -not (Select-String -LiteralPath $logPath -Pattern 'NIGHTFLOW_PROBE PASS failures=0')) {
 	throw "밤 흐름 검사에 실패했습니다: $logPath"
 }
 if ($Shots) {

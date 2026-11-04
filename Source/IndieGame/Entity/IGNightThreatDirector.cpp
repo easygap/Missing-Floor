@@ -225,7 +225,7 @@ namespace IGNightThreat
 {
 	static FText EoduksiniLightThought()
 	{
-		return NSLOCTEXT("IGMissingFloor", "YudamEoduksiniLight", "불빛 속으로는 못 들어오나 봐.");
+		return NSLOCTEXT("IGMissingFloor", "YudamEoduksiniLight", "불이 켜지니까 안 보이네.");
 	}
 }
 
@@ -896,7 +896,8 @@ void AIGNightThreatDirector::UpdateEoduksini(const float DeltaSeconds)
 		&& Now - EoduksiniManifestedAt > IGNightThreat::RoomLightGraceSeconds;
 	if (bRoomLit || (Sensors && Sensors->IsLitAt(Figure->GetChestLocation())))
 	{
-		const bool bWasSeen = bEoduksiniSeenThisTime;
+		const bool bWasSeen = bEoduksiniSeenThisTime
+			&& IsPlayerLookingAt(Figure->GetChestLocation(), IGNightThreat::LookHalfAngle, Figure);
 		DismissEoduksini(false);
 		if (bWasSeen)
 		{
@@ -995,7 +996,7 @@ void AIGNightThreatDirector::UpdateEoduksini(const float DeltaSeconds)
 			{
 				ThinkOnce(
 					TEXT("Threat.Eoduksini.LookAway"),
-					NSLOCTEXT("IGMissingFloor", "YudamEoduksiniLookAway", "눈을 돌리니까 없어졌어. 계속 쳐다보면 안 되겠네."),
+					NSLOCTEXT("IGMissingFloor", "YudamEoduksiniLookAway", "숨소리가 멎었어."),
 					0.5f);
 			}
 			return;

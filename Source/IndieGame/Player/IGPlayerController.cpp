@@ -577,7 +577,9 @@ void AIGPlayerController::StartFrontendShippingProbe()
 void AIGPlayerController::TickFrontendShippingProbe()
 {
 	const double Now = FPlatformTime::Seconds();
-	if (Now > FrontendProbeStepDeadline)
+	// 첫 프레임 전의 맵·에셋 적재 시간은 조작 검사에 포함하지 않는다.
+	// 준비가 끝나면 아래에서 각 단계의 제한 시간을 새로 잡는다.
+	if (bFrontendProbeCompilationDrained && Now > FrontendProbeStepDeadline)
 	{
 		FailFrontendShippingProbe(FString::Printf(
 			TEXT("timeout_step_%d"),

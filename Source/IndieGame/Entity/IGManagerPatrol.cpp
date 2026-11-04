@@ -1698,11 +1698,11 @@ void AIGManagerPatrol::TickDwell(const float DeltaSeconds)
 	if (State == EIGManagerPatrolState::Patrolling && Nodes.IsValidIndex(FourthFloorDoorNode)
 		&& Route.IsValidIndex(RouteCursor) && Route[RouteCursor].Node == FourthFloorDoorNode)
 	{
-		// 4층 복도 앞에서는 발을 들이지 않는다. 그녀가 그 복도에 있으면 그것을 안다.
-		if (IsForbiddenFourthFloor(GetPlayerFeet()))
+		// 문 앞에 선 것을 직접 봤을 때만 떠올린다. 집 안이나 등 뒤의 움직임은 알 수 없다.
+		if (IsForbiddenFourthFloor(GetPlayerFeet()) && IsPlayerWatching(GetFeet()))
 		{
 			ThinkOnce(TEXT("Night3.MokAvoidsFourth"),
-				NSLOCTEXT("IGMissingFloor", "YudamMokAvoidsFourth", "4층 복도로는 안 들어와."));
+				NSLOCTEXT("IGMissingFloor", "YudamMokAvoidsFourth", "문 앞에서 멈췄어."));
 		}
 	}
 	if (DwellRemaining > 0.0f)
@@ -1881,8 +1881,11 @@ void AIGManagerPatrol::TickChase(const float DeltaSeconds)
 			DwellRemaining = IGManagerPatrol::StareSeconds;
 			DwellElapsed = 0.0f;
 			DwellBaseYaw = 0.0f;
-			ThinkOnce(TEXT("Night3.MokAvoidsFourth"),
-				NSLOCTEXT("IGMissingFloor", "YudamMokAvoidsFourth", "4층 복도로는 안 들어와."));
+			if (IsPlayerWatching(GetFeet()))
+			{
+				ThinkOnce(TEXT("Night3.MokAvoidsFourth"),
+					NSLOCTEXT("IGMissingFloor", "YudamMokAvoidsFourth", "문 앞에서 멈췄어."));
+			}
 			return;
 		}
 		if (Path.IsEmpty() || Path.Last() != StandNode)
@@ -2689,7 +2692,7 @@ void AIGManagerPatrol::SlamAnnexAndFlee()
 			Door->GetLatchSoundLocation(), LastAlarmCaptionSeconds, 0.0f);
 	}
 	ThinkOnce(TEXT("Night3.MokAvoidsAnnex"),
-		NSLOCTEXT("IGMissingFloor", "YudamMokAvoidsAnnex", "5층에는 안 들어와."));
+		NSLOCTEXT("IGMissingFloor", "YudamMokAvoidsAnnex", "내려가나 봐."));
 	Caption(
 		NSLOCTEXT("IGMissingFloor", "CaptionMokHurries", "[슬리퍼 소리가 급히 멀어진다]"),
 		GetFeet(), LastAlarmCaptionSeconds, 0.0f);
@@ -2767,8 +2770,11 @@ void AIGManagerPatrol::UpdateSenses(const float DeltaSeconds)
 	}
 	if (Exposure >= 0.35f)
 	{
-		ThinkOnce(TEXT("Night3.MokTorchWarning"),
-			NSLOCTEXT("IGMissingFloor", "YudamMokTorchWarning", "저 불빛에 오래 비치면 들켜."));
+		if (bLit)
+		{
+			ThinkOnce(TEXT("Night3.MokTorchWarning"),
+				NSLOCTEXT("IGMissingFloor", "YudamMokTorchWarning", "불빛이 이쪽으로 와."));
+		}
 		if (State == EIGManagerPatrolState::Patrolling)
 		{
 			BeginInvestigation(GetPlayerFeet(), true);

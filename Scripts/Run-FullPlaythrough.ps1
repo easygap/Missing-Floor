@@ -1,9 +1,9 @@
 ﻿[CmdletBinding()]
 param(
-	# 밤 난이도. listen은 설정의 「듣기만 하는 밤」이다(잡히지 않고 이야기와 결말은 같다). 길과 진행이 막히는지
+	# 밤 난이도. listen은 설정의 「추격 없음」이다(잡히지 않고 이야기와 결말은 같다). 길과 진행이 막히는지
 	# 먼저 볼 때 쓴다. standard는 새 설치 그대로다.
 	[ValidateSet('listen', 'standard')][string]$Difficulty = 'listen',
-	[ValidateSet('ko', 'en', 'ja', 'zh-Hans')][string]$Culture = 'ko',
+	[ValidateSet('ko', 'en', 'ja', 'zh-Hans', 'zh-Hant')][string]$Culture = 'ko',
 	# 게임 안에서 흐르는 시간의 상한(분). 넘으면 그 자리에서 멈추고 어디까지 갔는지 적는다.
 	[ValidateRange(5, 600)][int]$GameMinutes = 40,
 	[ValidateRange(120, 36000)][int]$TimeoutSeconds = 3600,

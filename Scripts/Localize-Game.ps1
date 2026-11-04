@@ -28,8 +28,17 @@ function Invoke-Gather([string]$BuildRoot, [string]$ConfigName) {
 	$config = Join-Path $BuildRoot "Config\Localization\$ConfigName"
 	$log = Join-Path $repoRoot "Saved\Logs\Localize-$([IO.Path]::GetFileNameWithoutExtension($ConfigName)).log"
 	New-Item -ItemType Directory -Force -Path (Split-Path -Parent $log) | Out-Null
-	& $editor $project -run=GatherText "-config=$config" -unattended -nop4 -nosplash -nullrhi -NoShaderCompile "-abslog=$log" | Out-Null
-	$exit = $LASTEXITCODE
+	$arguments = @(
+		('"{0}"' -f $project), '-run=GatherText', ('"-config={0}"' -f $config),
+		'-unattended', '-nop4', '-nosplash', '-nullrhi', '-nosound', '-RenderOffscreen', '-NoShaderCompile', ('"-abslog={0}"' -f $log)
+	)
+	$process = Start-Process -FilePath $editor -ArgumentList $arguments -WindowStyle Hidden -PassThru
+	$null = $process.Handle
+	if (-not $process.WaitForExit(600000)) {
+		& taskkill.exe /PID $process.Id /T /F | Out-Null
+		throw "$ConfigName 시간 초과. 로그: $log"
+	}
+	$exit = $process.ExitCode
 	if ($exit -ne 0) { throw "$ConfigName 실패($exit). 로그: $log" }
 	Write-Host "LOCALIZE $ConfigName PASS"
 }

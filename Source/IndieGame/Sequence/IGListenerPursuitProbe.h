@@ -83,6 +83,14 @@ private:
 	// 3층 층 참에서 되돌아서기. 몇째 경우인지와 그 경우를 시작했는지.
 	int32 UTurnCase = 0;
 	bool bUTurnParked = false;
+	/** 바로 뒤의 사람에게 돌아서 다가가는 동안 실제 회전과 완료를 각각 본다. */
+	bool bCloseTurnSeen = false;
+	bool bCloseTurnFaced = false;
+	/** 계단 중간에서 뒤쪽 소리를 따라갈 때 참에 닿기 전 회전각. */
+	float StairReversalMaxYaw = 0.0f;
+	float FurnitureMaxFeetZ = 0.0f;
+	bool bFurnitureNoiseHeard = false;
+	bool bStairBacktrackSeen = false;
 
 	// 촬영
 	bool bShots = false;

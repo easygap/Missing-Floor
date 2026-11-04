@@ -73,17 +73,26 @@ $arguments = @(
     '-noP4', '-unattended', '-utf8output', '-platform=Win64', '-clientconfig=Shipping',
     '-build', '-cook', '-allmaps', '-stage', '-pak', '-iostore', '-package',
     '-compressed', '-nodebuginfo', '-prereqs',
+    '-AdditionalCookerOptions=-RenderOffscreen -nosound',
     '-applocaldirectory=$(EngineDir)/Binaries/ThirdParty/AppLocalDependencies',
     '-archive', "-archivedirectory=$windowsDirectory"
 ) + $zenArguments
-& $uat @arguments
-if ($LASTEXITCODE -ne 0) { throw "Windows 배포 파일 생성 실패: $LASTEXITCODE" }
+$quotedArguments = @($arguments | ForEach-Object { '"' + $_ + '"' })
+$packageProcess = Start-Process -FilePath $uat -ArgumentList $quotedArguments -WindowStyle Hidden -PassThru
+$null = $packageProcess.Handle
+$packageProcess.WaitForExit()
+if ($packageProcess.ExitCode -ne 0) { throw "Windows 배포 파일 생성 실패: $($packageProcess.ExitCode)" }
 
 # 쿠커는 설정을 읽고도 에셋을 조용히 빠뜨릴 수 있다. 실제 컨테이너 목록으로 코드가
 # 경로로 부르는 에셋이 다 들었는지 확인한다(Scripts/check_package_contents.py).
 $containerCsv = Join-Path $ArchiveDirectory 'container.csv'
-& $editor -run=IoStore "-List=$(Join-Path $windowsDirectory 'IndieGame/Content/Paks/IndieGame-Windows.utoc')" "-csv=$containerCsv" -unattended -nopause @zenArguments | Out-Null
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $containerCsv)) { throw "배포 컨테이너 목록을 읽지 못했습니다: $LASTEXITCODE" }
+$inventoryArguments = @('-run=IoStore',
+    ('"-List={0}"' -f (Join-Path $windowsDirectory 'IndieGame/Content/Paks/IndieGame-Windows.utoc')),
+    ('"-csv={0}"' -f $containerCsv), '-unattended', '-nopause', '-nosound', '-RenderOffscreen') + $zenArguments
+$inventoryProcess = Start-Process -FilePath $editor -ArgumentList $inventoryArguments -WindowStyle Hidden -PassThru
+$null = $inventoryProcess.Handle
+$inventoryProcess.WaitForExit()
+if ($inventoryProcess.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $containerCsv)) { throw "배포 컨테이너 목록을 읽지 못했습니다: $($inventoryProcess.ExitCode)" }
 & python (Join-Path $PSScriptRoot 'check_package_contents.py') $containerCsv
 if ($LASTEXITCODE -ne 0) { throw '배포본에 코드가 부르는 에셋이 빠져 있습니다.' }
 

@@ -22,7 +22,7 @@ class UIGMissingFloorNarrativeSubsystem;
  * 오지 않으면 길과 설 자리를 다시 찾아 세 번까지 해 본다. 그래도 안 되면 그 자리에서 멈추고
  * PLAYTHROUGH FAIL과 막힌 곳을 적는다. 단계마다 화면을 한 장씩 남긴다(Saved/FullPlaythrough).
  *
- * 지금은 입주 저녁부터 셋째 밤을 지나 셋째 아침까지 간다. 그다음 낮과 밤은 차례로 넓힌다.
+ * 입주 저녁부터 결말 A 또는 B, 에필로그와 타이틀까지 간다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGFullPlaythroughProbe : public AActor

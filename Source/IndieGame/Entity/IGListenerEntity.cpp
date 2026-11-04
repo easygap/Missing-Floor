@@ -3237,18 +3237,25 @@ bool AIGListenerEntity::StepAlongStair(
 	}
 	// 네 발로 디딤판을 짚는다. 오를 때가 조금 더 느리다.
 	const FVector Flat(Delta.X, Delta.Y, 0.0f);
+	// 폭 115 cm 계단에서 길이 190 cm 몸을 돌리면 종아리가 벽을 지난다.
+	// 반대쪽으로 되짚을 때는 참까지 뒤로 기고, 참의 자세 길에서 돌아선다.
+	const bool bBackward = !Flat.IsNearlyZero()
+		&& FMath::Abs(FMath::FindDeltaAngleDegrees(GetActorRotation().Yaw, Flat.Rotation().Yaw)) > 110.0f
+		&& (AIGPrologueWorldScene::IsOnStairFlight(Feet) || bCrawlingBackward);
+	const FVector Facing = bBackward ? -Flat : Flat;
 	const float Scale = (Delta.Z > 2.0f
 		? IGListener::StairClimbSpeedScale
-		: IGListener::StairDescendSpeedScale) * TurnSpeedScale(Flat);
-	const float Step = FMath::Min(Speed * Scale * DeltaSeconds, Distance);
+		: IGListener::StairDescendSpeedScale) * TurnSpeedScale(Facing);
+	const float MoveSpeed = bBackward ? FMath::Min(Speed, IGListener::PoseBackwardSpeed) : Speed;
+	const float Step = FMath::Min(MoveSpeed * Scale * DeltaSeconds, Distance);
 	SetActorLocation(Feet + Delta / Distance * Step + FVector(0.0f, 0.0f, HalfHeight + 2.0f));
 	if (!Flat.IsNearlyZero())
 	{
 		// 반 층 참에서 몸을 돌려 다음 계단으로 꺾는다. 평지보다 빨리 돌아야 몸이 옆으로
 		// 미끄러지지 않는다.
-		FaceDirection(Flat.GetSafeNormal(), DeltaSeconds, IGListener::StairTurnDegreesPerSecond);
+		FaceDirection(Facing.GetSafeNormal(), DeltaSeconds, IGListener::StairTurnDegreesPerSecond);
 		StairPitchTarget = FMath::Clamp(
-			FMath::RadiansToDegrees(FMath::Atan2(Delta.Z, Flat.Size())),
+			FMath::RadiansToDegrees(FMath::Atan2(bBackward ? -Delta.Z : Delta.Z, Flat.Size())),
 			-IGListener::StairPitchLimit,
 			IGListener::StairPitchLimit);
 	}
@@ -3275,6 +3282,10 @@ bool AIGListenerEntity::StepAlongPose(
 		PoseLegFromYaw = GetActorRotation().Yaw;
 		PoseLegTarget = TargetFeet;
 		PoseLegTargetYaw = TargetYaw;
+		// 계단을 뒤로 빠져나온 몸은 참의 곡선도 뒤로 따른다. 첫 자세 점에서 원래
+		// 정면으로 돌리면 계단 끝 단에 몸이 걸친 채 180도 돌아 다시 벽을 지난다.
+		bPoseLegReversed = bCrawlingBackward
+			&& FMath::Abs(FMath::FindDeltaAngleDegrees(PoseLegFromYaw, TargetYaw)) > 110.0f;
 		PoseLegDone = 0.0f;
 	}
 	if (HoldForWallRise())
@@ -3283,7 +3294,7 @@ bool AIGListenerEntity::StepAlongPose(
 		return false;
 	}
 	// 옮겨 갈 거리와 도는 각 중 큰 쪽이 이 걸음의 길이다. 자리와 방향이 같이 끝난다.
-	const float Turn = FMath::FindDeltaAngleDegrees(PoseLegFromYaw, TargetYaw);
+	const float Turn = FMath::FindDeltaAngleDegrees(PoseLegFromYaw, TargetYaw + (bPoseLegReversed ? 180.0f : 0.0f));
 	const float Length = FMath::Max3(static_cast<float>(FVector::Dist(PoseLegFrom, TargetFeet)),
 		FMath::Abs(Turn) * IGListener::PoseTurnCentimetersPerDegree, 1.0f);
 	// 뒤로 물러나는 걸음(층 참에서 되돌아서기)은 천천히 간다. 쫓는 빠르기 그대로 뒷걸음치면 미끄러지는 것으로 보였다.
@@ -3821,8 +3832,9 @@ bool AIGListenerEntity::MoveTowardGoal(
 	// 끝에 걸린다.
 	const bool bStairLeg = NavPathOnStair[NavPathIndex]
 		|| (NavPathIndex > 0 && NavPathOnStair[NavPathIndex - 1])
-		|| FMath::Abs(Target.Z - Feet.Z) > 1.0f
 		|| (FIGBuildingNav::IsInStairCore(Feet) && FIGBuildingNav::IsInStairCore(Target));
+	// 책상 위 소리도 바닥 탐색에는 상판 높이로 잡힌다. 높이 차만으로 계단으로
+	// 처리하면 충돌 검사를 건너뛰고 가구 속으로 올라간다. 계단 여부는 길의 표식을 따른다.
 	bool bReached = false;
 	if (NavPathPose[NavPathIndex])
 	{
@@ -5193,10 +5205,11 @@ void AIGListenerEntity::UpdateSkeletalPose(
 	{
 		return;
 	}
-	// 웅크려 돌아서는 동안은 StepGatherTurn이 동작을 고른다. 달려드는 순간에만 놓는다.
+	// 돌아서기를 마친 뒤에 덮친다. 가까이 있다는 이유로 매 프레임 덮치기 자세가 끼어들면
+	// 웅크리기를 처음부터 되풀이해, 바로 뒤의 사람에게도 다가가지 못한다. 실제 포획만 끊을 수 있다.
 	if (bTurnaround && bGatherTurn && GatherTurnPhase >= 0)
 	{
-		if (!(State == EIGListenerState::Chasing && bLungeArmed))
+		if (State != EIGListenerState::CaptureHold)
 		{
 			return;
 		}

@@ -73,6 +73,8 @@ private:
 	float StepSeconds = 0.0f;
 	bool bKeyDown = false;
 	bool bForwardDown = false;
+	bool bDoorKeyDown = false;
+	float DoorHoldRemaining = 0.0f;
 	float MouseYawScale = 0.0f;
 	float MousePitchScale = 0.0f;
 	int32 CalibrateStage = 0;

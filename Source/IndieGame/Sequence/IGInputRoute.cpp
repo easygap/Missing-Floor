@@ -1,7 +1,9 @@
 ﻿#include "Sequence/IGInputRoute.h"
 
+#include "Accessibility/IGAccessibilitySubsystem.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
@@ -106,6 +108,12 @@ void FIGInputRoute::SendMouse(const float X, const float Y)
 
 void FIGInputRoute::ReleaseKeys()
 {
+	if (bDoorKeyDown)
+	{
+		SendKey(EKeys::E, false);
+		bDoorKeyDown = false;
+		DoorHoldRemaining = 0.0f;
+	}
 	if (bForwardDown)
 	{
 		SendKey(EKeys::W, false);
@@ -195,6 +203,17 @@ bool FIGInputRoute::StepWalk(const FStep& Step, const float DeltaSeconds)
 	{
 		return true;
 	}
+	// 문 앞에서 멈추고 E를 길게 누른다. 조용히 걷다가도 문만 매번 쾅 열면 잠입 경로를 확인할 수 없다.
+	if (bDoorKeyDown)
+	{
+		DoorHoldRemaining -= DeltaSeconds;
+		if (DoorHoldRemaining <= 0.0f)
+		{
+			SendKey(EKeys::E, false);
+			bDoorKeyDown = false;
+		}
+		return false;
+	}
 	FVector To = Step.Point - Character->GetActorLocation();
 	To.Z = 0.0f;
 	if (To.Size() < Step.Value)
@@ -224,8 +243,20 @@ bool FIGInputRoute::StepWalk(const FStep& Step, const float DeltaSeconds)
 		StallSeconds += DeltaSeconds;
 		if (StallSeconds > 1.0f && Cast<AIGSwingDoor>(GetFocusedActor()))
 		{
+			const AIGSwingDoor* Door = Cast<AIGSwingDoor>(GetFocusedActor());
+			float Hold = Door->GetInteractionHoldDuration_Implementation(Character);
+			if (const UGameInstance* Instance = Character->GetGameInstance())
+			{
+				if (const UIGAccessibilitySubsystem* Accessibility = Instance->GetSubsystem<UIGAccessibilitySubsystem>())
+				{
+					Hold *= Accessibility->GetHoldDurationScale();
+				}
+			}
+			SendKey(EKeys::W, false);
+			bForwardDown = false;
 			SendKey(EKeys::E, true);
-			SendKey(EKeys::E, false);
+			bDoorKeyDown = true;
+			DoorHoldRemaining = FMath::Max(0.15f, Hold + 0.25f);
 			StallSeconds = 0.0f;
 		}
 		else if (StallSeconds > 1.0f && !bBlockLogged)
