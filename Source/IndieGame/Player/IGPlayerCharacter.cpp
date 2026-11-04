@@ -701,6 +701,49 @@ void AIGPlayerCharacter::RecordFoothold()
 	}
 }
 
+bool AIGPlayerCharacter::ResolveStandingFoothold(const FVector& At, FVector& OutLocation) const
+{
+	const UWorld* World = GetWorld();
+	const UCapsuleComponent* Capsule = GetCapsuleComponent();
+	const AIGPlayerCharacter* Defaults = GetClass()->GetDefaultObject<AIGPlayerCharacter>();
+	if (!World || !Capsule || !Defaults || !Defaults->GetCapsuleComponent())
+	{
+		return false;
+	}
+	const float HalfHeight = Defaults->GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() * Capsule->GetShapeScale();
+	FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(IGPlayerWakeFloor), false, this);
+	for (int32 Attempt = 0; Attempt < 8; ++Attempt)
+	{
+		FHitResult Floor;
+		if (!World->LineTraceSingleByChannel(Floor, At + FVector(0.0f, 0.0f, 40.0f),
+				At - FVector(0.0f, 0.0f, 260.0f), ECC_Visibility, FloorParams))
+		{
+			return false;
+		}
+		// 문이 닫혀 선이 문 안에서 시작하면 충돌 시작점을 바닥으로 쓰지 않는다. 몸 중심 가까이의
+		// 상판도 제외한다. 쪼그린 몸의 중심은 바닥에서 48 cm이므로 실제 바닥은 이 범위 밖이다.
+		if (!Floor.bStartPenetrating && Floor.ImpactNormal.Z >= 0.7f && Floor.ImpactPoint.Z < At.Z - 24.0f)
+		{
+			const FVector Standing(At.X, At.Y, Floor.ImpactPoint.Z + HalfHeight + 2.0f);
+			const FCollisionQueryParams BodyParams(SCENE_QUERY_STAT(IGPlayerWakeBody), false, this);
+			if (!World->OverlapBlockingTestByChannel(Standing, FQuat::Identity, Capsule->GetCollisionObjectType(),
+					FCollisionShape::MakeCapsule(Capsule->GetScaledCapsuleRadius(), HalfHeight), BodyParams,
+					FCollisionResponseParams(Capsule->GetCollisionResponseToChannels())))
+			{
+				OutLocation = Standing;
+				return true;
+			}
+			return false;
+		}
+		if (!Floor.GetComponent())
+		{
+			return false;
+		}
+		FloorParams.AddIgnoredComponent(Floor.GetComponent());
+	}
+	return false;
+}
+
 bool AIGPlayerCharacter::FindFootholdAway(
 	const FVector& From,
 	const float MinDistance,
@@ -718,9 +761,9 @@ bool AIGPlayerCharacter::FindFootholdAway(
 		}
 		// 같은 층이어야 한다. 끌려간 자리가 계단 아래층이면 몸이 슬래브를 뚫은 셈이다.
 		if (FMath::Abs(Foothold.Location.Z - From.Z) <= 120.0f
-			&& FVector::Dist2D(Foothold.Location, From) >= MinDistance)
+			&& FVector::Dist2D(Foothold.Location, From) >= MinDistance
+			&& ResolveStandingFoothold(Foothold.Location, OutLocation))
 		{
-			OutLocation = Foothold.Location;
 			OutRotation = Foothold.Rotation;
 			return true;
 		}
@@ -742,9 +785,8 @@ bool AIGPlayerCharacter::FindLitFoothold(
 		{
 			break;
 		}
-		if (Foothold.RoomDarkness <= MaxRoomDarkness)
+		if (Foothold.RoomDarkness <= MaxRoomDarkness && ResolveStandingFoothold(Foothold.Location, OutLocation))
 		{
-			OutLocation = Foothold.Location;
 			OutRotation = Foothold.Rotation;
 			return true;
 		}

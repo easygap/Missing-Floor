@@ -19,6 +19,7 @@
 #include "Entity/IGMissingFloorNightTwoBeatDirector.h"
 #include "Entity/IGMissingFloorPuzzleOneDirector.h"
 #include "Entity/IGNightPhaseDirector.h"
+#include "Entity/IGNightLoopDirector.h"
 #include "Entity/IGNoiseSubsystem.h"
 #include "Entity/IGNightThreatDirector.h"
 #include "GameFramework/PlayerController.h"
@@ -27,6 +28,7 @@
 #include "HAL/PlatformTime.h"
 #include "IndieGame.h"
 #include "Interaction/IGFlashlightPickup.h"
+#include "Interaction/IGDroppedFlashlight.h"
 #include "Interaction/IGHidingSpot.h"
 #include "Interaction/IGInteractable.h"
 #include "Interaction/IGReadableNote.h"
@@ -535,6 +537,7 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeFollow(TArray<FVector> Points, fl
 {
 	return [this, Points, Tolerance, Name, Attempt]()
 	{
+		PrepareQuery();
 		// 다시 할 때는 지금 발에서 가장 가까운 점부터 잇는다. 계단은 층마다 같은 자리가 겹치니 높이까지 본다.
 		int32 First = 0;
 		if (Attempt > 0)
@@ -600,6 +603,7 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeFollowPast(TArray<FVector> Points
 {
 	return [this, Points, Tolerance, Name, Clear, Attempt]()
 	{
+		PrepareQuery();
 		if (Attempt + 1 < IGFullPlaythrough::MaxPassAttempts)
 		{
 			Retry = MakeFollowPast(Points, Tolerance, Name, Clear, Attempt + 1);
@@ -850,6 +854,9 @@ void AIGFullPlaythroughProbe::PrepareQuery()
 	}
 	if (const UCapsuleComponent* Capsule = Character ? Character->GetCapsuleComponent() : nullptr)
 	{
+		BodyRadius = Capsule->GetScaledCapsuleRadius();
+		BodyHalfHeight = Capsule->GetScaledCapsuleHalfHeight();
+		EyeOffset = Character->GetEyeOffsetFromActor().Z;
 		BodyChannel = Capsule->GetCollisionObjectType();
 		BodyResponse = FCollisionResponseParams(Capsule->GetCollisionResponseToChannels());
 	}
@@ -870,7 +877,7 @@ bool AIGFullPlaythroughProbe::ProbeFloor(const FVector2D& At, const float Around
 
 bool AIGFullPlaythroughProbe::IsBodyClear(const FVector2D& At, const float FloorZ, const float ExtraRadius) const
 {
-	// 발목 높이 아래는 넘을 수 있는 턱이라 보지 않는다. 머리 꼭대기는 서 있는 몸과 같다.
+	// 넘을 수 있는 낮은 턱은 제외하고, 현재 자세의 머리 높이까지 검사한다.
 	const float Half = BodyHalfHeight - IGFullPlaythrough::StepLift * 0.5f;
 	return !GetWorld()->OverlapBlockingTestByChannel(FVector(At, FloorZ + IGFullPlaythrough::StepLift + Half),
 		FQuat::Identity, BodyChannel, FCollisionShape::MakeCapsule(BodyRadius + ExtraRadius, Half), BodyQuery,
@@ -1367,7 +1374,7 @@ void AIGFullPlaythroughProbe::FindStandSpots(const AActor* Target, const FVector
 				}
 				continue;
 			}
-			// 서서 겨눈 눈길이 다른 데 걸리지 않고 그 물건에 먼저 닿아야 한다. 손이 닿는 거리 안이어야 한다.
+			// 현재 자세에서 물건이 먼저 보여야 하고 손이 닿는 거리 안이어야 한다.
 			const FVector Eye(At, Floor + BodyHalfHeight + EyeOffset);
 			if (FVector::Dist(Eye, Aim) > ReachDistance - 30.0f)
 			{
@@ -2456,6 +2463,61 @@ void AIGFullPlaythroughProbe::Tick(const float DeltaSeconds)
 		return;
 	}
 
+	if (const AIGNightLoopDirector* Loop = FindFirst<AIGNightLoopDirector>(); Loop && Loop->IsCaptureResetInFlight())
+	{
+		if (!bCaptureResumePending)
+		{
+			bCaptureResumePending = true;
+			CaptureResume = Retry ? Retry : (Legs.IsValidIndex(LegIndex) ? Legs[LegIndex].Build : TFunction<void()>());
+			CaptureResumeLeg = CurrentLeg;
+			UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_CAPTURE pause leg=%s count=%d"), *CurrentLeg, Loop->GetCaptureCount());
+		}
+		Route.ReleaseKeys();
+		return;
+	}
+	if (bCaptureResumePending)
+	{
+		if (const APlayerController* Controller = Cast<APlayerController>(Character->GetController());
+			Controller && Controller->IsMoveInputIgnored())
+		{
+			Route.ReleaseKeys();
+			return;
+		}
+		bCaptureResumePending = false;
+		++CaptureRecoveries;
+		if (!CaptureResume || CaptureRecoveries > 20)
+		{
+			AbortReason = TEXT("capture_recovery_limit");
+			Finish();
+			return;
+		}
+		// 잡힌 동안의 길과 누르기를 이어 쓰지 않는다. 실제 위치에서 다시 걷고, 손전등도 E로 주워야 한다.
+		PendingRetry = nullptr;
+		Legs.Insert(FLeg{CaptureResumeLeg, MoveTemp(CaptureResume)}, LegIndex + 1);
+		TWeakObjectPtr<AIGFullPlaythroughProbe> WeakThis(this);
+		if (const UIGFlashlightComponent* Torch = Character->GetFlashlight(); Torch && Torch->IsDropped())
+		{
+			Legs.Insert(FLeg{TEXT("use:recover_dropped_torch"), MakeUse(TEXT("recover_dropped_torch"),
+				[WeakThis]() -> AActor* { return WeakThis.IsValid() ? WeakThis->FindFirst<AIGDroppedFlashlight>() : nullptr; },
+				FVector::ZeroVector, [WeakThis]()
+				{
+					const AIGPlayerCharacter* Body = WeakThis.IsValid() ? WeakThis->Player.Get() : nullptr;
+					const UIGFlashlightComponent* Light = Body ? Body->GetFlashlight() : nullptr;
+					return Light && !Light->IsDropped() && Light->IsAvailable();
+				}, 5.0f, TOptional<FVector>(), 1, 0)}, LegIndex + 1);
+		}
+		Legs.Insert(FLeg{TEXT("crouch:after_capture"), [WeakThis]()
+		{
+			if (WeakThis.IsValid() && WeakThis->Player.IsValid() && !WeakThis->Player->bIsCrouched)
+			{
+				WeakThis->Route.Press(0.1f, TEXT("key:after_capture"), nullptr, EKeys::C);
+			}
+		}}, LegIndex + 1);
+		UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_CAPTURE resume=%d at=%s"), CaptureRecoveries,
+			*Character->GetActorLocation().ToCompactString());
+		StartNextLeg();
+		return;
+	}
 	Route.Tick(DeltaSeconds);
 	if (PendingRetry)
 	{

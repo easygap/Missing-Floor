@@ -59,12 +59,14 @@ namespace IGPursuitProbe
 		{FVector(690.0f, -365.0f, 190.0f), FRotator(-48.0f, 144.0f, 0.0f), FVector(600.0f, -280.0f, 180.0f)},
 		{FVector(-95.0f, -335.0f, 175.0f), FRotator(-49.0f, 159.0f, 0.0f), FVector(-180.0f, -300.0f, 190.0f)},
 		{FVector(265.0f, -355.0f, 180.0f), FRotator(-51.0f, 132.0f, 0.0f), FVector(200.0f, -300.0f, 190.0f)},
+		{FVector(280.0f, -360.0f, 1065.0f), FRotator(-25.0f, 156.0f, 0.0f), FVector(135.0f, -320.0f, 1100.0f)},
 	};
 	constexpr int32 BoothCamera = 3;
 	constexpr int32 LandingTurnCamera = 4;
 	constexpr int32 LobbyCamera = 5;
 	constexpr int32 CartCamera = 6;
 	constexpr int32 BoothDoorwayCamera = 7;
+	constexpr int32 HomeDoorCamera = 8;
 }
 
 AIGListenerPursuitProbe::AIGListenerPursuitProbe()
@@ -208,6 +210,16 @@ void AIGListenerPursuitProbe::UpdateShots()
 			&& !ShotsTaken.Contains(FName(TEXT("desk-noise-search"))))
 		{
 			Shoot(TEXT("desk-noise-search"));
+		}
+		return;
+	}
+	if (Phase == 12 || Phase == 13)
+	{
+		const TCHAR* Name = Phase == 12 ? TEXT("home-door-wait") : TEXT("home-door-pass");
+		if (!ViewFromShotCamera(IGPursuitProbe::HomeDoorCamera) && TotalSeconds - LastShotSeconds > 0.12
+			&& (Phase == 12 ? PhaseSeconds > 1.8f : At.X > 145.0f) && !ShotsTaken.Contains(FName(Name)))
+		{
+			Shoot(Name);
 		}
 		return;
 	}
@@ -748,6 +760,57 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 			Check(FurnitureMaxFeetZ < 10.0f, TEXT("desk_noise_does_not_become_stair"));
 			UE_LOG(LogIndieGame, Display, TEXT("PURSUIT_DESK max_feet_z=%.1f at=%s"),
 				FurnitureMaxFeetZ, *Listener->GetActorLocation().ToCompactString());
+			for (TActorIterator<AIGSwingDoor> It(GetWorld()); It; ++It)
+			{
+				if (FVector::Dist(It->GetActorLocation(), FVector(AIGPrologueWorldScene::HomeDoorX,
+					AIGPrologueWorldScene::HomeDoorY, AIGPrologueWorldScene::FourthFloorZ)) < 5.0f)
+				{
+					ProbedHomeDoor = *It;
+					break;
+				}
+			}
+			Check(ProbedHomeDoor.IsValid(), TEXT("home_door_fixture_exists"));
+			if (!ProbedHomeDoor.IsValid())
+			{
+				Finish();
+				break;
+			}
+			// 문이 도는 자리에 사람이 있으면 문을 닫거나 문짝을 뚫고 지나가지 않는다.
+			ProbedHomeDoor->ForceOpenState(true);
+			Character->GetCharacterMovement()->StopMovementImmediately();
+			Character->SetActorLocation(FVector(140.0f, -270.0f, AIGPrologueWorldScene::FourthFloorZ + 98.0f),
+				false, nullptr, ETeleportType::TeleportPhysics);
+			Listener->ParkForBeat(FVector(-140.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ), 0.0f);
+			bHasLast = false;
+			Phase = 12;
+			PhaseSeconds = 0.0f;
+			ClimbNoiseSeconds = 1.0f;
+		}
+		break;
+	}
+	case 12:
+	case 13:
+	{
+		ClimbNoiseSeconds += DeltaSeconds;
+		if (ClimbNoiseSeconds >= 0.45f)
+		{
+			ClimbNoiseSeconds = 0.0f;
+			Report(FVector(350.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ + 96.0f), 0.95f);
+		}
+		if (Phase == 12 && PhaseSeconds > 2.2f)
+		{
+			Check(Listener->GetActorLocation().X < 35.0f, TEXT("open_home_door_waits_for_player"));
+			Check(ProbedHomeDoor->IsOpen() && !ProbedHomeDoor->IsSwinging(), TEXT("home_door_does_not_close_on_player"));
+			// 방 안으로 물러서면 문을 닫을 수 있다. 예전 170 cm 반경 안이지만 문짝 궤적 밖인 자리다.
+			Character->SetActorLocation(FVector(131.0f, -150.0f, AIGPrologueWorldScene::FourthFloorZ + 98.0f),
+				false, nullptr, ETeleportType::TeleportPhysics);
+			Phase = 13;
+			PhaseSeconds = 0.0f;
+		}
+		else if (Phase == 13 && (Listener->GetActorLocation().X > 230.0f || PhaseSeconds > 8.0f))
+		{
+			Check(ProbedHomeDoor->IsFullyClosed(), TEXT("home_door_closes_when_swing_is_clear"));
+			Check(Listener->GetActorLocation().X > 230.0f, TEXT("home_door_passage_resumes"));
 			// 복도에서 바로 뒤의 사람을 쫓는다. 돌아서기와 덮치기가 서로를 취소하던 자리다.
 			Character->GetCharacterMovement()->StopMovementImmediately();
 			Character->SetActorLocation(FVector(95.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ + 98.0f),

@@ -24,16 +24,20 @@ $probeArgs = @($projectPath, '-game', '-unattended', '-nosplash', '-nosound', '-
 	'-IGListenerGreybox', '-IGCaptureVarietyProbe', '-IGSkipFrontend', '-UseFixedTimeStep', "-FPS=$FrameRate",
 	"-UserDir=$probeUser", "-abslog=$logPath")
 if ($Shots) {
-	$review = Join-Path $projectRoot 'Saved/CaptureVarietyReview'
-	if (Test-Path -LiteralPath $review) { Remove-Item -LiteralPath $review -Recurse -Force }
 	$probeArgs += @('-IGCaptureVarietyShots', '-windowed', '-ResX=1280', '-ResY=720', '-RenderOffscreen')
 }
 else {
 	$probeArgs += @('-nullrhi', '-RenderOffscreen')
 }
-& $editor @probeArgs | Out-Null
+$quotedArgs = @($probeArgs | ForEach-Object { '"' + $_ + '"' })
+$process = Start-Process -FilePath $editor -ArgumentList $quotedArgs -WindowStyle Hidden -PassThru
+$null = $process.Handle
+if (-not $process.WaitForExit(600000)) {
+	& taskkill.exe /PID $process.Id /T /F | Out-Null
+	throw "포획 검사 시간 초과: $logPath"
+}
 Select-String -LiteralPath $logPath -Pattern 'CAPTUREVARIETY_(CHECK|PROBE|WAKE|ROOM|EODUKSINI|SHOT)' | ForEach-Object { Write-Host $_.Line }
-if ($LASTEXITCODE -ne 0 -or -not (Select-String -LiteralPath $logPath -Pattern 'CAPTUREVARIETY_PROBE PASS failures=0')) {
+if ($process.ExitCode -ne 0 -or -not (Select-String -LiteralPath $logPath -Pattern 'CAPTUREVARIETY_PROBE PASS failures=0')) {
 	throw "포획 검사에 실패했습니다: $logPath"
 }
 

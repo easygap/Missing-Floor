@@ -7,6 +7,7 @@
 class ACameraActor;
 class AIGListenerEntity;
 class AIGPlayerCharacter;
+class AIGSwingDoor;
 class UIGNoiseSubsystem;
 
 /**
@@ -51,6 +52,7 @@ private:
 	TWeakObjectPtr<AIGListenerEntity> Entity;
 	TWeakObjectPtr<AIGPlayerCharacter> Player;
 	TWeakObjectPtr<UIGNoiseSubsystem> Noise;
+	TWeakObjectPtr<AIGSwingDoor> ProbedHomeDoor;
 
 	int32 Phase = 0;
 	float PhaseSeconds = 0.0f;

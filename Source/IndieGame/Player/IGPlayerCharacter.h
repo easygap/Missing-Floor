@@ -127,6 +127,8 @@ public:
 	/** 방 밝기(손전등 뺌)가 MaxRoomDarkness 이하였던 가장 최근 자리. */
 	bool FindLitFoothold(float MaxRoomDarkness, float MaxAgeSeconds,
 		FVector& OutLocation, FRotator& OutRotation) const;
+	/** 지나온 자리의 현재 바닥과 선 몸이 들어갈 공간을 확인한다. 닫힌 문 속처럼 몸이 겹치는 곳은 제외한다. */
+	bool ResolveStandingFoothold(const FVector& At, FVector& OutLocation) const;
 	void ClearFootholds() { Footholds.Reset(); }
 	/** 넘어질 때 시점이 떨어지는 깊이와 뒤로 밀리는 거리(cm). 괴물이 얼굴을 들이밀 자리가 여기서 나온다. */
 	static constexpr float CaptureFallDropCentimeters = 112.0f;

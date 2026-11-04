@@ -187,6 +187,11 @@ private:
 	/** 고를 결말. -IGFullPlaythroughEnding=B면 B, 아니면 A. */
 	FString EndingChoice = TEXT("A");
 	bool bFinished = false;
+	/** 포획 암전 중에는 입력을 놓고, 복귀가 끝난 뒤 떨어진 손전등과 현재 길을 다시 찾는다. */
+	bool bCaptureResumePending = false;
+	TFunction<void()> CaptureResume;
+	FString CaptureResumeLeg;
+	int32 CaptureRecoveries = 0;
 	float TotalSeconds = 0.0f;
 	float LimitSeconds = 1800.0f;
 	float NextPositionLog = 0.0f;

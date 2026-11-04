@@ -591,6 +591,69 @@ void AIGCaptureVarietyProbe::Tick(const float DeltaSeconds)
 		{
 			Check(Torch->IsAvailable() && !Torch->IsDropped() && Torch->IsOn() && !Loop->GetDroppedFlashlight(),
 				TEXT("picked_up_torch_is_back_and_lit"));
+			// 지나온 문간이 포획 암전 중 닫힌다. 쪼그려 지나온 높이와 현재 선 몸 높이도 다르다.
+			Listener->SetDormant(true);
+			Character->ClearFootholds();
+			Scene->GetHomeDoor()->ForceOpenState(true);
+			Stand(Floor4(HomeFeet), Floor4(HomeDoorFace));
+			Character->Crouch();
+			Next(50);
+		}
+		break;
+	case 50:
+		if (PhaseSeconds > FootholdDwellSeconds)
+		{
+			Check(Character->bIsCrouched, TEXT("blocked_wake_records_crouched_path"));
+			Stand(Floor4(FVector(131.0f, -225.0f, 0.0f)), Floor4(PathA));
+			Next(51);
+		}
+		break;
+	case 51:
+		if (PhaseSeconds > FootholdDwellSeconds)
+		{
+			Stand(Floor4(FVector(-220.0f, -305.0f, 0.0f)), Floor4(HomeDoorFace));
+			Listener->SetDormant(false);
+			Listener->TeleportTo(Floor4(FVector(-130.0f, -305.0f, 60.0f)), FRotator(0.0f, 180.0f, 0.0f), false, true);
+			Listener->CaptureForProbe(Character);
+			Scene->GetHomeDoor()->ForceOpenState(false);
+			Next(52);
+		}
+		break;
+	case 52:
+		if (bInFlight)
+		{
+			bActed = true;
+		}
+		else if (bActed)
+		{
+			NoteWake(TEXT("blocked-door"));
+			Shoot(TEXT("wake-blocked-door"));
+			const float FeetZ = Character->GetActorLocation().Z - Character->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+			Check(FMath::Abs(FeetZ - AIGPrologueWorldScene::FourthFloorZ) < 4.0f, TEXT("blocked_wake_stands_on_floor"));
+			Check(FVector::Dist2D(Character->GetActorLocation(), Floor4(HomeFeet)) < 60.0f,
+				TEXT("blocked_wake_uses_earlier_clear_foothold"));
+			FVector Clear;
+			Check(Character->ResolveStandingFoothold(Character->GetActorLocation(), Clear), TEXT("blocked_wake_body_is_clear"));
+			WakeLocation = Character->GetActorLocation();
+			Next(53);
+		}
+		else if (PhaseSeconds > 10.0f)
+		{
+			Check(false, TEXT("blocked_wake_capture_completes"));
+			Finish();
+		}
+		break;
+	case 53:
+		// 눈을 뜬 뒤에도 일어나는 동안은 이동이 잠긴다. 조작이 돌아온 뒤 현관 쪽 빈 바닥으로 걷는다.
+		if (!IsMoveLocked())
+		{
+			const FVector Toward = Floor4(FVector(80.0f, -140.0f, 0.0f)) - Character->GetActorLocation();
+			Character->AddMovementInput(Toward.GetSafeNormal2D(), 1.0f);
+		}
+		if (PhaseSeconds > 3.5f)
+		{
+			Check(!IsMoveLocked(), TEXT("blocked_wake_releases_movement"));
+			Check(FVector::Dist2D(Character->GetActorLocation(), WakeLocation) > 25.0f, TEXT("blocked_wake_can_walk_away"));
 			Finish();
 		}
 		break;

@@ -425,23 +425,20 @@ void AIGNightLoopDirector::FinishReset()
 			}
 		}
 
-		// 정해 둔 자리에 바닥을 재서 세운다. 지나온 자리는 실제로 서 있던 높이라 그대로
-		// 맞고, 손님과 관리인이 준 현관은 여기서 바닥에 붙는다.
+		// 잡힌 뒤 문이 닫힐 수 있으므로 암전이 끝날 때도 다시 확인한다. 지나온 자리가 막혔으면
+		// 같은 기록에서 몸이 들어갈 수 있는 앞선 자리를 고른다.
 		FVector WakeLocation = CaptureWake.GetLocation();
-		if (const UCapsuleComponent* Capsule = Character->GetCapsuleComponent())
+		if (!Character->ResolveStandingFoothold(WakeLocation, WakeLocation))
 		{
-			FCollisionQueryParams FloorParams(SCENE_QUERY_STAT(IGCaptureWakeFloor), false, Character);
-			FloorParams.AddIgnoredActor(this);
-			FHitResult Floor;
-			if (GetWorld()->LineTraceSingleByChannel(
-					Floor,
-					WakeLocation + FVector(0.0f, 0.0f, 40.0f),
-					WakeLocation - FVector(0.0f, 0.0f, 260.0f),
-					ECC_Visibility,
-					FloorParams))
+			CaptureWake = ChooseCaptureWake(*Character, Kind);
+			if (!Character->ResolveStandingFoothold(CaptureWake.GetLocation(), WakeLocation)
+				&& !Character->ResolveStandingFoothold(GetHomeEntryWake().GetLocation(), WakeLocation))
 			{
-				WakeLocation.Z = Floor.ImpactPoint.Z + Capsule->GetScaledCapsuleHalfHeight() + 0.5f;
+				// 복귀할 바닥이 전혀 없으면 현재 위치를 보존하고 조작을 돌려준다.
+				WakeLocation = Character->GetActorLocation();
+				UE_LOG(LogIndieGame, Error, TEXT("CAPTURE_WAKE no clear foothold at=%s"), *WakeLocation.ToCompactString());
 			}
+			UE_LOG(LogIndieGame, Display, TEXT("CAPTURE_WAKE rechecked at=%s"), *WakeLocation.ToCompactString());
 		}
 		CaptureWake.SetLocation(WakeLocation);
 		Character->TeleportTo(

@@ -109,8 +109,8 @@ namespace IGListener
 	constexpr float HomeDoorPushWidth = 45.0f;
 	/** 문과 같은 층인지 보는 높이 차. */
 	constexpr float HomeDoorPushHeight = 150.0f;
-	/** 플레이어가 문간에서 이 거리 안이면 밀지 않는다. */
-	constexpr float HomeDoorPushPlayerClear = 170.0f;
+	/** 문이 도는 범위와 플레이어 몸 사이에 남길 여유. */
+	constexpr float HomeDoorPushPlayerSkin = 4.0f;
 	/** 밀어 닫는 소리. 자기가 낸 소리에 다시 끌려오지 않게 작다. */
 	constexpr float HomeDoorPushLoudness = 0.05f;
 	/**
@@ -1111,7 +1111,8 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 		if (bSearchPausing)
 		{
 			AttentionDirection = SearchFacings[SearchSpotIndex];
-			FaceDirection(AttentionDirection, DeltaSeconds);
+			SettleBodyOffWalls(DeltaSeconds);
+			FaceDirection(GetListeningFacing(), DeltaSeconds);
 			SearchPauseLeft -= DeltaSeconds;
 			if (SearchPauseLeft <= 0.0f)
 			{
@@ -1145,6 +1146,8 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 				SearchFacings[SearchSpotIndex] = FitFacing(SearchFacings[SearchSpotIndex]);
 			}
 			bSearchPausing = true;
+			bRestFitChecked = false;
+			bRestFitActive = false;
 			// 같은 길이로 멈추면 박자를 외운다. 들른 순서로 조금씩 흔든다.
 			const uint32 PauseHash = static_cast<uint32>(SearchSpotIndex + 1 + KnockSerial * 7) * 2654435761u;
 			const float Sway = 0.85f + 0.3f * ((PauseHash >> 8) & 0xFF) / 255.0f;
@@ -2596,10 +2599,20 @@ bool AIGListenerEntity::CrawlTowards(
 	const FVector Direction = ToTarget / Distance;
 	if (PushOpenHomeDoorAside(Target, Direction, Distance))
 	{
-		// 문이 닫히길 기다리는 동안에도 가는 쪽으로 몸을 바로 한다. 비스듬히 선 채 발이 벽에 들어가 있었다.
-		FaceDirection(Direction, DeltaSeconds);
+		// 문을 기다리는 동안에는 문짝과 벽에 몸이 닿지 않는 방향으로만 튼다.
+		FaceDirection(FitFacing(Direction), DeltaSeconds);
 		LastMoveSpeed = 0.0f;
 		return false;
+	}
+	// 벽 앞에 도착했으면 먼저 선다. 돌아서기를 시작한 뒤에 이 검사를 하면, 이미 닿은 소리 자리를 보려고
+	// 좁은 복도에서 불필요하게 몸을 돌렸다. 진행 중인 웅크리기는 끝까지 마친다.
+	if (bStopShortOfWalls && !bTurnaround && Distance <= IGListener::FrontReach + 40.0f
+		&& (IsBodyBlockedAlong(Direction, IGListener::FrontReach, 0.0f, 12.0f, false)
+			|| IsBodyBlockedAlong(Direction, IGListener::FrontReach, 0.0f, 45.0f, false)))
+	{
+		LastMoveSpeed = 0.0f;
+		StuckSeconds = 0.0f;
+		return true;
 	}
 	// 계단탑 안은 좁아서, 몸이 덜 돈 채 옆으로 미끄러지면 머리나 발이 벽에 박힌다. 계단에서처럼 빨리 돌고, 많이
 	// 틀어져 있으면 돌 때까지 걸음을 늦춘다.
@@ -2624,17 +2637,6 @@ bool AIGListenerEntity::CrawlTowards(
 		{
 			return false;
 		}
-	}
-	// 목표가 벽 바로 앞이면 손끝이 벽에 닿는 거리에서 닿은 것으로 친다. 캡슐(반지름 34 cm)이 벽에 닿을 때까지
-	// 기면 앞으로 뻗은 손과 머리가 벽 속으로 50 cm 넘게 들어간다. 길 위의 점과 수색할 자리만 이렇게 간다. 벽 쪽으로 돌기 전에
-	// 먼저 본다. 벽 너머에서 난 소리를 보러 복도에서 벽을 향해 돌아서면 머리와 등이 벽을 지났다.
-	if (bStopShortOfWalls && Distance <= IGListener::FrontReach + 40.0f
-		&& (IsBodyBlockedAlong(Direction, IGListener::FrontReach, 0.0f, 12.0f, false)
-			|| IsBodyBlockedAlong(Direction, IGListener::FrontReach, 0.0f, 45.0f, false)))
-	{
-		LastMoveSpeed = 0.0f;
-		StuckSeconds = 0.0f;
-		return true;
 	}
 	const FVector Step =
 		Direction * FMath::Min(Speed * (bInStairCore ? TurnSpeedScale(Direction) : 1.0f) * DeltaSeconds, Distance);
@@ -3548,10 +3550,10 @@ bool AIGListenerEntity::PushOpenHomeDoorAside(const FVector& Target, const FVect
 	{
 		return false;
 	}
-	// 문간에 선 사람 앞에서 문을 닫아 버리면 플레이어가 한 일처럼 보이지 않는다. 그때는 예전처럼 지나간다.
+	// 문이 도는 자리에 사람이 있으면 기다린다. 열린 문은 캐릭터 충돌이 꺼져 있어 그냥 가면 문짝을 통과한다.
 	if (IsPlayerAtHomeDoorway())
 	{
-		return false;
+		return true;
 	}
 	if (!Door->IsSwinging())
 	{
@@ -3565,14 +3567,33 @@ bool AIGListenerEntity::IsPlayerAtHomeDoorway() const
 {
 	const AIGSwingDoor* Door = HomeDoor.Get();
 	const APawn* Her = CachedPlayer.Get();
-	if (!Door || !Her)
+	if (!Door || !Her || !Door->GetDoorPivot())
 	{
 		return false;
 	}
-	const FVector Doorway = Door->GetActorLocation()
-		+ Door->GetActorRightVector().GetSafeNormal2D() * (AIGPrologueWorldScene::WideDoorLeafWidth * 0.5f);
-	return FVector::DistSquared2D(Her->GetActorLocation(), Doorway) < FMath::Square(IGListener::HomeDoorPushPlayerClear)
-		&& FMath::Abs(Her->GetActorLocation().Z - Doorway.Z) < IGListener::HomeDoorPushHeight;
+	const FVector Pivot = Door->GetDoorPivot()->GetComponentLocation();
+	if (FMath::Abs(Her->GetActorLocation().Z - Pivot.Z) >= IGListener::HomeDoorPushHeight)
+	{
+		return false;
+	}
+	const UCapsuleComponent* Capsule = Her->FindComponentByClass<UCapsuleComponent>();
+	const float Clearance = (Capsule ? Capsule->GetScaledCapsuleRadius() : 30.0f) + IGListener::HomeDoorPushPlayerSkin;
+	const FVector Person(Her->GetActorLocation().X, Her->GetActorLocation().Y, 0.0f);
+	const FVector Hinge(Pivot.X, Pivot.Y, 0.0f);
+	const float OpenAngle = Door->GetDoorPivot()->GetRelativeRotation().Yaw;
+	const int32 Steps = FMath::Max(1, FMath::CeilToInt(FMath::Abs(OpenAngle) / 10.0f));
+	// 문이 닫히며 지나갈 선분을 본다. 문 중심 반경 170 cm로 보면 방 안에 들어간 사람까지 문간에 있다고
+	// 여겨 문을 닫지 못했다. 10도 간격의 오차는 문 끝에서도 1 cm 미만이며 위 여유 안이다.
+	for (int32 Step = 0; Step <= Steps; ++Step)
+	{
+		const FVector LeafDirection = Door->GetActorRotation().RotateVector(
+			FRotator(0.0f, OpenAngle * Step / Steps, 0.0f).RotateVector(FVector::RightVector)).GetSafeNormal2D();
+		if (FMath::PointDistToSegment(Person, Hinge, Hinge + LeafDirection * AIGPrologueWorldScene::WideDoorLeafWidth) < Clearance)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 void AIGListenerEntity::PushHomeDoorOffBody()
