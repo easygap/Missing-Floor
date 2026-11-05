@@ -18,8 +18,6 @@ At 4:30 a.m. on the first night, three knocks come from the ceiling. Unit 403 is
 
 In daylight you follow your brother's trail around the building and the alley. Mrs. Hwang in 401 has lived here for thirty years. Narin, who works at the convenience store across the alley, knows everyone's business.
 
-A bulk waste notice is taped to the management office door, its pickup date crossed out and moved up. Jeongwoo from 202 is hauling the "unclaimed" boxes out of the office and up to 302. One of them has your brother's handwriting on it.
-
 ![The fourth-floor corridor. Gas inspection stickers and old flyers on every door.](../Media/readme/game-corridor-day-en.webp)
 
 <table>
@@ -48,11 +46,7 @@ Signs and notices stay in Korean. Story documents can be read in English when yo
 
 From 4:30 to 5:30 the building is locked, and the one upstairs crawls the corridors. It can't see, but it hears. Run or slam a door and it comes your way. When it passes right next to you, you hold your breath.
 
-Stand in the dark too long and a black shape appears, and it grows the longer you look at it. If a familiar voice calls from outside your front door, don't open it.
-
-In the back room of the management office, in 302 and on the fifth-floor wall, someone has packed layer after layer of soundproofing. Whatever is stuck there ignores sound and light. It looks for gaps that lead into the wall and covers the widest one with its body. Sometimes you have to open a hatch to draw it somewhere else, or wedge up a fallen board to clear a path. Get in its way and you'll be pinned between the board and its body.
-
-![The fifth-floor wall. A mass of soundproofing and steel has stretched itself up to the ceiling.](../Media/readme/game-annex-lining.webp)
+The one upstairs isn't the only thing to watch for before dawn. So is standing too long in the dark, and so is a familiar voice outside your front door.
 
 ![A dark corridor. Light from a neighbor's unit leaks under a door.](../Media/readme/game-corridor-night-en.webp)
 
