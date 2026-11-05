@@ -228,6 +228,8 @@ public:
 
 	void SetScoreUserVolume(float Volume01, float FadeSeconds = 0.08f);
 	void SetAmbienceUserVolume(float Volume01, float FadeSeconds = 0.08f);
+	/** 인물 목소리(SPEECH 버스)의 크기. 문밖 손님은 존재의 소리라 이 값을 따르지 않는다. */
+	void SetSpeechUserVolume(float Volume01, float FadeSeconds = 0.08f);
 	float GetScoreUserVolume() const { return ScoreUserVolume; }
 	float GetAmbienceUserVolume() const { return AmbienceUserVolume; }
 
@@ -407,6 +409,7 @@ private:
 	float UserMasterVolume = 1.0f;
 	float ScoreUserVolume = 1.0f;
 	float AmbienceUserVolume = 1.0f;
+	float SpeechUserVolume = 1.0f;
 	int32 CalibrationKnockPlayCount = 0;
 	double NextTitleKnockRealTime = -1.0;
 	double PendingTitleReplyRealTime = -1.0;

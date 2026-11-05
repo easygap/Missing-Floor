@@ -30,8 +30,6 @@ struct FIGSkinSamples
 		int32 Bone = 0;
 	};
 
-	/** 이 메시로 이미 골라 두었는지. 못 읽어 비어 있어도 다시 고르지 않는다. */
-	bool IsPreparedFor(const USkinnedMeshComponent& Mesh) const;
 	void Prepare(USkinnedMeshComponent& Mesh, int32 MaxSamples);
 	/** 표본마다 월드 자리를 Samples와 같은 순서로 채운다. */
 	void Evaluate(USkinnedMeshComponent& Mesh, TArray<FVector>& OutPositions) const;

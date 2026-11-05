@@ -1,4 +1,4 @@
-#include "Narrative/IGStoryStateSubsystem.h"
+﻿#include "Narrative/IGStoryStateSubsystem.h"
 
 bool UIGStoryStateSubsystem::HasState(const FGameplayTag StateTag, const bool bExactMatch) const
 {
@@ -8,13 +8,6 @@ bool UIGStoryStateSubsystem::HasState(const FGameplayTag StateTag, const bool bE
 	}
 
 	return bExactMatch ? StateTags.HasTagExact(StateTag) : StateTags.HasTag(StateTag);
-}
-
-bool UIGStoryStateSubsystem::HasAllStates(
-	const FGameplayTagContainer& RequiredStates,
-	const bool bExactMatch) const
-{
-	return bExactMatch ? StateTags.HasAllExact(RequiredStates) : StateTags.HasAll(RequiredStates);
 }
 
 bool UIGStoryStateSubsystem::AddState(const FGameplayTag StateTag)

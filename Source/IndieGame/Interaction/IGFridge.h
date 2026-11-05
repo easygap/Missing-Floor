@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "Interaction/IGDoorAnimation.h"
@@ -64,26 +64,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Fridge")
 	bool HasBeenInspected() const { return bInspectionDone; }
 
-	/** World-space transform of the middle interior shelf surface. */
-	UFUNCTION(BlueprintPure, Category = "Fridge")
-	FTransform GetInteriorShelfTransform() const;
-
-	/** Unscaled hinge pivot; dressing attached here follows the door swing. */
+	/** 스케일이 적용되지 않은 경첩 피벗. 여기에 붙인 장식은 문이 도는 대로 따라간다. */
 	UFUNCTION(BlueprintPure, Category = "Fridge")
 	USceneComponent* GetDoorPivot() const { return DoorPivot; }
-
-	/** Marks the reveal as consumed without side effects (checkpoint restore). */
-	UFUNCTION(BlueprintCallable, Category = "Fridge")
-	void ApplyRestoredInspectedState();
-
-	/**
-	 * Rebinds the empty-fridge reveal to a chapter-specific story state and
-	 * inner-voice line. Invalid tags leave the current tag unchanged.
-	 */
-	UFUNCTION(BlueprintCallable, Category = "Fridge|Story")
-	void ConfigureChapterState(
-		FGameplayTag InInspectedStateTag,
-		const FText& InInspectionThought);
 
 	UPROPERTY(BlueprintAssignable, Category = "Fridge|Events")
 	FIGFridgeInspectedSignature OnFridgeInspected;

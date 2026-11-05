@@ -1,8 +1,6 @@
-﻿# Downloads the CC0 photo-texture sets (ambientCG.com, 2K JPG) the game still
-# samples and extracts them into Content/SourceArt/Photo/<Surface>. The zip is a
-# download cache under Content/SourceArt/PhotoZips and is not kept in the repo.
-# CC0 1.0: free for commercial use, modification and redistribution; each
-# download is recorded in Docs/ASSET_POLICY.md.
+﻿# 게임이 아직 쓰는 CC0 사진 텍스처 세트(ambientCG.com, 2K JPG)를 받아 Content/SourceArt/Photo/<Surface>에
+# 푼다. zip은 Content/SourceArt/PhotoZips에 받는 캐시일 뿐이고 저장소에는 넣지 않는다. CC0 1.0이라 상업 이용·수정·재배포가
+# 자유롭고, 받을 때마다 Docs/ASSET_POLICY.md에 기록한다.
 
 [CmdletBinding()]
 param()

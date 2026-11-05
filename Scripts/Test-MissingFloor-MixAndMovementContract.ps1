@@ -503,7 +503,7 @@ if ([Math]::Abs($worldSilence - (-24.0)) -gt 0.0005) {
 		"world bus: $worldSilence.")
 }
 $assertionCount++
-if (-not $duckingBody.Contains('-24 dB silence floor')) {
+if (-not $duckingBody.Contains('-24 dB 무음 바닥')) {
 	throw 'The silence-floor rationale was removed from the ducking rule.'
 }
 

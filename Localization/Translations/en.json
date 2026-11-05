@@ -1541,5 +1541,10 @@
  "IGMissingFloor,FifthDawnDateSecond": "July 28",
  "IGMissingFloor,FifthDawnDateThird": "July 29",
  "IGMissingFloor,FifthDawnDateFourth": "July 30",
- "IGMissingFloor,FifthDawnDateFinal": "July 31"
+ "IGMissingFloor,FifthDawnDateFinal": "July 31",
+ "IGHUD,A11yDialogueSubtitles": "Dialogue Subtitles",
+ "IGHUD,A11yDialogueSubtitlesDesc": "Shows the words of spoken dialogue. Inner thoughts and notes stay on screen even when this is off.",
+ "IGHUD,AudioCal.Voice": "Voices",
+ "IGHUD,AudioCalibrationVoiceNote": "How loud the characters speak. Changing it plays a short line.",
+ "IGHUD,CreditsVoices": "Voices    Drama 3 · Built with Fish Audio"
 }

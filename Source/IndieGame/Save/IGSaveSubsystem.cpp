@@ -512,21 +512,6 @@ namespace IGSave
 	}
 }
 
-bool UIGSaveSubsystem::RequestSave(
-	const FString& SlotName,
-	const FGameplayTag ChapterId,
-	const FName MapPackageName,
-	const FGameplayTag CheckpointTag)
-{
-	return BeginSave(
-		SlotName,
-		ChapterId,
-		MapPackageName,
-		CheckpointTag,
-		false,
-		INDEX_NONE);
-}
-
 bool UIGSaveSubsystem::ClearRotatingAutosaves()
 {
 	// 명시적인 R/M 리셋은 이전 플레이에 속한 합쳐진 체크포인트를 모두 대체한다. 비동기 쓰기가 이미 진행 중이면
@@ -819,11 +804,6 @@ bool UIGSaveSubsystem::FindNewestCompatibleAutosave(
 	}
 
 	return !OutSlotName.IsEmpty();
-}
-
-bool UIGSaveSubsystem::ApplyLoadedProgress()
-{
-	return ApplyLoadedProgressInternal(true);
 }
 
 bool UIGSaveSubsystem::ApplyLoadedProgressInternal(

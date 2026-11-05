@@ -2,6 +2,7 @@
 #include "Core/IGPlayRecord.h"
 
 #include "Accessibility/IGAccessibilitySubsystem.h"
+#include "Audio/IGVoice.h"
 #include "Audio/IGAudioHelpers.h"
 #include "Audio/IGAudioRenderProbe.h"
 #include "Audio/IGMissingFloorAudioSubsystem.h"
@@ -130,6 +131,7 @@ namespace IGAudioCalibration
 		Master = 0,
 		Music,
 		Ambience,
+		Voice,
 		Output,
 		Brightness,
 		TestKnock,
@@ -149,6 +151,12 @@ namespace IGAudioCalibration
 	};
 	// 환경음은 바닥이 있다. 건물이 내는 소리 자체가 단서다(§21.1).
 	constexpr float AmbienceValues[AmbienceStepCount] =
+	{
+		0.40f, 0.55f, 0.70f, 0.85f, 1.0f
+	};
+	// 목소리도 바닥이 있다. 인물의 말에는 단서가 들어 있어서 아예 끄지는 못하게 한다.
+	constexpr int32 VoiceStepCount = 5;
+	constexpr float VoiceValues[VoiceStepCount] =
 	{
 		0.40f, 0.55f, 0.70f, 0.85f, 1.0f
 	};
@@ -3019,6 +3027,9 @@ void AIGPlayerController::ChangeAccessibilitySetting(
 	case IGSettingsMenuLayout::CognitiveAssist:
 		Settings.bCognitiveAssist = !Settings.bCognitiveAssist;
 		break;
+	case IGSettingsMenuLayout::DialogueSubtitles:
+		Settings.bSubtitlesEnabled = !Settings.bSubtitlesEnabled;
+		break;
 	case IGSettingsMenuLayout::SoundCaptions:
 	{
 		// 끔 → 중요한 소리 → 모든 소리. 왼쪽 키는 거꾸로 돈다.
@@ -3427,7 +3438,14 @@ void AIGPlayerController::LoadAudioCalibrationSettings()
 			TEXT("AmbienceStep"),
 			AudioCalibrationAmbienceStep,
 			GGameUserSettingsIni);
+		GConfig->GetInt(
+			IGAudioCalibration::ConfigSection,
+			TEXT("VoiceStep"),
+			AudioCalibrationVoiceStep,
+			GGameUserSettingsIni);
 	}
+	AudioCalibrationVoiceStep = FMath::Clamp(
+		AudioCalibrationVoiceStep, 0, IGAudioCalibration::VoiceStepCount - 1);
 	AudioCalibrationMusicStep = FMath::Clamp(
 		AudioCalibrationMusicStep, 0, IGAudioCalibration::MusicStepCount - 1);
 	AudioCalibrationAmbienceStep = FMath::Clamp(
@@ -3460,6 +3478,7 @@ void AIGPlayerController::OpenAudioCalibration(const bool bFirstRun)
 		bPreviousHeadphoneOutput = bHeadphoneOutput;
 		PreviousAudioCalibrationMusicStep = AudioCalibrationMusicStep;
 		PreviousAudioCalibrationAmbienceStep = AudioCalibrationAmbienceStep;
+		PreviousAudioCalibrationVoiceStep = AudioCalibrationVoiceStep;
 		bAudioCalibrationSessionActive = true;
 	}
 	bAudioCalibrationFirstRun = bFirstRun;
@@ -3489,6 +3508,7 @@ void AIGPlayerController::CancelAudioCalibration()
 	bHeadphoneOutput = bPreviousHeadphoneOutput;
 	AudioCalibrationMusicStep = PreviousAudioCalibrationMusicStep;
 	AudioCalibrationAmbienceStep = PreviousAudioCalibrationAmbienceStep;
+	AudioCalibrationVoiceStep = PreviousAudioCalibrationVoiceStep;
 	ApplyAudioCalibrationValues();
 	// 첫 실행에서 Esc로 나간 것은 건너뛰겠다는 선택이다. 기록해 두지 않으면
 	// 켤 때마다 보정 화면이 다시 떴다. 보정은 설정에서 언제든 다시 연다.
@@ -3551,6 +3571,11 @@ void AIGPlayerController::CompleteAudioCalibration()
 			IGAudioCalibration::ConfigSection,
 			TEXT("AmbienceStep"),
 			AudioCalibrationAmbienceStep,
+			GGameUserSettingsIni);
+		GConfig->SetInt(
+			IGAudioCalibration::ConfigSection,
+			TEXT("VoiceStep"),
+			AudioCalibrationVoiceStep,
 			GGameUserSettingsIni);
 		GConfig->Flush(false, GGameUserSettingsIni);
 	}
@@ -3619,6 +3644,16 @@ void AIGPlayerController::AdjustAudioCalibrationSetting(const int32 Direction)
 			AudioDirector->PlayCalibrationPreview(bMusic);
 		}
 	}
+	else if (AudioCalibrationSelection == IGAudioCalibration::Voice)
+	{
+		AudioCalibrationVoiceStep = FMath::Clamp(
+			AudioCalibrationVoiceStep + Step,
+			0,
+			IGAudioCalibration::VoiceStepCount - 1);
+		ApplyAudioCalibrationValues();
+		// 바꾼 크기를 귀로 확인하게 나린의 짧은 말을 한 줄 들려준다. 녹음이 없는 판에서는 소리 없이 값만 바뀐다.
+		IGVoice::Play(this, IGVoice::Find(FName(TEXT("NarinReceiptHere"))), FVector::ZeroVector, IGVoice::ESource::Self);
+	}
 	else if (AudioCalibrationSelection == IGAudioCalibration::Brightness)
 	{
 		AudioCalibrationBrightnessStep = FMath::Clamp(
@@ -3674,6 +3709,8 @@ void AIGPlayerController::ApplyAudioCalibrationValues()
 			AudioDirector->SetAmbienceUserVolume(
 				IGAudioCalibration::AmbienceValues[
 					AudioCalibrationAmbienceStep]);
+			AudioDirector->SetSpeechUserVolume(
+				IGAudioCalibration::VoiceValues[AudioCalibrationVoiceStep]);
 		}
 	}
 	ConsoleCommand(
@@ -4264,6 +4301,7 @@ void AIGPlayerController::RefreshMenuHud() const
 		Presentation.bHeadphoneOutput = bHeadphoneOutput;
 		Presentation.AudioCalibrationMusicStep = AudioCalibrationMusicStep;
 		Presentation.AudioCalibrationAmbienceStep = AudioCalibrationAmbienceStep;
+		Presentation.AudioCalibrationVoiceStep = AudioCalibrationVoiceStep;
 		Presentation.WindowModeIndex = DisplayWindowModeIndex;
 		Presentation.ResolutionIndex = DisplayResolutionIndex;
 		Presentation.QualityIndex = DisplayQualityIndex;

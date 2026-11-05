@@ -1081,36 +1081,6 @@ void AIGHorrorHUD::CancelDialogue(const UObject* WorldContext, const FName Conte
 	HorrorHUD->FlushDialogueEndCallbacks();
 }
 
-void AIGHorrorHUD::CancelDialogueFrom(const UObject* WorldContext, const UObject* Owner)
-{
-	AIGHorrorHUD* HorrorHUD = FindHorrorHud(WorldContext);
-	if (!HorrorHUD || !Owner)
-	{
-		return;
-	}
-	HorrorHUD->CancelDialogueWhere([Owner](const FIGDialogueMessage& Message)
-	{
-		return Message.bHasOwner && Message.Scope.Owner.Get() == Owner;
-	}, EIGDialogueEndReason::Cancelled);
-	for (auto It = HorrorHUD->InterruptedTalks.CreateIterator(); It; ++It)
-	{
-		It.Value().RemoveAll([HorrorHUD, Owner](FIGDialogueMessage& Message)
-		{
-			if (Message.bHasOwner && Message.Scope.Owner.Get() == Owner)
-			{
-				HorrorHUD->EndDialogueMessage(Message, EIGDialogueEndReason::Cancelled);
-				return true;
-			}
-			return false;
-		});
-		if (It.Value().IsEmpty())
-		{
-			It.RemoveCurrent();
-		}
-	}
-	HorrorHUD->FlushDialogueEndCallbacks();
-}
-
 bool AIGHorrorHUD::ResumeInterruptedTalk(const UObject* WorldContext, const FName Context)
 {
 	AIGHorrorHUD* HorrorHUD = FindHorrorHud(WorldContext);
@@ -1464,16 +1434,6 @@ void AIGHorrorHUD::ClearAllDialogueAndCaptions()
 	FlushDialogueEndCallbacks();
 }
 
-void AIGHorrorHUD::ShowThought(const FText& Thought, const float DurationSeconds)
-{
-	ShowDialogue(
-		FText::GetEmpty(),
-		Thought,
-		EIGDialogueChannel::InnerVoice,
-		DurationSeconds,
-		EIGDialoguePriority::Story);
-}
-
 void AIGHorrorHUD::PushDialogue(
 	const UObject* WorldContext,
 	const FText& Speaker,
@@ -1670,27 +1630,6 @@ float AIGHorrorHUD::EstimateEpilogueReadSeconds(const UObject* WorldContext, con
 	// 대사의 쪽당 상한(9초)은 두지 않는다. 장면 글은 나눠 보이지 않고 한 화면에 다 뜬다.
 	return (1.15f + VisibleGlyphs / (IGHorrorHUD::DialogueGlyphsPerSecond * IGHorrorHUD::GetReadingRateScale()))
 		* (Hud ? Hud->GetCaptionDurationScale() : 1.0f);
-}
-
-float AIGHorrorHUD::GetDialogueBacklogSeconds(const UObject* WorldContext)
-{
-	const UWorld* World = GEngine && WorldContext
-		? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull)
-		: nullptr;
-	const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
-	const AIGHorrorHUD* Hud = PlayerController ? Cast<AIGHorrorHUD>(PlayerController->GetHUD()) : nullptr;
-	if (!Hud)
-	{
-		return 0.0f;
-	}
-	float Seconds = Hud->bHasCurrentDialogue
-		? FMath::Max(0.0f, static_cast<float>(Hud->DialogueEndTime - World->GetTimeSeconds()))
-		: 0.0f;
-	for (const FIGDialogueMessage& Queued : Hud->DialogueQueue)
-	{
-		Seconds += Hud->CalculateDialogueDuration(Queued.Line.ToString(), Queued.MinimumDurationSeconds);
-	}
-	return Seconds;
 }
 
 void AIGHorrorHUD::ActivateDialogue(
@@ -2278,40 +2217,6 @@ void AIGHorrorHUD::PushAudioCaptionWhileAudible(
 	}
 	HorrorHUD->ShowAudioCaptionInContext(Caption, DurationSeconds, Context, SourceLocation, 0.0f, true, MoveTemp(Audible),
 		Weight);
-}
-
-void AIGHorrorHUD::PushAudioCaptionForSound(
-	const UObject* WorldContext,
-	UAudioComponent* Sound,
-	const FVector& SourceLocation,
-	const FText& Caption,
-	const float DurationSeconds,
-	const EIGSoundCaptionWeight Weight,
-	const FName Context,
-	const float AudibleRadius,
-	const float PlannedSoundSeconds,
-	TFunction<bool()> Audible)
-{
-	AIGHorrorHUD* HorrorHUD = FindHorrorHud(WorldContext);
-	if (!HorrorHUD || !IGHorrorHUDCaptions::IsWeightShown(WorldContext, Weight))
-	{
-		return;
-	}
-	const UWorld* World = HorrorHUD->GetWorld();
-	if (!World || !World->GetAudioDeviceRaw())
-	{
-		HorrorHUD->ShowAudioCaptionInContext(Caption, DurationSeconds, Context, SourceLocation, AudibleRadius, true,
-			MoveTemp(Audible), Weight);
-		return;
-	}
-	// 소리를 내지 못했으면(감쇠 밖이거나 발음 상한에 밀렸으면) 글로도 알리지 않는다. 자막만 뜨고 소리가
-	// 없으면 소리를 듣는 사람과 읽는 사람이 서로 다른 일을 겪는다.
-	if (!Sound || !Sound->IsPlaying())
-	{
-		return;
-	}
-	HorrorHUD->ShowAudioCaptionInContext(Caption, DurationSeconds, Context, Sound->GetComponentLocation(),
-		AudibleRadius, true, MoveTemp(Audible), Weight, Sound, PlannedSoundSeconds);
 }
 
 void AIGHorrorHUD::PushRequiredCaption(
@@ -2906,6 +2811,8 @@ void AIGHorrorHUD::SetSystemMenuState(
 		Presentation.AudioCalibrationMusicStep, 0, 4);
 	SystemMenuAudioCalibrationAmbienceStep = FMath::Clamp(
 		Presentation.AudioCalibrationAmbienceStep, 0, 4);
+	SystemMenuAudioCalibrationVoiceStep = FMath::Clamp(
+		Presentation.AudioCalibrationVoiceStep, 0, 4);
 	DisplayWindowModeIndex = FMath::Clamp(Presentation.WindowModeIndex, 0, 2);
 	DisplayResolutionIndex = FMath::Clamp(Presentation.ResolutionIndex, 0, 2);
 	DisplayQualityIndex = FMath::Clamp(Presentation.QualityIndex, 0, 1);
@@ -3382,6 +3289,7 @@ bool AIGHorrorHUD::DrawEndCredits()
 		{NSLOCTEXT("IGHUD", "CreditsMaterials", "일부 재질    ambientCG · CC0"), EIGHudTextRole::Hint, 1.0f, 38.0f},
 		{NSLOCTEXT("IGHUD", "CreditsProps", "일부 소품    Poly Haven · CC0"), EIGHudTextRole::Hint, 1.0f, 38.0f},
 		{NSLOCTEXT("IGHUD", "CreditsSounds", "일부 소리    OpenGameArt · Kenney · Owlish Media · CC0"), EIGHudTextRole::Hint, 1.0f, 38.0f},
+		{NSLOCTEXT("IGHUD", "CreditsVoices", "목소리    Drama 3 · Built with Fish Audio"), EIGHudTextRole::Hint, 1.0f, 38.0f},
 		{NSLOCTEXT("IGHUD", "CreditsFonts", "글꼴    Pretendard · 고운바탕 · Noto Sans CJK · SIL OFL"), EIGHudTextRole::Hint, 1.0f, 140.0f},
 		{NSLOCTEXT("IGHUD", "EndCreditsThanks", "끝까지 플레이해 주셔서 감사합니다."), EIGHudTextRole::Prompt, 1.0f, 0.0f},
 	};
@@ -6920,6 +6828,7 @@ void AIGHorrorHUD::DrawAccessibilityPanel()
 		NSLOCTEXT("IGHUD", "A11yKnockHaptic", "두드리는 소리를 진동으로 알림").ToString(),
 		NSLOCTEXT("IGHUD", "A11yHeartbeat", "심장 박동 표시").ToString(),
 		NSLOCTEXT("IGHUD", "A11yKnockAssist", "박자 맞추기 도움").ToString(),
+		NSLOCTEXT("IGHUD", "A11yDialogueSubtitles", "대사 자막").ToString(),
 		NSLOCTEXT("IGHUD", "A11ySoundCaptions", "소리 자막").ToString(),
 		NSLOCTEXT("IGHUD", "A11yCaptionSize", "자막 글자 크기").ToString(),
 		NSLOCTEXT("IGHUD", "A11yCaptionBackground", "자막 배경 진하기").ToString(),
@@ -6953,6 +6862,7 @@ void AIGHorrorHUD::DrawAccessibilityPanel()
 		OnOff(Settings.bKnockHapticSubstitute),
 		OnOff(Settings.bHeartbeatWarning),
 		OnOff(Settings.bCognitiveAssist),
+		OnOff(Settings.bSubtitlesEnabled),
 		!Settings.bSoundCaptionsEnabled
 			? OnOff(false)
 			: Settings.bBackgroundSoundCaptions
@@ -6992,6 +6902,7 @@ void AIGHorrorHUD::DrawAccessibilityPanel()
 		NSLOCTEXT("IGHUD", "A11yKnockHapticDesc", "위층 사람이 소리를 내면 게임패드가 진동합니다. 멀리서 나는 소리일수록 진동도 약해집니다."),
 		NSLOCTEXT("IGHUD", "A11yHeartbeatDesc", "긴장하면 화면 가장자리가 심장 박동에 맞춰 어두워졌다 밝아집니다."),
 		NSLOCTEXT("IGHUD", "A11yKnockAssistDesc", "박자가 조금 늦거나 빨라도 맞은 것으로 칩니다."),
+		NSLOCTEXT("IGHUD", "A11yDialogueSubtitlesDesc", "목소리가 나오는 대사의 글자를 보여 줍니다. 혼잣말과 쪽지는 끄더라도 글자로 나옵니다."),
 		// 이전 버전에서 기본으로 켜져 있던 프로필에는 고를 수 있다는 것부터 말한다. 닫으면 지금 값이 남는다.
 		Accessibility->NeedsSoundCaptionConfirmation()
 			? NSLOCTEXT("IGHUD", "A11ySoundCaptionsConfirmDesc", "이전 버전에서 기본으로 켜 두던 설정입니다. 이제 기본은 ‘끔’입니다. 그대로 쓸지 바꿀지 골라 주세요.")
@@ -8025,6 +7936,7 @@ void AIGHorrorHUD::DrawAudioCalibrationPanel()
 		NSLOCTEXT("IGHUD", "AudioCal.MasterVolume", "전체 소리").ToString(),
 		NSLOCTEXT("IGHUD", "AudioCal.Music", "배경 음악").ToString(),
 		NSLOCTEXT("IGHUD", "AudioCal.Ambience", "환경음").ToString(),
+		NSLOCTEXT("IGHUD", "AudioCal.Voice", "목소리").ToString(),
 		NSLOCTEXT("IGHUD", "AudioCal.ListeningOn", "출력 장치").ToString(),
 		NSLOCTEXT("IGHUD", "AudioCal.DisplayBrightness", "화면 밝기").ToString(),
 		NSLOCTEXT("IGHUD", "AudioCal.PlayKnockAgain", "다시 듣기").ToString(),
@@ -8041,12 +7953,13 @@ void AIGHorrorHUD::DrawAudioCalibrationPanel()
 	{
 		const bool bSelected = Row == AudioCalibrationSelectedRow;
 		FString Label = FString(bSelected ? TEXT(">  ") : TEXT("   ")) + Labels[Row];
-		if (Row == 0 || Row == 1 || Row == 2 || Row == 4)
+		if (Row == 0 || Row == 1 || Row == 2 || Row == 3 || Row == 5)
 		{
 			const int32 Step =
 				Row == 0 ? AudioCalibrationVolumeStep
 				: Row == 1 ? SystemMenuAudioCalibrationMusicStep
 				: Row == 2 ? SystemMenuAudioCalibrationAmbienceStep
+				: Row == 3 ? SystemMenuAudioCalibrationVoiceStep
 				: AudioCalibrationBrightnessStep;
 			const int32 Count = Row == 0 ? 7 : 5;
 			FString Dots;
@@ -8056,7 +7969,7 @@ void AIGHorrorHUD::DrawAudioCalibrationPanel()
 			}
 			Label += FString::Printf(TEXT("    < %s >"), *Dots);
 		}
-		else if (Row == 3)
+		else if (Row == 4)
 		{
 			const FString Output = bSystemMenuHeadphoneOutput
 				? NSLOCTEXT("IGHUD", "AudioCal.Headphones", "헤드폰").ToString()
@@ -8080,6 +7993,10 @@ void AIGHorrorHUD::DrawAudioCalibrationPanel()
 		CalibrationNote = NSLOCTEXT("IGHUD", "AudioCalibrationBusNote", "배경 음악과 환경음은 따로 조절할 수 있습니다. 두드리는 소리와 위층 사람이 내는 소리는 전체 소리 크기를 따릅니다.");
 	}
 	if (AudioCalibrationSelectedRow == 3)
+	{
+		CalibrationNote = NSLOCTEXT("IGHUD", "AudioCalibrationVoiceNote", "인물이 말하는 소리의 크기입니다. 바꾸면 짧은 말을 한 줄 들려줍니다.");
+	}
+	if (AudioCalibrationSelectedRow == 4)
 	{
 		CalibrationNote = bSystemMenuHeadphoneOutput
 					? NSLOCTEXT(
@@ -8986,6 +8903,7 @@ void AIGHorrorHUD::DrawSystemMenuPanel()
 			NSLOCTEXT("IGHUD", "CreditsMaterials", "일부 재질    ambientCG · CC0"),
 			NSLOCTEXT("IGHUD", "CreditsProps", "일부 소품    Poly Haven · CC0"),
 			NSLOCTEXT("IGHUD", "CreditsSounds", "일부 소리    OpenGameArt · Kenney · Owlish Media · CC0"),
+			NSLOCTEXT("IGHUD", "CreditsVoices", "목소리    Drama 3 · Built with Fish Audio"),
 			NSLOCTEXT("IGHUD", "CreditsFonts", "글꼴    Pretendard · 고운바탕 · Noto Sans CJK · SIL OFL"),
 			FText::FromString(TEXT("Copyright 2026 easygap. All rights reserved."))
 		};

@@ -563,26 +563,3 @@ void AIGFridge::UpdateHumIntensity()
 	HumAudioComponent->SetVolumeMultiplier(bDoorOpen ? 1.25f : 0.85f);
 }
 
-FTransform AIGFridge::GetInteriorShelfTransform() const
-{
-	return FTransform(
-		GetActorRotation(),
-		GetActorTransform().TransformPosition(InteriorShelfLocalCenter));
-}
-
-void AIGFridge::ApplyRestoredInspectedState()
-{
-	bInspectionDone = true;
-}
-
-void AIGFridge::ConfigureChapterState(
-	const FGameplayTag InInspectedStateTag,
-	const FText& InInspectionThought)
-{
-	if (InInspectedStateTag.IsValid())
-	{
-		InspectedStateTag = InInspectedStateTag;
-	}
-	InspectionThought = InInspectionThought;
-}
-

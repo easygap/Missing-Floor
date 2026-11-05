@@ -1541,5 +1541,10 @@
  "IGMissingFloor,FifthDawnDateSecond": "7月28日",
  "IGMissingFloor,FifthDawnDateThird": "7月29日",
  "IGMissingFloor,FifthDawnDateFourth": "7月30日",
- "IGMissingFloor,FifthDawnDateFinal": "7月31日"
+ "IGMissingFloor,FifthDawnDateFinal": "7月31日",
+ "IGHUD,A11yDialogueSubtitles": "セリフの字幕",
+ "IGHUD,A11yDialogueSubtitlesDesc": "声のあるセリフの文字を表示します。独り言とメモはオフでも文字で出ます。",
+ "IGHUD,AudioCal.Voice": "声",
+ "IGHUD,AudioCalibrationVoiceNote": "登場人物の声の大きさです。変えると短いセリフを一つ流します。",
+ "IGHUD,CreditsVoices": "声    Drama 3 · Built with Fish Audio"
 }

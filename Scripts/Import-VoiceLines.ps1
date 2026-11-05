@@ -183,6 +183,8 @@ else {
 	}
 	$takesRoot = Join-Path (Split-Path -Parent (Split-Path -Parent $exportPath)) 'takes'
 	foreach ($asset in $assets) {
+		# 사람이 듣지 않고 소리만 재서 고른 줄은 그 표시 그대로 남긴다.
+		$listeningReview = if ($asset.PSObject.Properties['listening_review']) { [string]$asset.listening_review } else { 'passed' }
 		$source = if ($asset.PSObject.Properties['provenance']) { $asset.provenance } else { $null }
 		if ($source) {
 			# 반출 목록이 출처를 들고 온다(Drama 3 등). 확인할 수 없는 서버 모델 판은 비워 두고 그 사실을 적는다.
@@ -208,7 +210,7 @@ else {
 				api_original_sha256 = $source.api_original_sha256
 				format = $manifest.format
 				loudness = $asset.mastering
-				listening_review = 'passed'
+				listening_review = $listeningReview
 				gameplay_review = 'pending'
 			}
 			continue
@@ -238,12 +240,12 @@ else {
 			model_revision = $modelRevision
 			model_license = $modelLicense
 			method = $method
-			listening_review = 'passed'
+			listening_review = $listeningReview
 			gameplay_review = 'pending'
 		}
 	}
 	$provenance = [ordered]@{
-		note = '게임에 넣은 인물 목소리. 미리 만들어 청취 검수를 마친 줄만 들어간다. 실존 인물이나 다른 작품의 목소리를 쓰지 않는다. 원본은 모노 48 kHz 24비트.'
+		note = '게임에 넣은 인물 목소리. 미리 만들어 둔 줄만 들어간다. listening_review는 passed가 사람이 듣고 합격시킨 줄, not_listened가 소리를 재서 골랐을 뿐 아직 아무도 듣지 않은 줄이다. 실존 인물이나 다른 작품의 목소리를 쓰지 않는다. 원본은 모노 48 kHz 24비트.'
 		lines = @($lines.Values)
 	}
 	[System.IO.File]::WriteAllText($provenancePath, ($provenance | ConvertTo-Json -Depth 8), [System.Text.UTF8Encoding]::new($false))

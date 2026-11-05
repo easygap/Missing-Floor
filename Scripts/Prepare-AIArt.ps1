@@ -1,4 +1,4 @@
-﻿# Turns raw ImageGen artwork into the exact texture sheets the prologue needs.
+﻿# ImageGen이 뽑은 원본 그림을 프롤로그가 요구하는 정확한 텍스처 시트로 만든다.
 #
 # ImageGen은 비율을 제멋대로 내놓는다(대개 정사각형에 가깝고 실제 라벨은 배경 위에 떠 있다). 게임에는 지오메트리에 감기는 2의 거듭제곱 시트가
 # 필요하고, 병 라벨은 둘레×높이 비율이어야 슬리브에 감을 때 비틀리지 않는다.

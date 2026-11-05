@@ -1351,21 +1351,6 @@ void AIGElevator::ScriptTravelTo(const float TargetZ, const float MaxSpeed, cons
 	BeginTravel(TargetZ, MaxSpeed, InAccel);
 }
 
-void AIGElevator::ScriptHalt(const float JoltCm)
-{
-	Wake();
-	if (bMoving)
-	{
-		bMoving = false;
-		TravelSpeed = 0.0f;
-		StopMotorHum();
-	}
-	Phase = EIGElevatorPhase::Idle;
-	JoltVelocity = -FMath::Abs(JoltCm) * 6.0f;
-	IGAudio::SpawnOneShotAt(this, UIGToneSequenceSoundWave::CreateRelayClick(this),
-		CabRoot->GetComponentLocation() + FVector(0.0f, 0.0f, AIGElevator::CabHeight + 30.0f), 0.8f, 0.5f, 120.0f, 1400.0f);
-}
-
 void AIGElevator::ScriptDrop(const float DropCm)
 {
 	Wake();
@@ -1383,19 +1368,6 @@ void AIGElevator::ScriptSetDoors(const bool bOpen, const float Seconds)
 	DoorSpeed = 1.0f / FMath::Max(Seconds, 0.1f);
 	Phase = bOpen ? EIGElevatorPhase::DoorsOpening : EIGElevatorPhase::DoorsClosing;
 	PlayDoorMotor(bOpen);
-}
-
-void AIGElevator::ScriptSetDisplay(const FText& Text)
-{
-	bDisplayOverride = true;
-	SetDisplayText(Text);
-}
-
-void AIGElevator::ScriptClearDisplay()
-{
-	bDisplayOverride = false;
-	LastShownFloor = -1;
-	UpdateDisplays();
 }
 
 void AIGElevator::ScriptSetFullLamp(const bool bLit)
@@ -1440,17 +1412,6 @@ void AIGElevator::SetReflection(const EIGElevatorReflection Mode)
 {
 	Wake();
 	Reflection = Mode;
-}
-
-void AIGElevator::PlayReflectionLookBack()
-{
-	Wake();
-	if (ReflectionBody && ReflectionLookBack)
-	{
-		ReflectionBody->PlayAnimation(ReflectionLookBack, false);
-		ReflectionLookBackSeconds = ReflectionLookBack->GetPlayLength();
-		bReflectionWalking = false;
-	}
 }
 
 USkeletalMeshComponent* AIGElevator::AddReflectionFigure(const FVector& CabLocal, const float Yaw)

@@ -826,7 +826,7 @@ foreach ($token in @(
 	'"SM_MokHansooHeadHands"',
 	'build_mok_hansoo_gypsum_board',
 	'"SM_MokHansooGypsumBoard"',
-	'Long tuner fingers remain closed plaster geometry',
+	'긴 조율사 손가락은 닫힌 석고 지오메트리로 남는다',
 	'build_tuning_hammer',
 	'"SM_TuningHammer"',
 	'A tuning hammer is not a listening wand',
@@ -891,7 +891,7 @@ foreach ($token in @(
 }
 foreach ($token in @(
 	'M_SpriteSeo.M_SpriteSeo',
-	'Feet sit exactly on Z=0',
+	'발이 정확히 Z=0에 놓이고',
 	'RefreshDistantSeoVisibility',
 	'SM_TuningHammer.SM_TuningHammer',
 	# 안내는 이제 물건 이름 대신 행동(챙기기)이라 문구 대신 그 문구의 키로 본다.
@@ -1152,7 +1152,7 @@ foreach ($token in @(
 foreach ($token in @(
 	'UIGToneSequenceSoundWave::CreateJournalPageTurn',
 	'IGJournalPageTurn',
-	'fingertip brushes'
+	'손끝으로 두 번 스친다'
 )) {
 	if (-not $toneSequenceSource.Contains($token)) {
 		throw "Missing-floor journal sound contract is missing: $token"

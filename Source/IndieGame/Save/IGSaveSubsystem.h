@@ -26,12 +26,6 @@ class INDIEGAME_API UIGSaveSubsystem : public UGameInstanceSubsystem
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "Save")
-	bool RequestSave(
-		const FString& SlotName,
-		FGameplayTag ChapterId,
-		FName MapPackageName,
-		FGameplayTag CheckpointTag);
 
 	/** 자동 저장 파일 두 개를 번갈아 써서 직전 체크포인트 하나가 남게 한다. */
 	UFUNCTION(BlueprintCallable, Category = "Save")
@@ -70,9 +64,6 @@ public:
 	/** 명시적 재시작/메뉴 초기화 뒤에 두 자동 저장을 모두 무효로 만든다. */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool ClearRotatingAutosaves();
-
-	UFUNCTION(BlueprintCallable, Category = "Save")
-	bool ApplyLoadedProgress();
 
 	UFUNCTION(BlueprintPure, Category = "Save")
 	bool IsBusy() const { return bSaveInProgress || bLoadInProgress; }

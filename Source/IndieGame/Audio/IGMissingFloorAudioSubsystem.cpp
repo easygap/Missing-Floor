@@ -989,6 +989,8 @@ float UIGMissingFloorAudioSubsystem::GetBusUserScale(const EIGAudioBus Bus) cons
 		return ScoreUserVolume;
 	case EIGAudioBus::World:
 		return AmbienceUserVolume;
+	case EIGAudioBus::Speech:
+		return SpeechUserVolume;
 	default:
 		return 1.0f;
 	}
@@ -1017,6 +1019,19 @@ void UIGMissingFloorAudioSubsystem::SetAmbienceUserVolume(
 		return;
 	}
 	AmbienceUserVolume = Clamped;
+	RefreshMix(FadeSeconds);
+}
+
+void UIGMissingFloorAudioSubsystem::SetSpeechUserVolume(
+	const float Volume01,
+	const float FadeSeconds)
+{
+	const float Clamped = FMath::Clamp(Volume01, 0.0f, 1.0f);
+	if (FMath::IsNearlyEqual(SpeechUserVolume, Clamped, 0.001f))
+	{
+		return;
+	}
+	SpeechUserVolume = Clamped;
 	RefreshMix(FadeSeconds);
 }
 

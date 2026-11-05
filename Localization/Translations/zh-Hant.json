@@ -1541,5 +1541,10 @@
  "IGMissingFloor,FifthDawnDateSecond": "7月28日",
  "IGMissingFloor,FifthDawnDateThird": "7月29日",
  "IGMissingFloor,FifthDawnDateFourth": "7月30日",
- "IGMissingFloor,FifthDawnDateFinal": "7月31日"
+ "IGMissingFloor,FifthDawnDateFinal": "7月31日",
+ "IGHUD,A11yDialogueSubtitles": "對白字幕",
+ "IGHUD,A11yDialogueSubtitlesDesc": "顯示有配音的對白文字。自言自語和紙條即使關閉也會以文字顯示。",
+ "IGHUD,AudioCal.Voice": "人物語音",
+ "IGHUD,AudioCalibrationVoiceNote": "人物說話的音量。調整時會播放一句簡短的台詞。",
+ "IGHUD,CreditsVoices": "配音    Drama 3 · Built with Fish Audio"
 }

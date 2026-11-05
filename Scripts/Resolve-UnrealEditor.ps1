@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
 	[string]$ProjectPath,
 	[string]$ExplicitEditorPath = $env:IG_UNREAL_EDITOR,

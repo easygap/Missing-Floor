@@ -1040,7 +1040,7 @@ $emptyCellFloor = [regex]::Match($flashlightSource, 'constexpr float EmptyCellFl
 if (-not $emptyCellFloor.Success -or
 	[double]::Parse($emptyCellFloor.Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture) -lt 0.12 -or
 	-not $flashlightSource.Contains('FMath::Lerp(IGFlashlight::EmptyCellFloor, 1.0f, Knee)') -or
-	-not $flashlightSource.Contains('presentation-only and always recover')) {
+	-not $flashlightSource.Contains('연출일 뿐이고 항상 복구된다')) {
 	throw 'A drained flashlight must keep EmptyCellFloor (>= 0.12) of its beam, and brown-outs must always recover.'
 }
 foreach ($requiredIdleTickInvariant in @(

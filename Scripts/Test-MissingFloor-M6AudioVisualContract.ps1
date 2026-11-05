@@ -173,7 +173,7 @@ Assert-ContainsAll $stressSource @(
 
 Assert-ContainsAll $accessibilityHeader @(
 	'bool bMicrophoneNoiseEnabled = false',
-	'never records, stores or transmits captured samples'
+	'녹음하거나 저장하거나 전송하지 않는다'
 ) 'M6 microphone default'
 Assert-ContainsAll $accessibilitySource @(
 	'TEXT("MicrophoneNoiseEnabled")',

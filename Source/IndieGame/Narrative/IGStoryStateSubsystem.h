@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CoreMinimal.h"
 #include "GameplayTagContainer.h"
@@ -25,9 +25,6 @@ class INDIEGAME_API UIGStoryStateSubsystem : public UGameInstanceSubsystem
 public:
 	UFUNCTION(BlueprintPure, Category = "Story|State")
 	bool HasState(FGameplayTag StateTag, bool bExactMatch = true) const;
-
-	UFUNCTION(BlueprintPure, Category = "Story|State")
-	bool HasAllStates(const FGameplayTagContainer& RequiredStates, bool bExactMatch = true) const;
 
 	UFUNCTION(BlueprintCallable, Category = "Story|State")
 	bool AddState(FGameplayTag StateTag);

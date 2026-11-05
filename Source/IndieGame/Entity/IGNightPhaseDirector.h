@@ -103,10 +103,6 @@ public:
 	 */
 	float ConsumeHourSeconds(float Seconds);
 
-	/** Minutes left in story time, for the objective line outside the hour. */
-	UFUNCTION(BlueprintPure, Category = "Night")
-	int32 GetStoryMinutesRemaining() const;
-
 	// IIGObjectiveProvider
 	virtual FText GetObjectiveText() const override;
 	virtual float GetObjectiveProgress() const override;

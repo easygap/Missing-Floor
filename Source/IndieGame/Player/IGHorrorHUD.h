@@ -264,6 +264,7 @@ struct FIGSystemMenuPresentation
 	bool bHeadphoneOutput = true;
 	int32 AudioCalibrationMusicStep = 4;
 	int32 AudioCalibrationAmbienceStep = 4;
+	int32 AudioCalibrationVoiceStep = 4;
 	int32 WindowModeIndex = 0;
 	int32 ResolutionIndex = 1;
 	int32 QualityIndex = 1;
@@ -374,32 +375,11 @@ public:
 		FName Context,
 		TFunction<bool()> Audible,
 		EIGSoundCaptionWeight Weight = EIGSoundCaptionWeight::Important);
-	/**
-	 * 실제로 낸 소리에 묶은 자막. 그 소리가 지금 나고 있을 때만 세우고, 나는 동안은 떠 있다가 제 길이를
-	 * 다 내기 전에 멎으면 거둔다. 다 울린 짧은 소리는 읽을 시간만큼 남는다. 앞부분만 쓰고 페이드로
-	 * 거두는 소리는 PlannedSoundSeconds에 쓸 길이를 준다(0이면 소리 길이). 들리는 곳은 Audible이 있으면
-	 * 그것으로, 없으면 AudibleRadius로 본다(0이면 소리 감쇠에 맡긴다). 오디오 장치가 아예 없는 PC에서는
-	 * 소리를 낼 수 없으니 SourceLocation에서 난 소리로 보고 읽을 시간만큼 띄운다. 듣지 못하는 사람에게
-	 * 자막까지 빼앗지 않는다.
-	 */
-	static void PushAudioCaptionForSound(
-		const UObject* WorldContext,
-		UAudioComponent* Sound,
-		const FVector& SourceLocation,
-		const FText& Caption,
-		float DurationSeconds,
-		EIGSoundCaptionWeight Weight = EIGSoundCaptionWeight::Important,
-		FName Context = NAME_None,
-		float AudibleRadius = 0.0f,
-		float PlannedSoundSeconds = 0.0f,
-		TFunction<bool()> Audible = nullptr);
 	/** 그 사건의 대사와 소리 자막(떠 있는 것과 밀린 것)을 거둔다. */
 	static void CancelDialogue(
 		const UObject* WorldContext,
 		FName Context,
 		EIGDialogueEndReason Reason = EIGDialogueEndReason::Cancelled);
-	/** 그 쪽이 낸 대사를 모두 거둔다(녹음기 중단 같은). */
-	static void CancelDialogueFrom(const UObject* WorldContext, const UObject* Owner);
 	/**
 	 * 장면이 바뀌었다(밤이 시작하거나 날이 밝음, 붙잡힘, 그 밤 다시 하기). 떠 있는 대사와 밀린 대사,
 	 * 소리 자막을 모두 거둔다. 새 장면의 대사는 이 뒤에 낸다.
@@ -464,11 +444,6 @@ public:
 	static float EstimateDialogueSeconds(
 		const FText& Line,
 		float MinimumDurationSeconds = 0.0f);
-	/**
-	 * 지금 떠 있는 줄과 밀려 있는 줄이 다 지나가기까지 남은 시간. 대사 뒤에 이어지는 소리를 큐에
-	 * 맞출 때 쓴다. HUD가 없으면 0이다.
-	 */
-	static float GetDialogueBacklogSeconds(const UObject* WorldContext);
 	/**
 	 * 결말 장면 글(머리글·본문·각주)을 다 읽는 데 드는 시간. 한꺼번에 떠오르므로 대사와 같은 읽기 속도로
 	 * 한 번에 세고, 자막 표시 시간 설정을 따른다. 글이 없으면 0이다.
@@ -565,7 +540,6 @@ public:
 		const FText& Subtitle,
 		float DurationSeconds = 4.2f);
 
-	void ShowThought(const FText& Thought, float DurationSeconds);
 	void ShowDialogue(
 		const FText& Speaker,
 		const FText& Line,
@@ -1419,6 +1393,7 @@ private:
 	bool bSystemMenuHeadphoneOutput = true;
 	int32 SystemMenuAudioCalibrationMusicStep = 4;
 	int32 SystemMenuAudioCalibrationAmbienceStep = 4;
+	int32 SystemMenuAudioCalibrationVoiceStep = 4;
 	int32 DisplayWindowModeIndex = 0;
 	int32 DisplayResolutionIndex = 1;
 	int32 DisplayQualityIndex = 1;

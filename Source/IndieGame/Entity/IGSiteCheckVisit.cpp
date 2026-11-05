@@ -520,42 +520,6 @@ bool AIGSiteCheckVisit::TryBegin()
 	return true;
 }
 
-void AIGSiteCheckVisit::Hurry()
-{
-	bHurry = true;
-	const double Now = GetWorld()->GetTimeSeconds();
-	if (Stage == EStage::Climbing
-		&& !IsPlayerOnRoof()
-		&& !IGOnScreen::WasRecentlySeen(Officer.Body, 0.3f)
-		&& !IGOnScreen::WasRecentlySeen(Manager.Body, 0.3f))
-	{
-		// 아무도 안 보는 계단 위다. 문을 열어 두고 제자리로 옮긴다.
-		for (const TWeakObjectPtr<AIGSwingDoor>& Gate : {StairGate, AnnexGate})
-		{
-			if (AIGSwingDoor* Door = Gate.Get())
-			{
-				if (!Door->IsOpen())
-				{
-					Door->ForceOpenState(true);
-					(Door == StairGate.Get() ? bOpenedStairGate : bOpenedAnnexGate) = true;
-				}
-			}
-		}
-		Manager.Travelled = RouteLength(Manager);
-		Officer.Travelled = RouteLength(Officer);
-		Place(Manager, IGSiteCheckVisit::ManagerSpot, (IGSiteCheckVisit::AnnexDoorway - IGSiteCheckVisit::ManagerSpot).Rotation().Yaw);
-		Place(Officer, IGSiteCheckVisit::OfficerSpot, 0.0f);
-		PlayBody(Manager, Manager.IdleAnim, 1.0f);
-		PlayBody(Officer, Officer.IdleAnim, 1.0f);
-		BeginKnocking(Now);
-		return;
-	}
-	if (Stage == EStage::Waiting)
-	{
-		BeginKnocking(Now);
-	}
-}
-
 void AIGSiteCheckVisit::Vanish()
 {
 	AIGHorrorHUD::CancelDialogue(this, IGSiteCheckVisit::DialogueContext);
@@ -895,10 +859,6 @@ void AIGSiteCheckVisit::TickClimbing(const float DeltaSeconds, const double Now)
 		UE_LOG(LogTemp, Display, TEXT("SITECHECK arrived seconds=%.1f steps=%d"), Now - StageStartedAt, StepCount);
 		Stage = EStage::Waiting;
 		StageStartedAt = Now;
-		if (bHurry)
-		{
-			BeginKnocking(Now);
-		}
 	}
 }
 
@@ -934,7 +894,7 @@ void AIGSiteCheckVisit::TickWaiting(const float DeltaSeconds, const double Now)
 	{
 		WaitedAlone += DeltaSeconds;
 	}
-	if (bHurry || WaitedAlone >= WaitAloneSeconds)
+	if (WaitedAlone >= WaitAloneSeconds)
 	{
 		BeginKnocking(Now);
 	}
@@ -949,8 +909,8 @@ void AIGSiteCheckVisit::BeginKnocking(const double Now)
 	Place(Officer, IGSiteCheckVisit::OfficerSpot, 0.0f);
 	Officer.Travelled = RouteLength(Officer);
 	PlayBody(Officer, KnockAnim, 1.0f, false);
-	UE_LOG(LogTemp, Display, TEXT("SITECHECK knock with_her=%d hurry=%d waited_alone=%.0f"),
-		IsPlayerWithThem() ? 1 : 0, bHurry ? 1 : 0, WaitedAlone);
+	UE_LOG(LogTemp, Display, TEXT("SITECHECK knock with_her=%d waited_alone=%.0f"),
+		IsPlayerWithThem() ? 1 : 0, WaitedAlone);
 }
 
 void AIGSiteCheckVisit::PlayWallKnock(const int32 Index)

@@ -252,9 +252,9 @@ Assert-ContainsAll $hudSource @(
 	'DrawSettingsFooterText('
 ) '긴 한글·200% 미리 보기 내부 경계 계약'
 Assert-ContainsAll $settingsLayout @(
-	'AccessibilityRowCount = 26',
+	'AccessibilityRowCount = 27',
 	'AccessibilityCategoryCount = 6',
-	'case 3: return {SoundCaptions, 5}',
+	'case 3: return {DialogueSubtitles, 6}',
 	'case 4: return {ToggleCrouch, 6}',
 	'HitTestSettingsRow'
 ) '접근성 설정 항목·포인터 공용 계약'
@@ -290,7 +290,7 @@ foreach ($entry in [regex]::Matches(
 	$rowNames.Groups['body'].Value, '(?m)^\s*(?<name>[A-Za-z]+)')) {
 	$orderedNames += $entry.Groups['name'].Value
 }
-Assert-True ($orderedNames.Count -eq 26) '접근성 행 이름 26개'
+Assert-True ($orderedNames.Count -eq 27) '접근성 행 이름 27개'
 $expectedFirst = 0
 foreach ($range in $categoryRanges) {
 	$firstName = $range.Groups['first'].Value
@@ -299,7 +299,7 @@ foreach ($range in $categoryRanges) {
 		'접근성 묶음이 이어 붙는다: {0}' -f $firstName)
 	$expectedFirst += [int]$range.Groups['count'].Value
 }
-Assert-True ($expectedFirst -eq 26) '접근성 묶음이 행 전부를 덮는다'
+Assert-True ($expectedFirst -eq 27) '접근성 묶음이 행 전부를 덮는다'
 # --- §19.8 소리의 대체 채널 ---------------------------------------------------
 #
 # 표 여덟 줄 중 넷이 비어 있었다. 소리를 못 듣는 손에게 존재의 노크는

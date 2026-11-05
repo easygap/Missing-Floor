@@ -65,8 +65,6 @@ public:
 	void SetGates(AIGSwingDoor* InStairGate, AIGSwingDoor* InAnnexGate);
 	/** 4층 옥상 계단 밑에서 나와 올라가기 시작한다. 유담이 그 자리를 보고 있으면 false다. */
 	bool TryBegin();
-	/** 그녀를 기다리지 않는다. 아직 오는 중이고 아무도 안 보면 제자리로 옮겨 바로 두드린다. */
-	void Hurry();
 	/** 밤이 왔다. 그 자리에서 없애고 연 문을 닫는다. */
 	void Vanish();
 
@@ -222,7 +220,6 @@ private:
 	double WithHerSince = -1.0;
 	/** 유담이 옥상에 없던 시간을 더한다. 오래 안 오면 둘이서 확인한다. */
 	float WaitedAlone = 0.0f;
-	bool bHurry = false;
 	bool bWitnessed = false;
 	bool bOpenedStairGate = false;
 	bool bOpenedAnnexGate = false;

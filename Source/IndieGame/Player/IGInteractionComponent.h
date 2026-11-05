@@ -85,9 +85,6 @@ public:
 	FGameplayTag GetFocusedInteractionTag() const;
 
 	UFUNCTION(BlueprintPure, Category = "Interaction")
-	bool IsInteracting() const;
-
-	UFUNCTION(BlueprintPure, Category = "Interaction")
 	float GetHoldProgress() const;
 
 	UPROPERTY(BlueprintAssignable, Category = "Interaction|Events")

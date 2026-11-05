@@ -814,14 +814,6 @@ void AIGNightPhaseDirector::ApplySealedPresentation(const bool bSealed)
 	Hud->SetObjectiveProvider(this);
 }
 
-int32 AIGNightPhaseDirector::GetStoryMinutesRemaining() const
-{
-	const float Remaining =
-		FMath::Max(HourDurationSeconds - HourElapsedSeconds, 0.0f);
-	const float Ratio = Remaining / HourDurationSeconds;
-	return FMath::CeilToInt(Ratio * (StoryEndMinutes - StoryStartMinutes));
-}
-
 FText AIGNightPhaseDirector::GetObjectiveText() const
 {
 	// 밤 시간에는 HUD가 목표를 전부 숨긴다. 그래서 이 값은 밤과 밤 사이 낮 구간에서만 읽힌다.

@@ -528,11 +528,6 @@ FGameplayTag UIGInteractionComponent::GetFocusedInteractionTag() const
 	return IIGInteractable::Execute_GetInteractionTag(Target, GetOwner());
 }
 
-bool UIGInteractionComponent::IsInteracting() const
-{
-	return bInteractionActive && ActiveActor.IsValid();
-}
-
 float UIGInteractionComponent::GetHoldProgress() const
 {
 	if (bInteractionActive)

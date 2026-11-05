@@ -142,15 +142,10 @@ public:
 	bool IsScripted() const { return bScripted; }
 	/** 목표 높이까지 가속·등속·감속으로 간다. */
 	void ScriptTravelTo(float TargetZ, float MaxSpeed, float Accel);
-	/** 그 자리에서 선다. JoltCm만큼 아래로 출렁였다 돌아온다. */
-	void ScriptHalt(float JoltCm);
 	/** DropCm만큼 떨어지다 제동이 걸린다. 칸 안은 크게 흔들린다. */
 	void ScriptDrop(float DropCm);
 	/** 칸 문(층이 맞으면 승강장 문도)을 Seconds에 걸쳐 열거나 닫는다. */
 	void ScriptSetDoors(bool bOpen, float Seconds);
-	/** 칸 안·승강장 층 표시를 덮어쓴다. 빈 문자열이면 꺼진 것처럼 보인다. */
-	void ScriptSetDisplay(const FText& Text);
-	void ScriptClearDisplay();
 	void ScriptSetFullLamp(bool bLit);
 	/** 칸 등 세기 0~1. 떨림을 켜면 형광등처럼 떤다. */
 	void ScriptSetCabLight(float Level, bool bFlicker);
@@ -163,8 +158,6 @@ public:
 	// --- 거울 ------------------------------------------------------------
 	void SetReflection(EIGElevatorReflection Mode);
 	EIGElevatorReflection GetReflection() const { return Reflection; }
-	/** 반사 몸이 고개를 돌려 뒤를 본다(LookBack 한 번). */
-	void PlayReflectionLookBack();
 	/** 거울에만 보이는 몸을 하나 더 세운다. 칸 바닥 기준 로컬 위치와 yaw. */
 	USkeletalMeshComponent* AddReflectionFigure(const FVector& CabLocal, float Yaw);
 	void ClearReflectionFigures();

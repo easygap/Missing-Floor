@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
 	Packs the print atlas, imports its pages and rebuilds the print materials.

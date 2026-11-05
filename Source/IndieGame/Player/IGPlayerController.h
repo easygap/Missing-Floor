@@ -293,8 +293,10 @@ private:
 	bool bPreviousHeadphoneOutput = true;
 	int32 AudioCalibrationMusicStep = 4;
 	int32 AudioCalibrationAmbienceStep = 4;
+	int32 AudioCalibrationVoiceStep = 4;
 	int32 PreviousAudioCalibrationMusicStep = 4;
 	int32 PreviousAudioCalibrationAmbienceStep = 4;
+	int32 PreviousAudioCalibrationVoiceStep = 4;
 	int32 DisplayWindowModeIndex = 0;
 	int32 DisplayResolutionIndex = 1;
 	int32 DisplayQualityIndex = 1;

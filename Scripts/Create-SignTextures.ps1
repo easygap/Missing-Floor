@@ -1,7 +1,6 @@
-﻿# Renders the Korean signage/poster/label bitmaps used by the prologue into
-# Content/SourceArt as PNGs. generate_surface_textures.py imports everything
-# in that folder afterwards. Exact lettering uses System.Drawing and system
-# fonts; selected paper bases come from the versioned SourceArt/AI directory.
+﻿# 프롤로그에 쓰는 한글 간판·포스터·라벨 비트맵을 Content/SourceArt에 PNG로 그린다. 이후 generate_surface_textures.py가
+# 그 폴더의 파일을 전부 가져간다. 정확한 글자는 System.Drawing과 시스템 폰트로 찍고, 종이 바탕은 버전 관리되는 SourceArt/AI에서 골라
+# 쓴다.
 
 [CmdletBinding()]
 param(

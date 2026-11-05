@@ -92,11 +92,6 @@ namespace IGClipAudit
 	}
 }
 
-bool FIGSkinSamples::IsPreparedFor(const USkinnedMeshComponent& Mesh) const
-{
-	return Mesh.GetSkinnedAsset() && PreparedAsset.Get() == Mesh.GetSkinnedAsset();
-}
-
 void FIGSkinSamples::Prepare(USkinnedMeshComponent& Mesh, const int32 MaxSamples)
 {
 	PreparedAsset = Mesh.GetSkinnedAsset();

@@ -36,7 +36,7 @@ namespace IGSettingsMenuLayout
 	static_assert(
 		BackOrRevert + 1 == DisplayRowCount,
 		"화면 설정 행 이름과 행 수가 어긋났다");
-	constexpr int32 AccessibilityRowCount = 26;
+	constexpr int32 AccessibilityRowCount = 27;
 
 	/**
 	 * 접근성 행 번호. 화면과 컨트롤러와 묶음 범위 셋이 같은 숫자를 봐야 한다.
@@ -57,6 +57,7 @@ namespace IGSettingsMenuLayout
 		KnockHapticSubstitute,
 		HeartbeatWarning,
 		CognitiveAssist,
+		DialogueSubtitles,
 		SoundCaptions,
 		CaptionSize,
 		CaptionBackground,
@@ -150,7 +151,7 @@ namespace IGSettingsMenuLayout
 	 * 올리고 마우스 판정은 그대로 둬서, 「환경음」을 가리키면 「전체 소리」가
 	 * 골라지고 있었다.
 	 */
-	constexpr int32 AudioCalibrationRowCount = 7;
+	constexpr int32 AudioCalibrationRowCount = 8;
 
 	struct FAudioCalibrationMetrics
 	{
@@ -221,7 +222,7 @@ namespace IGSettingsMenuLayout
 		case 0: return {NightDifficulty, 2};       // 난이도와 힌트.
 		case 1: return {ReducedCameraMotion, 6};   // 화면 효과, 렌즈 왜곡, 가운데 점.
 		case 2: return {DirectionalFearCues, 5};   // 소리 안내와 노크 도움.
-		case 3: return {SoundCaptions, 5};         // 자막. 음성 대사가 없어 대사 자막 줄은 뺐다.
+		case 3: return {DialogueSubtitles, 6};     // 대사 자막, 소리 자막과 글자 모양.
 		case 4: return {ToggleCrouch, 6};          // 입력과 조작 안내.
 		case 5: return {ResetDefaults, 2};         // General actions.
 		default: return {0, 0};
@@ -235,7 +236,7 @@ namespace IGSettingsMenuLayout
 		const int32 SelectedRow)
 	{
 		FPanelMetrics Result = MakePanelMetrics(ViewportWidth, ViewportHeight);
-		if (SelectedRow >= SoundCaptions && SelectedRow <= CaptionDuration)
+		if (SelectedRow >= DialogueSubtitles && SelectedRow <= CaptionDuration)
 		{
 			Result.OptionRowHeight = FMath::Max(44.0f, 52.0f * Result.Scale);
 			Result.OptionStartY = Result.HeaderBottom + 44.0f * Result.Scale;
