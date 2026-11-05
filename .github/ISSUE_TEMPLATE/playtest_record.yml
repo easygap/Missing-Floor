@@ -76,4 +76,4 @@ body:
     id: impressions
     attributes:
       label: 무서웠던 장면, 아쉬운 점
-      description: 편하게 적어 주세요.
+      description: 어색한 대사나 정답을 미리 알려 준 문구가 있었다면, 플레이한 언어와 기억나는 한 줄도 적어 주세요.
