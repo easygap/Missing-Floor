@@ -36,6 +36,7 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/IGPrologueWorldScene.h"
@@ -7938,6 +7939,17 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FVector::Dist(
 				Entity->GetActorLocation(),
 				FVector(-180.0f, -305.0f, 960.0f)) <= 320.0f;
+		if (bCompleted && !bBackOnRoute && Player.IsValid()
+			&& FVector::DistSquared(Player->GetActorLocation(), AIGNightOneBeatDirector::GetSightingPassPoint()) < FMath::Square(90.0f))
+		{
+			// 두 단 아래에서 계속 서 있으면 그가 순찰로 돌아가는 대신 검사자의 숨소리를 따라온다.
+			// 지나간 것을 확인한 뒤 3층 복도로 내려간다. 그가 계단을 기어 올라가는 동안에는 건드리지 않는다.
+			Player->GetCharacterMovement()->StopMovementImmediately();
+			const float HalfHeight = Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+			const FVector Below = AIGPrologueWorldScene::GetStairDoorwayFeet(2) + FVector(150.0f, 0.0f, HalfHeight + 2.0f);
+			CaptureTeleportPlayer(Below, 0.0f, 0.0f);
+			Player->GetCharacterMovement()->StopMovementImmediately();
+		}
 		if (bCompleted && bBackOnRoute)
 		{
 			// 402호를 먼저 지나도 노크는 소화기 이후 방문을 기다린다.

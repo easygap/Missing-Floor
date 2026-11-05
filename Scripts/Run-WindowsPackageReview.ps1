@@ -114,7 +114,7 @@ Invoke-GameCase 'ArrivalResume' @('-IGMissingFloor', '-IGArrivalSaveRead', '-IGA
 $seedSave = $saveFiles | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
 & (Join-Path $PSScriptRoot 'Run-MissingFloor-SaveRecoveryProbe.ps1') -ArchiveDirectory $archiveRoot `
     -SeedSaveFile $seedSave.FullName -EvidenceDirectory (Join-Path $EvidenceDirectory 'SaveRecovery')
-Invoke-GameCase 'FullGame' @('-IGListenerGreybox', '-IGListenerGreyboxProbe', '-nullrhi')
+Invoke-GameCase 'FullGame' @('-IGListenerGreybox', '-IGListenerGreyboxProbe', '-nullrhi', '-UseFixedTimeStep', '-FPS=60')
 & (Join-Path $PSScriptRoot 'Run-MissingFloor-EndingLifecycleProbe.ps1') -ArchiveDirectory $archiveRoot `
     -EvidenceDirectory (Join-Path $EvidenceDirectory 'EndingLifecycle')
 Invoke-GameCase 'Audio' @('-IGAudioPresentationProbe') -Audio

@@ -44,7 +44,7 @@ function Invoke-EndingProcess([string]$Name, [string]$Mode, [string]$Ending, [st
         '-ExecCmds=t.MaxFPS 60', "-UserDir=$UserDirectory", "-IGEndingResultPath=$receiptPath") + $ExtraArguments
     if ($Mode -eq 'checkpoint') {
         # 결말 선택에 도달하기 앞서 진행 검사가 멈춰도 Shipping에서 그 이유를 읽을 수 있게 한다.
-        $arguments += "-IGMissingFloorResultPath=$(Join-Path $caseRoot 'progress.txt')"
+        $arguments += @('-UseFixedTimeStep', '-FPS=60', "-IGMissingFloorResultPath=$(Join-Path $caseRoot 'progress.txt')")
     }
     $quotedArguments = @($arguments | ForEach-Object {
         if ($_.Contains('"')) { throw '실행 인자에 잘못된 따옴표가 있습니다.' }
