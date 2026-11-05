@@ -864,8 +864,8 @@
  "IGHUD,NoticeSensory1": "Includes jump scares, loud noises, dark scenes, camera shake, and flickering lights.",
  "IGHUD,NoticeSensory2": "If the visuals or sounds feel uncomfortable, take a break or adjust the settings.",
  "IGHUD,NoticeThemes": "Themes",
- "IGHUD,NoticeThemes1": "Includes a scene with a dead body and a section where you hear someone dying.",
- "IGHUD,NoticeThemes2": "This fictional story deals with a noise dispute between neighbors, an illegal building extension, and a missing person.",
+ "IGHUD,NoticeThemes1": "Includes scenes involving a dead body and death.",
+ "IGHUD,NoticeThemes2": "This fictional story deals with noise between neighbors and a missing person.",
  "IGHUD,NoticeControls": "Comfort Options",
  "IGHUD,NoticeControls1": "You can reduce camera shake and light flicker in Accessibility.",
  "IGHUD,NoticeControls2": "Select “No Chase” if you’d prefer to explore without being chased. All endings are available on every difficulty.",
@@ -1536,5 +1536,10 @@
  "IGMissingFloor,NotebookCriterionRecall": "If the notebook’s right, that wall with the long echo is hollow.",
  "IGHUD,A11ySoundCaptionsConfirmDesc": "Earlier versions turned this on by default. It is now ‘Off’ by default. Keep it or change it.",
  "IGHUD,PromptHoldTag": "Hold",
- "IGFrontendProbe,BackgroundSoundCaption": "[water running in the pipes]"
+ "IGFrontendProbe,BackgroundSoundCaption": "[water running in the pipes]",
+ "IGMissingFloor,FifthDawnDateFirst": "Before dawn, July 27, last year",
+ "IGMissingFloor,FifthDawnDateSecond": "July 28",
+ "IGMissingFloor,FifthDawnDateThird": "July 29",
+ "IGMissingFloor,FifthDawnDateFourth": "July 30",
+ "IGMissingFloor,FifthDawnDateFinal": "July 31"
 }

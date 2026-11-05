@@ -5,10 +5,12 @@
 #include "Camera/PlayerCameraManager.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Entity/IGNoiseSubsystem.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/PlayerController.h"
+#include "Narrative/IGMissingFloorNarrativeSubsystem.h"
 #include "Player/IGPlayerCharacter.h"
 #include "Player/IGPlayerController.h"
 
@@ -91,6 +93,15 @@ bool AIGHidingSpot::CanInteract_Implementation(AActor* Interactor) const
 	if (Phase == EPhase::Hidden)
 	{
 		return Occupant.Get() == Player;
+	}
+	// 숨을 일은 밤에만 있다. 입주 저녁이나 낮에 장롱을 봐도 「숨기」가 뜨면, 아직 아무 일도 없는데 쫓길 거라고 먼저 말하는 셈이다.
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UIGMissingFloorNarrativeSubsystem* Story = GameInstance
+		? GameInstance->GetSubsystem<UIGMissingFloorNarrativeSubsystem>()
+		: nullptr;
+	if (Story && !Story->IsHourSealed())
+	{
+		return false;
 	}
 	return Phase == EPhase::Idle && !Player->IsInHidingSpot();
 }

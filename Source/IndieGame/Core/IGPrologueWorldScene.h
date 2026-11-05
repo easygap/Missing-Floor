@@ -717,6 +717,7 @@ private:
 	 * 연출이 밤에 등을 되살려도 낮의 밝기로 돌아오지 않는다.
 	 */
 	float NightFixtureScale(int32 Index, bool bCorridor) const;
+	void SetFixtureDiscLit(UStaticMeshComponent* Disc, bool bLit) const;
 	/** 등·안개·카메라 룩을 그 시간에 맞추거나 새벽으로 되돌린다. */
 	void ApplyNightAtmosphere(bool bSealed);
 	/** 밤이 끝난 뒤의 아침빛. 입주 저녁과 새벽의 조명을 구분한다. */

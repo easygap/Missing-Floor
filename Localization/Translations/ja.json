@@ -864,8 +864,8 @@
  "IGHUD,NoticeSensory1": "暗い場所で何かが急に近づいてきたり、大きな音が鳴ったりすることがあります。画面の揺れや照明の点滅もあります。",
  "IGHUD,NoticeSensory2": "映像や音が負担に感じたら、少し休むか設定を調整してください。",
  "IGHUD,NoticeThemes": "扱う内容",
- "IGHUD,NoticeThemes1": "遺体が映る場面と、人が死んでいく音を聞く場面があります。",
- "IGHUD,NoticeThemes2": "失踪事件、住民同士の騒音トラブル、違法増築を題材にしたフィクションです。",
+ "IGHUD,NoticeThemes1": "遺体と死を扱う場面があります。",
+ "IGHUD,NoticeThemes2": "失踪事件と住民同士の騒音トラブルを題材にしたフィクションです。",
  "IGHUD,NoticeControls": "つらいときは",
  "IGHUD,NoticeControls1": "アクセシビリティ設定で、画面の揺れと光の点滅を抑えられます。",
  "IGHUD,NoticeControls2": "追われるのが苦手な場合は、難易度を「追跡なし」に変更してください。どの難易度でも、すべてのエンディングを見られます。",
@@ -1536,5 +1536,10 @@
  "IGMissingFloor,NotebookCriterionRecall": "手帳のとおりなら、さっき長く響いたあの壁の中が空洞なんだ。",
  "IGHUD,A11ySoundCaptionsConfirmDesc": "以前のバージョンでは最初からオンになっていた設定です。いまの標準は「オフ」です。このまま使うか変えるか選んでください。",
  "IGHUD,PromptHoldTag": "長押し",
- "IGFrontendProbe,BackgroundSoundCaption": "［配管を水が流れる音］"
+ "IGFrontendProbe,BackgroundSoundCaption": "［配管を水が流れる音］",
+ "IGMissingFloor,FifthDawnDateFirst": "去年7月27日 明け方",
+ "IGMissingFloor,FifthDawnDateSecond": "7月28日",
+ "IGMissingFloor,FifthDawnDateThird": "7月29日",
+ "IGMissingFloor,FifthDawnDateFourth": "7月30日",
+ "IGMissingFloor,FifthDawnDateFinal": "7月31日"
 }

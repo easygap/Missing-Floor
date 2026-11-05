@@ -864,8 +864,8 @@
  "IGHUD,NoticeSensory1": "黑暗中可能会有东西突然靠近，也可能传来巨响。游戏中还有画面晃动和灯光闪烁。",
  "IGHUD,NoticeSensory2": "如果画面或声音让你不适，请稍作休息或调整设置。",
  "IGHUD,NoticeThemes": "涉及内容",
- "IGHUD,NoticeThemes1": "游戏中有遗体出现的场景，也有听见他人临死前声音的情节。",
- "IGHUD,NoticeThemes2": "本作是以邻里噪音纠纷、违章加建和失踪事件为题材的虚构故事。",
+ "IGHUD,NoticeThemes1": "含有涉及尸体与死亡的场景。",
+ "IGHUD,NoticeThemes2": "本作是以邻里噪音纠纷和失踪事件为题材的虚构故事。",
  "IGHUD,NoticeControls": "如果感到不适",
  "IGHUD,NoticeControls1": "可以在辅助功能设置中减少画面晃动和光线闪烁。",
  "IGHUD,NoticeControls2": "不想被追赶时，可以把难度设为“不追击”。所有难度都能达成全部结局。",
@@ -1536,5 +1536,10 @@
  "IGMissingFloor,NotebookCriterionRecall": "照笔记本上说的，刚才回声拖得很长的那面墙，里面是空的。",
  "IGHUD,A11ySoundCaptionsConfirmDesc": "旧版本默认开启这项设置。现在默认为“关”。请选择保留还是更改。",
  "IGHUD,PromptHoldTag": "长按",
- "IGFrontendProbe,BackgroundSoundCaption": "［管道里的流水声］"
+ "IGFrontendProbe,BackgroundSoundCaption": "［管道里的流水声］",
+ "IGMissingFloor,FifthDawnDateFirst": "去年7月27日凌晨",
+ "IGMissingFloor,FifthDawnDateSecond": "7月28日",
+ "IGMissingFloor,FifthDawnDateThird": "7月29日",
+ "IGMissingFloor,FifthDawnDateFourth": "7月30日",
+ "IGMissingFloor,FifthDawnDateFinal": "7月31日"
 }

@@ -2321,6 +2321,21 @@ void AIGHorrorHUD::PushAudioCaptionForSound(
 		AudibleRadius, true, MoveTemp(Audible), Weight, Sound, PlannedSoundSeconds);
 }
 
+void AIGHorrorHUD::PushRequiredCaption(
+	const UObject* WorldContext,
+	const FText& Caption,
+	const float DurationSeconds)
+{
+	const UWorld* World = GEngine && WorldContext
+		? GEngine->GetWorldFromContextObject(WorldContext, EGetWorldErrorMode::ReturnNull)
+		: nullptr;
+	const APlayerController* PlayerController = World ? World->GetFirstPlayerController() : nullptr;
+	if (AIGHorrorHUD* HorrorHUD = PlayerController ? Cast<AIGHorrorHUD>(PlayerController->GetHUD()) : nullptr)
+	{
+		HorrorHUD->ShowAudioCaption(Caption, DurationSeconds);
+	}
+}
+
 void AIGHorrorHUD::PushAudioCaption(
 	const UObject* WorldContext,
 	const FText& Caption,
@@ -4696,7 +4711,8 @@ bool AIGHorrorHUD::DrawMissingFloorEpilogue(const double CurrentTime)
 			PlateHeight = MaximumHeight;
 			PlateWidth = PlateHeight * SourceAspect;
 		}
-		const float PlateLeft = ContentLeft + (ContentWidth - PlateWidth) * 0.5f;
+		// 사진과 글의 왼쪽 끝을 맞춘다. 사진만 가운데 두면 글이 사진 아래가 아니라 화면 구석에 떨어져 보인다.
+		const float PlateLeft = ContentLeft;
 		// 아주 느린 밀기. 사진이 아니라 기억이라는 신호이고, 모션 감소에서는
 		// 그 이동만 0이 된다.
 		const float Drift = bReducedMotion
@@ -8885,9 +8901,8 @@ void AIGHorrorHUD::DrawSystemMenuPanel()
 			{NSLOCTEXT("IGHUD", "NoticeSensory1", "어두운 곳에서 무언가 갑자기 다가오거나 큰 소리가 날 수 있습니다. 화면 흔들림과 조명 깜빡임도 있습니다."), false},
 			{NSLOCTEXT("IGHUD", "NoticeSensory2", "화면이나 소리가 불편하면 잠시 쉬거나 설정을 조절해 주세요."), false},
 			{NSLOCTEXT("IGHUD", "NoticeThemes", "다루는 내용"), true},
-			{NSLOCTEXT("IGHUD", "NoticeThemes1", "시신이 나오는 장면과 사람이 죽어 가는"
-					" 소리를 듣는 구간이 있습니다."), false},
-			{NSLOCTEXT("IGHUD", "NoticeThemes2", "층간소음 분쟁과 불법 증축, 실종 사건을 다루는 허구의 이야기입니다."), false},
+			{NSLOCTEXT("IGHUD", "NoticeThemes1", "시신과 죽음을 다루는 장면이 있습니다."), false},
+			{NSLOCTEXT("IGHUD", "NoticeThemes2", "층간소음과 실종 사건을 다루는 허구의 이야기입니다."), false},
 			{NSLOCTEXT("IGHUD", "NoticeControls", "불편하다면"), true},
 			{NSLOCTEXT("IGHUD", "NoticeControls1", "접근성 설정에서 화면 흔들림과 빛 깜빡임을 줄일 수 있습니다."), false},
 			{NSLOCTEXT("IGHUD", "NoticeControls2", "쫓기는 게 부담스럽다면 난이도를 ‘추격 없음’으로 바꿔 주세요."

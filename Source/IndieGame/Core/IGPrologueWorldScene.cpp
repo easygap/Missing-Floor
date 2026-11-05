@@ -1049,7 +1049,7 @@ void AIGPrologueWorldScene::ApplyServiceLights()
 		{
 			if (Disc)
 			{
-				Disc->SetMaterial(0, bLit ? LightPanelMaterial : PlasticDarkMaterial);
+				SetFixtureDiscLit(Disc, bLit);
 			}
 		}
 	};
@@ -4123,8 +4123,20 @@ void AIGPrologueWorldScene::SetFixtureLive(
 	}
 	if (UStaticMeshComponent* Disc = FixtureDiscs[Index])
 	{
-		Disc->SetMaterial(0, bShines ? LightPanelMaterial : PlasticDarkMaterial);
+		SetFixtureDiscLit(Disc, bShines);
 	}
+}
+
+void AIGPrologueWorldScene::SetFixtureDiscLit(UStaticMeshComponent* Disc, const bool bLit) const
+{
+	// 꺼진 등은 메시에 딸린 젖빛 돔 재질로 돌려놓는다. 검게 칠하면 어두운 복도에서 프라이팬처럼 보였다.
+	const UStaticMesh* Mesh = Disc->GetStaticMesh();
+	UMaterialInterface* OffMaterial = Mesh ? Mesh->GetMaterial(0) : nullptr;
+	if (!OffMaterial)
+	{
+		OffMaterial = PlasticDarkMaterial;
+	}
+	Disc->SetMaterial(0, bLit ? LightPanelMaterial.Get() : OffMaterial);
 }
 
 float AIGPrologueWorldScene::NightFixtureScale(

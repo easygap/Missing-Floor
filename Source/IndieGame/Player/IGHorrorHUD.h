@@ -476,11 +476,17 @@ public:
 	static float EstimateEpilogueReadSeconds(const UObject* WorldContext, const FText& Heading,
 		const TArray<FText>& Lines, const FText& Footnote);
 
-	/** Shows a non-dialogue sound caption when the accessibility option is on. */
+	/** 소리 자막 설정이 켜져 있을 때 효과음 설명을 띄운다. */
 	static void PushAudioCaption(
 		const UObject* WorldContext,
 		const FText& Caption,
 		float DurationSeconds = 2.0f);
+
+	/** 소리 자막을 꺼 둔 사람에게도 보여야 하는 줄을 같은 자리에 띄운다. 검은 막간의 날짜처럼 장면을 알아듣는 데 꼭 필요한 글만 쓴다. */
+	static void PushRequiredCaption(
+		const UObject* WorldContext,
+		const FText& Caption,
+		float DurationSeconds);
 
 	/** Shows a short grayscale edge wave pointing toward an authored fear cue. */
 	static void PushFearDirection(

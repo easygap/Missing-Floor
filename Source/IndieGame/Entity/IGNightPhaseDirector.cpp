@@ -745,13 +745,17 @@ void AIGNightPhaseDirector::PlayMorningLine()
 	MorningScope.Owner = this;
 	TWeakObjectPtr<AIGNightPhaseDirector> WeakThis(this);
 	MorningScope.StillValid = [WeakThis]() { return WeakThis.IsValid() && !WeakThis->bHourActive; };
-	AIGHorrorHUD::PushThoughtScoped(
-		this,
-		bMissedNight
-			? NSLOCTEXT("IGMissingFloor", "MorningCameMissed", "벌써 다섯 시 반이야. 아직 못 끝냈는데.")
-			: NSLOCTEXT("IGMissingFloor", "MorningCame", "아침이다. 현관도 열렸겠지."),
-		3.4f,
-		MoveTemp(MorningScope));
+	// 현관이 아침에 열린다는 걸 알려 주는 말이라 첫 아침에만 한다. 매일 하면 알람 소리처럼 들린다.
+	if (bMissedNight || NightIndex <= 1)
+	{
+		AIGHorrorHUD::PushThoughtScoped(
+			this,
+			bMissedNight
+				? NSLOCTEXT("IGMissingFloor", "MorningCameMissed", "벌써 다섯 시 반이야. 아직 못 끝냈는데.")
+				: NSLOCTEXT("IGMissingFloor", "MorningCame", "아침이다. 현관도 열렸겠지."),
+			3.4f,
+			MoveTemp(MorningScope));
+	}
 	if (bMissedNight)
 	{
 		// 딸깍과 자막은 같다. 내쉴 숨이 없을 뿐이다.

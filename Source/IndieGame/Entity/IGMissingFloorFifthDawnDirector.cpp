@@ -30,6 +30,9 @@ namespace IGFifthDawn
 	constexpr const TCHAR* ExperiencedKey = TEXT("FifthDawnExperienced");
 	// 7/27 start, water shift, 7/28, 7/29 call/reply, 7/30, 7/31,
 	// final two knocks, all beds cut, wake.
+	/** 소리 자막을 꺼 둔 사람에게 날짜를 보여 주는 시간. */
+	constexpr float DateCaptionSeconds = 3.6f;
+
 	constexpr float CueTimes[] =
 	{
 		0.0f, 24.0f, 24.0f, 52.0f, 58.0f, 74.0f,
@@ -310,6 +313,7 @@ void AIGMissingFloorFifthDawnDirector::FireCue(const int32 CueIndex)
 	switch (CueIndex)
 	{
 	case 0:
+		PushDawnDate(NSLOCTEXT("IGMissingFloor", "FifthDawnDateFirst", "작년 7월 27일 새벽"));
 		PushDirectionCaption(
 			NSLOCTEXT(
 				"IGMissingFloor",
@@ -386,6 +390,7 @@ void AIGMissingFloorFifthDawnDirector::FireCue(const int32 CueIndex)
 		{
 			BreathBed->SetVolumeMultiplier(bPlayerListening ? 0.025f : 0.16f);
 		}
+		PushDawnDate(NSLOCTEXT("IGMissingFloor", "FifthDawnDateSecond", "7월 28일"));
 		PushDirectionCaption(
 			NSLOCTEXT(
 				"IGMissingFloor",
@@ -454,6 +459,7 @@ void AIGMissingFloorFifthDawnDirector::FireCue(const int32 CueIndex)
 		{
 			BreathBed->SetVolumeMultiplier(bPlayerListening ? 0.025f : 0.14f);
 		}
+		PushDawnDate(NSLOCTEXT("IGMissingFloor", "FifthDawnDateThird", "7월 29일"));
 		PushDirectionCaption(
 			NSLOCTEXT(
 				"IGMissingFloor",
@@ -545,6 +551,7 @@ void AIGMissingFloorFifthDawnDirector::FireCue(const int32 CueIndex)
 		{
 			BreathBed->SetVolumeMultiplier(bPlayerListening ? 0.025f : 0.10f);
 		}
+		PushDawnDate(NSLOCTEXT("IGMissingFloor", "FifthDawnDateFourth", "7월 30일"));
 		PushDirectionCaption(
 			NSLOCTEXT(
 				"IGMissingFloor",
@@ -558,6 +565,7 @@ void AIGMissingFloorFifthDawnDirector::FireCue(const int32 CueIndex)
 		{
 			BreathBed->SetVolumeMultiplier(bPlayerListening ? 0.025f : 0.07f);
 		}
+		PushDawnDate(NSLOCTEXT("IGMissingFloor", "FifthDawnDateFinal", "7월 31일"));
 		PushDirectionCaption(
 			NSLOCTEXT(
 				"IGMissingFloor",
@@ -887,6 +895,20 @@ void AIGMissingFloorFifthDawnDirector::PushDirectionCaption(
 	const float Seconds) const
 {
 	AIGHorrorHUD::PushAudioCaption(this, Caption, Seconds);
+}
+
+void AIGMissingFloorFifthDawnDirector::PushDawnDate(const FText& Date) const
+{
+	// 소리 자막을 켠 사람은 자막 머리에 날짜가 이미 있다. 끈 사람은 2분 40초 동안 검은 화면에 소리만 듣는데,
+	// 날짜마저 없으면 무슨 장면인지 알 길이 없다.
+	const UGameInstance* GameInstance = GetGameInstance();
+	const UIGAccessibilitySubsystem* Accessibility = GameInstance
+		? GameInstance->GetSubsystem<UIGAccessibilitySubsystem>()
+		: nullptr;
+	if (!Accessibility || !Accessibility->AreSoundCaptionsEnabled())
+	{
+		AIGHorrorHUD::PushRequiredCaption(this, Date, IGFifthDawn::DateCaptionSeconds);
+	}
 }
 
 void AIGMissingFloorFifthDawnDirector::AbortSlotBlackout(const TCHAR* Reason)

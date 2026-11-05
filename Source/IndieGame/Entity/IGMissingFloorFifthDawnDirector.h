@@ -71,6 +71,8 @@ private:
 	void SetSensoryHud(bool bEnabled) const;
 	void UpdateSensoryHudSkip() const;
 	void PushDirectionCaption(const FText& Caption, float Seconds) const;
+	/** 새벽이 바뀔 때 날짜를 보여 준다. 소리 자막을 꺼 둔 사람에게만 따로 뜬다. */
+	void PushDawnDate(const FText& Date) const;
 	float GetReplaySkipDurationSeconds() const;
 	bool UsesToggleSkipInput() const;
 	bool HasExperiencedInterludeProfile() const;
