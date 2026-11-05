@@ -12,8 +12,8 @@ param(
 	[string]$ResumeFrom = '',
 	# 이어 할 슬롯 하나만 가져온다(예: AutoSave_0). 비우면 둘 다 가져오고, 게임은 더 새 쪽을 연다.
 	[ValidatePattern('^(|AutoSave_[0-9])$')][string]$ResumeSlot = '',
-	# 넷째 밤 대치 뒤에 고를 결말. B는 곁의 벽에 대고 대답하고 새벽을 기다린다.
-	[ValidateSet('A', 'B')][string]$Ending = 'A',
+	# C는 넷째 밤 벽을 열지 않고 새벽을 맞은 뒤 E로 다시 시작한다.
+	[ValidateSet('A', 'B', 'C')][string]$Ending = 'A',
 	# 실행하는 동안 위층 사람과 관리인, 이웃의 몸이 벽·문·소품을 얼마나 지나는지 잰다(CLIP_AUDIT, -IGClipAudit).
 	[switch]$ClipAudit
 )
@@ -32,10 +32,11 @@ $projectRoot = Split-Path -Parent $PSScriptRoot
 $projectPath = Join-Path $projectRoot 'IndieGame.uproject'
 $editor = & (Join-Path $PSScriptRoot 'Resolve-UnrealEditor.ps1') -Commandlet
 $tag = $Difficulty + '-' + $Culture
-$logPath = Join-Path $projectRoot "Saved/Logs/FullPlaythrough-$tag.log"
 $probeRoot = Join-Path $projectRoot ('Saved/Validation/FullPlaythrough-' + $tag + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+$logPath = Join-Path $probeRoot 'playthrough.log'
 $probeUser = Join-Path $probeRoot 'User'
 Add-IGArtifactDirectory -Scope $igArtifactScope -Directory $probeRoot -Variant ('FullPlaythrough-' + $tag)
+if ($Ending -eq 'C' -and -not $PSBoundParameters.ContainsKey('GameMinutes')) { $GameMinutes = 120 }
 $resumeArguments = @()
 if ($ResumeFrom) {
 	$sourceSaves = Join-Path $ResumeFrom 'User/Saved/SaveGames'

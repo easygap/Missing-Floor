@@ -125,9 +125,10 @@ void AIGFullPlaythroughProbe::Configure(AIGPlayerCharacter* InPlayer, AIGListene
 		LimitSeconds = Minutes * 60.0f;
 	}
 	FString Ending;
-	if (FParse::Value(FCommandLine::Get(), TEXT("IGFullPlaythroughEnding="), Ending) && Ending.Equals(TEXT("B"), ESearchCase::IgnoreCase))
+	if (FParse::Value(FCommandLine::Get(), TEXT("IGFullPlaythroughEnding="), Ending))
 	{
-		EndingChoice = TEXT("B");
+		Ending.ToUpperInline();
+		if (Ending == TEXT("B") || Ending == TEXT("C")) { EndingChoice = Ending; }
 	}
 	WallStartSeconds = FPlatformTime::Seconds();
 }
@@ -2056,6 +2057,30 @@ void AIGFullPlaythroughProbe::BuildDayThree()
 void AIGFullPlaythroughProbe::BuildNightFour()
 {
 	TWeakObjectPtr<AIGFullPlaythroughProbe> WeakThis(this);
+	if (EndingChoice == TEXT("C"))
+	{
+		// 게임 시계가 새벽에 닿을 때까지 기다린다. 벽을 열지 않은 회차의 매물 화면과 실제 재시작 입력을 검사한다.
+		Stage(TEXT("night4_wait_for_dawn"));
+		WaitUntil([WeakThis]()
+		{
+			const UIGMissingFloorNarrativeSubsystem* Narrative = WeakThis.IsValid() ? WeakThis->GetNarrative() : nullptr;
+			if (!Narrative || Narrative->GetEndingChoice() != FName(TEXT("Ending.C"))) { return false; }
+			const AIGMissingFloorNightFourDirector* Four = WeakThis->FindFirst<AIGMissingFloorNightFourDirector>();
+			return Four && Four->IsFailureEndingActive() && Four->IsFailureRetryEnabled();
+		}, AIGNightPhaseDirector::GetHourDurationSeconds(4) + 30.0f, TEXT("ending_c_at_dawn"));
+		Stage(TEXT("ending_c_listing"));
+		PressKey(TEXT("ending_c_retry"), EKeys::E, 0.15f);
+		WaitUntil([WeakThis]()
+		{
+			const UIGMissingFloorNarrativeSubsystem* Narrative = WeakThis.IsValid() ? WeakThis->GetNarrative() : nullptr;
+			const AIGNightPhaseDirector* Phase = WeakThis.IsValid() ? WeakThis->NightPhase.Get() : nullptr;
+			return Narrative && Narrative->GetNightIndex() == 4 && Narrative->GetEndingChoice().IsNone()
+				&& Phase && Phase->IsHourActive() && Phase->GetHourElapsedSeconds() < 10.0f;
+		}, 8.0f, TEXT("ending_c_retry"));
+		GoTo(FVector(131.0f, -160.0f, AIGPrologueWorldScene::GetStoreyFloorZ(3)), 20.0f, TEXT("ending_c_walk"));
+		Stage(TEXT("ending_c_retried"));
+		return;
+	}
 	const auto Beat = [WeakThis](const TCHAR* Name) -> TFunction<bool()>
 	{
 		const FString Id(Name);
