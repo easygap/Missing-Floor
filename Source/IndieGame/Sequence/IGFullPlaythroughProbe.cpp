@@ -1861,8 +1861,9 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(0), 28.0f, TEXT("night2_ground_stair_door"));
 	Crouch(TEXT("night2_return_sneak"));
 	TakeStairs(0, 3);
-	// 위층 사람이 집 문 앞에 있으면 복도 서쪽으로 물러나 기다렸다가 들어간다. 곁에 서 있으면 심장 소리가 그를 붙든다.
-	GoTo(FVector(131.0f, -160.0f, FourthZ), 30.0f, TEXT("night2_home"), FVector(-200.0f, -305.0f, FourthZ));
+	// 길이 막히면 4층 계단참 안쪽에서 기다린다. 예전 대기 자리는 위층 사람의 순찰 시작점에서 20cm밖에 떨어지지 않았다.
+	const FVector StairRefuge = AIGPrologueWorldScene::GetStairDoorwayFeet(3) - FVector(135.0f, 0.0f, 0.0f);
+	GoTo(FVector(131.0f, -160.0f, FourthZ), 30.0f, TEXT("night2_home"), StairRefuge);
 	StandUp(TEXT("night2_return_sneak"));
 	WaitUntil([WeakThis]()
 	{

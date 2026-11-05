@@ -602,12 +602,20 @@ void AIGNightLoopDirector::FinishReset()
 			TFunction<bool()> SameScene = AIGHorrorHUD::MakeSceneGuard(this);
 			GetWorldTimerManager().SetTimer(
 				WakeThoughtTimer,
-				FTimerDelegate::CreateWeakLambda(this, [this, Thought, SameScene]()
+				FTimerDelegate::CreateWeakLambda(this, [this, Thought, SameScene, Kind, bTorchDropped]()
 				{
-					if (SameScene())
+					if (!SameScene() || (bTorchDropped && !DroppedFlashlight.IsValid()))
 					{
-						AIGHorrorHUD::PushThought(this, Thought, 2.8f);
+						return;
 					}
+					// 같은 밤에 같은 일을 다시 겪으면 흔적과 소리만 남긴다.
+					if (UIGMissingFloorNarrativeSubsystem* Story = GetNarrative())
+					{
+						const FString Reaction = bTorchDropped ? TEXT("Torch") : StaticEnum<EIGCaptureKind>()->GetNameStringByValue(static_cast<int64>(Kind));
+						const FName Beat(*FString::Printf(TEXT("WakeThought.N%d.%s"), Story->GetNightIndex(), *Reaction));
+						if (!Story->MarkBeatPlayed(Beat)) { return; }
+					}
+					AIGHorrorHUD::PushThought(this, Thought, 2.8f);
 				}),
 				IGNightLoop::WakeThoughtDelaySeconds,
 				false);
