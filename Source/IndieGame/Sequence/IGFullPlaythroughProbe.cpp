@@ -475,18 +475,44 @@ bool AIGFullPlaythroughProbe::WaitAndRetry(const FString& Name, const int32 Wait
 	}
 	// 길을 막은 사람의 길목에 서 있지 않는다. 피할 자리로 물러나서 지나가기를 기다린다.
 	const AIGPlayerCharacter* Character = Player.Get();
-	if (Refuge.IsSet() && Character && FVector::Dist2D(Character->GetActorLocation(), Refuge.GetValue()) > 80.0f)
+	if (Character)
 	{
 		const bool bVerbose = bVerbosePlan;
 		bVerbosePlan = false;
 		TArray<FVector> Back;
 		FString BackWhy;
-		if (PlanPath(Refuge.GetValue(), Back, BackWhy))
+		if (Refuge.IsSet() && FVector::Dist2D(Character->GetActorLocation(), Refuge.GetValue()) > 80.0f)
 		{
-			for (const FVector& Point : Back)
+			if (!PlanPath(Refuge.GetValue(), Back, BackWhy)) { Back.Reset(); }
+		}
+		else if (!Refuge.IsSet())
+		{
+			// 물건 앞이 막혀도 문짝과 추격자 사이에 서서 기다리지는 않는다. 걸어갈 수 있는 쪽으로 두 걸음 물러난다.
+			const AIGListenerEntity* Listener = FindFirst<AIGListenerEntity>();
+			if (Listener && Listener->GetListenerState() == EIGListenerState::Chasing
+				&& FVector::Dist(Character->GetActorLocation(), Listener->GetActorLocation()) < 250.0f)
 			{
-				Route.Walk(Point, IGFullPlaythrough::PassTolerance, TEXT("refuge:") + Name);
+				PrepareQuery();
+				const FVector Feet = Character->GetActorLocation() - FVector(0.0f, 0.0f, BodyHalfHeight);
+				const FVector Threat = Listener->GetActorLocation();
+				const FVector Away = (Feet - Threat).GetSafeNormal2D();
+				for (const float Angle : {0.0f, 45.0f, -45.0f, 90.0f, -90.0f})
+				{
+					const FVector Goal = Feet + Away.RotateAngleAxis(Angle, FVector::UpVector) * 220.0f;
+					if (PlanPath(Goal, Back, BackWhy) && !Back.IsEmpty()
+						&& FVector::Dist2D(Threat, Back.Last()) > FVector::Dist2D(Threat, Feet) + 80.0f)
+					{
+						UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_BACK_OFF %s from=%s to=%s"),
+							*Name, *Feet.ToCompactString(), *Back.Last().ToCompactString());
+						break;
+					}
+					Back.Reset();
+				}
 			}
+		}
+		for (const FVector& Point : Back)
+		{
+			Route.Walk(Point, IGFullPlaythrough::PassTolerance, TEXT("refuge:") + Name);
 		}
 		bVerbosePlan = bVerbose;
 	}
