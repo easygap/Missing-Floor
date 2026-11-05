@@ -14,7 +14,7 @@ enum class EIGContextTip : uint8
 	None,
 	/** 첫 밤이 조금 지나서. 발소리를 줄이는 법. */
 	Crouch,
-	/** 그가 가까이서 듣고 있을 때. */
+	/** 위층 사람이 가까이서 듣고 있을 때. */
 	HoldBreath,
 	/** 처음 쫓길 때. */
 	Sprint,

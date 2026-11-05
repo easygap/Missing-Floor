@@ -28,15 +28,13 @@ class SurfaceSpec:
 
 
 SURFACES = (
-    # ImageGen supplies only the evenly lit BaseColor scan. Conservative
-    # companion maps make the embossed paper read under a moving practical
-    # light without turning the tiny floral print into glittering geometry.
+    # ImageGen은 고르게 조명된 BaseColor 스캔만 제공한다. 보수적인 짝 맵 덕분에 엠보스 종이가 움직이는 실용 조명 아래에서 읽히고, 작은 꽃무늬가
+    # 반짝이는 지오메트리가 되지 않는다.
     SurfaceSpec(
         "T_ApartmentWallpaperV2", 0.86, 0.72, 0.94, 0.32,
         rough_detail=0.12, ao_depth=0.62),
-    # Exterior cement render is deliberately matte. The generated scan owns
-    # only colour; this conservative relief keeps rain streaks from becoming
-    # deep grooves and remains stable under the moving alley practicals.
+    # 외벽 시멘트 렌더링은 일부러 무광이다. 생성된 스캔은 색만 담당하고, 이 보수적인 기복 덕분에 빗자국이 깊은 홈이 되지 않으며 움직이는 골목 실용 조명
+    # 아래에서도 안정적이다.
     SurfaceSpec(
         "T_KoreanVillaStucco", 0.88, 0.76, 0.96, 0.44,
         rough_detail=0.10, ao_depth=0.66),
@@ -45,32 +43,25 @@ SURFACES = (
     SurfaceSpec(
         "T_MovingBoxCardboard", 0.87, 0.74, 0.95, 0.34,
         rough_detail=0.12, ao_depth=0.54),
-    # One neutral fibre response is shared by the clean, damp, folded and old
-    # paper stocks. Their colour maps keep the individual stains and creases;
-    # this companion set supplies only sub-millimetre fibre relief, roughness
-    # breakup and shallow occlusion. Keeping text out of the height source is
-    # important for the runtime-drawn Korean thermal receipt.
+    # 깨끗한·축축한·접힌·낡은 종이가 중립적인 섬유 반응 하나를 공유한다. 컬러 맵은 개별 얼룩과 구김을 유지하고, 이 짝 세트는 서브밀리미터 섬유 기복, 거칠기
+    # 변화, 얕은 오클루전만 준다. 높이 소스에 글자를 넣지 않는 게 실행 중에 그리는 한글 감열 영수증에 중요하다.
     SurfaceSpec(
         "T_PaperClean_V2", 0.84, 0.72, 0.93, 0.24,
         rough_detail=0.10, ao_depth=0.48),
     SurfaceSpec("T_AlleyCatTabby", 0.83, 0.68, 0.94, 0.34, rough_detail=0.14),
     SurfaceSpec("T_P3CabinetPaintedSteel", 0.64, 0.48, 0.78, 0.58, wetness=0.42),
     SurfaceSpec("T_CarrierBagFilm", 0.29, 0.18, 0.46, 0.24, rough_detail=0.12),
-    # Dry gypsum is shared by the fifth-floor shell and the listener mesh.
-    # Keep it highly diffuse; the flashlight should reveal powder and cracks
-    # through N/A, never turn the body into polished stone.
+    # 마른 석고는 5층 셸과 위층 사람 메시가 공유한다. 아주 확산적으로 유지한다. 손전등이 N/A로 가루와 균열을 드러내야지 몸을 광택 돌로 만들면 안 된다.
     SurfaceSpec(
         "T_MissingFloorDryPlaster", 0.91, 0.78, 0.97, 0.62,
         rough_detail=0.10, ao_depth=0.86),
-    # The listener front card is still a lit surface, not an unlit pasted
-    # photo. Conservative relief lets the flashlight pick up pajama folds and
-    # plaster grain without pretending the portrait has full geometric depth.
+    # 위층 사람 정면 카드도 붙여 놓은 언릿 사진이 아니라 조명을 받는 표면이다. 보수적인 기복으로 손전등이 잠옷 주름과 석고 결을 잡되, 초상에 완전한 기하학적
+    # 깊이가 있는 척하지는 않는다.
     SurfaceSpec(
         "T_SpriteListenerFront", 0.86, 0.72, 0.96, 0.38,
         rough_detail=0.12, ao_depth=0.58),
-    # The four locomotion phases share the same restrained response. Keeping
-    # their parameters identical prevents roughness or normal strength from
-    # visibly flashing when the runtime advances a frame.
+    # 이동 동작 네 단계는 절제된 같은 반응을 공유한다. 파라미터를 똑같이 두어, 실행 중에 프레임이 넘어갈 때 거칠기나 노멀 강도가 눈에 띄게 깜빡이지 않게
+    # 한다.
     SurfaceSpec(
         "T_SpriteListenerCrawl0", 0.86, 0.72, 0.96, 0.38,
         rough_detail=0.12, ao_depth=0.58),
@@ -89,21 +80,14 @@ SURFACES = (
     SurfaceSpec(
         "T_SpriteMokFinalUpper", 0.84, 0.68, 0.94, 0.36,
         rough_detail=0.10, ao_depth=0.54),
-    # Painted steel stair treads. The diamond tread is a real 3 mm relief that
-    # no mesh here will ever carry — the stairs are scaled boxes — so the normal
-    # is the only place it can exist.
+    # 도장한 강철 계단 디딤판. 다이아몬드 무늬는 실제 3 mm 기복이지만 여기 메시는 어느 것도 그걸 가질 수 없다. 계단이 스케일한 상자이기 때문이고, 그래서
+    # 노멀만이 그것이 존재할 유일한 자리다.
     #
-    # Strength came down from 0.88 to 0.62 when v2 replaced v1. That is not a
-    # retreat: 0.88 was propping up a scan with stddev 3.5, and v2 arrives at
-    # 19.6, so the same setting would now emboss the plate into corrugation.
-    # 0.62 matches the dry plaster, which sits at a comparable contrast.
+    # v2가 v1을 대체하면서 강도를 0.88에서 0.62로 낮췄다. 후퇴가 아니다. 0.88은 stddev 3.5인 스캔을 떠받치고 있었고 v2는 19.6으로
+    # 오니, 같은 설정이면 이제 판이 골판지처럼 엠보스된다. 0.62는 비슷한 대비를 가진 마른 석고와 같다.
     #
-    # Roughness stays below the concrete family on purpose. Alkyd paint over
-    # steel is still a dielectric, so metallic remains 0, but it catches a
-    # flashlight in a way troweled concrete cannot. That difference is the
-    # point: README rule 2 asks the player to choose a floor by how loud it is,
-    # and until now the metal stair and the concrete corridor were the same
-    # picture.
+    # 거칠기는 일부러 콘크리트 계열보다 낮게 둔다. 강철 위의 알키드 도장도 유전체라서 metallic은 0이지만, 흙손질한 콘크리트와는 다르게 손전등을 받는다.
+    # 그 차이가 핵심이다. README 규칙 2는 플레이어에게 얼마나 시끄러운지로 바닥을 고르라고 하는데, 지금까지는 금속 계단과 콘크리트 복도가 같은 그림이었다.
     SurfaceSpec(
         "T_MissingFloorSteelStair", 0.68, 0.52, 0.86, 0.62,
         rough_detail=0.14, ao_depth=0.90),
@@ -115,21 +99,16 @@ SURFACES = (
     SurfaceSpec(
         "T_BathroomFloorTile", 0.74, 0.60, 0.88, 0.40,
         rough_detail=0.12, ao_depth=0.80),
-    # Rooftop urethane membrane. A thick rubbery coat: diffuse, but not as dead
-    # as concrete, and the roller laps are a soft thickness change rather than
-    # cut relief, so the normal stays gentle.
+    # 옥상 우레탄 방수막. 두껍고 고무 같은 코팅: 확산적이지만 콘크리트만큼 죽어 있지는 않고, 롤러 이음은 파낸 기복이 아니라 부드러운 두께 변화라 노멀을
+    # 완만하게 둔다.
     SurfaceSpec(
         "T_RooftopWaterproofing", 0.82, 0.70, 0.92, 0.45,
         rough_detail=0.14, ao_depth=0.70),
-    # Powder coat on a door leaf. Flat is correct here: orange peel is a
-    # sub-millimetre swell, and any more relief turns a maintained door into a
-    # corroded one. Metallic stays 0 — the paint is what the light meets.
-    # rough_detail is high for so flat a surface, and has to be: at 0.10 the
-    # roughness map came back effectively constant and the art contract caught
-    # it. A door with one uniform roughness reads as plastic under a moving
-    # flashlight, which ASSET_STYLE forbids outright — and it is wrong anyway.
-    # Powder coat collects dust in the orange-peel troughs and polishes where
-    # hands pass, so the gloss genuinely varies even when the colour does not.
+    # 문짝 분체 도장. 여기서는 평평한 게 맞다. 오렌지 필은 서브밀리미터 굴곡이고, 기복을 더 주면 관리된 문이 부식된 문처럼 보인다. metallic은 0으로
+    # 둔다. 빛이 닿는 건 도료다.
+    # rough_detail은 이렇게 평평한 표면치고 높은데, 높아야 한다. 0.10일 때 거칠기 맵이 사실상 상수로 나와 아트 계약에서 걸렸다. 거칠기가 균일한
+    # 문은 움직이는 손전등 아래에서 플라스틱처럼 보이고, 그것은 ASSET_STYLE이 아예 금지한다. 사실로도 틀리다.
+    # 분체 도장은 오렌지 필 골에 먼지가 쌓이고 손이 닿는 곳은 닳아서 광택이 난다. 색이 같아도 광택은 실제로 달라진다.
     SurfaceSpec(
         "T_UnitDoorPaintedSteel", 0.74, 0.62, 0.86, 0.30,
         rough_detail=0.26, ao_depth=0.50),
@@ -237,8 +216,7 @@ def _generate(spec: SurfaceSpec, source_root: Path, force: bool) -> list[Path]:
             occlusion[index] = round(ao * 255.0)
 
             if wetness is not None:
-                # Wetness is intentionally low-frequency. Fine weave/rust grain
-                # belongs in N/R and must not become glittering wet speckles.
+                # 젖음은 일부러 저주파로 둔다. 가는 직조/녹 알갱이는 N/R에 속하고, 반짝이는 젖은 점이 되면 안 된다.
                 local_value = local_blur[index]
                 broad_cavity = max(0.0, (broad_blur[index] - local_value) / 72.0)
                 low_tone = max(0.0, (mean_luma - local_value) / 255.0)

@@ -73,9 +73,9 @@ Require-All $beat @(
 
 # 문에서 재는 세 점. 값과 방향을 함께 본다 — 복도는 Y가 작아지는 쪽이므로
 # 노크는 빼고 문구멍은 더한다. 부호가 뒤집히면 노크는 집 안에서 나고 문구멍은
-# 복도를 본다. 그는 기는 몸(190 cm)이라 문을 보고 엎드리면 문짝을 뚫었다(2026-10-20).
+# 복도를 본다. 위층 사람은 기는 몸(190 cm)이라 문을 보고 엎드리면 문짝을 뚫었다(2026-10-20).
 # 이제 문 옆 북벽에 벽 듣기 자세로 엎드려 주먹이 문짝 경첩 쪽 아래에 닿고, 노크는
-# 그 높이(14 cm)에서 난다. 문을 열면 문짝이 그의 머리에 걸려 27도에서 선다.
+# 그 높이(14 cm)에서 난다. 문을 열면 문짝이 위층 사람의 머리에 걸려 27도에서 선다.
 Require-All $beat @(
 	'constexpr float KnockCorridorOffset = 7.0f;',
 	'constexpr float KnockFistHeight = 14.0f;',
@@ -155,7 +155,7 @@ Require-All $beat @(
 
 # --- 형체는 빌린 것 --------------------------------------------------------
 # ParkForBeat는 위치만 옮기지 않고 직전 소리에 대한 반응까지 지운다. 이 비트는
-# 노크로 시작하므로, 지우지 않으면 그가 문 앞에 한 프레임 서 있다가 자기가 들은
+# 노크로 시작하므로, 지우지 않으면 위층 사람이 문 앞에 한 프레임 서 있다가 자기가 들은
 # 자리로 기어 나간다.
 Require-All $beat @(
 	'Listener->ParkForBeat(IGNightTwo::FigureStagePoint, IGNightTwo::FigureStageYaw);',
@@ -163,7 +163,7 @@ Require-All $beat @(
 	'Listener->SetPatrolPoints(CorridorPatrolPoints);',
 	'Listener->ResetToPatrolStart(/*bRaiseAggression=*/false);'
 ) '비트 2-1 borrowed figure'
-# 복도의 그가 소리의 발신자다. 그래야 §5.5가 그것을 거부한다.
+# 복도의 위층 사람이 소리의 발신자다. 그래야 §5.5가 그것을 거부한다.
 Require-All $beat @(
 	'Noise->ReportNoise(',
 	'Entity.Get());'

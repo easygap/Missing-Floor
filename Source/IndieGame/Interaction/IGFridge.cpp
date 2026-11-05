@@ -17,7 +17,7 @@
 
 namespace IGFridge
 {
-	// Exterior footprint in centimeters; the shell is assembled from cube panels.
+	// 바깥 치수, cm 단위. 외피는 큐브 패널로 조립한다.
 	constexpr float BodyWidth = 66.0f;   // X: door-to-back depth
 	constexpr float BodyDepth = 72.0f;   // Y: side-to-side width
 	constexpr float BodyHeight = 158.0f; // Z
@@ -38,7 +38,7 @@ AIGFridge::AIGFridge()
 	FridgeRoot = CreateDefaultSubobject<USceneComponent>(TEXT("FridgeRoot"));
 	SetRootComponent(FridgeRoot);
 
-	// The pivot sits on the front-left vertical edge so the door swings like a hinge.
+	// 피벗을 앞쪽 왼쪽 세로 모서리에 둬서 문이 경첩처럼 돈다.
 	DoorPivot = CreateDefaultSubobject<USceneComponent>(TEXT("DoorPivot"));
 	DoorPivot->SetupAttachment(FridgeRoot);
 	DoorPivot->SetRelativeLocation(FVector(
@@ -80,7 +80,7 @@ AIGFridge::AIGFridge()
 	InteriorLight->SetIntensity(0.0f);
 	InteriorLight->SetAttenuationRadius(220.0f);
 	InteriorLight->SetLightColor(FLinearColor(1.0f, 0.96f, 0.88f));
-	// The open door carves a hard shadow wedge across the dark room.
+	// 열린 문이 어두운 방을 가로지르는 날카로운 쐐기 모양 그림자를 만든다.
 	InteriorLight->SetCastShadows(true);
 	InteriorLight->SetSourceRadius(5.0f);
 	InteriorLight->ContactShadowLength = 0.05f;
@@ -163,7 +163,7 @@ void AIGFridge::ConfigurePrototypeVisuals(
 
 	const float InteriorHalfHeight = BodyHeight * 0.5f;
 	const FPanelSpec Panels[] = {
-		// Back, left, right, top, bottom shell panels (hollow interior).
+		// 뒤, 왼쪽, 오른쪽, 위, 아래 외피 패널이다(속은 비어 있다).
 		{{BodyWidth * 0.5f - PanelThickness * 0.5f, 0.0f, InteriorHalfHeight},
 			{PanelThickness, BodyDepth, BodyHeight}, BodyMaterial},
 		{{0.0f, -BodyDepth * 0.5f + PanelThickness * 0.5f, InteriorHalfHeight},
@@ -199,7 +199,7 @@ void AIGFridge::ConfigurePrototypeVisuals(
 		ShellMeshes.Add(PanelMesh);
 	}
 
-	// Non-colliding appliance detailing: what makes it read as a fridge.
+	// 충돌 없는 가전 디테일이다. 이게 있어야 냉장고로 보인다.
 	auto AddDetail = [this, CubeMesh, GlassMaterial](
 		USceneComponent* Parent, UMaterialInterface* Material,
 		const FVector& Center, const FVector& Size)
@@ -224,9 +224,9 @@ void AIGFridge::ConfigurePrototypeVisuals(
 		ShellMeshes.Add(Detail);
 	};
 
-	// --- interior: what an actual studio fridge looks like inside ---------
-	// Glass shelves with steel front trim; the middle shelf anchors the
-	// rolling empty bottle. Bottom crisper drawer with a clear front.
+	// --- 내부: 원룸 냉장고 속이 실제로 어떻게 생겼는지 ---------
+	// 유리 선반에 강철 앞 트림을 붙이고, 가운데 선반에는 굴러다니는 빈 병이 놓인다.
+	// 맨 아래는 앞이 투명한 채소칸 서랍이다.
 	// 저작 본체는 이 모든 것을 메시로 들고 있다.
 	for (const float ShelfZ : {BodyHeight * 0.50f, BodyHeight * 0.26f})
 	{
@@ -252,7 +252,7 @@ void AIGFridge::ConfigurePrototypeVisuals(
 			FVector(-BodyWidth * 0.5f + PanelThickness + 3.0f, 0.0f, 31.0f),
 			FVector(2.0f, BodyDepth - 22.0f, 2.0f));
 
-		// Back cooling panel with vent slits, and the interior lamp housing.
+		// 뒤쪽 냉각 패널에는 환기 슬릿이 있고, 내부 조명 하우징도 달린다.
 		AddDetail(FridgeRoot, InteriorMaterial,
 			FVector(BodyWidth * 0.5f - PanelThickness - 2.0f, 0.0f, BodyHeight * 0.62f),
 			FVector(3.5f, BodyDepth - 26.0f, 52.0f));
@@ -267,7 +267,7 @@ void AIGFridge::ConfigurePrototypeVisuals(
 			FVector(2.0f, 0.0f, BodyHeight - PanelThickness - 3.0f),
 			FVector(18.0f, 12.0f, 3.5f));
 
-		// Door pockets on the inside face of the door.
+		// 문 안쪽 면의 도어 포켓이다.
 		for (const float PocketZ : {-42.0f, 8.0f})
 		{
 			AddDetail(DoorPivot, InteriorMaterial,
@@ -279,8 +279,8 @@ void AIGFridge::ConfigurePrototypeVisuals(
 		}
 	}
 
-	// Leftovers with no water anywhere. The tub, carton and soju are authored
-	// meshes (lathed / gable-extruded); the small side dishes stay simple.
+	// 물이 하나도 없는 남은 음식들이다. 통, 팩, 소주는 직접 만든 메시(회전체 / 박공 압출)이고,
+	// 작은 반찬통은 단순하게 둔다.
 	auto AddContentMesh = [this](
 		UStaticMesh* Mesh, UMaterialInterface* Material,
 		const FVector& BaseLocation, float YawDegrees) -> bool
@@ -327,7 +327,7 @@ void AIGFridge::ConfigurePrototypeVisuals(
 		AddDetail(FridgeRoot, BottleGreenMaterial,
 			FVector(2.0f, 16.0f, UpperShelfTop + 10.0f), FVector(7.0f, 7.0f, 20.0f));
 	}
-	// Two stacked side-dish containers with their lids.
+	// 뚜껑 닫힌 반찬통 두 개가 쌓여 있다.
 	AddDetail(FridgeRoot, InteriorMaterial,
 		FVector(8.0f, -12.0f, UpperShelfTop + 5.0f), FVector(18.0f, 15.0f, 9.0f));
 	AddDetail(FridgeRoot, AccentYellowMaterial,
@@ -336,7 +336,7 @@ void AIGFridge::ConfigurePrototypeVisuals(
 		FVector(9.0f, 6.0f, UpperShelfTop + 3.5f), FVector(13.0f, 13.0f, 6.5f));
 	AddDetail(FridgeRoot, AccentRedMaterial,
 		FVector(9.0f, 6.0f, UpperShelfTop + 7.4f), FVector(14.0f, 14.0f, 1.4f));
-	// Gochujang tube standing in the door pocket.
+	// 문 포켓에 고추장 튜브가 서 있다.
 	AddDetail(DoorPivot, AccentRedMaterial,
 		FVector(4.0f, BodyDepth * 0.5f - 12.0f, 14.0f), FVector(4.5f, 4.5f, 13.0f));
 
@@ -347,7 +347,7 @@ void AIGFridge::ConfigurePrototypeVisuals(
 	}
 
 	const float DoorFrontX = -PanelThickness - 0.6f;
-	// Inset face plate with a shadow seam, and the rubber gasket outline.
+	// 그림자 이음매가 있는 들어간 면판과 고무 개스킷 테두리다.
 	AddDetail(DoorPivot, BodyMaterial,
 		FVector(DoorFrontX - 0.6f, BodyDepth * 0.5f, 4.0f),
 		FVector(1.6f, BodyDepth - 12.0f, BodyHeight - 20.0f));
@@ -363,21 +363,21 @@ void AIGFridge::ConfigurePrototypeVisuals(
 	AddDetail(DoorPivot, HandleMaterial,
 		FVector(DoorFrontX, BodyDepth - 2.0f, 1.5f),
 		FVector(0.8f, 2.0f, BodyHeight - 10.0f));
-	// Handle stand-offs connecting the bar to the door skin.
+	// 손잡이 바를 문 표면에 잇는 스탠드오프다.
 	AddDetail(DoorPivot, HandleMaterial,
 		FVector(-PanelThickness - 3.0f, BodyDepth - 10.0f, 28.0f),
 		FVector(4.0f, 2.6f, 4.0f));
 	AddDetail(DoorPivot, HandleMaterial,
 		FVector(-PanelThickness - 3.0f, BodyDepth - 10.0f, -18.0f),
 		FVector(4.0f, 2.6f, 4.0f));
-	// Hinge knuckles on the pivot edge.
+	// 피벗 쪽 모서리의 경첩 마디다.
 	AddDetail(FridgeRoot, HandleMaterial,
 		FVector(-BodyWidth * 0.5f - 1.0f, -BodyDepth * 0.5f - 1.5f, BodyHeight - 6.0f),
 		FVector(5.0f, 5.0f, 8.0f));
 	AddDetail(FridgeRoot, HandleMaterial,
 		FVector(-BodyWidth * 0.5f - 1.0f, -BodyDepth * 0.5f - 1.5f, 10.0f),
 		FVector(5.0f, 5.0f, 8.0f));
-	// Compressor vent slats low on the side panel.
+	// 옆 패널 아래쪽의 컴프레서 환기 슬랫이다.
 	for (int32 SlatIndex = 0; SlatIndex < 3; ++SlatIndex)
 	{
 		AddDetail(FridgeRoot, HandleMaterial,
@@ -402,17 +402,17 @@ void AIGFridge::BeginPlay()
 		InteractionTag = FGameplayTag::RequestGameplayTag(FName(TEXT("Interaction.Fridge")), false);
 	}
 
-	// The compressor hum runs for as long as the fridge has power.
+	// 컴프레서 소리는 냉장고에 전원이 있는 동안 계속 난다.
 	UIGAmbienceSoundWave* HumWave = NewObject<UIGAmbienceSoundWave>(this, TEXT("FridgeHumWave"));
 	HumWave->Configure(EIGAmbienceMode::RoomTone, 0x0F51D6E1u);
 	HumAudioComponent->SetSound(HumWave);
 	// 다른 베드와 같은 감쇠를 쓴다. 벽 너머에서는 먹먹해지고 멀수록 젖는다.
-	// 냉장고 몸통은 주인 액터라 오클루전이 알아서 뺀다.
+	// 냉장고 몸통은 주인 액터라 가림이 알아서 뺀다.
 	HumAudioComponent->AttenuationSettings = IGAudio::MakeAttenuation(
 		this, 90.0f, 620.0f, EIGAudioBus::World);
 	HumAudioComponent->bAllowSpatialization = true;
 	// WORLD 버스의 믹스·더킹·환경음 슬라이더를 받는다. 늘 우는 소리라 상한에는
-	// 세지 않는다. 버스 밖에 있으면 그가 귀를 기울여도, 침묵을 걸어도 혼자 운다.
+	// 세지 않는다. 버스 밖에 있으면 위층 사람이 귀를 기울여도, 침묵을 걸어도 혼자 운다.
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGMissingFloorAudioSubsystem* AudioDirector =
@@ -491,7 +491,7 @@ void AIGFridge::BeginDoorSwing(const bool bOpen)
 
 	if (!bOpen)
 	{
-		// 회전하는 자식 컴포넌트는 스윕을 못 한다. 문짝이 지나갈 자리에 사람이
+		// 회전하는 자식 컴포넌트는 훑기을 못 한다. 문짝이 지나갈 자리에 사람이
 		// 서 있으면 닫지 않는다 — 118도를 0.85초에 도는 판이 캡슐을 밀어낸다.
 		const APlayerController* PlayerController =
 			GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
@@ -521,7 +521,7 @@ void AIGFridge::BeginDoorSwing(const bool bOpen)
 
 	if (bOpen)
 	{
-		// Suction seal pop as the door releases.
+		// 문이 떨어질 때 나는 흡착 씰의 퐁 소리다.
 		IGAudio::SpawnOneShotAt(
 			this,
 			UIGToneSequenceSoundWave::CreateDoorThud(this),
@@ -530,8 +530,8 @@ void AIGFridge::BeginDoorSwing(const bool bOpen)
 			1.6f);
 	}
 
-	// One report per committed swing (§5.1, drawer/cabinet band). The seal pop
-	// is the louder half, so opening carries a little further than closing.
+	// 확정된 문 동작마다 한 번 보고한다(§5.1, 서랍/수납장 대역). 씰이 떨어지는 소리가 더 크니
+	// 여는 쪽이 닫는 쪽보다 조금 더 멀리 간다.
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())

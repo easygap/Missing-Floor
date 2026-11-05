@@ -16,7 +16,7 @@ struct FIGNoiseEvent;
  * -IGBathroomProbe 전용. 403호 욕실에 숨어 본다(EXPANSION_PLAN §4).
  *
  * 밖에서 욕실 문을 열고 들어가 안에서 닫고, 로제트 단추로 잠그면 숨은 것이 되는지 본다.
- * 403호 현관을 열어 둔 채 위층 사람을 방 안에 세우고 욕실 안에서 소리를 내면, 그는 벽을
+ * 403호 현관을 열어 둔 채 위층 사람을 방 안에 세우고 욕실 안에서 소리를 내면, 벽을
  * 더듬지 않고 욕실 문 앞에 와서 두드려야 한다. 셋째 밤 손님이 현관으로 들어오는 순간
  * 욕실 안에서 소리를 내면, 손님은 잠긴 손잡이만 덜컥거리고 그냥 나가야 한다. 마지막으로
  * 잠금을 풀고 안에서 문을 연다.
@@ -43,7 +43,7 @@ protected:
 
 private:
 	void Check(bool bCondition, const TCHAR* Name);
-	/** 방 안에 카메라와 작업등을 세워 한 장 찍고 그녀 화면으로 돌린다. 다 찍었으면 true. */
+	/** 방 안에 카메라와 작업등을 세워 한 장 찍고 유담 화면으로 돌린다. 다 찍었으면 true. */
 	bool ShootFrom(const TCHAR* Name, const FVector& At, const FRotator& Rotation, const FVector& Lamp, float DeltaSeconds);
 	void Finish();
 	void Stand(const FVector& Feet, const FVector& LookAt);
@@ -67,7 +67,7 @@ private:
 	bool bListenerKnocked = false;
 	bool bListenerEntered = false;
 	FVector ListenerKnockAt = FVector::ZeroVector;
-	/** 위층 사람의 노크가 난 자리(그의 몸 자리가 아니라 소리가 난 자리). */
+	/** 위층 사람의 노크가 난 자리(몸 자리가 아니라 소리가 난 자리). */
 	bool bKnockSoundHeard = false;
 	bool bKnockSoundBound = false;
 	FVector KnockSoundAt = FVector::ZeroVector;

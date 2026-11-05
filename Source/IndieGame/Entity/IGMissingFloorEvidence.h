@@ -28,9 +28,9 @@ public:
 	AIGMissingFloorEvidence();
 
 	/**
-	 * Builds the interaction surface and authors what examining it means.
-	 * A truth of None files nothing — used for props whose only job is to make
-	 * something happen in the world (the breaker).
+	 * 상호작용 면을 만들고, 조사했을 때의 의미를 정한다.
+	 * truth가 None이면 아무것도 기록하지 않는다. 차단기처럼 월드에서 무언가를 일으키는 것이
+	 * 전부인 소품에 쓴다.
 	 *
 	 * SizeCentimeters는 메시를 맞출 **실제 바운딩 박스**다. 100cm 엔진 큐브를
 	 * 가정하고 100으로 나누는 CreateBlock·ConfigurePrototypeVisuals와 다르다.
@@ -54,15 +54,15 @@ public:
 		 */
 		bool bPresentationVisible = true);
 
-	/** True once this record has been filed at least once. */
+	/** 이 기록이 한 번 이상 등록됐으면 true. */
 	UFUNCTION(BlueprintPure, Category = "Evidence")
 	bool HasBeenExamined() const { return bExamined; }
 
 	/**
-	 * Turns the prop into a repeated-work surface (P2's frottage): each
-	 * completed hold plays the next interim thought and makes its noise, and
-	 * only the hold after the last interim line files the record and fires
-	 * OnExamined. The pencil has to cross the page more than once.
+	 * 소품을 여러 번 반복해서 작업해야 하는 면으로 바꾼다(P2의 프로타주).
+	 * 홀드를 한 번 마칠 때마다 다음 중간 독백을 띄우고 소리를 내며,
+	 * 마지막 중간 대사 다음의 홀드에서야 기록을 등록하고 OnExamined를 발생시킨다.
+	 * 연필이 종이 위를 한 번 이상 지나가야 한다.
 	 */
 	void SetProgressiveStages(TArray<FText> InStageThoughts);
 	/**
@@ -74,10 +74,9 @@ public:
 	void SetExamineThought(const FText& InThought) { ExamineThought = InThought; }
 
 	/**
-	 * Gives this prop an audible cue for the whole length of its hold (§21.3
-	 * 프로타주). Only the carbon ledger uses it: a sustained 0.25 that the player
-	 * cannot hear is a cost they cannot choose, and every other prop here is a
-	 * tap whose noise report already lands with the interaction.
+	 * 이 소품이 홀드하는 내내 들리는 소리를 내게 한다(§21.3 프로타주). 먹지 원장에만 쓴다.
+	 * 0.25짜리 지속 소음이 있는데 플레이어가 들을 수 없다면 선택할 수 없는 비용이 된다.
+	 * 여기 있는 다른 소품은 모두 탭이고, 소음 보고는 상호작용 시점에 이미 들어간다.
 	 */
 	void SetSustainedRubCue(bool bEnabled);
 
@@ -93,7 +92,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Evidence")
 	UStaticMeshComponent* GetPresentationMesh() const { return PresentationMesh; }
 
-	/** Fires on every completed examination, including repeats. */
+	/** 조사가 끝날 때마다 발생한다. 반복 조사도 포함한다. */
 	FIGEvidenceExaminedSignature OnExamined;
 
 	/** 마지막으로 끝낸 상호작용이 조준한 자리. 조준 정보가 없으면(검사) 액터 위치다. */
@@ -151,7 +150,7 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Evidence", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float ExamineNoiseLoudness = 0.05f;
 
-	/** Interim lines for a multi-hold surface; empty means one-and-done. */
+	/** 여러 번 홀드하는 면의 중간 대사. 비어 있으면 한 번에 끝난다. */
 	UPROPERTY(EditAnywhere, Category = "Evidence")
 	TArray<FText> StageThoughts;
 

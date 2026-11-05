@@ -19,39 +19,39 @@ class UStaticMeshComponent;
 class USkeletalMeshComponent;
 class UAnimSequence;
 
-/** What the one upstairs is doing. See STORY_BIBLE_MISSING_FLOOR.md §4.5. */
+/** 위층 사람이 지금 하는 일. STORY_BIBLE_MISSING_FLOOR.md §4.5 참고. */
 UENUM(BlueprintType)
 enum class EIGListenerState : uint8
 {
-	/** Crawling between patrol nodes. */
+	/** 순찰 노드 사이를 기어간다. */
 	Patrolling,
-	/** Stationary, knocking three times. The player's masked window. */
+	/** 제자리에서 세 번 두드린다. 플레이어 소리가 묻혀서 움직일 수 있는 구간이다. */
 	Banging,
-	/** Stationary, listening. Hearing doubles. */
+	/** 제자리에 서서 듣는다. 청력이 두 배가 된다. */
 	Listening,
-	/** Moving to the last heard sound. */
+	/** 마지막으로 들은 소리 쪽으로 이동한다. */
 	Investigating,
-	/** Arrived where it heard something; holding still and listening. */
+	/** 소리가 난 자리에 도착해서 가만히 멈춰 듣는다. */
 	Holding,
-	/** Burst pursuit toward the last sound. */
+	/** 마지막 소리를 향해 빠르게 몰아붙인다. */
 	Chasing,
 	/**
-	 * 소리를 놓쳤다. 놓친 자리 둘레의 문 앞과 숨을 자리, 그녀가 가던 쪽을 차례로
+	 * 소리를 놓쳤다. 놓친 자리 둘레의 문 앞과 숨을 자리, 유담이 가던 쪽을 차례로
 	 * 들러 귀를 댄다. 한 바퀴를 다 돌아야 순찰로 돌아가고, 돌아간 뒤에도 한동안은
 	 * 더 오래, 더 낮게 듣는다.
 	 */
 	Searching,
-	/** Frozen by an answer knock. Hope, while it lasts. */
+	/** 대답 노크에 얼어붙은 상태. 희망이 남아 있는 동안만 이어진다. */
 	Waiting,
-	/** Holding the caught player; the director owns the screen. */
+	/** 잡은 플레이어를 붙들고 있다. 화면은 디렉터가 맡는다. */
 	CaptureHold,
-	/** Night-four authored pass: follows Mok, never diverts to or catches Yudam. */
+	/** 밤4 연출 전용 이동. 목한수를 따라가고, 유담에게 가거나 잡는 일은 없다. */
 	FinaleLured
 };
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FIGPlayerCapturedSignature, APawn* /*Player*/);
 /**
- * 그가 무엇이든 두드렸다(순찰 3연, 천장, 403호 문, 대답). 두드린 자리를 준다.
+ * 위층 사람이 무엇이든 두드렸다(순찰 3연, 천장, 403호 문, 대답). 두드린 자리를 준다.
  * 이 소리는 소음 버스에 실리지 않으므로, 듣고 반응해야 하는 다른 존재는 이것을 구독한다.
  */
 DECLARE_MULTICAST_DELEGATE_OneParam(FIGListenerKnockSignature, const FVector& /*KnockLocation*/);
@@ -76,11 +76,10 @@ enum class EIGListenerBodyAnim : uint8
 };
 
 /**
- * 위층 사람 — the one upstairs. Blind; hunts entirely by sound through the
- * IGNoiseSubsystem. It knocks, then listens; it investigates what it hears
- * and bursts into a chase when a sound answers twice. Catching the player is
- * not violence — it is an embrace and a walk toward the wall — and hands
- * control to the night-loop director, which resets the hour.
+ * 위층 사람. 앞을 못 본다. IGNoiseSubsystem으로 들어오는 소리만 듣고 사냥한다.
+ * 노크하고 나서 귀를 기울이고, 들은 소리를 조사하고, 같은 소리가 두 번 대답하면 추격에 들어간다.
+ * 플레이어를 잡는 건 폭력이 아니라 끌어안고 벽 쪽으로 걸어가는 것이다.
+ * 그 순간 제어를 밤 루프 디렉터에 넘기고, 디렉터가 그 시간을 되돌린다.
  *
  * 사진을 대조해 다듬은 스켈레탈 몸이 포복·듣기·노크·덮치기를 재생한다.
  * 접지 동작은 Blender에서 구우며, 거리별 LOD로 스키닝 정점 수를 줄인다.
@@ -105,7 +104,7 @@ public:
 	/** 닫힌 403호 문 앞에 와 있다(두드리거나 듣는 중). 다른 괴이가 그 문을 쓰지 않게 본다. */
 	bool IsAtHomeDoor() const { return bAtHomeDoor; }
 
-	/** Capture escalation, 0..3. Raised by the director on each loop reset. */
+	/** 포획 강도 단계, 0..3. 디렉터가 루프를 리셋할 때마다 올린다. */
 	UFUNCTION(BlueprintPure, Category = "Listener")
 	int32 GetAggressionTier() const { return AggressionTier; }
 
@@ -113,13 +112,12 @@ public:
 	void SetAggressionTier(int32 Tier);
 
 	/**
-	 * Re-resolves §20.2 and §20.4 for the night that is starting. Called on
-	 * waking and whenever the tier moves, so a difficulty change mid-run takes
-	 * effect at the next night without touching saves (§20.4).
+	 * 시작하는 밤에 맞춰 §20.2와 §20.4를 다시 계산한다. 기상할 때와 단계가 바뀔 때마다 부르므로,
+	 * 플레이 도중 난이도를 바꿔도 세이브는 건드리지 않고 다음 밤부터 적용된다(§20.4).
 	 */
 	void RefreshNightTuning();
 
-	/** The numbers this night is actually running on. */
+	/** 이번 밤이 실제로 돌아가는 수치. */
 	const FIGListenerTuning& GetTuning() const { return Tuning; }
 
 	EIGNightDifficulty GetDifficulty() const { return Difficulty; }
@@ -127,20 +125,19 @@ public:
 	/** 설정에서 바꾼 난이도를 현재 추격에도 바로 적용한다. 저장은 메뉴가 맡는다. */
 	void SetDifficulty(EIGNightDifficulty NewDifficulty);
 
-	/** Harness hook: forces a mode for one run without writing it back. */
+	/** 테스트 하네스용. 저장하지 않고 한 번만 모드를 강제한다. */
 	void SetDifficultyForTesting(EIGNightDifficulty NewDifficulty);
 
 	/**
-	 * World-space patrol stops. The entity crawls node to node, knocking and
-	 * listening at each. With no nodes it haunts its spawn point in place.
+	 * 월드 좌표의 순찰 지점. 노드를 차례로 기어가며 지점마다 두드리고 듣는다.
+	 * 노드가 없으면 스폰 지점에서 제자리를 맴돈다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Listener")
 	void SetPatrolPoints(const TArray<FVector>& Points);
 
 	/**
-	 * The learned answer: two knocks, a rest, one. Freezes an approaching
-	 * entity into Waiting — and tells it exactly where the answer came from.
-	 * When hope runs out it investigates that spot.
+	 * 배운 대답: 두 번 두드리고, 쉬고, 한 번. 다가오던 존재를 Waiting 상태로 얼려 세우고,
+	 * 대답이 온 자리를 정확히 알려 준다. 희망이 바닥나면 그 자리를 조사한다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Listener")
 	void NotifyAnswerKnock(const FVector& KnockLocation);
@@ -154,12 +151,12 @@ public:
 	 * Waiting 상태와 NotifyAnswerKnock은 구현돼 있었지만 부르는 사람이 없어서,
 	 * 배운 문법을 P4의 지정된 벽 밖에서는 쓸 수 없었다.
 	 *
-	 * 대답은 공짜가 아니다. 기다림이 끝나면 그는 **대답이 온 자리**를 조사한다.
+	 * 대답은 공짜가 아니다. 기다림이 끝나면 위층 사람은 **대답이 온 자리**를 조사한다.
 	 * 그래서 언제든 두드릴 수 있게 두어도 은신이 무너지지 않는다: 멈추게 하는
 	 * 대가로 자기 위치를 준다.
 	 *
-	 * Returns true when the tap was taken as part of an answer — the caller then
-	 * owns the sound and the feedback, and must not fall through to a door.
+	 * 탭이 대답의 일부로 처리되면 true를 반환한다. 그러면 소리와 피드백은 호출한 쪽 몫이고,
+	 * 문 처리로 넘어가면 안 된다.
 	 */
 	bool TryAnswerKnock(const FVector& KnockLocation);
 
@@ -184,16 +181,14 @@ public:
 	static bool MatchesAnswerCadence(double PairInterval, double RestInterval, double WindowScale);
 
 	/**
-	 * Walks him to a spot and lets him hold there, silently, without any sound
-	 * having called him.
+	 * 위층 사람을 한 지점까지 걸어가게 하고, 소리가 부른 것도 아닌데 거기서 말없이 멈춰 있게 한다.
 	 *
-	 * §20.3's first safety net is a *witnessed* thing, not a hint: he stops in
-	 * front of the wall that matters and puts his ear to it. The player is shown
-	 * where to look and told nothing at all. Deliberately not routed through the
-	 * noise path, so this can never escalate into a chase — a player who is
-	 * already stuck must not be punished for being helped.
+	 * §20.3의 첫 안전망은 힌트가 아니라 눈으로 보게 하는 것이다. 중요한 벽 앞에 서서
+	 * 귀를 대는 모습을 보여 주고, 플레이어에게는 아무 말도 하지 않는다. 일부러 소음 경로를
+	 * 거치지 않으므로 이 동작이 추격으로 번질 일은 없다. 이미 막힌 플레이어가
+	 * 도움을 받았다고 벌을 받으면 안 된다.
 	 *
-	 * 그는 층을 오르지 못한다. 벽이 위층에 있으면 위층 소리에 늘 가는 자리, 곧
+	 * 위층 사람은 층을 오르지 못한다. 벽이 위층에 있으면 위층 소리에 늘 가는 자리, 곧
 	 * 계단 아래까지 가서 그쪽으로 고개를 들고 듣는다. 들숨도 조사 드론도 없이
 	 * 순찰 속도로 가고, 다 들으면 두드리지 않고 가던 길로 돌아간다.
 	 */
@@ -201,22 +196,22 @@ public:
 	void BeginObservationHold(const FVector& Target);
 
 	/**
-	 * 지금 관찰 연출을 걸어도 되는가. 무언가를 쫓거나 기다리거나 두드리는 그를
+	 * 지금 관찰 연출을 걸어도 되는가. 무언가를 쫓거나 기다리거나 두드리는 위층 사람을
 	 * 떼어 내면 도움이 위협을 바꾼다 — 추격이 공짜로 끝나거나 노크가 반만 난다.
 	 * 아래층의 벽, 계단 아래를 모르는 위층의 벽도 가 볼 길이 없다.
 	 *
-	 * Witness는 지켜볼 사람의 자리다. 그의 층에 있어야 보이고, 그가 갈 길에서
+	 * Witness는 지켜볼 사람의 자리다. 위층 사람의 층에 있어야 보이고, 위층 사람이 갈 길에서
 	 * 떨어져 있어야 도움이 포획이 되지 않는다.
 	 */
 	bool CanBeginObservationHold(const FVector& Target, const FVector& Witness) const;
 
 	/**
-	 * 저작된 카메오를 위해 그를 한 자리에 세운다 — 위치, 방향, 그리고 **직전
+	 * 저작된 카메오를 위해 위층 사람을 한 자리에 세운다 — 위치, 방향, 그리고 **직전
 	 * 소리에 대한 반응을 지운다.**
 	 *
-	 * 마지막 항목이 요점이다. 텔레포트만 하면 그는 여전히 조사 중이고, 다음
+	 * 마지막 항목이 요점이다. 텔레포트만 하면 위층 사람은 여전히 조사 중이고, 다음
 	 * 프레임부터 자기가 들은 자리를 향해 기어가 버린다 — 비트 2-1과 3-7은 둘
-	 * 다 플레이어가 방금 소리를 낸 직후에 그를 세우므로, 지우지 않으면 카메오가
+	 * 다 플레이어가 방금 소리를 낸 직후에 위층 사람을 세우므로, 지우지 않으면 카메오가
 	 * 시작하자마자 화면 밖으로 걸어 나간다.
 	 *
 	 * 순찰 지점은 부르는 쪽이 먼저 넘긴다. 공격 티어는 건드리지 않는다: 연출은
@@ -232,8 +227,8 @@ public:
 	void SetBodyRadiusForBeat(float Radius);
 
 	/**
-	 * 연출이 세운 장면 동안 대답에 멈춰 기다리는 시간을 이만큼 늘린다. 밤3 귀환길은 그녀가 403호에
-	 * 들어가 그를 보지 않게 되어 순찰로 돌려보낼 때까지 그가 따라오지 않아야 「안 따라오네.」가 참이다.
+	 * 연출이 세운 장면 동안 대답에 멈춰 기다리는 시간을 이만큼 늘린다. 밤3 귀환길은 유담이 403호에
+	 * 들어가 위층 사람을 보지 않게 되어 순찰로 돌려보낼 때까지 위층 사람이 따라오지 않아야 「안 따라오네.」가 참이다.
 	 * 0이면 평소대로다.
 	 */
 	void SetWaitHoldForBeat(float ExtraSeconds) { BeatWaitHoldSeconds = FMath::Max(0.0f, ExtraSeconds); }
@@ -245,7 +240,7 @@ public:
 	static constexpr float WallListenStandOff = 43.0f;
 
 	/**
-	 * 연출이 세운 자리(Anchor)에서 그가 벽에 귀를 대고 듣는다. 그 자리에 멈춰 있는 동안 몸을 Yaw로
+	 * 연출이 세운 자리(Anchor)에서 위층 사람이 벽에 귀를 대고 듣는다. 그 자리에 멈춰 있는 동안 몸을 Yaw로
 	 * 돌려 벽과 나란히 두고 붙는 동작부터 튼다. 두드릴 때는 머리 앞 벽을 친다. 움직이기 전에는
 	 * 벽에서 떨어지는 동작(0.6초)이 끝날 때까지 제자리에 있다 — 붙은 채로 미끄러지지 않는다.
 	 * Yaw는 벽이 몸 오른쪽에 오는 방향, Anchor는 벽면에서 WallListenStandOff만큼 떨어진 바닥 점이다.
@@ -258,7 +253,7 @@ public:
 	void ReleaseGatherHoldTo(const FVector& Spot, float Yaw);
 	bool IsInWallPose() const;
 
-	/** Returns the entity to its patrol start after a capture reset. */
+	/** 포획 리셋 뒤 순찰 시작점으로 돌려보낸다. */
 	UFUNCTION(BlueprintCallable, Category = "Listener")
 	void ResetToPatrolStart(bool bRaiseAggression);
 
@@ -266,12 +261,12 @@ public:
 	 * 잡은 뒤(누가 잡았든) 유담이 깨는 자리에서 먼 데로 물러나 있다. 정신을 잃은 동안
 	 * 어디로든 갈 수 있었고, 깨어난 사람 곁이나 403호로 가는 길목에 서 있으면 같은
 	 * 자리에서 또 잡힐 뿐이다. 시간을 되감는 것은 아니라서 먼지에 남은 길과 발자국,
-	 * 노크 간격은 그대로 두고, GraceSeconds 동안은 그녀가 내는 소리를 듣지 않고 몸이
+	 * 노크 간격은 그대로 두고, GraceSeconds 동안은 유담이 내는 소리를 듣지 않고 몸이
 	 * 닿아도 잡지 않는다(§5.4). 건물과 연출이 내는 소리는 그대로 듣는다. RepeatCount는
 	 * 연달아 잡힌 횟수(처음이 1)로, 클수록 더 멀리 가서 더 오래 움직이지 않는다.
 	 */
 	void ReturnAfterCapture(float GraceSeconds, const FVector& WakeLocation, int32 RepeatCount);
-	/** 검사 전용. 지금 자리에서 그녀를 잡는다. */
+	/** 검사 전용. 지금 자리에서 유담을 잡는다. */
 	void CaptureForProbe(APawn* Player) { BeginCapture(Player); }
 	/** 잡은 뒤 아직 듣지 않는 동안이다. */
 	bool IsInCaptureGrace() const;
@@ -279,9 +274,9 @@ public:
 	FVector FindCaptureRetreat(const FVector& WakeLocation, float MinDistance) const;
 
 	/**
-	 * Day rest (§1: 낮 구간은 안전하다). Dormant, it is hidden, silent,
-	 * tick-free and deaf — the daytime building must never knock. Waking
-	 * puts it back at its patrol start with its earned impatience intact.
+	 * 낮 휴면(§1: 낮 구간은 안전하다). 휴면 중에는 숨어 있고, 소리를 내지 않고, 틱도 돌지 않고,
+	 * 듣지도 못한다. 낮의 건물에서 노크가 나면 안 되기 때문이다.
+	 * 깨어나면 쌓인 조급함은 그대로 둔 채 순찰 시작점에 선다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Listener")
 	void SetDormant(bool bInDormant);
@@ -298,7 +293,7 @@ public:
 	void SilenceNextStopKnock() { bSilenceNextStopKnock = true; }
 
 	/**
-	 * 연출이 그를 세워 둔다(밤2 문 앞). 붙들린 동안은 순찰 칸에 닿아도 두드리지
+	 * 연출이 위층 사람을 세워 둔다(밤2 문 앞). 붙들린 동안은 순찰 칸에 닿아도 두드리지
 	 * 않고, 걷기나 웅크린 걸음 같은 0.3 미만의 소리와 닫힌 집 안의 소리에는
 	 * 돌아보지 않는다. 그 밖의 큰 소리는 연출을 깨고 평소처럼 듣는다. 손이 닿는
 	 * 거리의 포획은 그대로다. 순찰 처음으로의 복귀, 휴면, 밤4 통과가 풀어 준다.
@@ -314,7 +309,7 @@ public:
 	bool IsInsideHome(const FVector& Location) const;
 
 	/**
-	 * 위층으로 오르는 계단 아래. 그는 층을 오르지 못하므로 위에서 난 소리에는
+	 * 위층으로 오르는 계단 아래. 위층 사람은 층을 오르지 못하므로 위에서 난 소리에는
 	 * 쫓아가지 않고 여기까지 와서 위를 향해 두드린다. 정해 두지 않으면 소리
 	 * 바로 아래로 간다.
 	 */
@@ -328,11 +323,11 @@ public:
 	void SetTouchCaptureSuppressed(bool bSuppressed) { bTouchCaptureSuppressed = bSuppressed; }
 
 	/**
-	 * Runs the finale-only blind pass from StartLocation through RoutePoints.
-	 * This is presentation locomotion, not a stealth failure: player collision,
-	 * capture and ordinary noise retargeting stay disabled until the pawn exits.
+	 * 피날레 전용으로, 앞을 못 보는 상태의 통과 연출을 StartLocation에서 RoutePoints를 따라 돌린다.
+	 * 연출용 이동이라 스텔스 실패로 치지 않는다. 통과가 끝날 때까지 플레이어 콜리전, 포획,
+	 * 일반 소음에 의한 목표 변경은 꺼 둔다.
 	 * SpeedOverride가 0보다 크면 추격 속도 대신 그 속도로 기어간다. 밤4에서
-	 * 목한수의 뒷걸음을 따라가려면 추격의 82%는 너무 빨라 그를 앞지른다.
+	 * 목한수의 뒷걸음을 따라가려면 추격의 82%는 너무 빨라 위층 사람을 앞지른다.
 	 */
 	void BeginFinalePass(
 		const FVector& StartLocation,
@@ -344,7 +339,7 @@ public:
 		return State == EIGListenerState::FinaleLured && !bDormant;
 	}
 
-	/** Fired once per catch; the night-loop director listens. */
+	/** 잡을 때마다 한 번 발생한다. 밤 루프 디렉터가 받는다. */
 	FIGPlayerCapturedSignature OnPlayerCaptured;
 
 	/** 두드릴 때마다 한 번. 관리인 순찰이 듣고 굳는다. */
@@ -354,7 +349,7 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
-	/** Crawl speed between patrol nodes, cm/s. Slow enough to walk away from. */
+	/** 순찰 노드 사이를 기어가는 속도, cm/s. 걸어서 피할 수 있을 만큼 느리다. */
 	UPROPERTY(EditAnywhere, Category = "Listener|Movement", meta = (ClampMin = "0.0"))
 	float CrawlSpeed = 110.0f;
 
@@ -365,15 +360,15 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Listener|Movement", meta = (ClampMin = "0.0"))
 	float ChaseSpeed = 460.0f;
 
-	/** Touching distance that ends the night, in centimeters. */
+	/** 밤을 끝내는 접촉 거리, cm. */
 	UPROPERTY(EditAnywhere, Category = "Listener|Movement", meta = (ClampMin = "0.0"))
 	float CaptureRadius = 110.0f;
 
-	/** Cross-floor sounds read farther away than line distance says. */
+	/** 층을 건너온 소리는 직선거리로 재는 것보다 멀게 들린다. */
 	UPROPERTY(EditAnywhere, Category = "Listener|Hearing", meta = (ClampMin = "1.0"))
 	float CrossFloorDistancePenalty = 1.4f;
 
-	/** Height difference that counts as another floor, in centimeters. */
+	/** 다른 층으로 치는 높이 차이, cm. */
 	UPROPERTY(EditAnywhere, Category = "Listener|Hearing", meta = (ClampMin = "0.0"))
 	float FloorHeightThreshold = 240.0f;
 
@@ -384,7 +379,7 @@ private:
 	void TickState(float DeltaSeconds);
 	void HandleNoise(const FIGNoiseEvent& Event);
 	bool CanHear(const FIGNoiseEvent& Event) const;
-	/** 대답 노크가 그에게 닿는가. 거리와 험 마스킹을 소음과 같은 귀로 잰다. */
+	/** 대답 노크가 위층 사람에게 닿는가. 거리와 험 마스킹을 소음과 같은 귀로 잰다. */
 	bool CanHearAnswerFrom(const FVector& KnockLocation) const;
 	float HearingMultiplier() const;
 	float ListenSecondsForTier() const;
@@ -428,12 +423,12 @@ private:
 	/**
 	 * 대답(둘-쉬고-하나)이 온 자리를 들은 자리로 적는다. 소음과 같은 두 규칙이다.
 	 * 위층에서 온 대답이면 계단 아래로 가고, 닫힌 문에 대고 안에서 친 대답이면 문
-	 * 안쪽으로 옮겨 적는다. 문 안에서 친 것인지는 그 순간 그녀가 어디 있는지로
+	 * 안쪽으로 옮겨 적는다. 문 안에서 친 것인지는 그 순간 유담이 어디 있는지로
 	 * 가리므로 대답을 들은 때 부른다. 위층이면 true — 조사에 들어간 뒤
 	 * bCallFromAbove를 세우는 것은 부르는 쪽이다(EnterState가 지운다).
 	 */
 	bool NoteAnswerLocation(const FVector& Location);
-	/** 쫓던 소리가 닫힌 403호 안에 있고 그는 밖에 있다. */
+	/** 쫓던 소리가 닫힌 403호 안에 있고 위층 사람은 밖에 있다. */
 	bool ShouldGoToHomeDoor() const;
 	/** 문짝 가운데 바닥점과 복도 쪽 방향. 문이 없으면 false. */
 	bool GetHomeDoorFrame(FVector& OutDoorCenter, FVector& OutOutward) const;
@@ -442,8 +437,8 @@ private:
 	void ArriveAtHomeDoor();
 	void LeaveHomeDoor();
 	/**
-	 * 듣기만 하는 밤, 잡았을 자리에 닿았다. 아무 일도 없이 그녀의 소리를 한동안 흘려듣고 가던 길로 간다.
-	 * 닿은 자리에 머물면 그녀의 심장 소리가 그를 붙들어, 좁은 복도에서 밤의 길을 막았다.
+	 * 듣기만 하는 밤, 잡았을 자리에 닿았다. 아무 일도 없이 유담의 소리를 한동안 흘려듣고 가던 길로 간다.
+	 * 닿은 자리에 머물면 유담의 심장 소리가 위층 사람을 붙들어, 좁은 복도에서 밤의 길을 막았다.
 	 */
 	void LeaveAfterReach();
 	void PlayHomeDoorKnock(bool bSingle);
@@ -553,7 +548,7 @@ private:
 	bool MoveToHomeDoor(float Speed, float DeltaSeconds);
 	/** 웅크린 채 옮겨 돌아서는 한 걸음(ReleaseGatherHoldTo). 그동안 상태는 멈춰 둔다. */
 	bool StepGatherRelease(float DeltaSeconds);
-	/** 열어 둔 403호 문짝이 지금 몸을 지나고 있으면 민다. 플레이어가 문간에 있거나 그를 쫓는 중이면 두지 않는다. */
+	/** 열어 둔 403호 문짝이 지금 몸을 지나고 있으면 민다. 플레이어가 문간에 있거나 위층 사람을 쫓는 중이면 두지 않는다. */
 	void PushHomeDoorOffBody();
 	/** 플레이어가 403호 문간에 있다. 문을 함부로 닫지 않는다. */
 	bool IsPlayerAtHomeDoorway() const;
@@ -583,7 +578,7 @@ private:
 	/** 자세 점 걸음(FromFeet에서 ToFeet)이 지나는 닫힌 문. 403호 문은 따로 맡는다. */
 	AIGSwingDoor* FindClosedDoorOnPoseLeg(const FVector& FromFeet, const FVector& ToFeet) const;
 	/**
-	 * 닫힌 문(방화문, 관리실 문)에 막혔다. 그는 문을 열지도 부수지도 않는다. 문에 대고
+	 * 닫힌 문(방화문, 관리실 문)에 막혔다. 위층 사람은 문을 열지도 부수지도 않는다. 문에 대고
 	 * 세 번 두드리고, 귀를 대고 듣는다. 12초 안에 다시 막히면 듣기만 한다.
 	 */
 	void ArriveAtClosedDoor();
@@ -603,25 +598,23 @@ private:
 	const FVector* CurrentPatrolTarget() const;
 
 	/**
-	 * §5.6: picks the next patrol stop. With no heatmap weight it is the plain
-	 * round of the route; as the weight rises the stops the player has been
-	 * loud near start winning. Pure statistics, so the same play produces the
-	 * same route.
+	 * §5.6: 다음 순찰 지점을 고른다. 히트맵 가중치가 없으면 경로를 순서대로 돌고,
+	 * 가중치가 오르면 플레이어가 시끄럽게 굴었던 곳 근처의 지점이 먼저 뽑힌다.
+	 * 순전히 통계로 정하므로 같은 플레이는 같은 경로가 된다.
 	 */
 	void AdvancePatrolIndex();
 
 	/**
-	 * §5.6 tier-3 ambush: goes to the hottest zone and waits there without
-	 * knocking. The knock cycle disappearing is the tell — late in the game a
-	 * quiet building is the dangerous one.
+	 * §5.6 3단계 매복: 가장 뜨거운 구역으로 가서 노크 없이 기다린다.
+	 * 노크 주기가 사라지는 것이 신호다. 게임 후반에는 조용한 건물이 위험하다.
 	 */
 	bool TryBeginAmbush();
 
 	// -- 놓친 뒤 ---------------------------------------------------------------
-	/** 그녀가 낸 소리의 자리와 시각을 몇 개 기억한다. 어느 쪽으로 갔는지 읽는다. */
+	/** 유담이 낸 소리의 자리와 시각을 몇 개 기억한다. 어느 쪽으로 갔는지 읽는다. */
 	void NotePlayerTrail(const FVector& Location, double Seconds);
 	/**
-	 * 마지막으로 들은 두 소리를 이어 그녀가 가던 쪽 몇 미터 앞의 건물 길 점을 고른다.
+	 * 마지막으로 들은 두 소리를 이어 유담이 가던 쪽 몇 미터 앞의 건물 길 점을 고른다.
 	 * 계단 쪽으로 가던 소리면 계단으로 이어진다. 읽을 만한 흔적이 없으면 false.
 	 */
 	bool PredictPlayerHeading(FVector& OutPoint) const;
@@ -666,29 +659,28 @@ private:
 	 */
 	void PlayAlertVocal();
 	/**
-	 * §19.8 대체 채널. 그가 낸 사건성 소리를 노크 진동·노크 파문에 알린다. 소음
-	 * 버스와 따로 가므로 그 자신과 녹음, 히트맵은 이 신호를 모른다. 세기는 그녀
+	 * §19.8 대체 채널. 위층 사람이 낸 사건성 소리를 노크 진동·노크 파문에 알린다. 소음
+	 * 버스와 따로 가므로 그 자신과 녹음, 히트맵은 이 신호를 모른다. 세기는 유담
 	 * 자리에 닿는 만큼으로 줄여 보낸다 — 먼 노크와 문 밖 노크가 같은 세기로 오면
 	 * 대체 채널이 거리를 지운다. 보냈으면 true.
 	 */
 	bool EmitPresentationCue(const FVector& At, float Loudness, float AudibleRange);
-	/** 방위 자막은 그녀 가까이에서 난 소리에만 붙인다. 자막은 기본값이 켜짐이다. */
+	/** 방위 자막은 유담 가까이에서 난 소리에만 붙인다. 자막은 기본값이 켜짐이다. */
 	bool IsNearForCaption(const FVector& At) const;
 	void UpdateDragLoop(float CurrentSpeed);
 
 	/**
-	 * §10.3 끌림 2종: swaps the crawl bed when he moves between tile and 장판.
-	 * Traced from the floor beneath him with the same authored surface tags the
-	 * §21.2 footstep matrix uses, so the two systems can never disagree about
-	 * what he is dragging himself across.
+	 * §10.3 끌림 2종: 타일과 장판을 오갈 때 기는 소리 베드를 바꾼다.
+	 * §21.2 발소리 매트릭스와 같은 지면 태그로 발밑 바닥을 트레이스하므로,
+	 * 두 시스템이 무엇을 끌고 있는지를 두고 어긋나지 않는다.
 	 */
 	void RefreshDragSurface();
 	void UpdateThreatPressure();
 
 	/**
-	 * Leaves the plaster dust his drag raises in the air (§11 V1). It is a
-	 * report, not a render: the torch decides whether anyone ever sees it, and
-	 * he does not know he is leaving a trail any more than he knows he is loud.
+	 * 끌고 가면서 일으킨 석고 먼지를 공중에 남긴다(§11 V1). 렌더링이 아니라 보고일 뿐이고,
+	 * 누가 보게 될지는 손전등이 정한다. 위층 사람은 자기가 시끄럽다는 걸 모르듯이
+	 * 흔적을 남기는 줄도 모른다.
 	 */
 	void ReportDustTrail();
 
@@ -700,7 +692,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> BodyBlocks;
 
-	/** Continuous close/side shell and authored long-corridor front layer. */
+	/** 가까이·옆에서 보이는 연속 셸과 직접 만든 긴 복도 정면 레이어. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> ListenerShell;
 
@@ -813,7 +805,7 @@ private:
 	EIGListenerState State = EIGListenerState::Patrolling;
 	FIGListenerTuning Tuning;
 	EIGNightDifficulty Difficulty = EIGNightDifficulty::Standard;
-	/** Set when the ambush node has been chosen for this tier-3 stretch. */
+	/** 이번 3단계 구간의 매복 노드가 정해지면 설정한다. */
 	FVector AmbushLocation = FVector::ZeroVector;
 	bool bAmbushArmed = false;
 	/**
@@ -832,17 +824,17 @@ private:
 	FVector SpawnLocation = FVector::ZeroVector;
 	FVector LastHeardLocation = FVector::ZeroVector;
 	double LastHeardTime = -1000.0;
-	/** Hearing something while already reacting to a sound means a chase. */
+	/** 소리에 반응하는 중에 또 소리를 들으면 추격이 된다. */
 	bool bReactingToSound = false;
 	FVector SearchAnchor = FVector::ZeroVector;
 	FVector SearchTarget = FVector::ZeroVector;
 	FVector AnswerKnockLocation = FVector::ZeroVector;
 
-	/** The player's in-progress answer. Never more than the last three taps. */
+	/** 플레이어가 하고 있는 대답. 마지막 세 번의 탭까지만 보관한다. */
 	TArray<double> AnswerTapTimes;
 	/**
 	 * 새 박자를 치기 시작한 횟수와 그 셈을 시작한 시각. 45초 안에 세 번째부터는 멈춰
-	 * 듣지 않고 곧장 친 자리로 온다. 한 번씩 두드려 그를 계속 세워 두던 구멍을 막는다.
+	 * 듣지 않고 곧장 친 자리로 온다. 한 번씩 두드려 위층 사람을 계속 세워 두던 구멍을 막는다.
 	 */
 	int32 TapStallCount = 0;
 	double TapStallWindowStart = -1000.0;
@@ -881,7 +873,7 @@ private:
 	float DoorReknockCountdown = -1.0f;
 	/** 이번 문 노크에서 친 타수. 3이면 남은 타가 없다. */
 	int32 DoorSteelHitsPlayed = 3;
-	/** 문 노크가 나는 자리. 두드리는 동안 그는 움직이지 않는다. */
+	/** 문 노크가 나는 자리. 두드리는 동안 위층 사람은 움직이지 않는다. */
 	FVector DoorKnockPoint = FVector::ZeroVector;
 
 	// -- 위층 소리. 조사 하나 동안만 산다 ---------------------------------------
@@ -1018,9 +1010,9 @@ private:
 		FVector Location = FVector::ZeroVector;
 		double Seconds = -1000.0;
 	};
-	/** 그녀가 낸 소리. 마지막 넷만. */
+	/** 유담이 낸 소리. 마지막 넷만. */
 	TArray<FHeardMark> PlayerTrail;
-	/** 소리가 끊긴 뒤 그녀가 가던 쪽으로 몇 미터 더 따라가 보는 자리. */
+	/** 소리가 끊긴 뒤 유담이 가던 쪽으로 몇 미터 더 따라가 보는 자리. */
 	FVector ChaseMomentumTarget = FVector::ZeroVector;
 	bool bHasMomentumTarget = false;
 	bool bMomentumTried = false;
@@ -1051,7 +1043,7 @@ private:
 	/** 닫힌 문 노크는 12초에 한 번. 그 사이에는 문 앞에서 듣기만 한다. */
 	double LastClosedDoorKnockSeconds = -1000.0;
 
-	/** 그의 숨. 상태와 거리로 볼륨이 정해진다. 자는 동안은 0. */
+	/** 위층 사람의 숨. 상태와 거리로 볼륨이 정해진다. 자는 동안은 0. */
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> BreathLoopComponent;
 	float BreathVolumeTarget = 0.0f;
@@ -1071,7 +1063,7 @@ private:
 	double LastKnockCaptionSeconds = -1000.0;
 	/** 다가오는 걸음을 대체 채널에 보낸 마지막 시각. */
 	double LastApproachCueSeconds = -1000.0;
-	/** 숨어 있는 그녀의 소리를 코앞에서 들은 마지막 시각(§4). 이때만 숨은 자리를 연다. */
+	/** 숨어 있는 유담의 소리를 코앞에서 들은 마지막 시각(§4). 이때만 숨은 자리를 연다. */
 	double LastHeardHiddenPlayerSeconds = -1000.0;
 	void UpdateBreathLoop(float Distance);
 	void TryCloseCallStinger(const AIGPlayerCharacter* Player, float Distance);

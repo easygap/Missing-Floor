@@ -89,10 +89,9 @@ class TileSpec:
     note: str = ""
 
 
-# Registered incoming art. A stem with no file on disk is skipped quietly:
-# the sheets arrive one at a time and a missing one is not an error.
+# 등록된 입고 아트. 디스크에 파일이 없는 stem은 조용히 건너뛴다. 시트는 한 장씩 도착하니 없다고 오류가 아니다.
 TILES: tuple[TileSpec, ...] = (
-    # The three surfaces README rule 2 asks the player to tell apart by eye.
+    # README 규칙 2가 플레이어에게 눈으로 구분하라는 표면 셋.
     TileSpec(
         "T_MissingFloorSteelStair",
         seam="period",
@@ -116,7 +115,7 @@ TILES: tuple[TileSpec, ...] = (
         "roller laps that make this read as a coating rather than a green "
         "floor would not survive into the normal.",
     ),
-    # The door leaf.
+    # 문짝.
     TileSpec(
         "T_UnitDoorPaintedSteel",
         detail_gain=2.6,
@@ -145,8 +144,8 @@ TILES: tuple[TileSpec, ...] = (
 
 
 # --------------------------------------------------------------------------
-# Measurement. Every number reported here is also how we decide the result is
-# better than the input, so the same functions run before and after.
+# 측정. 여기서 보고하는 숫자는 결과가 입력보다 나은지 판단하는 기준이기도 해서,
+# 전후에 같은 함수를 돌린다.
 # --------------------------------------------------------------------------
 
 
@@ -240,8 +239,7 @@ def _flatten_once(source: Image.Image, cells: int, gain: float) -> Image.Image:
     scale = 1.0 / max(0.01, gain)
     bands = []
     for band in source.split():
-        # BOX down then BICUBIC up: BOX averages honestly over each cell
-        # instead of point-sampling, BICUBIC gives a field with no cell edges.
+        # BOX로 줄이고 BICUBIC으로 키운다. BOX는 점 샘플링 대신 각 셀을 제대로 평균 내고, BICUBIC은 셀 경계가 없는 필드를 만든다.
         low = band.resize((cells, cells), RESAMPLE_BOX).resize((width, height), RESAMPLE_BICUBIC)
         mean = ImageStat.Stat(band).mean[0]
         bands.append(ImageChops.subtract(band, low, scale, int(round(mean))))
@@ -280,8 +278,7 @@ def flatten_and_boost(
     scale = 1.0 / max(0.01, gain)
     corrected_bands = []
     for band in source.split():
-        # BOX down then BICUBIC up: BOX averages honestly over each cell
-        # instead of point-sampling, BICUBIC gives a field with no cell edges.
+        # BOX로 줄이고 BICUBIC으로 키운다. BOX는 점 샘플링 대신 각 셀을 제대로 평균 내고, BICUBIC은 셀 경계가 없는 필드를 만든다.
         low = band.resize((cells, cells), RESAMPLE_BOX).resize((width, height), RESAMPLE_BICUBIC)
         mean = ImageStat.Stat(band).mean[0]
         corrected_bands.append(ImageChops.subtract(band, low, scale, int(round(mean))))
@@ -319,7 +316,7 @@ def _crossfade_axis(image: Image.Image, margin: int, horizontal: bool) -> Image.
         head_near = image.crop((0, 0, margin, height))
         head_far = image.crop((width - margin, 0, width, height))
         mask = _ramp(margin, height, True)
-        # mask 0 at the outer edge -> head_far, 255 inside -> head_near.
+        # 마스크 0인 바깥 가장자리는 head_far, 255인 안쪽은 head_near.
         head = Image.composite(head_near, head_far, mask)
         out = Image.new(image.mode, (width - margin, height))
         out.paste(head, (0, 0))
@@ -357,8 +354,7 @@ def _detect_period(gray: Image.Image, horizontal: bool, coarse: int = 256) -> in
         return ImageStat.Stat(ImageChops.difference(a, b)).mean[0]
 
     small = gray.resize((coarse, coarse), RESAMPLE_BOX)
-    # Below 3% the "period" is just neighbouring pixels; above 30% too few
-    # repeats remain to crop against.
+    # 3% 아래의 '주기'는 그냥 이웃한 픽셀이고, 30%를 넘으면 맞춰 자를 반복이 너무 적게 남는다.
     lo = max(3, int(coarse * 0.03))
     hi = int(coarse * 0.30)
     if hi <= lo:
@@ -376,8 +372,7 @@ def _detect_period(gray: Image.Image, horizontal: bool, coarse: int = 256) -> in
     fine = [(error_at(gray, lag), lag) for lag in range(lo_f, hi_f)]
     best_error, best_lag = min(fine)
 
-    # A real period beats the average lag clearly. If it does not, the surface
-    # has no repeating structure and cropping to it would be superstition.
+    # 진짜 주기는 평균 지연보다 확연히 낫다. 아니라면 그 표면에는 반복 구조가 없고, 주기에 맞춰 자르는 건 미신이다.
     average = sum(score for score, _ in fine) / len(fine)
     if average <= 0.01 or best_error > average * 0.92:
         return None
@@ -411,11 +406,8 @@ def make_seamless(
     working = image
 
     if mode == "period":
-        # A generated tile can already wrap more cleanly than the approved
-        # conditioned surfaces.  In that case any crop, resample, or dissolve
-        # is strictly destructive: it changes a valid rib pitch and can smear
-        # the very structure period mode is meant to protect.  Use the same
-        # wrap/contrast yardstick as --rank and preserve a passing source.
+        # 생성된 타일이 이미 승인된 보정 표면보다 깔끔하게 이어질 수 있다. 그러면 자르기·리샘플·디졸브는 전부 해롭다. 유효한 리브 피치를 바꾸고, 주기 모드가
+        # 지키려는 구조를 뭉개기 때문이다. --rank와 같은 랩/대비 기준으로 보고, 통과하는 원본은 그대로 둔다.
         source_stats = measure(image)
         contrast = source_stats["luma_stddev"] or 0.01
         wrap_h = source_stats["seam_h"] / contrast
@@ -430,11 +422,9 @@ def make_seamless(
         px = _detect_period(gray, True) if period_axis != "horizontal" else None
         py = _detect_period(gray, False) if period_axis != "vertical" else None
 
-        # _detect_period deliberately ignores sub-3%-of-frame lags.  That is
-        # appropriate for checker plate and panels, but a wallpaper emboss at
-        # 1024 px can be only 8 px wide.  The line-profile DFT used by --rank
-        # sees that scale reliably.  Fall back to its dominant axis instead of
-        # silently degrading period mode into a crossfade-only operation.
+        # _detect_period는 프레임의 3% 미만 지연을 일부러 무시한다. 체커 플레이트와 패널에는 맞지만, 1024 px 벽지 엠보스는 8 px밖에 안 될 수
+        # 있다. --rank가 쓰는 라인 프로파일 DFT는 그 크기를 안정적으로 잡는다. 주기 모드가 크로스페이드만 하는 동작으로 조용히 떨어지지 않게 그 지배 축으로
+        # 폴백한다.
         fine_period, fine_power, fine_axis = stripe_period(gray)
         if (fine_period and fine_axis == "vertical"
                 and period_axis in ("auto", "vertical")):
@@ -457,13 +447,12 @@ def make_seamless(
                     f"(pitch {px or '-'}x{py or '-'})"
                 )
         else:
-            # No trustworthy pitch. Say so rather than crop to a made-up one.
+            # 믿을 만한 피치가 없다. 지어낸 값에 맞춰 자르지 말고 그렇다고 남긴다.
             notes.append("no period found, crossfade only")
 
     margin_x = max(2, int(round(width * blend)))
     margin_y = max(2, int(round(height * blend)))
-    # Oversize first so the fade lands exactly on the requested size and no
-    # resample follows it.
+    # 먼저 크게 만들어 두면 페이드가 요청한 크기에 정확히 떨어지고 그 뒤에 리샘플이 없다.
     working = working.resize((width + margin_x, height + margin_y), RESAMPLE_LANCZOS)
     working = _crossfade_axis(working, margin_x, True)
     working = _crossfade_axis(working, margin_y, False)
@@ -491,8 +480,8 @@ def write_preview(image: Image.Image, path: Path, side: int = 1024) -> None:
 
 
 # --------------------------------------------------------------------------
-# Provenance. Conditioning is destructive and in place, so the sidecar is what
-# stops a second run from flattening the field twice.
+# 출처 기록. 보정은 제자리에서 덮어쓰는 파괴적 작업이라, 사이드카가 있어야
+# 같은 파일에 두 번 돌려 필드가 이중으로 평탄화되는 일을 막는다.
 # --------------------------------------------------------------------------
 
 
@@ -519,12 +508,9 @@ def condition_file(
     if not report_only and sidecar.exists():
         record = json.loads(sidecar.read_text(encoding="utf-8"))
         if record.get("output_sha256") == current:
-            # Refuse even under --force. Conditioning is destructive and in
-            # place, so "do it again" on an already-conditioned file means
-            # flattening a flattened field and multiplying an applied gain.
-            # The first version of this let --force through and the stair tile
-            # came back at 9x gain with its pitch mis-detected. Re-running has
-            # exactly one correct starting point: the ImageGen original.
+            # --force를 줘도 거부한다. 보정은 제자리에서 덮어쓰는 작업이라 이미 보정된 파일에 다시 하면 평탄화된 필드를 또 평탄화하고 적용된 게인을 또 곱하게
+            # 된다. 처음 버전은 --force를 통과시켰고 계단 타일이 9배 게인에 피치까지 잘못 잡혀서 나왔다. 다시 돌릴 때 올바른 출발점은 ImageGen 원본
+            # 하나뿐이다.
             if force:
                 print(f"[COND] {spec.stem}: already conditioned — --force cannot "
                       f"re-run in place. Regenerate the albedo first:")
@@ -556,21 +542,14 @@ def condition_file(
           f"  ratio {after['seam_h_ratio']}/{after['seam_v_ratio']}")
     print(f"       seam {seam_note}")
 
-    # Refuse to make things worse. A conditioning step that quietly degrades a
-    # scan is worse than one that fails, because nothing downstream would tell.
+    # 더 나빠질 바에는 거부한다. 스캔을 조용히 망가뜨리는 보정 단계는 실패하는 단계보다 나쁘다. 아래 단계에서 알려 줄 게 없기 때문이다.
     #
-    # The test is field/stddev, not field. A blob is visible in proportion to
-    # the contrast it sits in: 27 levels of unevenness across a surface that
-    # varies by 8 is a stain, the same 27 across a surface that varies by 24 is
-    # not. Testing raw field rejected every gained tile here even though the
-    # flat-field had worked perfectly — the residue and the material had simply
-    # been multiplied together.
+    # 판정 기준은 field가 아니라 field/stddev다. 얼룩은 그것이 놓인 대비에 비례해서 보인다. 변화폭이 8인 표면 위의 27레벨 불균일은 얼룩이지만,
+    # 변화폭이 24인 표면 위의 같은 27은 아니다. field 원값으로 검사하면 평탄화가 완벽히 되었는데도 게인을 적용한 타일이 전부 거부됐다. 잔여분과 원래
+    # 질감이 곱해졌을 뿐이었다.
     #
-    # The ratio only means something once there is a blob to measure. A scan
-    # that arrives at field 1 is already at the floor of what a 16x16 average
-    # can resolve, and 1 -> 2 is rounding — but as a ratio it doubles and
-    # rejects a perfectly good tile. Four levels out of 255 is invisible
-    # against any contrast, so below that the absolute value decides.
+    # 비율은 측정할 얼룩이 있을 때만 의미가 있다. field 1로 들어온 스캔은 이미 16x16 평균이 풀어낼 수 있는 바닥에 있고 1 -> 2는 반올림인데,
+    # 비율로는 두 배라서 멀쩡한 타일을 거부한다. 255 중 4레벨은 어떤 대비 앞에서도 안 보이므로 그 아래에서는 절댓값으로 정한다.
     NEGLIGIBLE_FIELD = 4
     before_relative = before["field_spread"] / max(0.5, before["luma_stddev"])
     after_relative = after["field_spread"] / max(0.5, after["luma_stddev"])
@@ -612,32 +591,23 @@ def condition_file(
 
 
 # --------------------------------------------------------------------------
-# Candidate ranking. A generation session returns a batch of near-identical
-# variants, and the differences that decide which one ships -- speckle, wrap
-# error, how bright it sits, how fine the structure is -- are all invisible
-# side by side on a screen. Measure them instead of squinting.
+# 후보 순위. 생성 세션은 거의 같은 변종을 한 묶음 내놓는데, 어느 것을 쓸지 가르는 차이
+# (점묘, 이음 오차, 밝기, 구조의 고움)는 화면에 나란히 놓고 보면 전부 안 보인다.
+# 눈대중 대신 재서 정한다.
 # --------------------------------------------------------------------------
 
-# Bands taken from the record in Docs/IMAGEGEN_PROMPTS_2026-08-14.md: six
-# approved scans came in at 0.39-1.37 stipple with the anti-stipple wording,
-# against 6.89 for the older asset. Seam is the module's own 1.3 rule.
+# Docs/IMAGEGEN_PROMPTS_2026-08-14.md의 기록에서 가져온 기준. 승인된 스캔 여섯 장은 점묘 방지 문구를 넣어 0.39-1.37이
+# 나왔고, 옛 에셋은 6.89였다. 이음은 이 모듈의 기존 1.3 규칙을 따른다.
 STIPPLE_GOOD = 1.5
 STIPPLE_BAD = 5.0
-# Wrap error as a fraction of the material's own contrast. The ratio-to-
-# adjacent-line measure that measure() reports cannot be used for ranking a
-# structured texture: on vertical stripes two adjacent *rows* are identical,
-# so its baseline collapses to ~0.05 levels and every candidate scores 20+.
-# Normalising by stddev instead is stable whatever the structure. Calibrated
-# against the conditioned assets that shipped: steel stair 0.12, rooftop 0.40,
-# door 0.62/0.78, villa stucco 0.86/0.93, and the wallpaper this one hangs
-# beside 0.88/1.04. One is the line shipping practice already sits on.
+# 이음 오차를 소재 자체 대비의 비율로 본다. measure()가 보고하는 인접 줄 대비 비율은 구조 있는 텍스처의 순위 매기기에 쓸 수 없다. 세로
+# 줄무늬에서는 인접한 두 행이 같아서 기준값이 0.05 레벨 근처로 무너지고 후보가 전부 20 이상이 된다. 대신 stddev로 정규화하면 구조와 상관없이
+# 안정적이다. 출고된 보정 에셋으로 보정했다: 철제 계단 0.12, 옥상 0.40, 문 0.62/0.78, 빌라 스터코 0.86/0.93, 옆에 걸리는 벽지
+# 0.88/1.04. 1은 출고 관행이 이미 걸쳐 있는 선이다.
 SEAM_OVER_CONTRAST_MAX = 1.0
-# The blob, in 0..255 levels across a 16x16 grid. Brightness alone is not the
-# tell: a pale wallpaper legitimately sits high and the shipping
-# T_ApartmentWallpaperV2_D has 99% of its pixels above 65%. What makes a scan
-# unusable is brightness that *varies* across the frame, because that is the
-# baked composition light this script exists to remove -- and past a point it
-# cannot be removed without taking the material with it.
+# 16x16 격자에서 0..255 레벨로 본 얼룩 정도. 밝기 자체는 기준이 아니다. 옅은 벽지는 높게 나오는 게 정상이고, 출고된
+# T_ApartmentWallpaperV2_D는 픽셀의 99%가 65% 위에 있다. 스캔을 못 쓰게 만드는 건 프레임 안에서 밝기가 *달라지는* 것이다. 이
+# 스크립트가 없애려는, 구워진 구도 조명이 바로 그것이고, 어느 선을 넘으면 소재까지 같이 지우지 않고는 못 없앤다.
 FIELD_SPREAD_MAX = 14
 
 
@@ -646,8 +616,8 @@ def _line_profile(gray: Image.Image, vertical_stripes: bool) -> list[float]:
     width, height = gray.size
     strip = (gray.resize((width, 1), RESAMPLE_BOX) if vertical_stripes
              else gray.resize((1, height), RESAMPLE_BOX))
-    # Pillow 11 deprecated getdata and the warning goes to stderr, which the
-    # art build reads as failure. Same fallback field_spread uses.
+    # Pillow 11이 getdata를 deprecated 처리했고 그 경고가 stderr로 나가는데 아트 빌드는 이를 실패로 읽는다. field_spread와
+    # 같은 폴백이다.
     flatten = getattr(strip, "get_flattened_data", None)
     return list(flatten() if flatten else strip.getdata())
 
@@ -732,9 +702,8 @@ def rank_candidates(
             **stats,
         })
 
-    # Sort by what cannot be fixed downstream, then by what can. Stipple is a
-    # regenerate-or-accept call; the brightness field and the seam are both
-    # corrected by this script, so they only break ties.
+    # 다운스트림에서 고칠 수 없는 것으로 먼저 정렬하고, 고칠 수 있는 것으로 그다음 정렬한다. 점묘는 다시 생성하거나 받아들이는 판단이고, 밝기 필드와 이음은 이
+    # 스크립트가 고치니 동점일 때만 본다.
     rows.sort(key=lambda r: (
         len(r["problems"]),
         r["stipple"],

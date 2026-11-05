@@ -16,23 +16,20 @@ class UIGMissingFloorNarrativeSubsystem;
 DECLARE_MULTICAST_DELEGATE(FIGPuzzleTwoSolvedSignature);
 
 /**
- * P2 「먹지 원장」 — the night the paper contradicts itself
- * (STORY_BIBLE_MISSING_FLOOR.md §7 P2, §8 밤2).
+ * P2 「먹지 원장」 — 종이가 스스로 모순되는 밤 (STORY_BIBLE_MISSING_FLOOR.md §7 P2, §8 밤2).
  *
- * The management booth's fair-copy ledger says "물탱크 배관 소음. 조치
- * 완료." Under it sits the carbon pad, and pressure does not lie: three
- * passes of frottage — each a sustained sound the one upstairs can hear —
- * restore the original complaints, dated after the day the tenant
- * "moved out". Crossed with the estate agent's move-out message, that is
- * T7: whatever was in the wall was still alive.
+ * 관리실의 정서본 장부에는 "물탱크 배관 소음. 조치 완료."라고 적혀 있다.
+ * 그 밑에 먹지 패드가 있고, 필압은 거짓말을 하지 않는다. 프로타주를 세 번 하면
+ * (한 번마다 위층 사람이 들을 수 있는 지속음이 난다) 원래의 민원이 복원되는데,
+ * 날짜가 세입자가 '이사 나갔다'는 날보다 뒤다. 부동산 중개인의 퇴거 메시지와 맞대면
+ * 그것이 T7이다. 벽 안에 있던 무언가는 아직 살아 있었다.
  *
- * The booth also holds the two beats that need no puzzle: the CCTV monitor
- * whose channel selector has one button too many, and the inner room's
- * door gap lined with egg-crate foam. Neither files evidence — they are
- * the night's images, played once.
+ * 관리실에는 퍼즐이 필요 없는 장면도 둘 있다. 채널 선택기에 버튼이 하나 더 있는
+ * CCTV 모니터와, 달걀판 방음재를 붙인 안쪽 방 문틈이다.
+ * 둘 다 증거를 등록하지 않는다. 이 밤의 이미지이고 한 번만 재생된다.
  *
- * The booth door is the day/night valve: locked while Mok Hansu keeps his
- * daytime post, open in the hour when he hides in the soundproofed room.
+ * 관리실 문은 낮과 밤을 가르는 밸브다. 목한수가 낮 근무를 서는 동안은 잠겨 있고,
+ * 관리인이 방음실에 숨는 시간대에는 열린다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGMissingFloorPuzzleTwoDirector : public AActor
@@ -42,10 +39,10 @@ class INDIEGAME_API AIGMissingFloorPuzzleTwoDirector : public AActor
 public:
 	AIGMissingFloorPuzzleTwoDirector();
 
-	/** Spawns the booth door and its contents against a built lobby. */
+	/** 지어진 로비에 관리실 문과 그 안의 물건들을 스폰한다. */
 	bool Configure(AIGPrologueWorldScene* InScene);
 
-	/** Day locks the booth; the hour opens it. */
+	/** 낮에는 관리실을 잠그고, 그 시간대에는 연다. */
 	void SetHourActive(bool bHourActive);
 	/** 목한수가 안쪽 방에서 자고 있다 / 깨어 나서는 중이다. 짐 감독이 그 밤의 단계를 쥐고 있다. */
 	bool IsManagerAsleepInside() const;
@@ -68,7 +65,7 @@ public:
 	bool IsBoothValveOpen() const { return bBoothValveOpen; }
 
 	/**
-	 * 그녀의 폰이 탁자를 떠나 있는가. 밤2 동안과 그 아침에는 현관 바닥에서
+	 * 유담의 폰이 탁자를 떠나 있는가. 밤2 동안과 그 아침에는 현관 바닥에서
 	 * 녹음하고, 재생하는 동안은 손에 있다. 폰은 한 대라서 그동안 탁자의 폰
 	 * (중고 거래 앱 화면)은 비어 있어야 한다.
 	 */
@@ -93,13 +90,13 @@ private:
 	void HandleCctvExamined(AIGMissingFloorEvidence* Evidence);
 
 	/**
-	 * §5.5 비트 2-1과 2-6, on one prop. During the hour the phone arms itself
-	 * against the door; in the morning the same prop plays the take back and she
-	 * hears her own footsteps and exactly as much silence as there was knocking.
+	 * §5.5 비트 2-1과 2-6을 소품 하나로 처리한다. 시간대 동안 폰은 스스로 문 쪽에 걸어 두고,
+	 * 아침에는 같은 소품이 그 테이크를 재생해서 유담이 자기 발소리와
+	 * 노크가 있던 만큼의 정적을 듣게 된다.
 	 */
 	void HandlePhoneRecorder(AIGMissingFloorEvidence* Evidence);
 
-	/** Keeps the phone's prompt honest about which of the two it is offering. */
+	/** 폰 프롬프트가 지금 어느 쪽 동작을 제시하는지 실제와 맞춘다. */
 	void RefreshPhonePrompt();
 	/**
 	 * 폰은 밤2의 물건이다. 입주 날이나 밤1에 켜 두면 밤1의 순찰 노크가 테이프를
@@ -118,7 +115,7 @@ private:
 	 * 동사의 첫 수업. 밤3의 5층 밸브와 밤4의 세 손잡이가 같은 손이다(§7 P2).
 	 */
 	void HandleBoothValveOpened(AIGMissingFloorEvidence* Evidence);
-	/** 낮에 그가 도로 잠근다. 물도 마스킹도 같이 걷힌다. */
+	/** 낮에 관리인이 도로 잠근다. 물도 마스킹도 같이 걷힌다. */
 	void CloseBoothValve();
 	void HandleWallCalendarExamined(AIGMissingFloorEvidence* Evidence);
 	void HandleRecorderBayExamined(AIGMissingFloorEvidence* Evidence);
@@ -149,7 +146,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<AIGMissingFloorEvidence> CarbonLedger;
 
-	/** §5.5's phone: armed at the door by night, played back in the morning. */
+	/** §5.5의 폰: 밤에는 문에 대어 걸어 두고, 아침에 재생한다. */
 	UPROPERTY(Transient)
 	TObjectPtr<AIGMissingFloorEvidence> PhoneRecorder;
 
@@ -177,7 +174,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<AIGMissingFloorEvidence> CctvSelector;
 
-	/** §14's one cut: the render-target channel behind the fifth button. */
+	/** §14의 단 한 번의 컷: 다섯 번째 버튼 뒤의 렌더 타깃 채널. */
 	UPROPERTY(Transient)
 	TObjectPtr<AIGCctvChannelFive> CctvChannelFive;
 

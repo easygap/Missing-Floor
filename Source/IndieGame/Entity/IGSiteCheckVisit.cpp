@@ -43,7 +43,7 @@ namespace IGSiteCheckVisit
 
 	/** 경찰관은 관리인 뒤로 이만큼 떨어져 따라간다. */
 	constexpr float FollowGap = 130.0f;
-	/** 길 앞 이 거리 안에 그녀가 서 있으면 비켜 줄 때까지 선다. 두 몸의 반지름(25+30 cm)보다 조금 크다. */
+	/** 길 앞 이 거리 안에 유담이 서 있으면 비켜 줄 때까지 선다. 두 몸의 반지름(25+30 cm)보다 조금 크다. */
 	constexpr float YieldLookAhead = 60.0f;
 	constexpr float YieldRadius = 57.0f;
 	/** 이만큼 기다려도 안 비키면 지나가자고 한 번 말한다. */
@@ -51,7 +51,7 @@ namespace IGSiteCheckVisit
 
 	/** 어깨가 넓은 어른 남자 둘이다. 303호보다 한 치 크다. */
 	constexpr float CapsuleRadius = 25.0f;
-	/** 경찰관 머리 높이. 그녀가 그를 볼 수 있는지 잴 때 쓴다. */
+	/** 경찰관 머리 높이. 유담이 경찰관을 볼 수 있는지 잴 때 쓴다. */
 	constexpr float HeadHeight = 160.0f;
 	/** 두 사람의 입 높이. 녹음된 말이 여기서 난다. */
 	constexpr float MouthHeight = 150.0f;
@@ -74,20 +74,20 @@ namespace IGSiteCheckVisit
 	/** A_PolicePatrol_Listen(60프레임)으로 넘어가 귀를 대고, 대답이 없는 걸 확인할 때까지. */
 	constexpr double ListenAt = 3.3;
 	constexpr double CheckedAt = 8.4;
-	/** 그녀가 곁에 오고 이만큼 뒤에 두드린다. 보기 전에 끝나지 않게. */
+	/** 유담이 곁에 오고 이만큼 뒤에 두드린다. 보기 전에 끝나지 않게. */
 	constexpr double WithHerLeadSeconds = 1.5;
-	/** 그녀가 옥상에 없는 시간이 이만큼 쌓이면 둘이서 확인한다. */
+	/** 유담이 옥상에 없는 시간이 이만큼 쌓이면 둘이서 확인한다. */
 	constexpr float WaitAloneSeconds = 120.0f;
 
 	/** 말 사이 한 숨. */
 	constexpr double LineGapSeconds = 0.5;
 	/** 말 줄이 안 비어도 앞의 말이 떠 있을 시간보다 이만큼 지나면 다음 말을 민다. */
 	constexpr double LineLaneSlackSeconds = 2.0;
-	/** 사진을 찍으며 이만큼 남아 있다가 그녀가 그대로 있으면 걸어 내려간다. */
+	/** 사진을 찍으며 이만큼 남아 있다가 유담이 그대로 있으면 걸어 내려간다. */
 	constexpr double LingerSeconds = 30.0;
 	constexpr double ShutterTimes[2] = {1.6, 9.0};
 
-	/** 그녀가 이 거리 안이면 문을 닫지 않는다. 문간에 선 몸을 문짝이 뚫는다. */
+	/** 유담이 이 거리 안이면 문을 닫지 않는다. 문간에 선 몸을 문짝이 뚫는다. */
 	constexpr float GateRestoreClearance = 260.0f;
 	/** 걸어 나가는 몸은 이만큼 안 보이면 그 자리에서 거둔다. */
 	constexpr double UnseenVanishSeconds = 1.5;
@@ -98,7 +98,7 @@ namespace IGSiteCheckVisit
 	constexpr float AnnexMinY = 462.0f;
 	constexpr float AnnexMaxY = 940.0f;
 	constexpr float RoofZ = AIGPrologueWorldScene::RoofZ;
-	/** 그녀의 발이 이보다 높으면 옥상에 올라와 있다. */
+	/** 유담의 발이 이보다 높으면 옥상에 올라와 있다. */
 	constexpr float RoofLevelZ = 1100.0f;
 
 	/** 철문 두 짝의 문선. 문짝은 경첩에서 +X로 85·88 cm이고, 옥상 문은 계단 쪽으로, 5층 문은 안으로 열린다. */
@@ -109,7 +109,7 @@ namespace IGSiteCheckVisit
 	constexpr float AnnexGateMinX = 85.0f;
 	constexpr float AnnexGateMaxX = 175.0f;
 
-	/** 그녀가 볼 수 있는 거리. 이보다 멀면 보여도 알아보지 못한다고 친다. */
+	/** 유담이 볼 수 있는 거리. 이보다 멀면 보여도 알아보지 못한다고 친다. */
 	constexpr float SpawnSightDistance = 1800.0f;
 	constexpr float WithHerSightDistance = 700.0f;
 
@@ -707,7 +707,7 @@ bool AIGSiteCheckVisit::OpenGateAhead(const float DeltaSeconds, const double Now
 		}
 		if (Door->IsLatched())
 		{
-			// 안에서 빗장이 걸렸다. 그녀가 안에 있다. 두드리고 기다린다.
+			// 안에서 빗장이 걸렸다. 유담이 안에 있다. 두드리고 기다린다.
 			if (Now - LastDoorKnockAt >= DoorKnockInterval)
 			{
 				LastDoorKnockAt = Now;
@@ -908,7 +908,7 @@ void AIGSiteCheckVisit::TickWaiting(const float DeltaSeconds, const double Now)
 	Turn(Officer, 0.0f, DeltaSeconds, 3.0f);
 	FVector PlayerFeet;
 	const bool bWithHer = IsPlayerWithThem();
-	// 관리인은 문간을 본다. 그녀가 들어오면 그녀를 본다. 벽 쪽은 보지 않는다.
+	// 관리인은 문간을 본다. 유담이 들어오면 유담을 본다. 벽 쪽은 보지 않는다.
 	if (bWithHer && GetPlayerFeet(PlayerFeet))
 	{
 		TurnToward(Manager, PlayerFeet, DeltaSeconds, 2.5f);
@@ -955,7 +955,7 @@ void AIGSiteCheckVisit::BeginKnocking(const double Now)
 
 void AIGSiteCheckVisit::PlayWallKnock(const int32 Index)
 {
-	// 밤에 그녀가 두드리던 것과 같은 석고 녹음이다. 칸의 차이는 벽이 대답하는 꼬리에만 있다.
+	// 밤에 유담이 두드리던 것과 같은 석고 녹음이다. 칸의 차이는 벽이 대답하는 꼬리에만 있다.
 	// 가운데 칸이라 속이 빈 울림이 길게 남는다. 그 뒤에는 아무것도 오지 않는다.
 	const FVector At = IGSiteCheckVisit::KnockPoint + FVector(0.0f, 0.0f, Index * 1.5f);
 	IGAudio::SpawnOneShotAt(
@@ -979,7 +979,7 @@ void AIGSiteCheckVisit::PlayWallKnock(const int32 Index)
 		620.0f,
 		EIGAudioBus::World);
 	++KnockCount;
-	// 그녀가 곁에 없으면 소리만 간다. 들리는 데 있으면 한 번 자막을 단다.
+	// 유담이 곁에 없으면 소리만 간다. 들리는 데 있으면 한 번 자막을 단다.
 	FVector PlayerFeet;
 	if (!bCaptionedKnock && !IsPlayerWithThem() && GetPlayerFeet(PlayerFeet)
 		&& FVector::Dist(PlayerFeet, At) < 1400.0f)
@@ -1014,7 +1014,7 @@ void AIGSiteCheckVisit::TickKnocking(const float DeltaSeconds, const double Now)
 	{
 		PlayBody(Officer, ListenAnim, 1.0f, false);
 	}
-	// 관리인은 문간이나 그녀를 본다.
+	// 관리인은 문간이나 유담을 본다.
 	FVector PlayerFeet;
 	if (IsPlayerWithThem() && GetPlayerFeet(PlayerFeet))
 	{
@@ -1034,7 +1034,7 @@ void AIGSiteCheckVisit::FinishChecked(const double Now)
 	OnChecked.Broadcast(this, bWitnessed);
 	if (!bWitnessed)
 	{
-		// 아무도 안 보는 5층이다. 그녀가 안 볼 때 거두고, 결과는 문자로 간다.
+		// 아무도 안 보는 5층이다. 유담이 안 볼 때 거두고, 결과는 문자로 간다.
 		Stage = EStage::Lingering;
 		StageStartedAt = Now;
 		return;
@@ -1246,7 +1246,7 @@ void AIGSiteCheckVisit::TickLingering(const float DeltaSeconds, const double Now
 			GetOfficerFeet() + FVector(18.0f, 0.0f, 150.0f),
 			0.32f, 1.0f, 80.0f, 900.0f, EIGAudioBus::World);
 	}
-	// 그녀가 옥상을 떠났다. 5층은 아래에서 안 보인다.
+	// 유담이 옥상을 떠났다. 5층은 아래에서 안 보인다.
 	if (!IsPlayerOnRoof() && !IGOnScreen::WasRecentlySeen(Officer.Body, 0.3f) && !IGOnScreen::WasRecentlySeen(Manager.Body, 0.3f))
 	{
 		Withdraw();
@@ -1303,7 +1303,7 @@ void AIGSiteCheckVisit::TickLeaving(const float DeltaSeconds, const double Now)
 			&& Manager.Travelled < RouteLength(Manager);
 		Walk(Officer, DeltaSeconds, bHold);
 	}
-	// 그녀 눈에서 벗어난 몸은 그 자리에서 거둔다. 길 끝에 닿았으면 안 보일 때 거둔다.
+	// 유담 눈에서 벗어난 몸은 그 자리에서 거둔다. 길 끝에 닿았으면 안 보일 때 거둔다.
 	FVector PlayerFeet;
 	const bool bHasPlayer = GetPlayerFeet(PlayerFeet);
 	for (FWalker* Walker : {&Manager, &Officer})

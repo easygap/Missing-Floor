@@ -324,22 +324,15 @@ foreach ($resolverInvariant in @(
 		throw "Portable Unreal resolver invariant is missing: $resolverInvariant"
 	}
 }
-# Run it, do not just read it. Every launcher and every art build starts by
-# asking this script where the engine is, so the one thing it must never do is
-# fail in a way that is not its own failure. It used to: Join-Path rejects a
-# null -Path, and on a host with no ProgramFiles the candidate list threw
-# during its own construction -- before the IG_UNREAL_EDITOR override this
-# script's error message recommends had been tried at all.
+# 읽기만 하지 말고 실행해서 확인한다. 런처와 아트 빌드는 전부 이 스크립트에 엔진 위치를 물으며 시작하므로, 이 스크립트가 자기 실패가 아닌 방식으로 죽으면
+# 안 된다. 예전에는 그랬다. Join-Path는 null -Path를 받지 않아서 ProgramFiles가 없는 호스트에서는 후보 목록을 만드는 도중에 예외가
+# 났고, 이 스크립트의 오류 메시지가 권하는 IG_UNREAL_EDITOR 오버라이드를 시도하기도 전이었다.
 #
-# Both outcomes are correct here. A machine with the engine prints its path;
-# a machine without it says so. A third outcome -- some other exception -- is
-# the bug, and only running it can tell those apart.
+# 여기서는 두 결과가 다 정상이다. 엔진이 있는 머신은 경로를 출력하고, 없는 머신은 없다고 말한다. 세 번째 결과, 즉 다른 예외가 버그이고 실제로 실행해
+# 봐야만 구분된다.
 #
-# The resolver sets its own $ErrorActionPreference = 'Stop', which turns its
-# closing Write-Error into a terminating error in this scope, so the missing
-# engine arrives as an exception rather than as output. Catch it and read the
-# message either way; the distinction being drawn is which message, not how
-# it travelled.
+# 리졸버는 자기 $ErrorActionPreference = 'Stop'을 설정하기 때문에 마지막 Write-Error가 이 스코프에서 종료 오류가 되고,
+# 엔진이 없다는 사실은 출력이 아니라 예외로 도착한다. 어느 쪽이든 메시지를 잡아서 읽는다. 구분하려는 건 전달 경로가 아니라 어떤 메시지인가이다.
 $resolverText = ''
 try {
 	$resolverText = (
@@ -484,9 +477,8 @@ function Assert-AuditBlindSpot {
 
 $utf8Strict = New-Object System.Text.UTF8Encoding($false, $true)
 $koreanSourceFilesWithoutBom = @(
-	# -Include with -LiteralPath is provider-dependent and has admitted binary
-	# font files on some PowerShell versions. Filter FileInfo objects explicitly
-	# before any byte stream is decoded as UTF-8.
+	# -Include와 -LiteralPath를 같이 쓰면 동작이 프로바이더에 따라 달라서, 일부 PowerShell 버전에서는 바이너리 폰트 파일이 섞여
+	# 들어왔다. 바이트 스트림을 UTF-8로 읽기 전에 FileInfo 객체를 직접 걸러 낸다.
 	Get-ChildItem -LiteralPath (Join-Path $projectRoot 'Source') -Recurse -File |
 		Where-Object { $_.Extension -in @('.h', '.cpp') } |
 		ForEach-Object {
@@ -648,14 +640,11 @@ foreach ($stageActor in $stageSpawned) {
 
 $tickingActors = Get-ChildItem -LiteralPath (Join-Path $projectRoot 'Source') -Recurse -Include '*.h','*.cpp' |
     Select-String -Pattern 'PrimaryActorTick\.bCanEverTick\s*=\s*true'
-# Reviewed exceptions. Every entry sets bStartWithTickEnabled = false; the
-# first group enables Tick only for bounded animation/presentation windows and
-# switches it off again. IGPlayerController ticks during the 10-second display
-# confirmation and the bounded -IGFrontendShippingProbe process only.
-# IGMissingFloorNightFourDirector starts disabled and wakes only while the
-# final reveal, Mok retreat, ending prop movement, or the two camera-dependent
-# detail layers are visible. It disables itself as soon as those presentation
-# windows close.
+# 검토를 거친 예외 목록. 항목마다 bStartWithTickEnabled = false이다. 첫 묶음은 짧은 애니메이션·연출
+# 구간에만 Tick을 켜고 끝나면 다시 끈다. IGPlayerController는 10초짜리 디스플레이 확인과
+# -IGFrontendShippingProbe 프로세스 동안에만 틱을 돈다.
+# IGMissingFloorNightFourDirector는 꺼진 채 시작해서, 마지막 공개·목한수가 물러나는 장면·결말 소품
+# 이동·카메라에 의존하는 디테일 레이어 둘이 보이는 동안에만 깨어난다. 연출 구간이 닫히면 바로 스스로 끈다.
 # IGNightLoopDirector는 기본 Tick을 끄고, 5회 포획 후 종이가 미끄러지는
 # 0.82초에만 켠 뒤 다시 타이머 기반 리셋 처리로 돌아간다.
 # IGMissingFloorFifthDawnDirector는 기본 Tick을 끄고, 재관람 스킵을 누르는
@@ -672,12 +661,10 @@ $tickingActors = Get-ChildItem -LiteralPath (Join-Path $projectRoot 'Source') -R
 # 죽는 프레임에 렌더타깃·캡처·형체를 해제하고 자신을 비활성화한다. 이것이
 # §14의 상시 렌더 금지를 만족시키는 방식이므로 타이머로 대체할 수 없다.
 #
-# IGListenerEntity is the one deliberate always-on actor tick in the project.
-# 위층 사람 is a pursuer: its state machine, crawl locomotion, drag-loop gain
-# and threat pressure are per-frame concerns for its whole life, exactly like
-# the player pawn's. It exists only while a night stage is armed
-# (-IGListenerGreybox spawns it), it owns no timers that could substitute for
-# the tick, and gating it would make the pursuit visibly step.
+# IGListenerEntity는 이 프로젝트에서 의도적으로 항상 켜 두는 유일한 액터 틱이다.
+# 위층 사람은 추격자라서 상태 머신, 기어가기 이동, 끌림 루프 게인, 위협 압력을 살아 있는 내내
+# 프레임마다 처리해야 한다. 플레이어 폰과 같다. 밤 스테이지가 준비된 동안에만 존재하고
+# (-IGListenerGreybox가 스폰한다), 틱을 대신할 타이머도 없으며, 틱을 막으면 추격이 눈에 띄게 끊긴다.
 $reviewedTickingFiles = @(
 	# 평소에는 꺼 둔다. 엔딩 저장·재시작 검사 인자가 있을 때만 켜고,
 	# 에필로그 뒤 타이틀이 게임을 멈춘 상태에서도 프로필 결과를 읽은 뒤 종료한다.
@@ -741,7 +728,7 @@ $reviewedTickingFiles = @(
 	'IGHidingSpot.cpp',
 	# 어둠의 몸(어둑시니·손님). 나타나 있는 동안에만 켜고, 사라지면 끈다.
 	'IGShadowFigure.cpp',
-	# 만원. 낮의 승강기에서 한 번 일어나는 동안만 켜고, 그녀가 칸에서 내리면 끈다.
+	# 만원. 낮의 승강기에서 한 번 일어나는 동안만 켜고, 유담이 칸에서 내리면 끈다.
 	'IGElevatorOverloadDirector.cpp',
 	# 뒤따르는 발. 밤2 계단탑에서 한 번, 따라오는 동안만 켠다. 시작 조건은 0.2초 타이머가 본다.
 	'IGStairwellPresence.cpp',
@@ -865,10 +852,8 @@ foreach ($surfaceResponseInvariant in @(
 	}
 }
 foreach ($surfaceAuditInvariant in @(
-	# Open paren only. This asserts the audit exists, not what it takes: the
-	# closed form went stale the moment a material_specs parameter was added
-	# for the targeted apartment build, and the gate then failed on a function
-	# that was sitting right there.
+	# 여는 괄호까지만 본다. 감사 함수가 존재하는지만 확인하고 인자는 보지 않는다. 닫힌 형태로 비교하면 아파트 부분 빌드용으로 material_specs 인자가
+	# 하나 추가되는 순간 낡아서, 함수가 멀쩡히 있는데도 게이트가 실패했다.
 	'def validate_surface_response_materials(',
 	'Macro colour blend is missing',
 	'Detail-normal blend is missing',
@@ -1443,9 +1428,8 @@ $missingFloorNightFiveSlotContractScript = Join-Path $projectRoot `
 	'Scripts/Test-MissingFloor-NightFiveSlotContract.ps1'
 & $missingFloorNightFiveSlotContractScript
 
-# Physical plausibility of the code-authored world, and the offline half of
-# the art contracts. Both run without Unreal, so they gate every commit rather
-# than waiting for an editor pass.
+# 코드로 만든 월드의 물리적 타당성, 그리고 아트 계약의 오프라인 절반. 둘 다 Unreal 없이 돌기 때문에 에디터 패스를 기다리지 않고 커밋마다 게이트로
+# 건다.
 $python = Get-Command python -ErrorAction SilentlyContinue
 if (-not $python) {
 	$python = Get-Command python3 -ErrorAction SilentlyContinue
@@ -1479,14 +1463,11 @@ if ($python) {
 		throw "표면 텍스처 중복 import 검사 실패 ($LASTEXITCODE)"
 	}
 
-	# What the packaged build will and will not contain. The cooker does not
-	# read C++, so an asset only a LoadObject path names is absent from the pak
-	# and null at runtime -- in the packaged build alone, which is the build
-	# nobody runs while iterating. This catches that here instead.
+	# 패키징된 빌드에 무엇이 들어가고 무엇이 안 들어가는지 본다. 쿠커는 C++을 읽지 않아서 LoadObject 경로로만 이름이 나오는 에셋은 pak에 없고
+	# 런타임에 null이 된다. 반복 작업 중에는 아무도 돌리지 않는 패키지 빌드에서만 일어나는 문제라 여기서 미리 잡는다.
 	#
-	# The self-test runs first because the audit itself skips on a checkout
-	# that did not fetch LFS, and a gate that can skip needs something that
-	# cannot.
+	# 자체 테스트를 먼저 돌리는 이유는 감사 본체가 LFS를 받지 않은 체크아웃에서는 건너뛰기 때문이다. 건너뛸 수 있는 게이트에는 건너뛰지 않는 장치가 따로
+	# 필요하다.
 	$cookReferences = Join-Path $projectRoot 'Scripts/check_cook_references.py'
 	& $python.Source $cookReferences --self-test
 	if ($LASTEXITCODE -ne 0) {
@@ -1498,19 +1479,15 @@ if ($python) {
 		throw "Cook reference audit found unreachable assets ($LASTEXITCODE)"
 	}
 
-	# The atlas only saves anything if the textures it replaced stop being
-	# cooked. That cannot be observed until the editor rebuilds the print
-	# materials, so this moves the one edge per material the rebuild moves and
-	# reports the whole delta -- including what would break.
+	# 아틀라스는 대체한 텍스처가 쿠크되지 않을 때만 이득이다. 에디터가 인쇄 머티리얼을 다시 만들기 전에는 확인할 수 없으니, 머티리얼마다 재빌드가 옮기는 엣지
+	# 하나를 미리 옮겨 보고 깨지는 것까지 포함한 전체 변화량을 보고한다.
 	& $python.Source $cookReferences --simulate-rebuild
 	if ($LASTEXITCODE -ne 0) {
 		throw "The atlas rebuild would not drop the textures it replaces ($LASTEXITCODE)"
 	}
 
-	# The full pass recreates its materials; the targeted IG_*_ONLY passes
-	# update them in place and leave the pre-atlas sampler behind. This runs
-	# each of those over the pre-atlas graph both ways, so the pass list stays
-	# honest and the exposure stays visible.
+	# 전체 패스는 머티리얼을 새로 만들고, IG_*_ONLY 부분 패스는 제자리에서 갱신하면서 아틀라스 이전 샘플러를 남긴다. 그 패스들을 아틀라스 이전 그래프에
+	# 대해 양쪽 방식으로 돌려서, 패스 목록이 정확하게 유지되고 노출 범위도 계속 보이게 한다.
 	& $python.Source $cookReferences --simulate-targeted
 	if ($LASTEXITCODE -ne 0) {
 		throw "A targeted material pass would keep its atlassed textures ($LASTEXITCODE)"

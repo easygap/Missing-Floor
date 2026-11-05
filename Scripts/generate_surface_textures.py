@@ -142,7 +142,7 @@ ARRIVAL_PROLOGUE_TEXTURE_NAMES = {
 
 
 # ---------------------------------------------------------------------------
-# Minimal PNG writer (RGB8)
+# 최소한의 PNG 작성기(RGB8)
 # ---------------------------------------------------------------------------
 
 def write_png(path, width, height, pixels):
@@ -168,7 +168,7 @@ def write_png(path, width, height, pixels):
 
 
 # ---------------------------------------------------------------------------
-# Tileable value noise
+# 타일링되는 밸류 노이즈
 # ---------------------------------------------------------------------------
 
 def _hash01(x, y, seed):
@@ -215,7 +215,7 @@ def clamp01(value):
 
 
 # ---------------------------------------------------------------------------
-# Texture builders: each returns (color_rows, height_field, rough_rows|None)
+# 텍스처 빌더: 각각 (color_rows, height_field, rough_rows|None)을 돌려준다
 # ---------------------------------------------------------------------------
 
 SIZE = 256
@@ -307,7 +307,7 @@ def build_asphalt():
     height = [[0.0] * SIZE for _ in range(SIZE)]
     rough = _gray_rows()
     cracks = [[0.0] * SIZE for _ in range(SIZE)]
-    # A few random-walk cracks etched into the surface.
+    # 몇 가닥의 랜덤 워크 균열을 표면에 새긴다.
     for crack in range(5):
         cx = (crack * 53) % SIZE
         cy = (crack * 97) % SIZE
@@ -428,7 +428,7 @@ def build_blanket():
 
 
 # ---------------------------------------------------------------------------
-# Normal map from a height field
+# 높이 필드에서 노멀 맵 만들기
 # ---------------------------------------------------------------------------
 
 def normal_rows_from_height(height, strength=2.2):
@@ -625,8 +625,7 @@ def import_textures():
                 "compression_settings", unreal.TextureCompressionSettings.TC_MASKS
             )
         elif asset_name in HUD_UI_TEXTURE_NAMES:
-            # This texture is sampled in screen space. World streaming and
-            # generated mips make its fine grain shimmer at changing UI scales.
+            # 이 텍스처는 스크린 스페이스에서 샘플링된다. 월드 스트리밍과 생성된 밉은 UI 배율이 바뀔 때 고운 알갱이를 어른거리게 한다.
             texture.set_editor_property(
                 "compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON
             )
@@ -650,10 +649,8 @@ def import_textures():
             or asset_name.startswith("T_Label")
             or asset_name.startswith("T_Plate")
         ):
-            # Printed film, entrance plates and the 76 mm memo are inspected
-            # at oblique angles.
-            # Clamp the authored 0/1 borders; the World texture group's default
-            # sampler retains project-wide anisotropy without overriding it per asset.
+            # 인쇄 필름, 입구 명판, 76 mm 메모는 비스듬한 각도에서 본다.
+            # 제작된 0/1 테두리는 클램프한다. World 텍스처 그룹의 기본 샘플러가 프로젝트 전체 이방성을 유지하므로 에셋마다 덮어쓰지 않는다.
             texture.set_editor_property("address_x", unreal.TextureAddress.TA_CLAMP)
             texture.set_editor_property("address_y", unreal.TextureAddress.TA_CLAMP)
             texture.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_WORLD)

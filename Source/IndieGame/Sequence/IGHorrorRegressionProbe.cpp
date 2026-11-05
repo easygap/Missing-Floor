@@ -32,7 +32,7 @@ namespace IGHorrorRegressionProbe
 	const FVector HomeFeet(0.0f, -60.0f, 0.0f);
 	/** 욕실 안 깊은 자리. 4층 바닥 기준. */
 	const FVector BathroomFeet(300.0f, -108.0f, 0.0f);
-	/** 4층 복도. 그녀는 서쪽 끝, 위층 사람은 동쪽에 세우고 노크는 그 사이에서 난다. */
+	/** 4층 복도. 유담은 서쪽 끝, 위층 사람은 동쪽에 세우고 노크는 그 사이에서 난다. */
 	const FVector CorridorPlayerFeet(-480.0f, -305.0f, 0.0f);
 	const FVector CorridorListenerFeet(380.0f, -305.0f, 0.0f);
 	const FVector CorridorKnock(200.0f, -305.0f, 100.0f);

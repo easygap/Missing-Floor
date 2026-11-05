@@ -111,7 +111,7 @@ Require-All $attenuation @(
 	'Settings.bEnableReverbSend = false;',
 	'UAudioComponent* SpawnDryOneShotAt('
 ) '§10.4 attenuation routing'
-# §21.3: 포획 노크만 리버브 0이다. 그 순간 그는 나를 안고 있다.
+# §21.3: 포획 노크만 리버브 0이다. 그 순간 위층 사람은 나를 안고 있다.
 if (-not $listener.Contains('IGAudio::SpawnDryOneShotAt(')) {
 	throw 'The capture knock must arrive completely dry (§21.3).'
 }
@@ -160,7 +160,7 @@ if ([string]::IsNullOrWhiteSpace($dustFallBody)) {
 $assertions++
 $dustBands = @()
 $dustEndSeconds = 0.0
-# Inline notes: {start, duration, band, amplitude, attack, release, waveform}.
+# 인라인 노트: {start, duration, band, amplitude, attack, release, waveform}.
 foreach ($note in [regex]::Matches(
 	$dustFallBody,
 	'DustNotes\.Add\(\{\s*([0-9.]+)f,\s*([0-9.]+)f,\s*([0-9.]+)f,')) {
@@ -169,7 +169,7 @@ foreach ($note in [regex]::Matches(
 		$dustEndSeconds,
 		[double]$note.Groups[1].Value + [double]$note.Groups[2].Value)
 }
-# The individual grains carry their bands in a table instead of inline.
+# 개별 입자는 밴드를 인라인이 아니라 표에 따로 둔다.
 $grainTable = [regex]::Match($dustFallBody, 'GrainBands\[\]\s*=\s*\{([^}]*)\}')
 if (-not $grainTable.Success) {
 	throw 'The dust-fall grain band table could not be located.'
@@ -181,8 +181,7 @@ if ($dustBands.Count -lt 10) {
 	throw "분진 낙하 lost its layers; only $($dustBands.Count) bands were found."
 }
 $assertions++
-# §21.3 fixes the high pass at 6 kHz. Falling grains push the spectral centroid
-# up as they get finer, and plaster powder is much finer than sand.
+# §21.3은 하이패스를 6 kHz로 고정한다. 떨어지는 입자는 가늘어질수록 스펙트럼 중심이 올라가고, 석고 가루는 모래보다 훨씬 곱다.
 foreach ($band in $dustBands) {
 	if ($band -lt 6000.0) {
 		throw ('분진 낙하 is high-passed at 6 kHz per §21.3; a lower band is ' +
@@ -190,7 +189,7 @@ foreach ($band in $dustBands) {
 	}
 	$assertions++
 }
-# §21.3 also fixes the length at 0.90 s.
+# §21.3은 길이도 0.90 s로 고정한다.
 if ([Math]::Abs($dustEndSeconds - 0.90) -gt 0.001) {
 	throw "분진 낙하 must run 0.90 s per §21.3; found $dustEndSeconds s."
 }
@@ -295,7 +294,7 @@ Require-All $nightFour @(
 	'UIGToneSequenceSoundWave::CreateVentDuctSpinUp(this)'
 ) '§21.3 night four impact and controls'
 
-# §11 V1: 빛으로 그의 최근 경로를 읽는다. 밀도는 정확히 두 배까지만 오르고,
+# §11 V1: 빛으로 위층 사람의 최근 경로를 읽는다. 밀도는 정확히 두 배까지만 오르고,
 # 포획 리셋은 공기까지 04:30으로 되돌린다.
 Require-All $dust @(
 	'static constexpr float MaxDensityMultiplier = 2.0f;',
@@ -356,7 +355,7 @@ if ($recording -notmatch '(?s)bool UIGRecordingSubsystem::IsRuleLifted\(\).*?IsN
 	throw '규칙 해제는 저장된 벽 상태에서 파생돼야 한다.'
 }
 $assertions++
-# 그녀의 소리는 담긴다. 비트 2-6은 자기 소리만 들리는 것으로 성립한다.
+# 유담의 소리는 담긴다. 비트 2-6은 자기 소리만 들리는 것으로 성립한다.
 $suppressBody = [regex]::Match(
 	$recording,
 	'(?s)bool UIGRecordingSubsystem::ShouldSuppress\(.*?\r?\n\}').Value

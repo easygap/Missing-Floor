@@ -9,7 +9,7 @@ class AIGMissingFloorNightThreeDirector;
 class UAudioComponent;
 class UIGMissingFloorNarrativeSubsystem;
 
-/** Which world response the net reached for. Rotates so it never metronomes. */
+/** 안전망이 꺼낸 월드 반응의 종류. 메트로놈처럼 단조롭지 않게 돌아가며 쓴다. */
 UENUM(BlueprintType)
 enum class EIGMercyResponse : uint8
 {
@@ -19,41 +19,36 @@ enum class EIGMercyResponse : uint8
 	/** 존재가 필요한 벽에 귀를 댄다 — he stops at the wall that matters. */
 	EarToWall,
 	/**
-	 * 문 아래로 메모가 밀린다 — a folded note comes out from under 401.
+	 * 문 아래로 메모가 밀린다. 401호 문 밑으로 접은 메모가 나온다.
 	 *
-	 * 「낮에 와.」 「문 열어 둘게.」 Two lines in her handwriting, and neither is
-	 * about the puzzle. Somebody is awake at half past four, she cannot help
-	 * through a door at this hour, and she is telling the player when she can —
-	 * which routes them to 황순금, the third safety net, instead of duplicating
-	 * her. The nets chain, and this note is the link. It also lands exactly on
-	 * §20.3's own promise that she opens the door first in the next day.
+	 * 「낮에 와.」 「문 열어 둘게.」 황순금의 글씨로 두 줄이고, 퍼즐 이야기는 아니다.
+	 * 새벽 4시 반에 깨어 있는 사람이 있고, 이 시간에는 문 너머로 도와줄 수 없으니
+	 * 언제 도울 수 있는지 알려 주는 것이다. 그래서 같은 안전망을 되풀이하지 않고
+	 * 세 번째 안전망인 황순금으로 플레이어를 보낸다. 안전망이 이어지는 고리가 이 메모다.
+	 * 다음 날 낮에 황순금이 먼저 문을 연다는 §20.3의 약속과도 정확히 맞는다.
 	 *
-	 * Same discipline as the five-capture note: no interaction, no outline, no
-	 * inspect panel, no caption, no objective. You find it by looking down, and
-	 * you read it by walking over and looking at it in the world.
+	 * 다섯 번 잡혔을 때 나오는 메모와 같은 원칙이다. 상호작용도, 외곽선도, 조사 패널도,
+	 * 자막도, 목표도 없다. 아래를 내려다보면 발견하고, 월드에서 다가가 바라보면 읽는다.
 	 */
 	NoteUnderDoor
 };
 
 /**
- * §20.3 좌절 방지 안전망 — the two automatic ones.
+ * §20.3 좌절 방지 안전망 — 자동으로 작동하는 두 가지.
  *
- * 1. 관찰 재료 증가: two consecutive resets without learning anything new fire
- *    one environmental hint.
- * 2. 세계의 90초 반응: ninety seconds without a new source and the world moves
- *    on its own — the pipes cry, or he goes and puts his ear to the wall.
+ * 1. 관찰 재료 증가: 새로 알아낸 것 없이 연속으로 두 번 리셋되면 환경 힌트를 하나 띄운다.
+ * 2. 세계의 90초 반응: 새 소스 없이 90초가 지나면 월드가 스스로 움직인다.
+ *    배관이 울거나, 위층 사람이 벽에 귀를 대러 간다.
  *
- * The third net is 황순금 in the daytime, and she is already in the world.
+ * 세 번째 안전망은 낮의 황순금이고, 이미 월드에 있다.
  *
- * **막힌 플레이어에게 주는 것은 답이 아니라 볼 곳이다.** Nothing here says what
- * to do. Nothing marks a target, prints a hint or unlocks a step. What the nets
- * add is observation material: one more thing happening in the building that the
- * player can choose to walk toward. "쉬워지는" 게 아니라 "관찰 재료가 늘어나는"
- * 방향으로만 돕는다 (§7 난이도 보정).
+ * **막힌 플레이어에게 주는 것은 답이 아니라 볼 곳이다.** 여기서는 무엇을 하라고 말하지 않는다.
+ * 목표를 표시하지도, 힌트를 띄우지도, 단계를 열어 주지도 않는다. 안전망이 더하는 건
+ * 관찰 재료, 곧 플레이어가 마음먹으면 걸어가 볼 수 있는 일이 건물 안에서 하나 더 일어나는 것뿐이다.
+ * "쉬워지는" 게 아니라 "관찰 재료가 늘어나는" 방향으로만 돕는다 (§7 난이도 보정).
  *
- * Progress is measured in sources filed, not ground covered. A player who has
- * explored two floors and learned nothing is stuck; one who stood still and
- * found a date on a page is not.
+ * 진행은 걸은 거리가 아니라 등록한 소스 수로 잰다. 두 층을 돌아다녀도 배운 게 없다면
+ * 막힌 것이고, 가만히 서서 종이에서 날짜 하나를 찾았다면 막힌 게 아니다.
  */
 UCLASS()
 class INDIEGAME_API AIGMissingFloorMercyDirector : public AActor
@@ -65,15 +60,15 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** The stage hands over what the nets need to move. */
+	/** 무대가 안전망이 움직이는 데 필요한 것을 넘겨 준다. */
 	void Configure(
 		AIGListenerEntity* InEntity,
 		AIGMissingFloorNightThreeDirector* InNightThree);
 
-	/** Called on every capture reset by the night-loop director. */
+	/** 밤 루프 디렉터가 포획 리셋 때마다 호출한다. */
 	void NotifyCaptureReset();
 
-	/** Called when the hour opens and closes; the clock only runs inside it. */
+	/** 시간대가 열리고 닫힐 때 호출한다. 시계는 그 안에서만 돈다. */
 	void SetHourActive(bool bActive);
 
 	/**
@@ -101,14 +96,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Mercy")
 	bool IsNoteSliding() const { return bNoteSliding; }
 
-	/** Where the note is right now. Contract and diagnostics. */
+	/** 메모가 지금 있는 위치. 계약 검사와 진단용. */
 	FVector GetNoteLocation() const;
 	/** 문 아래 메모가 지금 바닥에 보이는가. 다른 언어에서 그 글을 읽어 줄 때 본다. */
 	bool IsNoteVisible() const;
 	/** 배관이 우는 자리. 그 밤에 가야 할 층의 배관이다. */
 	FVector ResolvePipeCryLocation() const;
 
-	/** Harness hook: runs one net immediately without waiting out the clock. */
+	/** 테스트 하네스용. 시계를 기다리지 않고 안전망 하나를 바로 실행한다. */
 	bool ForceWorldResponseForTesting();
 
 	/** §20.3: 새 출처 없이 90초. */
@@ -123,7 +118,7 @@ protected:
 private:
 	UIGMissingFloorNarrativeSubsystem* GetNarrative() const;
 
-	/** Fires one response and rotates which one comes next. Returns what ran. */
+	/** 반응 하나를 실행하고, 다음에 쓸 반응을 돌려 놓는다. 실행한 것을 반환한다. */
 	EIGMercyResponse FireWorldResponse();
 	bool TryEarToWall();
 	bool TryPipeCry();
@@ -137,7 +132,7 @@ private:
 	UPROPERTY(Transient)
 	TWeakObjectPtr<AIGMissingFloorNightThreeDirector> NightThree;
 
-	/** The folded note that comes out from under 401. Built hidden, once. */
+	/** 401호 문 밑으로 나오는 접힌 메모. 숨겨 둔 채 한 번만 만든다. */
 	UPROPERTY(Transient)
 	TObjectPtr<class UStaticMeshComponent> Note;
 

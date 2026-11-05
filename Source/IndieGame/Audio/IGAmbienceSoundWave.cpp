@@ -5,7 +5,7 @@ namespace IGAmbience
 	constexpr int32 SampleRateHz = 48000;
 	constexpr float TwoPi = 2.0f * UE_PI;
 
-	/** Phase-stable sine that avoids precision loss on long-running sample counters. */
+	/** 샘플 카운터가 커져도 정밀도가 깨지지 않게 위상을 안정시킨 사인파. */
 	float StableSine(const float FrequencyHz, const uint64 SampleIndex)
 	{
 		const double CyclesExact =
@@ -55,7 +55,7 @@ float UIGAmbienceSoundWave::BandPass(
 
 float UIGAmbienceSoundWave::NextWhiteSample()
 {
-	// xorshift32; cheap and allocation-free on the audio render thread.
+	// xorshift32. 가볍고 오디오 렌더 스레드에서 할당이 없다.
 	NoiseState ^= NoiseState << 13;
 	NoiseState ^= NoiseState >> 17;
 	NoiseState ^= NoiseState << 5;
@@ -77,7 +77,7 @@ int32 UIGAmbienceSoundWave::OnGeneratePCMAudio(TArray<uint8>& OutAudio, const in
 	{
 		const uint64 SampleIndex = GeneratedSampleCount + static_cast<uint64>(OutputIndex);
 		const float White = NextWhiteSample();
-		// Leaky integration turns white noise into a soft low rumble.
+		// 백색 소음을 누설 적분하면 낮고 부드러운 럼블이 된다.
 		BrownAccumulator = (BrownAccumulator + White * 0.02f) * 0.995f;
 		const float Brown = FMath::Clamp(BrownAccumulator * 3.2f, -1.0f, 1.0f);
 

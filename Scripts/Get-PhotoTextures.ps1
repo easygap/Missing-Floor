@@ -14,7 +14,7 @@ $photoDir = Join-Path $projectRoot 'Content\SourceArt\Photo'
 New-Item -ItemType Directory -Force $zipDir | Out-Null
 New-Item -ItemType Directory -Force $photoDir | Out-Null
 
-# Surface -> candidate ambientCG asset ids (first one that downloads wins).
+# 표면 -> ambientCG 에셋 id 후보(받아지는 첫 번째를 쓴다).
 $surfaces = [ordered]@{
     'Asphalt'     = @('Asphalt025', 'Asphalt026', 'Asphalt012')
     'Concrete'    = @('Concrete034', 'Concrete016', 'Concrete042')

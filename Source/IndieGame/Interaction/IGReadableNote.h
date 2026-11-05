@@ -24,15 +24,14 @@ struct FIGPhonePage
 };
 
 /**
- * A piece of paper the player can stop and read: a building-management
- * notice taped to the lift doors, a memo on the fridge, a torn ledger page.
+ * 플레이어가 멈춰 서서 읽을 수 있는 종이 한 장. 엘리베이터 문에 붙은 관리 공지,
+ * 냉장고에 붙은 메모, 찢어진 장부 쪽지 같은 것이다.
  *
- * Notes carry the story. Nothing in this game explains itself out loud, so
- * everything the player is allowed to learn is either seen or read.
+ * 이야기는 쪽지가 전한다. 이 게임에서는 아무것도 입으로 설명하지 않으므로,
+ * 플레이어가 알게 되는 건 전부 보거나 읽은 것이다.
  *
- * Reading opens a full-screen panel drawn by the HUD; the world keeps
- * running behind it, which is the point — you are standing in a dark
- * corridor with your face in a piece of paper.
+ * 읽으면 HUD가 그리는 전체 화면 패널이 열린다. 뒤에서 월드는 계속 돌아가는데, 그게 요점이다.
+ * 어두운 복도에서 종이에 얼굴을 박고 서 있는 상황이다.
  */
 UCLASS(Blueprintable)
 class INDIEGAME_API AIGReadableNote : public AIGInteractableActor
@@ -42,7 +41,7 @@ class INDIEGAME_API AIGReadableNote : public AIGInteractableActor
 public:
 	AIGReadableNote();
 
-	/** Builds the physical reading prop; bound ledgers may opt into contact shadow. */
+	/** 읽는 소품의 실물을 만든다. 제본된 장부는 접촉 그림자를 켤 수 있다. */
 	void ConfigurePrototypeVisuals(
 		UStaticMesh* CubeMesh,
 		UMaterialInterface* PaperMaterial,
@@ -58,7 +57,7 @@ public:
 	 */
 	void HidePresentation();
 
-	/** Uses a dark smartphone notification screen instead of a paper sheet. */
+	/** 종이 대신 어두운 스마트폰 알림 화면을 쓴다. */
 	void SetPhoneNotificationPresentation();
 
 	/** 폰 화면에서 첫 장(이 쪽지의 제목과 본문) 뒤로 넘겨 볼 글. 바뀌면 읽기 화면을 다시 짠다. */
@@ -90,28 +89,27 @@ public:
 		return bUsesPhoneNotificationPresentation;
 	}
 
-	/** Closes the panel; the HUD calls this when the player dismisses it. */
+	/** 패널을 닫는다. 플레이어가 닫으면 HUD가 호출한다. */
 	UFUNCTION(BlueprintCallable, Category = "Note")
 	void Close();
 
 	/**
-	 * 손에 든 종이의 소리. 펼 때는 그도 듣는 소리이고, 내려놓을 때는 더 작고
+	 * 손에 든 종이의 소리. 펼 때는 위층 사람도 듣는 소리이고, 내려놓을 때는 더 작고
 	 * 짧다. 플레이어가 직접 펴고 덮는 자리에서만 부른다 — Close()는 암전과 장면
 	 * 전환에서도 강제로 불리므로 그 안에 넣으면 컷 밑에서 종이가 운다.
 	 */
 	void PlayHandlingSound(bool bOpening, float VolumeScale = 1.0f) const;
 
-	/** 읽는 중에 쪽이 실제로 넘어갔다. 펼 때처럼 종이가 울고 그도 듣는다(§5.1). */
+	/** 읽는 중에 쪽이 실제로 넘어갔다. 펼 때처럼 종이가 울고 위층 사람도 듣는다(§5.1). */
 	void NotifyPageTurned(AActor* Reader) const;
 
 	/**
-	 * The note currently being read, if any. Only one can be open at a time,
-	 * so a single weak pointer is enough for the HUD to find it without the
-	 * HUD and the note having to know about each other.
+	 * 지금 읽고 있는 쪽지(있다면). 한 번에 하나만 열 수 있어서 약한 포인터 하나로 충분하다.
+	 * HUD와 쪽지가 서로를 알 필요 없이 HUD가 쪽지를 찾을 수 있다.
 	 */
 	static AIGReadableNote* GetOpenNote();
 
-	/** Broadcast when the panel opens (true) or closes (false). */
+	/** 패널이 열리면(true) 닫히면(false) 브로드캐스트한다. */
 	UPROPERTY(BlueprintAssignable, Category = "Note|Events")
 	FIGNoteReadSignature OnReadStateChanged;
 

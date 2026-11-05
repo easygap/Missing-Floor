@@ -100,24 +100,20 @@ from texture_atlas_contract import (  # noqa: E402
 PACKAGE_SUFFIXES = (".uasset", ".umap")
 CODE_SUFFIXES = (".cpp", ".h")
 
-# `/Game/A/B` and `/Game/A/B.B` both appear; the object suffix is dropped so
-# every reference is compared as a package path.
+# `/Game/A/B`와 `/Game/A/B.B`가 둘 다 나온다. 오브젝트 접미사를 떼서 모든 참조를 패키지 경로로 비교한다.
 GAME_PATH = re.compile(rb"/Game/[A-Za-z0-9_/]+(?:\.[A-Za-z0-9_]+)?")
 GAME_PATH_TEXT = re.compile(r"/Game/[A-Za-z0-9_/]+(?:\.[A-Za-z0-9_]+)?")
-# Two adjacent string literals are one string. Long paths in the source are
-# split across lines to stay inside the column limit, and a scan that reads
-# them as written finds half a path.
+# 인접한 문자열 리터럴 둘은 하나의 문자열이다. 소스의 긴 경로는 컬럼 제한 때문에 여러 줄로 쪼개 놓는데, 쓰인 그대로 읽으면 경로 반쪽만 찾는다.
 LITERAL_JOIN = re.compile(r'"\s*"')
 
-# `UMaterialInterface* CarbonMaterial = LoadObject<UMaterialInterface>(` --
-# the pointer a path was loaded into, so a null test on it can be found.
+# `UMaterialInterface* CarbonMaterial = LoadObject<UMaterialInterface>(` — 경로를 로드해 담은 포인터를
+# 찾아서, 그 포인터에 null 검사가 있는지 볼 수 있게 한다.
 ASSIGNED_LOAD = re.compile(
     r"\*\s*(?P<name>[A-Za-z_]\w*)\s*=\s*(?:\w+::)?"
     r"(?:Load\w*|FindObject\w*|StaticLoad\w*)\s*[<(]",
 )
-# Wide enough for the two-line call this project's column limit produces, and
-# for a comment between the load and its fallback; not wide enough to catch a
-# null test on some later, unrelated pointer.
+# 이 프로젝트의 컬럼 제한이 만드는 두 줄짜리 호출과, 로드와 폴백 사이의 주석까지 들어올 만큼은 넓다. 뒤에 나오는 상관없는 포인터의 null 검사를 잡을
+# 만큼 넓지는 않다.
 GUARD_LOOKBEHIND = 400
 GUARD_LOOKAHEAD = 700
 
@@ -141,10 +137,9 @@ NATIVE_PRIMARY_CLASSES = {
     "/Script/Engine.World",
 }
 
-# FPrimaryAssetTypeInfo and FPrimaryAssetRules, as Unreal declares them. A rule
-# is only worth trusting if every field it names is a field that exists: Unreal
-# skips what it cannot map and logs, so a misspelled key is a rule that holds
-# nothing and says so where nobody looks.
+# Unreal이 선언한 FPrimaryAssetTypeInfo와 FPrimaryAssetRules의 필드. 규칙에 적힌 필드가 전부 실제로 존재해야 믿을 수
+# 있다. Unreal은 매핑하지 못하는 키를 건너뛰고 로그만 남기므로, 철자가 틀린 키는 아무것도 잡지 않는 규칙이 되고 그 사실을 아무도 안 보는 곳에
+# 알린다.
 PRIMARY_ASSET_TYPE_FIELDS = frozenset({
     "PrimaryAssetType", "AssetBaseClass", "bHasBlueprintClasses",
     "bIsEditorOnly", "Directories", "SpecificAssets", "Rules",
@@ -157,14 +152,12 @@ COOK_RULES = frozenset({
     "DevelopmentAlwaysProductionNeverCook", "DevelopmentAlwaysCook",
     "AlwaysCook",
 })
-# `/Game/Path/Asset.Object`. Unreal resolves the half after the dot as the
-# object inside the package, so for a top-level asset the two halves are the
-# same word and a mismatch resolves to nothing.
+# `/Game/Path/Asset.Object`. 점 뒤는 Unreal이 패키지 안의 오브젝트로 해석한다. 최상위 에셋이면 두 쪽이 같은 이름이라서, 다르면
+# 아무것도 가리키지 못한다.
 SOFT_OBJECT_PATH = re.compile(
     r"^(/Game/[A-Za-z0-9_/]+?/([A-Za-z0-9_]+))\.([A-Za-z0-9_]+)$")
 
-# Where create_textured_materials.py writes. The rebuild rewrites references
-# from here and nowhere else.
+# create_textured_materials.py가 쓰는 위치. 재빌드는 여기서만 참조를 다시 쓴다.
 MATERIAL_ROOT = "/Game/Prototype/Materials"
 
 
@@ -190,10 +183,8 @@ class CookAudit:
         self.roots: set[str] = set()
         self.cooked: set[str] = set()
         self.code_paths: dict[str, list[str]] = {}  # package path -> sites
-        # Paths whose every load site null-checks the result. A path that is
-        # not in the tree is a defect when the code assumes it loaded and a
-        # decision when the code has a fallback; without this the audit calls
-        # both the same thing and the real one gets lost among the deliberate.
+        # 로드 지점 전부가 결과를 null 검사하는 경로. 트리에 없는 경로가 있을 때, 코드가 로드됐다고 가정하면 결함이고 폴백이 있으면 의도된 결정이다. 이걸
+        # 구분하지 않으면 둘을 같게 취급해서 진짜 결함이 의도된 것들 사이에 묻힌다.
         self.guarded_code_paths: set[str] = set()
 
 
@@ -361,9 +352,7 @@ def _read_primary_asset_rules(audit: CookAudit) -> None:
         if not rule.directories and not rule.packages:
             rule.problems.append("the rule names no directory and no asset")
 
-    # Differential: the rules in a project are written to one shape. A rule
-    # whose field set differs from every other one is usually a rule that was
-    # typed rather than exported, and the difference is the mistake.
+    # 차분 검사: 프로젝트의 규칙은 한 가지 형태로 쓴다. 필드 집합이 다른 규칙과 다르면 보통 익스포트가 아니라 손으로 친 규칙이고, 그 차이가 실수다.
     shapes = [
         (rule, frozenset(rule.fields)) for rule in audit.primary_asset_rules
     ]
@@ -390,11 +379,9 @@ def _cook_directories(audit: CookAudit) -> None:
         p.rstrip("/") for p in NEVER_COOK_DIRECTORY.findall(game)
     ]
 
-    # The Asset Manager cooks primary assets by its own rules, which name both
-    # directories and individual assets the packaging settings never mention.
-    # SpecificAssets is the only per-asset cook rule Unreal offers: an asset
-    # that nothing serialized references, and that only C++ loads by path,
-    # ships because it is named here or it does not ship at all.
+    # 에셋 매니저는 프라이머리 에셋을 자기 규칙으로 쿠크한다. 이 규칙은 패키징 설정에 한 번도 나오지 않는 디렉터리와 개별 에셋을 지정한다.
+    # SpecificAssets는 Unreal이 제공하는 유일한 에셋 단위 쿠크 규칙이다. 직렬화된 참조가 없고 C++만 경로로 로드하는 에셋은 여기 이름이 있어야
+    # 배포되고, 없으면 배포되지 않는다.
     _read_primary_asset_rules(audit)
     for rule in audit.primary_asset_rules:
         if not rule.always_cook:
@@ -402,7 +389,7 @@ def _cook_directories(audit: CookAudit) -> None:
         audit.always_cook.extend(rule.directories)
         audit.always_cook_assets.update(rule.packages)
 
-    # One entry per directory, in the order the config named them.
+    # 디렉터리당 한 항목, 설정에 나온 순서대로.
     audit.always_cook = list(dict.fromkeys(audit.always_cook))
 
 
@@ -418,8 +405,7 @@ def _collect_packages(audit: CookAudit) -> None:
             with open(file_path, "rb") as handle:
                 blob = handle.read()
             if blob.startswith(LFS_POINTER_MAGIC):
-                # Present in the tree, but the bytes are in LFS and were not
-                # fetched. Its outgoing references cannot be read.
+                # 트리에는 있지만 바이트가 LFS에 있고 아직 받지 않았다. 여기서 나가는 참조는 읽을 수 없다.
                 audit.unreadable.add(package)
                 audit.references[package] = set()
                 continue
@@ -451,8 +437,7 @@ def _seed_roots(audit: CookAudit) -> None:
     for package in audit.packages:
         if any(_is_under(package, d) for d in audit.never_cook):
             continue
-        # Maps are always a cook root: a level that is not cooked is not a
-        # game. Everything else has to be named by config.
+        # 맵은 언제나 쿠크 루트다. 쿠크 안 되는 레벨은 게임이 아니다. 나머지는 설정에 이름이 있어야 한다.
         if audit.packages[package].endswith(".umap"):
             audit.roots.add(package)
         elif package in audit.always_cook_assets:
@@ -489,10 +474,8 @@ def _is_guarded_load(text: str, end: int) -> bool:
     an unnoticed defect costs more than a noisy line about a real fallback.
     """
     head = text[max(0, end - GUARD_LOOKBEHIND):end]
-    # The nearest assignment, not the first in the window. Two loads in one
-    # function put both in range, and taking the first tests the wrong
-    # pointer -- which reads as unguarded whatever the second load's code
-    # actually does.
+    # 윈도우 안에서 첫 번째가 아니라 가장 가까운 대입을 쓴다. 한 함수에 로드가 둘이면 둘 다 범위에 들어오는데, 첫 번째를 쓰면 엉뚱한 포인터를 검사하게 된다.
+    # 두 번째 로드의 코드가 실제로 뭘 하든 보호되지 않은 것으로 읽힌다.
     assignments = ASSIGNED_LOAD.findall(head)
     if not assignments:
         return False
@@ -528,14 +511,13 @@ def _collect_code_paths(audit: CookAudit) -> None:
                 target = guarded if _is_guarded_load(text, match.end()) \
                     else unguarded
                 target.add(reference)
-    # Guarded only if every site is. One unguarded load is still a crash.
+    # 지점이 전부 보호돼 있어야 보호된 것이다. 보호 안 된 로드가 하나라도 있으면 그건 크래시다.
     audit.guarded_code_paths = guarded - unguarded
 
 
 def run_audit(project_root: str = PROJECT_ROOT) -> CookAudit:
     audit = CookAudit(project_root)
-    # Packages first: validating a rule means resolving the assets it names,
-    # which needs to know what is in the tree.
+    # 패키지부터 모은다. 규칙을 검증하려면 규칙이 가리키는 에셋을 찾아야 하고, 그러려면 트리에 뭐가 있는지 알아야 한다.
     _collect_packages(audit)
     _cook_directories(audit)
     _seed_roots(audit)
@@ -780,7 +762,7 @@ def unused_capture_folders(audit: CookAudit) -> list[dict]:
         ]
         if drawn or audit.code_paths.get(package):
             continue
-        # What is actually inside, so a mis-file reads as one.
+        # 안에 실제로 뭐가 들었는지 본다. 잘못 분류된 파일이 그대로 드러나도록.
         scans = sorted({
             entry.split("_2K")[0] for entry in os.listdir(folder)
             if "_2K" in entry
@@ -961,15 +943,12 @@ def simulate_atlas_rebuild(audit: CookAudit, entries=PRINT_ATLAS_ENTRIES) -> dic
     The interesting output is not that the textures leave. It is what *else*
     leaves, because a collateral drop is a shipping bug the atlas caused.
     """
-    # Layout only: which stem landed on which page. Whether the manifest holds
-    # the contracted set is build_texture_atlas.py --check's question.
+    # 배치만 본다. 어느 이름이 어느 페이지에 앉았는지. 계약된 세트가 매니페스트에 들어 있는지는 build_texture_atlas.py --check가 맡는다.
     pages = atlas_pages(audit, entries)
     after = _replay(audit, pages)
 
-    # Only the print materials are rebuilt. An edge from anywhere else -- a
-    # mesh's material slot, a map, a data asset -- is one create_textured_
-    # materials.py never touches, so the simulation must not touch it either:
-    # that texture goes on shipping and the page is spent for nothing.
+    # 인쇄 머티리얼만 다시 만든다. 다른 곳, 즉 메시의 머티리얼 슬롯, 맵, 데이터 에셋에서 오는 엣지는 create_textured_materials.py가
+    # 건드리지 않으니 시뮬레이션도 건드리면 안 된다. 그 텍스처는 계속 배포되고 페이지만 공연히 쓰게 된다.
     rewritten = {}
     stragglers = {}
     sampled = {}
@@ -977,8 +956,7 @@ def simulate_atlas_rebuild(audit: CookAudit, entries=PRINT_ATLAS_ENTRIES) -> dic
         page = pages.get(stem)
         if page is None:
             continue
-        # The edge the rebuild moves is the one that exists, which is the
-        # photo capture wherever there is one.
+        # 재빌드가 옮기는 엣지는 실제로 있는 쪽이고, 사진 캡처가 있으면 그쪽이다.
         package = resolved_print_texture(audit, stem)
         sampled[stem] = package
         for referrer, references in after.references.items():
@@ -996,8 +974,7 @@ def simulate_atlas_rebuild(audit: CookAudit, entries=PRINT_ATLAS_ENTRIES) -> dic
 
     dropped = sorted(audit.cooked - after.cooked)
     gained = sorted(after.cooked - audit.cooked)
-    # What the rebuild is meant to take out is whatever each material was
-    # sampling, capture or not -- not the contracted name in the abstract.
+    # 재빌드가 빼려는 것은 머티리얼이 샘플링하던 텍스처 그 자체이며, 캡처든 아니든 같다. 추상적인 계약 이름이 아니다.
     expected = set(sampled.values())
     return {
         "after": after,
@@ -1067,8 +1044,7 @@ def gate(
     entries=PRINT_ATLAS_ENTRIES,
 ) -> tuple[int, str]:
     """(exit code, closing line) for --check. Separated so it can be tested."""
-    # A rule Unreal would not parse, or would parse into something other than
-    # what it says, is read off the ini and the tree alone.
+    # Unreal이 파싱하지 못하거나 적힌 것과 다르게 파싱할 규칙은 ini와 트리만 보고 걸러 낸다.
     rule_problems = cook_rule_problems(audit)
     if rule_problems:
         return 1, (
@@ -1076,8 +1052,7 @@ def gate(
             "rules; they would hold less than they claim"
         )
 
-    # An atlas entry that code also loads by path is read off the contract and
-    # the source, so this verdict holds whatever the working tree fetched.
+    # 코드도 경로로 로드하는 아틀라스 항목은 계약과 소스만 보고 찾는다. 그래서 이 판정은 작업 트리가 뭘 받았든 유효하다.
     conflicts = atlas_entries_loaded_by_code(audit, entries)
     if conflicts:
         return 1, (
@@ -1085,9 +1060,8 @@ def gate(
             "they belong in ATLAS_EXCLUSIONS"
         )
 
-    # Everything below is read off the reference graph. With a hole in it a
-    # finding may be an artefact of the hole, and so may its absence, so
-    # neither gate can be honoured. Say which, rather than passing quietly.
+    # 아래는 전부 참조 그래프에서 읽는다. 그래프에 구멍이 있으면 지적이 구멍 탓일 수도 있고, 지적이 없는 것도 구멍 탓일 수 있어서 어느 게이트도 믿을 수
+    # 없다. 조용히 통과시키지 말고 어느 쪽인지 말한다.
     blind = blind_spots(audit)
     if blind:
         return 0, (
@@ -1365,14 +1339,12 @@ def command_simulate_rebuild(audit: CookAudit) -> int:
     print(f"ATLAS REBUILD SIMULATION  {len(PRINT_ATLAS_ENTRIES)} contracted "
           f"textures onto {len(result['pages'])} page(s)")
     if not result["pages"]:
-        # The atlas is optional by design: no manifest means the materials
-        # keep their own textures and the build still ships.
+        # 아틀라스는 일부러 선택 사항이다. 매니페스트가 없으면 머티리얼이 자기 텍스처를 그대로 쓰고 빌드도 배포된다.
         print("  SKIP no packed atlas; run Scripts/build_texture_atlas.py")
         return 0
 
     for stem in PRINT_ATLAS_ENTRIES:
-        # The package that actually carries the edge, which is the photo
-        # capture wherever one exists.
+        # 엣지를 실제로 갖고 있는 패키지. 사진 캡처가 있으면 그쪽이다.
         package = result["sampled"].get(
             stem, f"{ATLAS_TEXTURE_ROOT}/{stem}")
         referrers = sorted(
@@ -1392,8 +1364,7 @@ def command_simulate_rebuild(audit: CookAudit) -> int:
             note = "; " + "; ".join(covered[stem])
             findings += 1
         if stem in shadows:
-            # Handled by the simulation, still a finding: a page packed from
-            # the procedural source is not the picture the capture was showing.
+            # 시뮬레이션이 처리했지만 여전히 지적 대상이다. 절차 소스로 패킹한 페이지는 캡처가 보여 주던 그림이 아니다.
             note += (f"; sampled through {shadows[stem].rsplit('/', 1)[-1]}, "
                      "so the page holds different art")
             findings += 1
@@ -1490,10 +1461,8 @@ def command_simulate_targeted(audit: CookAudit) -> int:
         absent = sorted(m for m in packages if m not in audit.packages)
         live = {m: s for m, s in packages.items() if m in audit.packages}
 
-        # Three ways the pass can end, not two. The middle column is the
-        # retirement that only knows the contracted name: it is enough for a
-        # texture with no photo capture and does nothing at all for one that
-        # has one, which is the failure that hides.
+        # 패스가 끝나는 방식은 둘이 아니라 셋이다. 가운데 열은 계약된 이름만 아는 퇴역 처리다. 사진 캡처가 없는 텍스처에는 충분하지만 캡처가 있는 텍스처에는 아무
+        # 효과도 없고, 그게 눈에 안 띄는 실패다.
         before = targeted_pre_atlas_graph(audit, live)
         fixed = simulate_targeted_pass(before, live, retire=True)
         contract_only = simulate_targeted_pass(
@@ -1585,19 +1554,16 @@ def _fixture(root: str, rule: str | None, atlas_material_reads: str,
         with open(path, "wb") as handle:
             handle.write(body.encode("ascii"))
 
-    # The map is the only root that is not named by a directory rule, so it
-    # carries the one reference that proves maps are seeded.
+    # 맵은 디렉터리 규칙으로 이름이 지정되지 않는 유일한 루트라서, 맵이 시드로 잡힌다는 것을 증명하는 참조 하나를 들고 있다.
     package("Maps/Level.umap", "/Game/Meshes/SM_Placed")
     package("Meshes/SM_Placed.uasset", "StaticMesh")
     package("Prototype/Materials/M_Print.uasset", atlas_material_reads)
-    # Real texture packages carry their class name in the export table, which
-    # is what lets the rule's AssetBaseClass be checked against them.
+    # 실제 텍스처 패키지는 익스포트 테이블에 클래스 이름을 갖는다. 그래서 규칙의 AssetBaseClass를 대조할 수 있다.
     package("Prototype/Textures/T_Print_D.uasset", "Texture2D")
     package("Prototype/Textures/T_PrintAtlas0_D.uasset", "Texture2D")
     package("Prototype/Textures/T_HudFrame_D.uasset", "Texture2D")
 
-    # A one-entry manifest, so the rebuild simulation has a page to move the
-    # contracted texture onto. Geometry only; membership is the packer's check.
+    # 항목 하나짜리 매니페스트. 재빌드 시뮬레이션이 계약된 텍스처를 옮길 페이지를 갖게 한다. 지오메트리만 본다. 구성원 검사는 패커가 한다.
     atlas = os.path.join(root, "Content", "SourceArt", "Atlas")
     os.makedirs(atlas, exist_ok=True)
     with open(os.path.join(atlas, "print_atlas.json"), "w") as handle:
@@ -1614,38 +1580,31 @@ def _fixture(root: str, rule: str | None, atlas_material_reads: str,
             },
         }, handle)
 
-    # Two capture folders: one whose import a material draws, one whose
-    # contents do not match the name on the folder and which nothing draws.
+    # 캡처 폴더 둘. 하나는 머티리얼이 그리는 임포트이고, 다른 하나는 폴더 이름과 내용이 맞지 않으며 아무것도 그리지 않는다.
     for surface, scan in (("HudFrame", "Metal032"), ("Wallpaper", "Plaster003")):
         folder = os.path.join(root, "Content", "SourceArt", "Photo", surface)
         os.makedirs(folder, exist_ok=True)
         for role in ("_Color.jpg", "_NormalDX.jpg"):
             with open(os.path.join(folder, f"{scan}_2K-JPG{role}"), "wb") as h:
                 h.write(b"jpeg")
-    # The mis-filed one has been imported, the way an art build imports every
-    # folder it finds -- which is what makes it cost something.
+    # 잘못 분류된 쪽도 임포트되어 있다. 아트 빌드가 찾은 폴더를 전부 임포트하는 방식이라 그렇고, 그래서 비용이 생긴다.
     package("Prototype/Textures/T_Photo_Wallpaper_D.uasset", "Texture2D")
 
     source = os.path.join(root, "Source", "Player")
     os.makedirs(source, exist_ok=True)
     with open(os.path.join(source, "HUD.cpp"), "w") as handle:
-        # Split mid-path across two literals, the way IGListenerEntity.cpp
-        # writes a path too long for the column limit. Read as written this
-        # is a directory and an unrelated word, not an asset.
+        # IGListenerEntity.cpp가 컬럼 제한을 넘는 경로를 쓰는 식으로 경로 중간에서 리터럴 둘로 쪼갠다. 쓰인 그대로 읽으면 디렉터리 하나와 상관없는
+        # 낱말이다. 에셋이 아니다.
         handle.write(
             'X = LoadObject<UTexture2D>(nullptr,\n'
             '    TEXT("/Game/Prototype/Textures/"\n'
             '        "T_HudFrame_D.T_HudFrame_D"));\n'
         )
-    # Two loads of packages that are not in the tree: one the code falls back
-    # from, one it does not. They differ only in the null check, which is the
-    # whole distinction the report draws between them.
+    # 트리에 없는 패키지를 로드하는 코드 둘. 하나는 폴백이 있고 하나는 없다. 둘의 차이는 null 검사뿐이고, 리포트가 가르는 기준이 바로 그것이다.
     #
-    # The unguarded load comes first on purpose. Both assignments sit inside
-    # one lookbehind window, so a classifier that takes the first rather than
-    # the nearest tests `Assumed` for the `Fallback` load and calls the
-    # guarded one unguarded. Written the other way round it gets both right
-    # by luck and the ordering is never actually checked.
+    # 보호 안 된 로드를 일부러 먼저 둔다. 두 대입이 하나의 lookbehind 윈도우 안에 있어서, 가장 가까운 대입이 아니라 첫 대입을 쓰는 분류기는
+    # `Fallback` 로드에 대해 `Assumed`를 검사하고 보호된 쪽을 보호 안 됨으로 판정한다. 반대 순서로 쓰면 우연히 둘 다 맞아서 순서를 실제로
+    # 검증하지 못한다.
     with open(os.path.join(source, "Absent.cpp"), "w") as handle:
         handle.write(
             'UMaterialInterface* Assumed = LoadObject<UMaterialInterface>(\n'
@@ -1658,8 +1617,7 @@ def _fixture(root: str, rule: str | None, atlas_material_reads: str,
             '}\n'
             'Assumed->SetScalarParameterValue(TEXT("X"), 1.0f);\n'
         )
-    # The same absent path, loaded a second time with a guard. One careful
-    # caller does not make the careless one safe, so this must stay unguarded.
+    # 같은 없는 경로를 두 번째로 보호해서 로드한다. 신중한 호출 하나가 있다고 부주의한 호출이 안전해지지는 않으므로 이쪽은 계속 보호 안 됨으로 남아야 한다.
     with open(os.path.join(source, "AbsentAgain.cpp"), "w") as handle:
         handle.write(
             'UMaterialInterface* Careful = LoadObject<UMaterialInterface>(\n'
@@ -1669,9 +1627,8 @@ def _fixture(root: str, rule: str | None, atlas_material_reads: str,
             '    return;\n'
             '}\n'
         )
-    # A load passed straight into a call, with no pointer to test. Nothing can
-    # be proved about it, and unprovable has to mean unguarded: the other way
-    # round, every load the scan cannot read turns into a silent reassurance.
+    # 로드 결과가 검사할 포인터 없이 바로 호출에 들어간다. 이것에 대해서는 증명할 수 있는 게 없고, 증명할 수 없으면 보호 안 됨으로 봐야 한다. 반대로 하면
+    # 스캔이 읽지 못하는 로드가 전부 조용히 안심시킨다.
     with open(os.path.join(source, "AbsentInline.cpp"), "w") as handle:
         handle.write(
             'Mesh->SetMaterial(0, LoadObject<UMaterialInterface>(\n'
@@ -1695,8 +1652,7 @@ def command_self_test() -> int:
     hud = "/Game/Prototype/Textures/T_HudFrame_D"
     good_rule = hud_texture_rule(f'"{hud}.T_HudFrame_D"')
     with tempfile.TemporaryDirectory() as tmp:
-        # 1. Before the rebuild: the material samples its own texture, and
-        #    nothing but code names the HUD frame.
+        # 1. 재빌드 전: 머티리얼이 자기 텍스처를 샘플링하고, HUD 프레임을 이름으로 부르는 건 코드뿐이다.
         before = _fixture(
             os.path.join(tmp, "before"), None,
             "/Game/Prototype/Textures/T_Print_D")
@@ -1710,8 +1666,7 @@ def command_self_test() -> int:
         assert not atlas_entries_loaded_by_code(audit, entries), \
             "a texture code does not load was reported as a code load"
 
-        # 2. After: the material reads the page, and the config names the
-        #    frame. Both findings clear, and the texture leaves the cook.
+        # 2. 재빌드 후: 머티리얼이 페이지를 읽고 설정이 프레임을 지정한다. 지적 둘이 사라지고 텍스처가 쿠크에서 빠진다.
         after = _fixture(
             os.path.join(tmp, "after"), good_rule,
             "/Game/Prototype/Textures/T_PrintAtlas0_D")
@@ -1723,8 +1678,7 @@ def command_self_test() -> int:
         assert not atlas_status(audit, entries)["still_cooked"], \
             "a texture nothing references any more still looks cooked"
         assert hud in audit.cooked, "the SpecificAssets rule was not parsed"
-        # The rule is load-bearing for that texture, not decoration: with the
-        # per-asset rules taken away it drops straight out of the cook.
+        # 이 규칙은 장식이 아니라 그 텍스처를 받치고 있다. 에셋 단위 규칙을 빼면 그 텍스처는 곧바로 쿠크에서 빠진다.
         holding = [
             entry for rule in rule_coverage(audit)
             for entry in rule["entries"] if entry["load_bearing"]
@@ -1732,10 +1686,8 @@ def command_self_test() -> int:
         assert [entry["package"] for entry in holding] == [hud], \
             "the rule was not reported as the only thing cooking the texture"
 
-        # 2a. A path that is not in the tree is a defect when the code
-        #     dereferences the result and a decision when it falls back. The
-        #     two fixture loads differ only in the null check, so anything
-        #     that classifies them alike is reading the literal, not the code.
+        # 2a. 트리에 없는 경로는 코드가 결과를 역참조하면 결함이고 폴백이 있으면 결정이다. 픽스처의 로드 둘은 null 검사만 다르니, 둘을 똑같이 분류한다면
+        # 코드가 아니라 리터럴을 읽고 있는 것이다.
         absent = dict(missing_code_assets(audit))
         late = "/Game/Prototype/Materials/M_Late"
         gone = "/Game/Prototype/Materials/M_Gone"
@@ -1750,8 +1702,7 @@ def command_self_test() -> int:
             "a load with no pointer to test was called guarded"
         assert len(absent[gone]) == 2, \
             f"a path loaded from two files listed one site: {absent[gone]}"
-        # The report is the only surface anyone reads. A finding the audit
-        # computes and then does not print is the same as no finding at all.
+        # 리포트는 사람들이 읽는 유일한 화면이다. 감사가 계산하고 출력하지 않은 지적은 지적이 없는 것과 같다.
         printed = io.StringIO()
         with contextlib.redirect_stdout(printed):
             _report(audit)
@@ -1759,14 +1710,12 @@ def command_self_test() -> int:
         for marker in ("[ABSENT] " + gone, "[ABSENT_GUARDED] " + late):
             assert marker in rendered, \
                 f"the report did not surface {marker}"
-        # Neither is a gate failure: an absent path is the art pass's business,
-        # not the cook's. Asserted so a future gate change has to be deliberate.
+        # 둘 다 게이트 실패는 아니다. 없는 경로는 쿠크가 아니라 아트 패스의 일이다. 나중에 게이트를 바꾸려면 일부러 바꿔야 하도록 단언해 둔다.
         assert gate(audit, entries=entries)[0] == 0, \
             "an absent code load failed the gate"
 
-        # 2b. Every way a rule can look right and hold nothing. Each of these
-        #     passes a regex looking for `CookRule=AlwaysCook` and a quoted
-        #     /Game path, which is why the rule is parsed instead.
+        # 2b. 규칙이 맞아 보이는데 아무것도 잡지 못하는 모든 경우. 각각 `CookRule=AlwaysCook`과 따옴표 친 /Game 경로를 찾는 정규식은
+        # 통과하는데, 그래서 정규식이 아니라 파싱을 한다.
         tampered = {
             "unparseable": good_rule[:-1],
             "unknown field": hud_texture_rule(
@@ -1822,9 +1771,8 @@ def command_self_test() -> int:
         assert code == 1 and message.startswith("FAIL"), \
             "a rule left in DefaultEngine.ini did not fail the gate"
 
-        # 2c. The rebuild simulation, forwards. Before the editor runs, the
-        #     material still samples its own texture, and moving that one edge
-        #     to the page takes the texture out of the cook and nothing else.
+        # 2c. 재빌드 시뮬레이션, 순방향. 에디터를 돌리기 전에는 머티리얼이 자기 텍스처를 샘플링한다. 그 엣지 하나를 페이지로 옮기면 그 텍스처만 쿠크에서 빠지고
+        # 다른 건 영향이 없다.
         before_root = os.path.join(tmp, "before")
         audit = run_audit(before_root)
         result = simulate_atlas_rebuild(audit, entries)
@@ -1839,11 +1787,8 @@ def command_self_test() -> int:
         assert result["gained"] == [page], \
             f"the page did not enter the cook: {result['gained']}"
 
-        # 2d. Every way the rebuild can fail to save anything, or break
-        #     something. Each is a real shape: a mesh slot naming the texture
-        #     directly, a cook rule covering it, a photo twin the material
-        #     actually samples, the pre-atlas sampler surviving an in-place
-        #     update, and a package reachable only through the texture.
+        # 2d. 재빌드가 아무것도 절약하지 못하거나 무언가를 깨뜨리는 모든 경우. 실제로 있는 모양들이다. 메시 슬롯이 텍스처를 직접 지정, 쿠크 규칙이 텍스처를
+        # 덮음, 머티리얼이 실제로 샘플링하는 사진 쌍둥이, 제자리 갱신 뒤에 살아남은 아틀라스 이전 샘플러, 그 텍스처를 통해서만 닿는 패키지.
         def tamper(name, files=None, engine=None):
             root = _fixture(
                 os.path.join(tmp, "sim_" + name), engine or good_rule,
@@ -1890,10 +1835,8 @@ def command_self_test() -> int:
         assert result["collateral"] == ["/Game/Meshes/SM_Orphan"], \
             f"a package the rebuild orphans was not reported: {result}"
 
-        # 2e. A targeted in-place pass over the pre-atlas graph: the order
-        #     this repository is actually in. The pass appends the page and
-        #     leaves the old sampler, so retiring it is the whole difference
-        #     between the atlas saving something and costing a page for free.
+        # 2e. 아틀라스 이전 그래프에 대한 제자리 부분 패스. 이 저장소가 실제로 놓인 순서다. 패스는 페이지를 덧붙이고 옛 샘플러를 남기므로, 그것을 퇴역시키느냐가
+        # 아틀라스가 뭔가 절약하느냐 페이지 하나를 공짜로 쓰느냐를 가른다.
         audit = run_audit(before_root)
         material = f"{MATERIAL_ROOT}/M_Print"
         live = {material: "T_Print_D"}
@@ -1947,11 +1890,8 @@ def command_self_test() -> int:
         assert held_fixed["kept"] == [print_texture] and not held_fixed["dropped"], \
             "다른 패키지가 잡은 옛 텍스처 참조를 재현 과정에서 없앴다"
 
-        # 2e-bis. The same pass, on a texture that has a photo capture. The
-        #     material never names the contracted texture at all -- it names
-        #     the capture -- so a retirement that only knows the contracted
-        #     name is a no-op, and the saving quietly does not happen for
-        #     exactly the assets somebody bothered to photograph.
+        # 2e-bis. 같은 패스를 사진 캡처가 있는 텍스처에 돌린다. 머티리얼이 계약된 텍스처 이름을 전혀 부르지 않고 캡처를 부르므로, 계약된 이름만 아는 퇴역은
+        # 아무 일도 하지 않고 절약도 조용히 일어나지 않는다. 하필 누군가 일부러 촬영해 둔 에셋에서만 그렇다.
         twin = f"{ATLAS_TEXTURE_ROOT}/T_Photo_Print_D"
         captured = _fixture(
             os.path.join(tmp, "photo_pass"), good_rule, twin)
@@ -1976,15 +1916,12 @@ def command_self_test() -> int:
              f"cannot name: {name_only}")
         assert not_retired["kept"] == [twin] and not_retired["stale"], \
             f"the un-retired capture left the cook anyway: {not_retired}"
-        # And the reporting layer sees it as a shadow, because a page packed
-        # from the procedural source is also the wrong picture.
+        # 리포트 계층도 이것을 그림자로 본다. 절차 소스로 패킹한 페이지는 역시 잘못된 그림이다.
         assert atlas_photo_shadows(audit, entries) == {"T_Print_D": twin}, \
             "the capture was not reported as shadowing the contracted texture"
 
-        # 2g. A capture pair split between code and the materials. Nothing
-        #     fails: both halves are real textures, both load, and the
-        #     surface simply has two appearances -- one in the world, one
-        #     wherever the HUD draws it.
+        # 2g. 코드와 머티리얼 사이에 갈라진 캡처 쌍. 실패하는 건 없다. 두 쪽 다 실제 텍스처이고 로드도 되는데, 표면이 월드에서와 HUD가 그릴 때 두 가지
+        # 모습을 갖게 된다.
         split = tamper("photo_split", {
             f"Prototype/Textures/T_Photo_HudFrame_D.uasset": "Texture2D",
             "Prototype/Materials/M_Frame.uasset":
@@ -1999,8 +1936,7 @@ def command_self_test() -> int:
         assert code == 1 and message.startswith("FAIL"), \
             "a split capture pair did not fail the gate"
 
-        # The same pair with both halves agreeing is not a finding, and a
-        # path with no capture beside it is just a path.
+        # 두 쪽이 일치하는 같은 쌍은 지적이 아니고, 옆에 캡처가 없는 경로는 그냥 경로다.
         agreed = tamper("photo_agreed", {
             f"Prototype/Textures/T_Photo_HudFrame_D.uasset": "Texture2D",
             "Prototype/Materials/M_Frame.uasset": hud,
@@ -2010,18 +1946,15 @@ def command_self_test() -> int:
         assert not photo_split_loads(run_audit(before_root)), \
             "a path with no capture twin was reported as split"
 
-        # The unused half is reported, but only as something to look at: in
-        # the agreed fixture both sides draw the procedural texture, so it is
-        # the capture that nothing reads.
+        # 안 쓰는 쪽은 보고하지만 살펴볼 거리로만 한다. 일치하는 픽스처에서는 양쪽 모두 절차 텍스처를 그려서, 아무도 읽지 않는 건 캡처 쪽이다.
         orphans = orphan_capture_pairs(agreed)
         assert f"{ATLAS_TEXTURE_ROOT}/T_Photo_HudFrame_D" in orphans, \
             "a half nothing references was not reported as unused"
         assert hud not in orphans, \
             "a half both sides draw was called unused"
 
-        # 2h. A capture folder whose import nothing draws. The folder name is
-        #     the only thing that says what the scan is, so a mis-file looks
-        #     exactly like a surface that exists -- until nothing samples it.
+        # 2h. 임포트를 아무것도 그리지 않는 캡처 폴더. 스캔이 무엇인지 알려 주는 건 폴더 이름뿐이라서, 잘못 분류된 폴더도 샘플링하는 게 없어질 때까지는 실재하는
+        # 표면처럼 보인다.
         folders = unused_capture_folders(split)
         by_surface = {item["surface"]: item for item in folders}
         assert "Wallpaper" in by_surface, \
@@ -2032,9 +1965,7 @@ def command_self_test() -> int:
         assert "HudFrame" not in by_surface, \
             "a capture folder a material draws was called unused"
 
-        # 2f. The pass list is read out of the builder, so the shapes it
-        #     relies on have to still be there. Anything it cannot read is an
-        #     exception, not a silently shorter list.
+        # 2f. 패스 목록은 빌더에서 읽어 낸다. 의존하는 형태가 그대로 있어야 한다. 읽지 못하는 것은 조용히 짧아진 목록이 아니라 예외다.
         parsed = material_passes.material_passes()
         assert any(p.env is None for p in parsed), "the full pass went missing"
         assert any(p.update_in_place and p.atlas_aware for p in parsed), \
@@ -2043,25 +1974,21 @@ def command_self_test() -> int:
             assert build_pass.materials, \
                 f"{build_pass.name} parsed to no materials at all"
 
-        # 3. The conflict the atlas contract exists to prevent: a texture on
-        #    a page that code also loads by path.
+        # 3. 아틀라스 계약이 막으려는 충돌: 코드도 경로로 로드하는 텍스처가 페이지에 올라가 있다.
         audit = run_audit(after)
         conflicts = atlas_entries_loaded_by_code(audit, ("T_HudFrame_D",))
         assert conflicts and conflicts[0][0] == "T_HudFrame_D", \
             "an atlassed texture loaded by code was not reported"
 
-        # 4. A checkout that did not fetch LFS. The material is a pointer, so
-        #    its texture looks unreferenced -- which is a hole in the graph,
-        #    not a finding, and the gate has to say so instead of failing.
+        # 4. LFS를 받지 않은 체크아웃. 머티리얼이 포인터라서 그 텍스처가 참조되지 않은 것처럼 보인다. 이건 지적이 아니라 그래프의 구멍이고, 게이트는 실패하지
+        # 말고 그렇다고 말해야 한다.
         blinded = _fixture(
             os.path.join(tmp, "blinded"), good_rule,
             "/Game/Prototype/Textures/T_Print_D")
         material = os.path.join(
             blinded, "Content", "Prototype", "Materials", "M_Print.uasset")
         with open(material, "wb") as handle:
-            # Written out rather than built from LFS_POINTER_MAGIC, so that
-            # breaking the constant breaks the detection instead of moving
-            # the fixture along with it.
+            # LFS_POINTER_MAGIC에서 만들지 않고 직접 적는다. 상수가 깨지면 픽스처가 같이 움직이지 말고 탐지가 깨져야 하기 때문이다.
             handle.write(
                 b"version https://git-lfs.github.com/spec/v1\n"
                 b"oid sha256:0000000000000000000000000000000000000000"

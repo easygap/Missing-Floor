@@ -28,8 +28,8 @@ namespace IGFifthDawn
 	constexpr float ReplaySkipRewindMultiplier = IGReplaySkip::RewindMultiplier;
 	constexpr const TCHAR* ProfileSection = TEXT("IndieGame.MissingFloorProfile");
 	constexpr const TCHAR* ExperiencedKey = TEXT("FifthDawnExperienced");
-	// 7/27 start, water shift, 7/28, 7/29 call/reply, 7/30, 7/31,
-	// final two knocks, all beds cut, wake.
+	// 7/27 시작, 물 이동, 7/28, 7/29 전화와 답, 7/30, 7/31,
+	// 마지막 노크 두 번, 침대 전부 끊김, 기상.
 	/** 소리 자막을 꺼 둔 사람에게 날짜를 보여 주는 시간. */
 	constexpr float DateCaptionSeconds = 3.6f;
 
@@ -241,8 +241,7 @@ bool AIGMissingFloorFifthDawnDirector::StartInterlude(
 		if (UIGMissingFloorNarrativeSubsystem* Narrative =
 			GameInstance->GetSubsystem<UIGMissingFloorNarrativeSubsystem>())
 		{
-			// Also blocks H/F9 while the scene is dark; the physical day seal is
-			// still owned by AIGNightPhaseDirector.
+			// 장면이 어두운 동안 H/F9도 막는다. 낮 봉인은 여전히 AIGNightPhaseDirector가 쥐고 있다.
 			Narrative->SetHourSealed(true);
 		}
 	}
@@ -307,7 +306,7 @@ void AIGMissingFloorFifthDawnDirector::FireCue(const int32 CueIndex)
 	}
 	FiredCueMask |= 1u << CueIndex;
 
-	// 그가 두드리던 벽. 눈을 감을 때 보던 쪽 바로 앞이다.
+	// 서일영이 두드리던 벽. 눈을 감을 때 보던 쪽 바로 앞이다.
 	const FVector HandOnWall =
 		InterludeOrigin + InterludeForward * 45.0f + FVector(0.0f, 0.0f, 40.0f);
 	switch (CueIndex)
@@ -629,7 +628,7 @@ bool AIGMissingFloorFifthDawnDirector::RegisterPlayerKnock()
 	}
 	if (ElapsedSeconds >= IGFifthDawn::CueTimes[8])
 	{
-		// 7월 31일 뒤. 손은 움직이는데 소리가 안 난다 — 그가 마지막에 겪은
+		// 7월 31일 뒤. 손은 움직이는데 소리가 안 난다 — 서일영이 마지막에 겪은
 		// 것을 손가락으로 겪는다. 입력은 먹고, 벽은 답하지 않는다.
 		++PlayerKnockCount;
 		return true;

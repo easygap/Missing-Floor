@@ -16,7 +16,7 @@ namespace IGBathroom
 {
 	/** 숨음을 다시 재는 간격. */
 	constexpr float ConcealCheckSeconds = 0.2f;
-	/** 숨은 동안 그녀가 낸 소리가 나가는 비율. 장롱·침대 밑과 같다(§4). */
+	/** 숨은 동안 유담이 낸 소리가 나가는 비율. 장롱·침대 밑과 같다(§4). */
 	constexpr float RoomNoiseScale = 0.55f;
 }
 

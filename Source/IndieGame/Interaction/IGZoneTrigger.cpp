@@ -61,8 +61,7 @@ void AIGZoneTrigger::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 void AIGZoneTrigger::ReconcileWithStoryState()
 {
-	// A configured checkpoint tag is authoritative both during initial spawn
-	// and when a save is applied to a world that is already running.
+	// 체크포인트 태그가 설정돼 있으면 처음 스폰할 때나 이미 돌고 있는 월드에 세이브를 적용할 때나 그 태그가 기준이다.
 	bTriggered = StateTagOnEnter.IsValid()
 		&& IGStory::HasState(this, StateTagOnEnter);
 	if (bTriggered)

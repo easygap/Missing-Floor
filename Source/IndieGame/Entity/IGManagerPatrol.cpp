@@ -49,8 +49,8 @@ namespace IGManagerPatrol
 	constexpr float CaptureRestSeconds = 40.0f;
 	constexpr float KnockRestSeconds = 45.0f;
 
-	// 걸음. 슬리퍼를 끄는 노인이다. 돌 때는 걷는 그녀(175)보다 느리다. 쫓을 때는
-	// 허둥지둥 뛰어 걷는 그녀보다 빠르고, 달리는 그녀(410)는 못 따라잡는다.
+	// 걸음. 슬리퍼를 끄는 노인이다. 돌 때는 걷는 유담(175)보다 느리다. 쫓을 때는
+	// 허둥지둥 뛰어 걷는 유담보다 빠르고, 달리는 유담(410)는 못 따라잡는다.
 	// 걸어서 도망치면 잡힌다.
 	constexpr float WalkSpeed = 105.0f;
 	constexpr float InvestigateSpeed = 140.0f;
@@ -59,7 +59,7 @@ namespace IGManagerPatrol
 	constexpr float WalkStride = 52.0f;
 	constexpr float RunStride = 74.0f;
 
-	// 손전등. 노란 구형 손전등이라 그녀의 흰 LED와 색으로 갈린다. 빛은 허리 앞에
+	// 손전등. 노란 구형 손전등이라 유담의 흰 LED와 색으로 갈린다. 빛은 허리 앞에
 	// 쥔 오른손의 렌즈에서 나간다(SK_MokHansooPatrol의 쥔 자세와 같은 자리).
 	constexpr float TorchIntensity = 5200.0f;
 	constexpr float TorchRange = 1600.0f;
@@ -103,7 +103,7 @@ namespace IGManagerPatrol
 	constexpr float KnockReach = 1500.0f;
 	constexpr float FreezeSeconds = 2.5f;
 	constexpr float StareSeconds = 5.0f;
-	/** 2·3층 방화문을 여는 소리. 조심하지 않는다. 그의 건물이다. */
+	/** 2·3층 방화문을 여는 소리. 조심하지 않는다. 관리인의 건물이다. */
 	constexpr float FireDoorOpenLoudness = 0.3f;
 	/** 이 높이 위의 방화문이 4층 문이다. 그 문은 열지 않는다. */
 	constexpr float FourthFloorFireDoorZ = 800.0f;
@@ -124,13 +124,13 @@ namespace IGManagerPatrol
 	/** 소리가 들리는 거리. 자막도 이 안에서만 띄운다. */
 	constexpr float AudibleDistance = 1600.0f;
 
-	// 밤2 손수레 심부름. 손수레는 그의 앞 60 cm에 손잡이를 그에게 두고 붙는다. 미는 걸음은
+	// 밤2 손수레 심부름. 손수레는 관리인의 앞 60 cm에 손잡이를 관리인에게 두고 붙는다. 미는 걸음은
 	// 느리고, 바퀴 하나가 일정하게 끽끽거린다. 사슬은 6~9초마다 한 번씩 철컥거린다.
 	constexpr float CartPushSpeed = 50.0f;
 	const FVector CartHoldOffset(60.0f, 0.0f, 0.0f);
 	/** 사슬을 풀 때 보는 쪽. 필로티 뒷벽에 접어 세운 손수레의 서쪽 끝에 서서 손수레 가운데를 본다. */
 	constexpr float CartUnchainYaw = 40.0f;
-	/** 손수레를 펴서 내려놓을 때 보는 쪽. 손수레가 필로티를 따라 그의 앞(동쪽)에 길게 눕는다. */
+	/** 손수레를 펴서 내려놓을 때 보는 쪽. 손수레가 필로티를 따라 관리인의 앞(동쪽)에 길게 눕는다. */
 	constexpr float CartLowerYaw = 5.0f;
 	/** 사슬을 다 풀어 갈 무렵 손잡이 쪽으로 돌아서는 시간. */
 	constexpr double CartGrabTurnSeconds = 1.0;
@@ -174,7 +174,7 @@ AIGManagerPatrol::AIGManagerPatrol()
 		UStaticMeshComponent* Part = CreateDefaultSubobject<UStaticMeshComponent>(Name);
 		Part->SetupAttachment(BodyPivot);
 		Part->SetMobility(EComponentMobility::Movable);
-		// 메시 정면이 -X다. 액터의 +X가 그가 보는 쪽이 되게 몸만 돌려 붙인다.
+		// 메시 정면이 -X다. 액터의 +X가 관리인이 보는 쪽이 되게 몸만 돌려 붙인다.
 		Part->SetRelativeRotation(FRotator(0.0f, 180.0f, 0.0f));
 		Part->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Part->SetGenerateOverlapEvents(false);
@@ -519,7 +519,7 @@ void AIGManagerPatrol::BuildGraph()
 	// 계단 점은 단 한가운데 디딤판 높이라 그 사이를 곧게 가면 계단 기울기와 같다. 옥상에 나와서는 문틀 동쪽
 	// 기둥(Y 226)과 계단실 동쪽 벽 끝을 북쪽으로 비켜 돌아 물탱크 통로로 든다. 문 앞에서 곧장 통로로 꺾으면 허리와
 	// 팔이 기둥을 뚫고 지나갔다. 5층 철문은 안으로 열려 문 앞 한 걸음에 선다. 손전등을 든 손이
-	// 몸 앞 40 cm라 그보다 붙어 서면 닫힌 문짝 너머를 비춘다.
+	// 몸 앞 40 cm라 관리인보다 붙어 서면 닫힌 문짝 너머를 비춘다.
 	const float FourthZ = AIGPrologueWorldScene::GetStoreyFloorZ(3);
 	const int32 RoofStairFoot = AddNode(FVector(-262.0f, -292.0f, FourthZ), false, true);
 	Home403Node = AddNode(FVector(240.0f, -295.0f, FourthZ), false, true);
@@ -715,10 +715,10 @@ void AIGManagerPatrol::RefreshDuty()
 	{
 		return;
 	}
-	// 누가 잡았든 그녀가 잡히면 그는 안쪽 방으로 돌아가 있다. 깨는 동안 복도에 서
-	// 있으면 깬 사람 눈앞에서 순간이동한 사람이 된다. 그가 잡는 중이면 화면이 다
+	// 누가 잡았든 유담이 잡히면 관리인은 안쪽 방으로 돌아가 있다. 깨는 동안 복도에 서
+	// 있으면 깬 사람 눈앞에서 순간이동한 사람이 된다. 관리인이 잡는 중이면 화면이 다
 	// 덮일 때까지 그 자리에 있다(HandleCaptureSettled).
-	// 심부름 중에 다른 것이 그녀를 잡으면 그는 하던 일을 한다. 그가 잡았으면 화면이 다 덮인
+	// 심부름 중에 다른 것이 유담을 잡으면 관리인은 하던 일을 한다. 관리인이 잡았으면 화면이 다 덮인
 	// 뒤 HandleCaptureSettled가 심부름을 끝낸다.
 	if (bErrand)
 	{
@@ -875,7 +875,7 @@ bool AIGManagerPatrol::IsAnyOnKeyHunt(const UWorld* World)
 
 bool AIGManagerPatrol::IsCaptureAllowed() const
 {
-	// 난이도는 위층 사람의 튜닝이 든다. 그가 잡지 않는 밤이면 아무도 잡지 않는다.
+	// 난이도는 위층 사람의 튜닝이 든다. 관리인이 잡지 않는 밤이면 아무도 잡지 않는다.
 	const AIGListenerEntity* Upstairs = Listener.Get();
 	return !Upstairs || Upstairs->GetTuning().bCaptureEnabled;
 }
@@ -1157,7 +1157,7 @@ void AIGManagerPatrol::BeginCatch()
 		return;
 	}
 	// 숨은 자리를 열어 끌어낸다. 숨는 걸 봤을 때만 여기까지 온다. 손을 휘두르지도
-	// 말을 하지도 않는다. 손전등을 얼굴에 들이대고 손목을 쥔다. 그녀의 눈이 그 빛에
+	// 말을 하지도 않는다. 손전등을 얼굴에 들이대고 손목을 쥔다. 유담의 눈이 그 빛에
 	// 하얗게 멀어 가는 것이 이 포획의 전부다(§8 3-1b).
 	Character->LeaveHidingSpotImmediately();
 	IGAudio::SpawnOneShotAt(
@@ -1227,8 +1227,8 @@ void AIGManagerPatrol::HandleCaptureSettled(const EIGCaptureKind Kind, const FVe
 	}
 	if (bErrand)
 	{
-		// 심부름 중 남이 잡은 포획에는 하던 일을 한다. 그가 잡았으면 그녀를 집에 데려다 놓고
-		// 안쪽 방에 눕는다. 계단 열쇠는 밤2에 아직 그녀 손에 없다.
+		// 심부름 중 남이 잡은 포획에는 하던 일을 한다. 관리인이 잡았으면 유담을 집에 데려다 놓고
+		// 안쪽 방에 눕는다. 계단 열쇠는 밤2에 아직 유담 손에 없다.
 		if (!bHisCatch)
 		{
 			return;
@@ -1263,7 +1263,7 @@ void AIGManagerPatrol::HandleCaptureSettled(const EIGCaptureKind Kind, const FVe
 
 void AIGManagerPatrol::PlayEscortAftermath(const bool bKeyTaken)
 {
-	// 문밖, 노크하는 손 높이. 깨어난 그녀는 문을 보고 서 있다.
+	// 문밖, 노크하는 손 높이. 깨어난 유담은 문을 보고 서 있다.
 	const FVector Outside(
 		AIGPrologueWorldScene::HomeDoorX + AIGPrologueWorldScene::WideDoorLeafWidth * 0.5f,
 		AIGPrologueWorldScene::HomeDoorY - 40.0f,
@@ -1482,7 +1482,7 @@ void AIGManagerPatrol::TickResting(const float DeltaSeconds)
 	{
 		return;
 	}
-	// 그녀가 관리실 문을 보고 있거나 곁에 있으면 기다린다. 문간에서 사람이
+	// 유담이 관리실 문을 보고 있거나 곁에 있으면 기다린다. 문간에서 사람이
 	// 생겨나는 것을 보이지 않는다.
 	if (IsPlayerWatching(Nodes[RestNode].Feet)
 		|| FVector::Dist(GetPlayerFeet(), Nodes[RestNode].Feet) < 500.0f)
@@ -1658,8 +1658,8 @@ AIGSwingDoor* AIGManagerPatrol::FindFireDoorAhead(const FVector& From, const FVe
 
 int32 AIGManagerPatrol::GetFourthFloorStandNode() const
 {
-	// 방화문이 닫혀 있으면 그는 그 문을 열지 않는다. 문 안쪽 참에 서서 문을 비춘다.
-	// 4층 복도는 그가 피하는 곳이다. 닫힌 문은 그에게 핑계가 된다.
+	// 방화문이 닫혀 있으면 관리인은 그 문을 열지 않는다. 문 안쪽 참에 서서 문을 비춘다.
+	// 4층 복도는 관리인이 피하는 곳이다. 닫힌 문은 관리인에게 핑계가 된다.
 	if (IsFireDoorClosed() && Nodes.IsValidIndex(FourthFloorDoorNode))
 	{
 		for (const int32 Linked : Nodes[FourthFloorDoorNode].Links)
@@ -1681,7 +1681,7 @@ void AIGManagerPatrol::AdvanceRoute()
 	{
 		RouteCursor = (RouteCursor + 1) % Route.Num();
 	}
-	// 4층 목은 위층 사람이 그 근처에 있으면 건너뛴다. 그는 그것이 있는 데로 가지 않는다.
+	// 4층 목은 위층 사람이 그 근처에 있으면 건너뛴다. 관리인은 그것이 있는 데로 가지 않는다.
 	if (Route[RouteCursor].Node == FourthFloorDoorNode)
 	{
 		if (const AIGListenerEntity* Upstairs = Listener.Get())
@@ -1782,7 +1782,7 @@ void AIGManagerPatrol::TickChase(const float DeltaSeconds)
 			bWasPlayerConcealed = true;
 			bSawPlayerHide = Now - LastSeenSeconds <= 1.0
 				&& FVector::Dist(GetFeet(), PlayerFeet) < 600.0f;
-			// 숨은 가구 앞. 그녀가 E를 누른 자리(2 m까지 떨어질 수 있다)도, 가구 속 몸
+			// 숨은 가구 앞. 유담이 E를 누른 자리(2 m까지 떨어질 수 있다)도, 가구 속 몸
 			// 자리도 아니다. 거기라야 문을 열고 손을 넣는다.
 			HideSpotFeet = GetHideApproachFeet();
 			HideApproachStartSeconds = Now;
@@ -1795,7 +1795,7 @@ void AIGManagerPatrol::TickChase(const float DeltaSeconds)
 			BeginSearch();
 			return;
 		}
-		// 숨는 걸 못 봤으면 그녀가 어디 들어갔는지 모른다. 마지막으로 본 자리부터 찾는다.
+		// 숨는 걸 못 봤으면 유담이 어디 들어갔는지 모른다. 마지막으로 본 자리부터 찾는다.
 		if (!bSawPlayerHide)
 		{
 			BeginSearch();
@@ -1814,13 +1814,13 @@ void AIGManagerPatrol::TickChase(const float DeltaSeconds)
 		return;
 	}
 
-	// 손이 닿는다. 숨은 그녀는 가구 앞에 서면 닿는다.
+	// 손이 닿는다. 숨은 유담은 가구 앞에 서면 닿는다.
 	const FVector Feet = GetFeet();
 	const float Planar = FVector::Dist2D(Feet, PlayerFeet);
-	// 쫓아가는 자리는 마지막으로 보거나 들은 자리다. 보이는 동안에는 매 프레임 그녀 발밑으로
-	// 갱신된다. 예전에는 놓친 뒤 3.5초 동안 벽 너머의 그녀를 그대로 따라갔다.
+	// 쫓아가는 자리는 마지막으로 보거나 들은 자리다. 보이는 동안에는 매 프레임 유담 발밑으로
+	// 갱신된다. 예전에는 놓친 뒤 3.5초 동안 벽 너머의 유담을 그대로 따라갔다.
 	const FVector ChaseGoal = bSawPlayerHide ? HideSpotFeet : LastKnownPlayerFeet;
-	// 손전등도 같다. 보이는 동안에는 그녀를, 놓친 뒤에는 마지막으로 본 자리를 비춘다. 다 와서
+	// 손전등도 같다. 보이는 동안에는 유담을, 놓친 뒤에는 마지막으로 본 자리를 비춘다. 다 와서
 	// 발밑을 비추게 되면 걸을 때처럼 앞을 비춘다.
 	auto AimChaseTorch = [&](const float Step)
 	{
@@ -1912,7 +1912,7 @@ void AIGManagerPatrol::TickChase(const float DeltaSeconds)
 		return;
 	}
 
-	// 같은 바닥에서 막힌 데 없이 보이면 곧장 간다. 아니면 그녀와 가까운 노드로 길을 잡는다.
+	// 같은 바닥에서 막힌 데 없이 보이면 곧장 간다. 아니면 유담과 가까운 노드로 길을 잡는다.
 	// 계단 위에서는 곧장 가지 않는다 — 높이를 버리고 미끄러지면 단 위로 뜬다.
 	const FVector Target = ChaseGoal;
 	const bool bSameFloor = FMath::Abs(Target.Z - Feet.Z) < 30.0f
@@ -2114,7 +2114,7 @@ void AIGManagerPatrol::TickErrand(const float DeltaSeconds)
 	case EErrandStep::Fetching:
 	{
 		// 손수레 서쪽 끝에 서서 사슬을 푼다. 손전등은 손수레를 비춘다. 다 풀어 갈 무렵 동쪽으로 돌아서서, 펴서 내려놓은
-		// 손수레가 필로티를 따라 그의 앞에 눕게 한다. 벽을 본 채 펴면 손수레 앞쪽이 뒷벽 속에 들어간다.
+		// 손수레가 필로티를 따라 관리인의 앞에 눕게 한다. 벽을 본 채 펴면 손수레 앞쪽이 뒷벽 속에 들어간다.
 		AnimateGait(DeltaSeconds, 0.0f);
 		const bool bUnchained = Now - ErrandStepStart >= ErrandFetchSeconds - IGManagerPatrol::CartGrabTurnSeconds;
 		FaceYaw(bUnchained ? IGManagerPatrol::CartLowerYaw : IGManagerPatrol::CartUnchainYaw, DeltaSeconds, 120.0f);
@@ -2234,7 +2234,7 @@ void AIGManagerPatrol::AttachErrandCart(const bool bAttach, const bool bPark)
 	UStaticMeshComponent* CartMesh = Cast<UStaticMeshComponent>(Cart->GetRootComponent());
 	if (bAttach)
 	{
-		// 접어 세워 둔 손수레를 펴서 끈다. 손잡이(손수레 +X)가 그를 향하고, 몸은 그의 앞 60 cm에 온다.
+		// 접어 세워 둔 손수레를 펴서 끈다. 손잡이(손수레 +X)가 관리인을 향하고, 몸은 관리인의 앞 60 cm에 온다.
 		if (CartMesh && ErrandCartOpenMesh)
 		{
 			CartMesh->SetStaticMesh(ErrandCartOpenMesh);
@@ -2796,7 +2796,7 @@ void AIGManagerPatrol::UpdateSenses(const float DeltaSeconds)
 		}
 		return;
 	}
-	// 그녀의 손전등이 그를 비추면 그도 안다. 빛이 오는 쪽으로 간다.
+	// 유담의 손전등이 관리인을 비추면 관리인도 안다. 빛이 오는 쪽으로 간다.
 	if ((State == EIGManagerPatrolState::Patrolling || State == EIGManagerPatrolState::Searching)
 		&& IsPlayerTorchOnMe())
 	{
@@ -3005,7 +3005,7 @@ void AIGManagerPatrol::HandleNoise(const FIGNoiseEvent& Event)
 	{
 		Floor.Z = Event.Location.Z - 100.0f;
 	}
-	// 쫓는 중에 들린 소리는 그 소리가 난 자리를 알려 줄 뿐이다. 그녀가 지금 어디 있는지는 모른다.
+	// 쫓는 중에 들린 소리는 그 소리가 난 자리를 알려 줄 뿐이다. 유담이 지금 어디 있는지는 모른다.
 	if (State == EIGManagerPatrolState::Chasing)
 	{
 		LastKnownPlayerFeet = Floor;
@@ -3029,7 +3029,7 @@ void AIGManagerPatrol::HandleListenerKnock(const FVector& Where)
 	{
 		return;
 	}
-	// 그도 듣는다. 열쇠 소리가 멎고, 손전등이 소리 난 쪽으로 올라간다.
+	// 관리인도 듣는다. 열쇠 소리가 멎고, 손전등이 소리 난 쪽으로 올라간다.
 	State = EIGManagerPatrolState::Frozen;
 	PlayBodyAnim(FreezeAnim ? FreezeAnim.Get() : IdleAnim.Get(), true, 1.0f);
 	StateStartSeconds = GetWorld()->GetTimeSeconds();

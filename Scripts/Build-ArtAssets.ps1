@@ -66,10 +66,9 @@ if (-not $CodeOnly -and -not $HudUiOnly -and
 	& (Join-Path $PSScriptRoot 'Create-RetailGraphics.ps1')
 
 	$python = Get-Command python -ErrorAction Stop
-	# Conditioning must precede PBR derivation: generate_ai_pbr_maps.py reads
-	# the tangent normal out of the albedo, so a brightness field left in the
-	# albedo becomes a slow swell of fake geometry that lights wrong from every
-	# angle. Removing it afterwards would be too late.
+	# 컨디셔닝은 PBR 파생보다 먼저 해야 한다. generate_ai_pbr_maps.py가 알베도에서
+	# 탄젠트 노멀을 읽어 내는데, 알베도에 밝기 필드가 남아 있으면 가짜 지오메트리가
+	# 느리게 부풀어서 어느 각도에서도 조명이 틀어진다. 나중에 빼는 건 이미 늦다.
 	$tileConditioner = Join-Path $PSScriptRoot 'condition_ai_tiles.py'
 	Write-Host 'ART_BUILD running condition_ai_tiles.py'
 	& $python.Source $tileConditioner
@@ -84,10 +83,9 @@ if (-not $CodeOnly -and -not $HudUiOnly -and
 		throw "PBR source-map generation failed ($LASTEXITCODE)"
 	}
 
-	# The print atlas is packed from the finished source art, so it runs after
-	# conditioning and PBR derivation and before the editor imports anything.
-	# create_textured_materials.py reads its manifest to decide whether the
-	# print materials sample a shared page or their own texture.
+	# 인쇄 아틀라스는 완성된 원본 아트로 패킹하므로, 컨디셔닝과 PBR 파생 뒤,
+	# 에디터가 무엇이든 임포트하기 전에 돈다. create_textured_materials.py가 그 매니페스트를 읽어
+	# 인쇄 머티리얼이 공유 페이지를 샘플할지 자기 텍스처를 쓸지 정한다.
 	$atlasPacker = Join-Path $PSScriptRoot 'build_texture_atlas.py'
 	Write-Host 'ART_BUILD running build_texture_atlas.py'
 	& $python.Source $atlasPacker
@@ -111,10 +109,9 @@ if ($MissingFloorOnly) {
 			'TextureApartmentEntranceDoorCharcoalSteel'
 		)
 	$python = Get-Command python -ErrorAction Stop
-	# No --force here: Prepare-AIArt has just rewritten these albedos from the
-	# ImageGen originals, so their hashes no longer match the sidecars and the
-	# conditioner runs on its own. --force would only matter for a file that is
-	# already conditioned, which is precisely the case it must refuse.
+	# 여기에는 --force를 붙이지 않는다. Prepare-AIArt가 방금 원본 이미지에서 이 알베도들을 다시 썼으므로
+	# 해시가 사이드카와 맞지 않고, 컨디셔너는 알아서 돈다. --force가 의미 있는 건
+	# 이미 컨디셔닝된 파일뿐인데, 그건 바로 거부해야 하는 경우다.
 	$tileConditioner = Join-Path $PSScriptRoot 'condition_ai_tiles.py'
 	Write-Host 'ART_BUILD running missing-floor tile conditioning'
 	& $python.Source $tileConditioner `
@@ -162,7 +159,7 @@ if ($ApartmentVisualOnly) {
 	$python = Get-Command python -ErrorAction Stop
 	$pbrGenerator = Join-Path $PSScriptRoot 'generate_ai_pbr_maps.py'
 	Write-Host 'ART_BUILD running apartment PBR source-map generation'
-	# --only is `action="append"`, so each stem needs its own flag.
+	# --only는 action="append"라서 stem마다 플래그가 따로 필요하다.
 	& $python.Source $pbrGenerator `
 		--only T_ApartmentWallpaperV2 `
 		--force
@@ -982,14 +979,12 @@ if ($missing.Count -gt 0) {
 # 설비 원본과 게임에서 구운 CCTV 화면도 전체 아트 빌드에 포함한다.
 & (Join-Path $PSScriptRoot 'Build-UtilityMaterials.ps1')
 
-# Assets existing is not the same as assets shipping. The rebuilt print
-# materials read the atlas pages now, so the textures they replaced should
-# have dropped out of the cook's reference graph; if any is still reachable
-# the material stage did not take, and the atlas cost pages for nothing.
+# 에셋이 있다고 해서 출시되는 건 아니다. 다시 만든 인쇄 머티리얼은 이제 아틀라스 페이지를 읽으므로,
+# 그것이 대체한 텍스처는 쿠크의 참조 그래프에서 빠졌어야 한다. 아직 닿는 게 있다면
+# 머티리얼 단계가 반영되지 않은 것이고, 아틀라스는 쓸데없이 페이지만 차지한 셈이다.
 #
-# Resolved here rather than reused: $python is set inside whichever mode
-# branch ran, and the mode that skips them all would make this a strict-mode
-# crash instead of an audit.
+# 재사용하지 않고 여기서 따로 찾는다. $python은 실행한 모드 분기 안에서 정해지는데,
+# 그 분기를 전부 건너뛰는 모드에서는 이 감사가 아니라 strict-mode 크래시가 되기 때문이다.
 $auditPython = Get-Command 'python' -ErrorAction SilentlyContinue
 if (-not $auditPython) {
 	$auditPython = Get-Command 'python3' -ErrorAction SilentlyContinue

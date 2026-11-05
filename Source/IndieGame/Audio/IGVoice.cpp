@@ -24,7 +24,7 @@ namespace
 	constexpr float DoorLowPassHz = 2200.0f;
 	/**
 	 * 다른 층. 계단으로 올라오는 말이라 거리로 줄이지 않는다. 크기와 먹먹함은 층을 가로지르는
-	 * 오클루전이 맡는다(같은 자리의 웅얼거림이 쓰던 거리다).
+	 * 가림이 맡는다(같은 자리의 웅얼거림이 쓰던 거리다).
 	 */
 	constexpr float FloorsInnerRadius = 1100.0f;
 	constexpr float FloorsFalloffDistance = 2600.0f;

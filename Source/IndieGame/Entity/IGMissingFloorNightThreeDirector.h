@@ -22,15 +22,15 @@ DECLARE_MULTICAST_DELEGATE(FIGNightThreeSolvedSignature);
 DECLARE_MULTICAST_DELEGATE(FIGNightThreeReturnedSignature);
 DECLARE_MULTICAST_DELEGATE(FIGNightThreeSeoDroppedSignature);
 
-/** Where beat 3-7 has got to. */
+/** 비트 3-7의 진행 단계. */
 UENUM()
 enum class EIGNightThreeReturnStage : uint8
 {
-	/** T9 is not in yet, or this is not night three. */
+	/** T9가 아직 안 들어왔거나 밤3이 아니다. */
 	Idle,
-	/** He is in the corridor between the stair core and her door. */
+	/** 위층 사람이 계단실과 유담네 문 사이 복도에 서 있다. */
 	Passing,
-	/** Back inside 403. The night's goal is done. */
+	/** 403호 안으로 돌아왔다. 이 밤의 목표는 끝났다. */
 	Home
 };
 
@@ -41,36 +41,31 @@ enum class EIGDistantSeoStage : uint8
 	Idle,
 	/** 편의점에 들어서기를 기다린다. */
 	Armed,
-	/** 골목 건너 샛길 입구에 서 있다. 아직 그녀가 알아보지 못했다. */
+	/** 골목 건너 샛길 입구에 서 있다. 아직 유담이 알아보지 못했다. */
 	Shown,
-	/** 그녀가 한 번 똑바로 봤다. 눈을 돌리면 없다. */
+	/** 유담이 한 번 똑바로 봤다. 눈을 돌리면 없다. */
 	Seen,
-	/** 다가오는 그녀 앞에서 샛길 안쪽으로 비켜선다. */
+	/** 다가오는 유담 앞에서 샛길 안쪽으로 비켜선다. */
 	Retreating
 };
 
 /**
- * 밤3 「조율」 — the night the player climbs to the floor that is not there
- * (STORY_BIBLE_MISSING_FLOOR.md §7 P3/P4, §8 밤3).
+ * 밤3 「조율」 — 플레이어가 없는 층으로 올라가는 밤 (STORY_BIBLE_MISSING_FLOOR.md §7 P3/P4, §8 밤3).
  *
-	 * The release route is physical: visible 4F stair -> roof door -> 6.4 m
-	 * tank-side passage -> annex door, with no portal actor. The one upstairs
-	 * never follows — he cannot enter the room he was walled into, which is why
-	 * the fifth floor is the quietest place.
+ * 해방 경로는 물리적으로 존재한다. 보이는 4층 계단 -> 옥상 문 -> 6.4 m 물탱크 옆 통로 ->
+ * 별관 문이고, 포털 액터는 없다. 위층 사람은 따라오지 않는다. 벽에 갇혀 있던 방에는
+ * 들어갈 수 없어서, 5층이 가장 조용한 곳이 된다.
  *
- * P3 is telling three identical walls apart by sound. The tuner's notebook
- * gives the criterion (a wall with resonance is a wall with a cavity); the
- * riser valve gives the patient instrument (water moving behind one bay);
- * a fist gives the reckless one. Either way the middle bay is the answer,
- * and with the criterion it confirms the location recorded by T6.
+ * P3은 똑같이 생긴 벽 셋을 소리로 구분하는 것이다. 조율사의 노트가 기준을 알려 주고
+ * (공명하는 벽은 속이 빈 벽이다), 라이저 밸브는 차분히 쓰는 도구(한 칸 뒤에서 물이 움직인다),
+ * 주먹은 막무가내로 쓰는 도구다. 어느 쪽이든 정답은 가운데 칸이고,
+ * 기준을 알면 T6이 기록한 위치와 맞아떨어진다.
  *
- * P4 is the answer. With T6 known and the family rhythm learned, the wall
- * accepts 둘-쉬고-하나 — and after eight seconds of nothing, it comes back
- * through the studs. That is T9, and the night's goal.
+ * P4는 대답이다. T6을 알고 가족의 리듬을 배웠다면 벽이 둘-쉬고-하나를 받아 주고,
+ * 8초 동안 아무 일도 없다가 스터드 사이로 대답이 돌아온다. 그것이 T9이고 이 밤의 목표다.
  *
- * The director also owns the daytime truth papers (shipping labels, the
- * forum printout, Hwang Sun-geum's tally journal) because they feed the
- * same truth board this night completes.
+ * 이 디렉터는 낮의 진실 문서(배송 라벨, 포럼 출력물, 황순금의 집계 장부)도 맡는다.
+ * 이 밤이 완성하는 진실 판에 같이 들어가기 때문이다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGMissingFloorNightThreeDirector : public AActor
@@ -95,10 +90,10 @@ public:
 	static void PushAnswerRhythmCaptions(AActor* Owner, const FText& FirstTwo, const FVector& Where);
 
 	/**
-	 * Spawns the gate, the annex contents and the day papers.
+	 * 게이트, 별관 내용물, 낮의 종이들을 스폰한다.
 	 *
-	 * Also takes the pursuer, the pawn and the corridor route, because §8 비트
-	 * 3-7 stages the return past him and has to hand the route back afterwards.
+	 * 추격자, 폰, 복도 경로도 함께 받는다. §8 비트 3-7이 위층 사람 옆을 지나 돌아오는 장면을
+	 * 연출하고, 끝나면 경로를 돌려줘야 하기 때문이다.
 	 */
 	bool Configure(
 		AIGPrologueWorldScene* InScene,
@@ -107,27 +102,27 @@ public:
 		const TArray<FVector>& InCorridorPatrolPoints = TArray<FVector>());
 
 	/**
-	 * 비트 3-7 「귀환길」을 무장한다 — P4의 대답이 돌아온 순간에 불린다.
+	 * 비트 3-7 「귀환길」을 걸어 둔다 — P4의 대답이 돌아온 순간에 불린다.
 	 *
-	 * §8's night three does not end at the wall either. T9 arms the walk home,
-	 * and he is standing in the 4F corridor between the stair core and 403 —
-	 * knocking, in a corridor 160 cm deep. She has just been taught 둘-쉬고-하나
-	 * by P4; answering freezes him into Waiting and she walks past a thing that
-	 * stopped to listen for her. 「회피 대상이 애도 대상으로」.
+	 * §8의 밤3도 벽에서 끝나지 않는다. T9이 귀가길을 걸어 두면 위층 사람은 4층 복도의
+	 * 계단실과 403호 사이, 깊이 160 cm짜리 복도에서 노크하며 서 있다. 유담은 방금 P4에서
+	 * 둘-쉬고-하나를 배웠고, 대답하면 위층 사람이 Waiting으로 얼어붙어
+	 * 자기를 위해 멈춰 귀를 기울이는 존재 옆을 지나 걸어간다.
+	 * 「회피 대상이 애도 대상으로」.
 	 *
-	 * Nothing forces the answer. Slipping past him unheard is a legitimate
-	 * solution and always was — it simply is not this beat.
+	 * 대답을 강제하지 않는다. 들키지 않고 몰래 지나가는 것도 정당한 해법이고 처음부터 그랬다.
+	 * 그저 이 비트가 아닐 뿐이다.
 	 */
 	void ArmReturnPass();
 
 	/** 잡혀서 403호 안에서 깨어난 것이 도착으로 세어지면 안 된다. */
 	void NotifyCaptureReset();
 
-	/** Fired once, when she is back inside 403. This is what ends night three. */
+	/** 한 번만 발생한다. 유담이 403호 안으로 돌아온 순간이며, 이것이 밤3을 끝낸다. */
 	FIGNightThreeReturnedSignature OnReturnedHome;
 
 	EIGNightThreeReturnStage GetReturnStage() const { return ReturnStage; }
-	/** True while he is standing in the corridor on the way home. */
+	/** 귀가길에 위층 사람이 복도에 서 있는 동안 true. */
 	bool IsFigureInCorridor() const { return bFigureStaged; }
 	/** 둘-쉬고-하나를 두드리고 벽의 대답을 기다리는 8초다. 그동안 다른 괴이는 오지 않는다. */
 	bool IsAwaitingWallAnswer() const { return bAnswerPending; }
@@ -143,17 +138,17 @@ public:
 	/** 소리가 다 난 뒤에 독백을 띄운다. 같은 프레임에 띄우면 글이 소리보다 먼저 답을 말한다. */
 	void PushThoughtAfter(const FText& Thought, float Duration, float Delay);
 	/**
-	 * 그녀가 어딘가를 두드렸다. 5층에서 단서를 다 모으기 전에 둘-쉬고-하나를 쳤으면 벽은
+	 * 유담이 어딘가를 두드렸다. 5층에서 단서를 다 모으기 전에 둘-쉬고-하나를 쳤으면 벽은
 	 * 대답하지 않지만 그 밤에 한 번 짧게 알아챈다. 진실과 대답 조건은 바꾸지 않는다.
 	 */
 	void NoteEarlyRhythmTap(const FVector& PlayerLocation);
 	/** 5층 증축부 안(씬 BuildFifthFloorAnnex)인지. 이른 박자와 힌트가 같은 범위를 쓴다. */
 	static bool IsInFifthFloorAnnex(const FVector& Location);
-	/** True once she has walked past him while he was waiting on an answer. */
+	/** 위층 사람이 대답을 기다리는 동안 유담이 그 옆을 지나갔으면 true. */
 	bool HasPassedWhileWaiting() const { return bPassedWhileWaiting; }
 	FVector GetReturnPassPoint() const;
 
-	/** Day/night boundary: reveals the journal once T7 is known by day. */
+	/** 낮/밤 경계. 낮에 T7을 알게 되면 장부를 드러낸다. */
 	void SetHourActive(bool bHourActive);
 
 	/**
@@ -162,7 +157,7 @@ public:
 	 */
 	void RefreshTuningHammerAvailability();
 
-	/** Fired once, when T9 crosses — the night-3 goal. */
+	/** 한 번만 발생한다. T9이 넘어간 순간이며 밤3의 목표다. */
 	FIGNightThreeSolvedSignature OnSolved;
 
 	/**
@@ -172,9 +167,9 @@ public:
 	FIGNightThreeSeoDroppedSignature OnDistantSeoDropped;
 
 	/**
-	 * Context verbs used by the player's dedicated Q/B and listen inputs.
-	 * Keeping these outside CompleteInteraction prevents opening a door and
-	 * filing one of P4's timed taps from the same E/A press.
+	 * 플레이어 전용 Q/B 노크와 듣기 입력이 쓰는 컨텍스트 동작.
+	 * CompleteInteraction 밖에 둔 이유는, 같은 E/A 입력 하나로 문을 여는 동시에
+	 * P4의 타이밍 탭 하나가 기록되는 것을 막기 위해서다.
 	 */
 	bool IsPlayerKnockTarget(const AActor* FocusedActor) const;
 	bool IsPlayerListenTarget(const AActor* FocusedActor) const;
@@ -193,10 +188,10 @@ public:
 	AIGMissingFloorEvidence* GetWallListen(int32 BayIndex) const;
 
 	/**
-	 * World position of the one bay with the cavity behind it, for §20.3's
-	 * observation net. Returns false before the fifth floor is dressed, and
-	 * false once P3 is solved — a player who already knows does not need to be
-	 * shown, and showing them anyway would read as the game not listening.
+	 * 뒤에 공동이 있는 칸 하나의 월드 위치. §20.3의 관찰 안전망에 쓴다.
+	 * 5층이 꾸며지기 전에는 false를 반환하고, P3이 풀린 뒤에도 false를 반환한다.
+	 * 이미 아는 플레이어에게 알려 줄 필요가 없고, 그래도 보여 주면
+	 * 게임이 듣고 있지 않은 것처럼 읽히기 때문이다.
 	 */
 	bool GetCavityWallObservationPoint(FVector& OutLocation) const;
 	AIGMissingFloorEvidence* GetImpactMark() const { return ImpactMark; }
@@ -231,10 +226,10 @@ private:
 	void HandleTankAuditionExamined(AIGMissingFloorEvidence* Evidence);
 
 	/**
-	 * Plays what the wall actually sounds like when an ear settles on it: the
-	 * cavity's long mass-air-mass ring or a solid board's dead thud, plus the
-	 * riser water at whatever band the structure left it in. The monologue that
-	 * follows confirms this; it must never be the only thing that says it.
+	 * 벽에 귀를 댔을 때 벽이 실제로 어떻게 들리는지를 재생한다.
+	 * 공동의 길게 울리는 질량-공기-질량 공진이나 속이 찬 보드의 둔탁한 소리,
+	 * 그리고 구조가 남긴 대역대에 맞춘 라이저 물소리다.
+	 * 뒤따르는 독백은 이것을 확인해 줄 뿐이고, 독백만으로 알려 주면 안 된다.
 	 */
 	void PlayWallListenResponse(int32 BayIndex, bool bHollow);
 	/**
@@ -259,14 +254,14 @@ private:
 	void AdvanceReturn();
 	void StageReturnFigure();
 	void ReleaseReturnFigure();
-	/** 귀가 뒤, 그녀가 그를 보지 않는 때를 골라 순찰로 돌려보낸다. */
+	/** 귀가 뒤, 유담이 위층 사람을 보지 않는 때를 골라 순찰로 돌려보낸다. */
 	void PollReturnFigureRelease();
 	/**
 	 * 대답을 받고도 05:30을 넘긴 밤3이 되풀이될 때 귀환길을 다시 세운다.
 	 * T9는 새로 확정되지 않으므로 OnSolved가 다시 오지 않는다.
 	 */
 	void RearmReturnPassForRepeatedNight();
-	/** 복도의 그가 그녀 눈앞에 있는가. 가르침 한 줄의 조건이다. */
+	/** 복도의 위층 사람이 유담 눈앞에 있는가. 가르침 한 줄의 조건이다. */
 	bool IsReturnFigureInSight() const;
 	bool IsPlayerInsideUnit403() const;
 	void RefreshAnswerTargetAvailability();
@@ -274,13 +269,13 @@ private:
 	void SetJournalShown(bool bShown);
 	/**
 	 * 황순금이 일지를 401호 문에 거는 아침. 새벽 연출과 대사가 다 지나가고,
-	 * 그녀가 그 문을 보고 있지 않을 때 문이 열렸다 닫힌다.
+	 * 유담이 그 문을 보고 있지 않을 때 문이 열렸다 닫힌다.
 	 */
 	void TickJournalHandover();
 	void PlayJournalHandoverSound();
 	bool IsJournalDoorInView() const;
 	void RefreshDistantSeoVisibility();
-	/** 서일영의 한 컷. 틱 대신 짧은 타이머로 그녀의 시선과 거리를 본다. */
+	/** 서일영의 한 컷. 틱 대신 짧은 타이머로 유담의 시선과 거리를 본다. */
 	void TickDistantSeo();
 	void HideDistantSeo(bool bSeenOnce);
 
@@ -320,12 +315,12 @@ private:
 	bool bMustLeaveHomeAgain = false;
 	/** 되풀이 밤에 침대에서 다시 세운 귀환길. 독백이 다르다. */
 	bool bRepeatedPass = false;
-	/** 복도에서 그를 처음 본 순간의 한 줄. 잡힌 뒤에는 한 번 더. */
+	/** 복도에서 위층 사람을 처음 본 순간의 한 줄. 잡힌 뒤에는 한 번 더. */
 	bool bReturnHintShown = false;
 	bool bCaughtDuringReturn = false;
-	/** 귀환길에 잡혀 다시 세워진 때. 깨어나는 생각이 지나간 뒤에야 그를 다시 짚는다. */
+	/** 귀환길에 잡혀 다시 세워진 때. 깨어나는 생각이 지나간 뒤에야 위층 사람을 다시 짚는다. */
 	double ReturnCaughtAtSeconds = -1000.0;
-	/** 계단을 내려오는 동안 그를 벽 앞에 붙들어 둔다. 그녀가 그를 보거나 가까이 오면 푼다. */
+	/** 계단을 내려오는 동안 위층 사람을 벽 앞에 붙들어 둔다. 유담이 보거나 가까이 오면 푼다. */
 	bool bReturnHoldsFigure = false;
 	/** 옆을 지난 뒤 몇 걸음 더 가면 참았던 숨이 나간다. */
 	bool bReliefPending = false;
@@ -352,7 +347,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<AIGMissingFloorEvidence> TuningHammer;
 
-	/** ImageGen-derived, fully 3D workshop cart; never an interactive sprite. */
+	/** 이미지 시안을 바탕으로 만든 완전 3D 작업 카트. 상호작용하는 스프라이트가 아니다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> TunerToolCart;
 
@@ -422,11 +417,11 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<AIGReadableNote> JournalNote;
 
-	/** Water moving in the riser once the valve opens. */
+	/** 밸브를 열면 라이저에서 물이 흐른다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> RiserFlow;
 
-	/** Day-three fixed-camera figure; never used as a close or interactive NPC. */
+	/** 셋째 날 고정 카메라에 나오는 인물. 가까이서 보거나 상호작용하는 NPC로는 쓰지 않는다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> DistantSeo;
 
@@ -471,7 +466,7 @@ private:
 	bool bAnswerDelivered = false;
 	bool bSolvedAnnounced = false;
 	bool bAnswerTargetAnnounced = false;
-	/** 편의점을 나서는 그녀의 눈을 끄는 발소리 하나. 한 번 세울 때마다 한 번. */
+	/** 편의점을 나서는 유담의 눈을 끄는 발소리 하나. 한 번 세울 때마다 한 번. */
 	bool bSeoAnnounced = false;
 	bool bHourCurrentlyActive = true;
 };

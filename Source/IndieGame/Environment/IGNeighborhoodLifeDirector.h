@@ -15,7 +15,7 @@ class UStaticMeshComponent;
 class APawn;
 
 /**
- * Allocation-bounded life for a small Korean residential alley.
+ * 할당량이 한정된 작은 한국 주택가 골목의 생활감.
  *
  * 골목은 폭이 2.6 m이고 양 끝이 막혀 있다(서쪽 막다른 벽, 동쪽 편의점 정면).
  * 그래서 여기 들어오는 탈것은 뒤편 배송 골목에서 샛길로 빠져나오는 배달
@@ -27,9 +27,8 @@ class APawn;
  * 연석에 선다(루이턴 버스). 202호 라이더 정우의 오토바이다. 그 뒤로는 낮과
  * 저녁 동안 거기 서 있고, 밤의 그 시간에는 없다.
  *
- * Runtime work is event driven: the actor ticks only for an active pass,
- * gust, leaf or cat trace, and scheduled callbacks skip when the player is
- * too far away.
+ * 런타임 작업은 이벤트 기반이다. 액터는 진행 중인 통과, 돌풍, 낙엽, 고양이 트레이스가
+ * 있을 때만 틱하고, 예약된 콜백은 플레이어가 너무 멀면 건너뛴다.
  */
 UCLASS(BlueprintType, NotBlueprintable, Transient)
 class INDIEGAME_API AIGNeighborhoodLifeDirector final : public AActor
@@ -40,8 +39,8 @@ public:
 	AIGNeighborhoodLifeDirector();
 
 	/**
-	 * Defines the road centre line and restarts the deterministic schedule.
-	 * Call immediately after spawning. Coordinates are in world space.
+	 * 도로 중심선을 정하고 결정론적 스케줄을 다시 시작한다.
+	 * 스폰 직후에 호출한다. 좌표는 월드 공간이다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Indie Game|Neighborhood")
 	void ConfigureNeighborhood(
@@ -50,14 +49,14 @@ public:
 		int32 InDeterministicSeed = 4040444);
 
 	/**
-	 * 첫 외출. 공동현관을 나선 그녀가 골목 동쪽으로 걸어가면 동쪽 샛길에서
+	 * 첫 외출. 공동현관을 나선 유담이 골목 동쪽으로 걸어가면 동쪽 샛길에서
 	 * 오토바이가 튀어나온다. 한 판에 한 번이다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Indie Game|Neighborhood")
 	void PrimeOutdoorSequence();
 
 	/**
-	 * 첫째·둘째 낮, 정우가 연석에 세운 오토바이에 앉아 콜을 기다린다. 그녀가 보지 않을 때
+	 * 첫째·둘째 낮, 정우가 연석에 세운 오토바이에 앉아 콜을 기다린다. 유담이 보지 않을 때
 	 * 앉고 일어난다(기사가 탄 메시와 빈 메시를 바꿔 끼운다). 시동은 꺼져 있어 불은 없다.
 	 */
 	void SetParkedRiderPresent(bool bPresent);
@@ -118,7 +117,7 @@ private:
 		bool bWasAheadOfPlayer = false;
 		bool bBrushed = false;
 		bool bEngineCut = false;
-		/** 오래 막혀 있다가 여유 없이 비집고 지나가는 중. 그녀를 지나칠 때까지 유지한다. */
+		/** 오래 막혀 있다가 여유 없이 비집고 지나가는 중. 유담을 지나칠 때까지 유지한다. */
 		bool bSqueezePass = false;
 		float BasePitch = 1.0f;
 		float BaseVolume = 1.0f;
@@ -157,7 +156,7 @@ private:
 
 	/** 샛길 하나로 들어와 골목을 지나 다른 샛길로 빠지는 평범한 배달. */
 	void LaunchScooterThroughPass();
-	/** 첫 외출의 루이턴 버스를 걸어 두고, 그녀가 골목 동쪽으로 들어서면 띄운다. */
+	/** 첫 외출의 루이턴 버스를 걸어 두고, 유담이 골목 동쪽으로 들어서면 띄운다. */
 	void PollNearMissTrigger();
 	bool LaunchAlleyNearMiss();
 	/** 첫 외출의 오토바이가 이미 지나갔는가. 이번 실행의 기억과 서사 기록을 함께 본다. */
@@ -284,7 +283,7 @@ private:
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAudioComponent>> ScooterAudio;
 
-	/** Bounded one-shots that must be stopped when chapters change. */
+	/** 챕터가 바뀔 때 멈춰야 하는, 개수가 한정된 원샷들. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UAudioComponent>> TransientAudio;
 
@@ -294,7 +293,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<USceneComponent> CatTraceRoot;
 
-	/** One authored cat mesh, or the six-part release-safe fallback. */
+	/** 직접 만든 고양이 메시 하나. 없으면 릴리스에서도 안전한 6조각 대체품. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> CatSilhouetteParts;
 

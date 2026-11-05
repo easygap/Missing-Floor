@@ -12,9 +12,8 @@ class UStaticMesh;
 class UStaticMeshComponent;
 
 /**
- * Automatic two-panel sliding door with the classic convenience-store
- * entrance chime. A pawn overlap opens it; it closes shortly after the last
- * pawn leaves. PlayChime() lets directors ring it with the door shut.
+ * 편의점 입구 차임이 달린 전형적인 자동 양문 미닫이 문. 폰이 겹치면 열리고,
+ * 마지막 폰이 떠나고 잠시 뒤에 닫힌다. 디렉터는 문이 닫힌 채로도 PlayChime()으로 차임을 울릴 수 있다.
  */
 UCLASS(Blueprintable)
 class INDIEGAME_API AIGSlidingDoor : public AActor
@@ -25,14 +24,14 @@ public:
 	AIGSlidingDoor();
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** Builds both panels; PanelSize is one panel (thickness X, width Y, height Z). */
+	/** 문짝 두 개를 만든다. PanelSize는 문짝 한 개 크기다(두께 X, 폭 Y, 높이 Z). */
 	void ConfigurePrototypeVisuals(
 		UStaticMesh* CubeMesh,
 		UMaterialInterface* GlassMaterial,
 		UMaterialInterface* FrameMaterial,
 		const FVector& PanelSize);
 
-	/** Rings the entrance chime without touching the panels. */
+	/** 문짝은 건드리지 않고 입구 차임만 울린다. */
 	UFUNCTION(BlueprintCallable, Category = "Door")
 	void PlayChime(float VolumeMultiplier = 1.0f);
 

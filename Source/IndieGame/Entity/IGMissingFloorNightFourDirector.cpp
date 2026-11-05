@@ -82,11 +82,11 @@ namespace IGNightFour
 	const FBox EvictionEarshot(
 		FVector(-190.0f, -235.0f, AIGPrologueWorldScene::FourthFloorZ - 20.0f),
 		FVector(190.0f, 235.0f, AIGPrologueWorldScene::FourthFloorZ + 230.0f));
-	// Both roof controls face the 1.2 m maintenance lane beside the tank.
+	// 두 옥상 조작부 모두 물탱크 옆 1.2 m 정비 통로를 향한다.
 	const FVector CleaningDrainLocation(-62.0f, 166.0f, 1340.0f);
 	const FVector FloatBypassLocation(72.0f, 166.0f, 1340.0f);
-	// Ground-floor transfer-pump selector, inside the management booth.
-	// A wall-mounted selector above a floor-seated pump assembly in the booth.
+	// 1층 이송 펌프 선택기이고 관리실 안에 있다.
+	// 바닥에 앉은 펌프 조립체 위쪽 벽에 선택기가 붙어 있다.
 	const FVector TransferPumpLocation(64.0f, -170.0f, 112.0f);
 	// 선택반 옆에 붙은 절차서. 같은 벽면, 같은 높이.
 	const FVector ProcedureSheetLocation(60.08f, -206.0f, 112.0f);
@@ -99,7 +99,7 @@ namespace IGNightFour
 	const FVector EndingBLocation(165.0f, 765.0f, 1220.0f);
 	const FVector CavityVisualOrigin(327.0f, 700.0f, 1200.0f);
 	const FVector MokStartLocation(130.0f, 470.0f, 1195.0f);
-	/** 목한수의 발에서 입까지. 대치에서 그의 녹음된 말이 여기서 난다. */
+	/** 목한수의 발에서 입까지. 대치에서 녹음된 말이 여기서 난다. */
 	constexpr float MokMouthHeight = 155.0f;
 	const FVector MokExitLocation(130.0f, 865.0f, 1195.0f);
 	const FRotator MokRotation(0.0f, -90.0f, 0.0f);
@@ -175,7 +175,7 @@ namespace IGNightFour
 	constexpr float MokFirstStepHeadStart = 24.0f;
 
 	/**
-	 * 마지막 줄이 사라지고 그가 들어오기까지. 줄이 아직 화면에 있으면 이만큼씩
+	 * 마지막 줄이 사라지고 위층 사람이 들어오기까지. 줄이 아직 화면에 있으면 이만큼씩
 	 * 더 기다리되, 6초를 넘기지는 않는다.
 	 */
 	constexpr float EntityPassAfterLinesSeconds = 0.3f;
@@ -217,8 +217,8 @@ namespace IGNightFour
 	}
 
 	/**
-	 * 엔딩 B의 기다림(§9 B). 그녀가 앉아서 두드리는 자리다. 열린 자리 바로
-	 * 옆, 그가 마지막에 쓰러져 있던 높이.
+	 * 엔딩 B의 기다림(§9 B). 유담이 앉아서 두드리는 자리다. 열린 자리 바로
+	 * 옆, 서일영이 마지막에 쓰러져 있던 높이.
 	 */
 	const FVector VigilKnockLocation(246.0f, 760.0f, 1235.0f);
 	/**
@@ -237,8 +237,8 @@ namespace IGNightFour
 	constexpr float VigilLatchDelaySeconds = 0.8f;
 	constexpr float VigilRingbackDelaySeconds = 1.1f;
 	/**
-	 * 연결음이 울리고 나서 1층 주차장 쪽 철문이 닫히기까지. 그녀가 벽 곁에 남은 사이
-	 * 아무도 관리실을 보지 않고, 목한수는 그 틈에 나간다(§9). A의 그녀는 공동현관을
+	 * 연결음이 울리고 나서 1층 주차장 쪽 철문이 닫히기까지. 유담이 벽 곁에 남은 사이
+	 * 아무도 관리실을 보지 않고, 목한수는 그 틈에 나간다(§9). A의 유담은 공동현관을
 	 * 열러 내려가다 안쪽 방 문틈의 불빛을 경찰에게 가리킨다.
 	 */
 	constexpr float VigilManagerLeavesSeconds = 1.5f;
@@ -248,9 +248,9 @@ namespace IGNightFour
 		const FVector& ScreenRight,
 		const FVector& SurfaceNormal)
 	{
-		// Engine Plane uses local X/Y as image axes and local Z as its normal.
-		// Supplying screen-right as X makes the computed Y point downward, so
-		// the source bitmap remains upright without a negative component scale.
+		// 엔진 Plane은 로컬 X/Y를 이미지 축으로, 로컬 Z를 법선으로 쓴다.
+		// 화면 오른쪽을 X로 넘기면 계산된 Y가 아래를 향하니, 스케일 성분을 음수로 주지 않아도
+		// 원본 비트맵이 똑바로 선다.
 		return FRotationMatrix::MakeFromXZ(
 			ScreenRight,
 			SurfaceNormal).Rotator();
@@ -643,8 +643,8 @@ bool AIGMissingFloorNightFourDirector::Configure(AIGPrologueWorldScene* InScene)
 		1.0f);
 	WallBreakTarget->OnExamined.AddUObject(
 		this, &AIGMissingFloorNightFourDirector::HandleWallStrike);
-	// The real gypsum panel remains the visible surface. This trace receiver is
-	// invisible so it cannot z-fight or read as a second wall laid over it.
+	// 눈에 보이는 면은 실제 석고판이다. 이 트레이스 수신용 액터는 보이지 않게 둔다.
+	// 그래야 Z파이팅이 나거나 벽 위에 벽이 한 겹 더 있는 것처럼 보이지 않는다.
 	WallBreakTarget->GetPresentationMesh()->SetVisibility(false, true);
 	BuildWallStage(CubeMesh);
 
@@ -1255,9 +1255,9 @@ int32 AIGMissingFloorNightFourDirector::GetPumpLampMask() const
 
 bool AIGMissingFloorNightFourDirector::IsWaterMaskPlaying() const
 {
-	// This is the gameplay mix state, not the platform audio-device state.
-	// Headless contracts run with -nosound, where UAudioComponent::IsPlaying
-	// is false even though the authored mask and hum source are both active.
+	// 이건 게임플레이 믹스 상태이고 플랫폼 오디오 장치 상태가 아니다.
+	// 헤드리스 계약 검사는 -nosound로 돌아서 UAudioComponent::IsPlaying이 false지만,
+	// 마스크와 험 소리원은 둘 다 켜져 있다.
 	return bWaterMaskActive;
 }
 
@@ -1381,8 +1381,7 @@ void AIGMissingFloorNightFourDirector::BeginCavityReveal()
 	bFinalRevealActive = true;
 	bRevealSilenceApplied = false;
 
-	// The hydraulic bed has served its mechanical purpose. Discovery begins
-	// with one real second where the player only hears their own room tone.
+	// 유압 베드 소리는 제 역할을 다했다. 발견은 플레이어가 자기 방의 룸톤만 듣는 진짜 1초로 시작한다.
 	if (WaterMaskBed)
 	{
 		WaterMaskBed->FadeOut(0.14f, 0.0f);
@@ -1490,8 +1489,7 @@ void AIGMissingFloorNightFourDirector::UpdateCavityReveal(
 		}
 	}
 
-	// The generous fallback prevents a lost flashlight or unusual FOV from
-	// turning a presentation beat into a progression lock.
+	// 넉넉한 폴백이다. 손전등을 잃어버렸거나 FOV가 특이해도 연출 하나 때문에 진행이 막히지 않는다.
 	if (RevealAttentionSeconds
 			>= IGNightFour::RequiredAttentionSeconds(FinalRevealStage)
 		|| RevealStageElapsedSeconds >= 5.5f)
@@ -1738,7 +1736,7 @@ void AIGMissingFloorNightFourDirector::SetAnnexGate(AIGSwingDoor* InGate)
 
 void AIGMissingFloorNightFourDirector::PresentMokHansoo()
 {
-	// 새벽이 이 밤을 가져갔으면 그는 오지 않는다. 대치는 다음 밤에 다시 선다.
+	// 새벽이 이 밤을 가져갔으면 목한수는 오지 않는다. 대치는 다음 밤에 다시 선다.
 	if (bFinalConfrontationComplete || !IsHourLive())
 	{
 		return;
@@ -1752,8 +1750,8 @@ void AIGMissingFloorNightFourDirector::PresentMokHansoo()
 			AudioDirector->SetThreatState(EIGAudioThreatState::Finale);
 		}
 	}
-	// 그는 철문으로 들어온다. 유담이 닫고 빗장을 걸어 두었으면 건물주가 빗장째 밀어 연다. 닫힌 문을 그대로 두면 빗장 걸린
-	// 방 안에 그가 서 있고, 뒤따르는 위층 사람이 문짝을 지나갔다.
+	// 목한수는 철문으로 들어온다. 유담이 닫고 빗장을 걸어 두었으면 건물주가 빗장째 밀어 연다. 닫힌 문을 그대로 두면 빗장 걸린
+	// 방 안에 목한수가 서 있고, 뒤따르는 위층 사람이 문짝을 지나갔다.
 	if (AIGSwingDoor* Gate = AnnexGate.Get(); Gate && !Gate->IsOpen())
 	{
 		Gate->SetLatched(false, false);
@@ -1790,15 +1788,15 @@ void AIGMissingFloorNightFourDirector::PresentMokHansoo()
 		EIGAudioBus::World);
 	AIGHorrorHUD::PushFearDirection(
 		this, IGNightFour::MokStartLocation, 1.0f);
-	// 정사 4-5의 대사 그대로다. 밤4 전까지 그는 유담에게 말을 건 적이 없다 —
-	// 낮의 그는 관리실 문 옆 쪽지뿐이다. 「처리한다고 했잖아요」처럼 없던 대화를
+	// 정사 4-5의 대사 그대로다. 밤4 전까지 목한수는 유담에게 말을 건 적이 없다 —
+	// 낮의 목한수는 관리실 문 옆 쪽지뿐이다. 「처리한다고 했잖아요」처럼 없던 대화를
 	// 가리키면 플레이어는 장면을 놓쳤나 의심한다. 벽이 열린 뒤라 이 말이 폰에
 	// 담긴다(§9 보강 증거).
 	const FText MokLine = NSLOCTEXT(
 		"IGMissingFloor",
 		"MokHansooFinalLine",
 		"망치 내려놔요. 거기서 나와. 내가 처리할 테니까.");
-	// 녹음이 있으면 그의 말은 말을 시작할 때 그가 선 자리, 입 높이에서 난다.
+	// 녹음이 있으면 목한수의 말은 말을 시작할 때 선 자리, 입 높이에서 난다.
 	const TWeakObjectPtr<AIGMissingFloorNightFourDirector> WeakThis(this);
 	const auto MokSays = [this, WeakThis](const FText& Line)
 	{
@@ -1821,12 +1819,12 @@ void AIGMissingFloorNightFourDirector::PresentMokHansoo()
 	};
 	MokSays(MokLine);
 
-	// §22.3. 그의 말은 언제나 같다 — 애원은 본 것과 무관하다. 달라지는 것은
+	// §22.3. 목한수의 말은 언제나 같다 — 애원은 본 것과 무관하다. 달라지는 것은
 	// 유담이 그 앞에서 무엇을 댈 수 있느냐다. 아무것도 못 본 회차는 침묵이
 	// 대답이고, 그것도 이 장면에서 성립한다.
 	TArray<FText> ReplyLines;
 	BuildConfrontationReplyLines(ReplyLines);
-	// 덮개 이야기에는 그가 바로 받는다. 다른 추궁에는 끝까지 대답하지 않는다.
+	// 덮개 이야기에는 목한수가 바로 받는다. 다른 추궁에는 끝까지 대답하지 않는다.
 	const FText CoverReply = NSLOCTEXT(
 		"IGMissingFloor",
 		"MokHansooCoverReply",
@@ -1850,7 +1848,7 @@ void AIGMissingFloorNightFourDirector::PresentMokHansoo()
 			MokSays(CoverReply);
 		}
 	}
-	// 추궁이 있든 없든, 열린 벽 앞에서 그는 제 몫부터 던다(§3.3 회계). 7월 26일에 민
+	// 추궁이 있든 없든, 열린 벽 앞에서 목한수는 제 몫부터 던다(§3.3 회계). 7월 26일에 민
 	// 사람이 403호에 살던 서일영이라는 것이 여기서 처음 말로 나온다. 게시글과 마지막
 	// 글(T3·T4)을 못 본 회차도 반전을 여기서 받는다. 이 말도 폰에 담긴다(§9).
 	const FText MokRetort = NSLOCTEXT(
@@ -1858,17 +1856,17 @@ void AIGMissingFloorNightFourDirector::PresentMokHansoo()
 		"MokHansooRetort",
 		"내가 민 거 아니야. 403호 살던 그 사람이 밀었어. 난 치우기만 했다고.");
 	MokSays(MokRetort);
-	// 제 몫을 덜다가 한마디가 더 샌다. 7월 26일 아침 그가 찾았을 때 도하는 숨을 쉬고 있었다
-	// (설정집 §2). 그날의 날짜들로만 짐작하던 것을 그의 입으로 확인한다.
+	// 제 몫을 덜다가 한마디가 더 샌다. 7월 26일 아침 목한수가 찾았을 때 도하는 숨을 쉬고 있었다
+	// (설정집 §2). 그날의 날짜들로만 짐작하던 것을 목한수의 입으로 확인한다.
 	const FText MokBreath = NSLOCTEXT(
 		"IGMissingFloor",
 		"MokHansooBreathLine",
 		"숨은 붙어 있었어. 근데 어차피 가망이 없었다고.");
 	MokSays(MokBreath);
-	// 그가 지나가기 전에 댄 줄이 다 끝나야 한다. 존재가 먼저 들어오면
+	// 위층 사람이 지나가기 전에 댄 줄이 다 끝나야 한다. 존재가 먼저 들어오면
 	// 대치가 대화가 아니라 배경이 된다. 줄마다 실제로 화면에 머무는 시간을
 	// 잰다 — 한 줄에 3.05초를 곱하던 값은 마흔 글자짜리 줄이 5초를 쓰는
-	// 것을 몰랐고, 세 줄이면 그가 대화 중간에 들어왔다.
+	// 것을 몰랐고, 세 줄이면 위층 사람이 대화 중간에 들어왔다.
 	float ReplySeconds = 0.0f;
 	for (const FText& ReplyLine : ReplyLines)
 	{
@@ -1913,7 +1911,7 @@ void AIGMissingFloorNightFourDirector::PresentMokHansoo()
 
 void AIGMissingFloorNightFourDirector::BeginEntityPass()
 {
-	// 눈을 감기는 새벽 디렉터가 그를 제자리에 세워 두었다. 여기서 길을 주면
+	// 눈을 감기는 새벽 디렉터가 위층 사람을 제자리에 세워 두었다. 여기서 길을 주면
 	// 멈춘 몸이 다시 움직인다.
 	if (!IsHourLive())
 	{
@@ -1953,11 +1951,11 @@ void AIGMissingFloorNightFourDirector::BeginEntityPass()
 	SetActorTickEnabled(true);
 
 	const FVector EntityStart(130.0f, 425.0f, 1253.0f);
-	// 소리가 먼저 온다. 기는 걸음 둘이 들리는 동안 목한수가 먼저 물러서고, 그는
+	// 소리가 먼저 온다. 기는 걸음 둘이 들리는 동안 목한수가 먼저 물러서고, 위층 사람은
 	// 0.7초 뒤 그 뒤에서 나와 목한수를 따라간다. 추격 속도의 82%로 같은 순간에
 	// 출발시키던 때는 막 걸음을 떼는 목한수를 뚫고 앞질러 1.2초 만에 북벽 앞에서
 	// 꺼졌다. 150 cm/s면 둘 사이가 끝까지 1 m 안팎으로 유지되고, 목한수가 벽에
-	// 몰린 뒤 그가 다가오는 그림에서 불이 나간다.
+	// 몰린 뒤 위층 사람이 다가오는 그림에서 불이 나간다.
 	static constexpr float EntityEnterSeconds = 0.7f;
 	static constexpr float EntitySecondStepSeconds = 0.4f;
 	static constexpr float EntityFollowSpeed = 150.0f;
@@ -1977,7 +1975,7 @@ void AIGMissingFloorNightFourDirector::BeginEntityPass()
 	};
 	PlayApproachStep(0u);
 	// 들어오는 시각은 EntityPassTimer 하나로 잇는다. 대치가 도중에 끊기면
-	// ResetFinaleTimers가 그 핸들을 지우므로 그가 뒤늦게 나오지 않는다.
+	// ResetFinaleTimers가 그 핸들을 지우므로 위층 사람이 뒤늦게 나오지 않는다.
 	GetWorldTimerManager().SetTimer(
 		EntityPassTimer,
 		FTimerDelegate::CreateWeakLambda(this, [this, EntityStart, PlayApproachStep]()
@@ -2021,8 +2019,8 @@ void AIGMissingFloorNightFourDirector::BeginEntityPass()
 			"석고 가루 위로 무겁게 끌리는 소리"),
 		2.3f,
 		EntityStart);
-	// 그가 늦게 나오는 만큼 불도 0.75초 늦게 나간다. 목한수가 북벽에 닿은 뒤
-	// 그가 1 m 앞까지 다가온 자리다.
+	// 위층 사람이 늦게 나오는 만큼 불도 0.75초 늦게 나간다. 목한수가 북벽에 닿은 뒤
+	// 위층 사람이 1 m 앞까지 다가온 자리다.
 	GetWorldTimerManager().SetTimer(
 		BlackoutTimer,
 		this,
@@ -2072,10 +2070,10 @@ void AIGMissingFloorNightFourDirector::CompleteConfrontation()
 	}
 	bMokRetreatActive = false;
 	SetMokVisible(false);
-	// 대치의 드론은 최종 선택까지 남는다(§10.1 M-공동 「엔딩 분기 전」). 그가 잠들며
+	// 대치의 드론은 최종 선택까지 남는다(§10.1 M-공동 「엔딩 분기 전」). 위층 사람이 잠들며
 	// 보내는 Calm이 걷지 못하게 먼저 붙들고, 정적이 돌아오는 동안(§8 4-5b) 6초에
 	// 걸쳐 절반으로 가라앉힌다. 엔딩 A의 조율 걸음이 이 드론을 걷고, B의 기다림과
-	// 새벽이 놓는다. 그가 암전 전에 길 끝에 닿아 먼저 잠들었으면 드론은 빠지는
+	// 새벽이 놓는다. 위층 사람이 암전 전에 길 끝에 닿아 먼저 잠들었으면 드론은 빠지는
 	// 중이다. Finale를 다시 보내 같은 드론을 되살린 뒤 붙든다.
 	if (UIGMissingFloorAudioSubsystem* AudioDirector = GetWorld()
 		? GetWorld()->GetSubsystem<UIGMissingFloorAudioSubsystem>()
@@ -2110,7 +2108,7 @@ void AIGMissingFloorNightFourDirector::CompleteConfrontation()
 				/*bHoldWhenFinished=*/false);
 		}
 	}
-	// §30.5. 방금 들은 것을 그대로 말한다. 그는 목한수의 발소리를 골랐다.
+	// §30.5. 방금 들은 것을 그대로 말한다. 위층 사람은 목한수의 발소리를 골랐다.
 	AIGHorrorHUD::PushThought(
 		this,
 		NSLOCTEXT(
@@ -2148,7 +2146,7 @@ void AIGMissingFloorNightFourDirector::UpdateMokRetreat(
 		}
 	}
 
-	// 목한수는 미끄러지지 않는다. 석고 가루를 밟으며 뒷걸음친다. 그가 따라가는
+	// 목한수는 미끄러지지 않는다. 석고 가루를 밟으며 뒷걸음친다. 위층 사람이 따라가는
 	// 것이 이 발소리다(§8 4-5). 움직인 거리로 세므로 처음과 끝은 성기고
 	// 가운데는 촘촘하다.
 	MokStepDistance += FVector::Dist2D(Location, MokLastStepLocation);
@@ -2354,10 +2352,9 @@ void AIGMissingFloorNightFourDirector::ActivateControl(
 		return;
 	}
 
-	// Every control was silent until now, which made the water mask a number
-	// the HUD knew about rather than something the player built. The large
-	// cleaning drain, the small float bypass and the transfer pump motor are
-	// each their own sound (§10.3 밸브 3종), so the roof is assembled by ear.
+	// 지금까지는 조작부가 전부 무음이어서, 물 마스크가 플레이어가 만든 게 아니라 HUD만 아는 숫자였다.
+	// 큰 청소 배수구, 작은 플로트 바이패스, 이송 펌프 모터는 각자 소리가 다르다(§10.3 밸브 3종).
+	// 그래서 옥상은 귀로 맞춰 간다.
 	const FVector ControlLocation =
 		Evidence ? Evidence->GetActorLocation() : GetActorLocation();
 	USoundBase* ControlCue = ControlId == IGNightFour::TransferPumpId
@@ -2406,7 +2403,7 @@ void AIGMissingFloorNightFourDirector::HandleControlMisorder(
 	const FVector At = Evidence ? Evidence->GetActorLocation() : GetActorLocation();
 	// 두 가지 잘못이 두 가지 소리를 낸다. 배수 전에 우회를 열면 탱크가
 	// 넘치고, 관이 안 열린 채 펌프를 돌리면 역지변이 쾅 닫힌다. 둘 다
-	// 0.70 — 그가 듣는다.
+	// 0.70 — 위층 사람이 듣는다.
 	const bool bOverflow = ControlId == IGNightFour::FloatBypassId;
 	if (UWorld* World = GetWorld())
 	{
@@ -2563,9 +2560,8 @@ void AIGMissingFloorNightFourDirector::StartWaterMaskIfReady()
 		{
 			if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())
 			{
-				// The moving riser calls the listener to itself first. The local
-				// 0.40 mask then turns each 1.0 hammer report into the authored
-				// 0.60 effective loudness without deleting the sound.
+				// 움직이는 입상관이 먼저 위층 사람을 불러들인다. 그다음 로컬 0.40 마스크가 망치 소리 하나하나의
+				// 1.0 보고를 설계된 유효 소음 0.60으로 낮춘다. 소리를 없애지는 않는다.
 				Noise->ReportNoise(
 					AIGPrologueWorldScene::GetSharedRiserLocation(),
 					0.55f,
@@ -3212,8 +3208,8 @@ void AIGMissingFloorNightFourDirector::CutAnnexPower()
 			Stress->ApplyScare(0.2f);
 		}
 	}
-	// 내린 사람은 계단으로 내려간다. 멀어지는 발소리 넷으로, 그가 왔다 갔다는
-	// 것을 화면 없이 안다. 밤4에서 그의 유일한 개입이다.
+	// 내린 사람은 계단으로 내려간다. 멀어지는 발소리 넷으로, 목한수가 왔다 갔다는
+	// 것을 화면 없이 안다. 밤4에서 목한수의 유일한 개입이다.
 	PowerCutStepIndex = 0;
 	GetWorldTimerManager().SetTimer(
 		PowerCutStepTimer,
@@ -3647,7 +3643,7 @@ bool AIGMissingFloorNightFourDirector::BeginEndingBVigil()
 		It->SetHourActive(false);
 		break;
 	}
-	// 대치의 드론을 놓고 건물을 걷어 낸다. 남는 것은 그녀의 노크와 먼 대답이다.
+	// 대치의 드론을 놓고 건물을 걷어 낸다. 남는 것은 유담의 노크와 먼 대답이다.
 	if (UIGMissingFloorAudioSubsystem* AudioDirector =
 		World->GetSubsystem<UIGMissingFloorAudioSubsystem>())
 	{
@@ -3978,8 +3974,7 @@ bool AIGMissingFloorNightFourDirector::CommitFailureEnding(
 	bFailureEndingActive = true;
 	bFailureRetryEnabled = false;
 	bFailureAtDawn = !bRecordCapture;
-	// The dawn route is not a catch. Recording one there would raise the tier
-	// and inflate the capture count in a mode that has no captures at all.
+	// 새벽 경로는 붙잡힌 게 아니다. 여기서 기록하면 포획이 아예 없는 모드에서 티어가 오르고 포획 횟수가 부풀려진다.
 	if (bRecordCapture)
 	{
 		Narrative->RecordCapture();

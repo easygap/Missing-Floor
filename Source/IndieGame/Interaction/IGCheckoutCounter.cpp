@@ -29,9 +29,8 @@ AIGCheckoutCounter::AIGCheckoutCounter()
 	ScreenMesh->SetGenerateOverlapEvents(false);
 	ScreenMesh->SetCanEverAffectNavigation(false);
 
-	// Chapter setup supplies the selected product and exact total. Keep the
-	// constructor fallback neutral so an unconfigured frame never advertises
-	// a stale profile or price.
+	// 선택한 상품과 정확한 합계는 챕터 설정이 채운다. 생성자 폴백은 중립으로 둬서
+	// 설정이 안 된 프레임에 옛 프로필이나 가격이 노출되지 않게 한다.
 	InteractionPrompt = NSLOCTEXT("IGCheckout", "PayPrompt", "계산하기");
 	InteractionHoldDuration = 0.7f;
 	PurchaseThought = NSLOCTEXT(
@@ -109,7 +108,7 @@ void AIGCheckoutCounter::CompleteInteraction_Implementation(const FIGInteraction
 		return;
 	}
 
-	// Progression is committed immediately; the audio that follows is cosmetic.
+	// 진행은 바로 확정한다. 뒤따르는 소리는 꾸밈일 뿐이다.
 	IGStory::AddState(this, PurchasedStateTag);
 
 	IGAudio::SpawnOneShotAt(

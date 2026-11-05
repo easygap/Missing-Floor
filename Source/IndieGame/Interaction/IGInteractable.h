@@ -11,7 +11,7 @@ class INDIEGAME_API UIGInteractable : public UInterface
 	GENERATED_BODY()
 };
 
-/** Contract for actors that can be driven by UIGInteractionComponent. */
+/** UIGInteractionComponent가 구동할 수 있는 액터의 계약. */
 class INDIEGAME_API IIGInteractable
 {
 	GENERATED_BODY()
@@ -26,7 +26,7 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Interaction")
 	FGameplayTag GetInteractionTag(AActor* Interactor) const;
 
-	/** Zero means the interaction completes as soon as it is pressed. */
+	/** 0이면 누르는 즉시 상호작용이 완료된다. */
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Interaction")
 	float GetInteractionHoldDuration(AActor* Interactor) const;
 
@@ -36,11 +36,11 @@ public:
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Interaction")
 	void UpdateInteraction(const FIGInteractionContext& Context);
 
-	/** Called once for a successful interaction, before EndInteraction. */
+	/** 성공한 상호작용마다 한 번, EndInteraction 전에 호출된다. */
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Interaction")
 	void CompleteInteraction(const FIGInteractionContext& Context);
 
-	/** Called exactly once for every interaction that successfully began. */
+	/** 정상적으로 시작된 상호작용마다 정확히 한 번 호출된다. */
 	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Interaction")
 	void EndInteraction(const FIGInteractionContext& Context, EIGInteractionEndReason EndReason);
 };

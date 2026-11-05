@@ -32,7 +32,7 @@ namespace IGPursuitProbe
 {
 	/** 밤2 관리실의 무너진 자재 자리. 관리실 바닥 위 몸 높이다. */
 	const FVector CollapseAt(200.0f, -170.0f, 96.0f);
-	/** 그녀는 옥상 통로에 둔다. 그가 오를 수 없는 자리라 손이 닿지 않는다. */
+	/** 유담은 옥상 통로에 둔다. 위층 사람이 오를 수 없는 자리라 손이 닿지 않는다. */
 	const FVector PlayerParked(-60.0f, 220.0f, 1298.0f);
 	/** 한 틱에 이보다 많이 옮겨졌으면 걸음이 아니라 순간이동이다. */
 	constexpr float TeleportStep = 60.0f;
@@ -230,7 +230,7 @@ void AIGListenerPursuitProbe::UpdateShots()
 		}
 		return;
 	}
-	// 1층 로비에서 크게 돌아서는 것은 돌기 시작한 때부터 0.3초마다 찍는다. 그녀가 계단을 오르는 발소리(6단계)를 듣고
+	// 1층 로비에서 크게 돌아서는 것은 돌기 시작한 때부터 0.3초마다 찍는다. 유담이 계단을 오르는 발소리(6단계)를 듣고
 	// 돌아서는 일이 많다.
 	const bool bInLobby = Phase >= 3 && Phase <= 6 && Feet < 60.0f && At.X > 455.0f;
 	// 내려오는 길(3단계)과 1층에 내려와 뒤지는 동안(4·5단계), 로비에서 돌아서는 때, 3층 참에서 되돌아서는 동안(8단계)만
@@ -447,7 +447,7 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 		Character->GetCharacterMovement()->StopMovementImmediately();
 		Character->SetActorLocation(IGPursuitProbe::PlayerParked, false, nullptr, ETeleportType::TeleportPhysics);
 		Listener->ParkForBeat(FVector(60.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ), 180.0f);
-		// 밤2에 그녀는 관리실 문을 열고 들어가 있다. 열어 둔 문으로 그가 들어와 책상
+		// 밤2에 유담은 관리실 문을 열고 들어가 있다. 열어 둔 문으로 위층 사람이 들어와 책상
 		// 밑을 뒤지는지 본다.
 		for (TActorIterator<AIGSwingDoor> It(GetWorld()); It; ++It)
 		{
@@ -561,7 +561,7 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 		{
 			Check(true, TEXT("search_lasts_long_enough"));
 			Check(PauseSpots.Num() >= 2, TEXT("search_listens_at_several_spots"));
-			// 이제 그녀가 1층에서 계단을 뛰어 올라간다.
+			// 이제 유담이 1층에서 계단을 뛰어 올라간다.
 			ClimbNoises.Reset();
 			for (int32 Floor = 0; Floor < 3; ++Floor)
 			{

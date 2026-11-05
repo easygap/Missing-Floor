@@ -9,7 +9,7 @@ class UStaticMeshComponent;
 
 /**
  * 벽의 들뜬 보수판. 눌렀다 손을 떼면 1.6초 뒤에 판이 튀어나오며 소리가 난다.
- * 그 사이에 숨거나 다른 길로 빠지면, 그는 그녀가 아니라 판 쪽으로 간다.
+ * 그 사이에 숨거나 다른 길로 빠지면, 위층 사람은 유담이 아니라 판 쪽으로 간다.
  */
 UCLASS()
 class INDIEGAME_API AIGResonantPanel final : public AIGInteractableActor

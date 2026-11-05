@@ -5,8 +5,8 @@
 #include "IGNoiseSubsystem.generated.h"
 
 /**
- * One reported sound, after masking. Radius is how far the sound carries;
- * whether something reacts is the listener's business, not the reporter's.
+ * 마스킹을 거친 소리 하나. Radius는 소리가 닿는 거리다.
+ * 반응할지는 듣는 쪽이 정할 일이고 보고하는 쪽이 정할 일이 아니다.
  */
 USTRUCT(BlueprintType)
 struct FIGNoiseEvent
@@ -16,15 +16,15 @@ struct FIGNoiseEvent
 	UPROPERTY(BlueprintReadOnly, Category = "Noise")
 	FVector Location = FVector::ZeroVector;
 
-	/** Post-masking loudness, 0..1. Zero-loudness events are never broadcast. */
+	/** 마스킹 이후의 크기, 0..1. 크기가 0인 이벤트는 브로드캐스트하지 않는다. */
 	UPROPERTY(BlueprintReadOnly, Category = "Noise")
 	float Loudness = 0.0f;
 
-	/** Carry distance in centimeters, derived from post-masking loudness. */
+	/** 도달 거리(cm). 마스킹 이후의 크기에서 계산한다. */
 	UPROPERTY(BlueprintReadOnly, Category = "Noise")
 	float Radius = 0.0f;
 
-	/** Who made the sound. Weak: reporters outlive nothing on its account. */
+	/** 소리를 낸 주체. 약한 참조라서 소리 기록이 보고자의 수명을 늘리지 않는다. */
 	UPROPERTY()
 	TWeakObjectPtr<AActor> Instigator;
 
@@ -36,18 +36,15 @@ struct FIGNoiseEvent
 DECLARE_MULTICAST_DELEGATE_OneParam(FIGNoiseReportedSignature, const FIGNoiseEvent&);
 
 /**
- * The building's ear. Every deliberate or accidental player sound — footsteps,
- * doors, drawers, dropped props, valves, hammer blows, an audible heartbeat —
- * is reported here as a loudness in [0..1]; the subsystem applies masking and
- * broadcasts the surviving event to whatever is listening (the one upstairs).
+ * 건물의 귀. 플레이어가 의도했든 아니든 내는 소리, 곧 발소리, 문, 서랍, 떨어뜨린 소품,
+ * 밸브, 망치질, 들리는 심장 소리를 전부 [0..1] 범위의 크기로 여기에 보고한다.
+ * 서브시스템이 마스킹을 적용하고, 살아남은 이벤트를 듣는 쪽(위층 사람)에 브로드캐스트한다.
  *
- * Masking has two layers:
- *  - hum sources: registered machine beds (fridge, boiler, breaker panel)
- *    that swallow quiet sounds made close to them;
- *  - a global window the entity raises while its own knocking fills the
- *    building — the player's safe beat to move on.
+ * 마스킹은 두 겹이다.
+ *  - 험 소스: 등록된 기계 소리 베드(냉장고, 보일러, 분전반)가 가까이서 난 작은 소리를 삼킨다.
+ *  - 위층 사람이 노크로 건물을 채우는 동안 올리는 전역 창: 플레이어가 안전하게 움직일 수 있는 구간.
  *
- * The subsystem never decides who heard what. It only says what sounded.
+ * 서브시스템은 누가 들었는지 결정하지 않는다. 무슨 소리가 났는지만 알려 준다.
  */
 UCLASS()
 class INDIEGAME_API UIGNoiseSubsystem : public UWorldSubsystem
@@ -56,9 +53,9 @@ class INDIEGAME_API UIGNoiseSubsystem : public UWorldSubsystem
 
 public:
 	/**
-	 * Reports one sound. Loudness is the pre-masking value from the design
-	 * table (walk 0.15, door 0.35, hammer 1.0 ...). Returns the event that
-	 * was broadcast, or a zero-loudness event when masking swallowed it.
+	 * 소리 하나를 보고한다. Loudness는 마스킹 전 값으로, 디자인 표에서 가져온다
+	 * (걷기 0.15, 문 0.35, 망치 1.0 ...). 브로드캐스트된 이벤트를 반환하고,
+	 * 마스킹이 삼켰으면 크기 0인 이벤트를 반환한다.
 	 */
 	FIGNoiseEvent ReportNoise(
 		const FVector& Location,
@@ -67,8 +64,8 @@ public:
 
 	/**
 	 * 대본 사건이 낸 소리를 마스킹 없이 알린다. 험이 삼키는 것은 조용한 소리이고,
-	 * 무너지는 자재처럼 반드시 그에게 닿아야 하는 비트가 밸브를 열어 둔 자리에서
-	 * 조용히 사라지면 안 된다. 그녀의 습관이 아니므로 §5.6 열지도도 데우지 않는다.
+	 * 무너지는 자재처럼 반드시 위층 사람에게 닿아야 하는 비트가 밸브를 열어 둔 자리에서
+	 * 조용히 사라지면 안 된다. 유담의 습관이 아니므로 §5.6 열지도도 데우지 않는다.
 	 */
 	FIGNoiseEvent ReportNoiseUnmasked(
 		const FVector& Location,
@@ -76,32 +73,32 @@ public:
 		AActor* Instigator = nullptr);
 
 	/**
-	 * Registers a machine hum that masks nearby sounds. Returns a handle for
-	 * unregistration; the source is a fixed point (machines do not walk).
+	 * 근처 소리를 가리는 기계 소리를 등록한다. 등록 해제에 쓸 핸들을 반환한다.
+	 * 소스는 고정된 지점이다(기계는 걷지 않는다).
 	 */
 	int32 RegisterHumSource(const FVector& Location, float Radius, float Masking);
 	void UnregisterHumSource(int32 Handle);
 
 	/**
-	 * Building-wide masking while the entity's own knocks (or the finale's
-	 * open taps) cover everything. Owned by whoever is making the loud bed.
+	 * 위층 사람의 노크(또는 피날레의 열린 탭)가 모든 소리를 덮는 동안의 건물 전체 마스킹.
+	 * 시끄러운 베드를 만드는 쪽이 소유한다.
 	 */
 	void SetGlobalMasking(float Masking);
 	float GetGlobalMasking() const { return GlobalMasking; }
 
-	/** Total masking applied to a sound made at Location, 0..1. */
+	/** Location에서 낸 소리에 적용되는 총 마스킹, 0..1. */
 	UFUNCTION(BlueprintPure, Category = "Noise")
 	float GetMaskingAt(const FVector& Location) const;
 
 	/**
-	 * 장롱이나 침대 밑처럼 소리가 덜 새는 자리에 들어간 사람. 그가 낸 소리는
+	 * 장롱이나 침대 밑처럼 소리가 덜 새는 자리에 들어간 사람. 위층 사람이 낸 소리는
 	 * Scale배로 줄어 나간다(숨는 자리 0.55, §4). 1 이상이거나 nullptr이면 푼다.
 	 * 한 번에 한 사람만 숨으므로 한 자리만 기억한다.
 	 */
 	void SetInstigatorMuffle(const AActor* Instigator, float Scale);
 	float GetInstigatorMuffle(const AActor* Instigator) const;
 
-	/** Code listeners (the entity, telemetry, the ripple HUD). */
+	/** 코드 리스너(엔티티, 텔레메트리, 파문 HUD). */
 	FIGNoiseReportedSignature OnNoiseReported;
 
 	/**
@@ -116,7 +113,7 @@ public:
 		float Loudness,
 		AActor* Instigator);
 
-	/** How far a full-loudness (1.0) sound carries, in centimeters. */
+	/** 크기 1.0인 소리가 닿는 거리, cm. */
 	static constexpr float CarryPerLoudness = 2600.0f;
 
 	// -- §5.6 적응 청각 -----------------------------------------------------

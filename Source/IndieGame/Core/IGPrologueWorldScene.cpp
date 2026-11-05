@@ -77,11 +77,10 @@ namespace IGPrologueWorld
 {
 	constexpr int32 MaxPlayerPositionAttempts = 30;
 
-	// The player wakes beside the bed facing the nightstand, so the ringing
-	// alarm is the first thing in view and the first prompt is reachable.
-	// Keep the 72 cm player capsule clear of the mattress edge. The old X=-85
-	// start penetrated the bed by roughly 30 cm and produced a violent
-	// depenetration/camera shove on both mornings.
+	// 유담은 침대 옆에서 협탁을 보고 깨어난다. 울리는 알람이 가장 먼저 눈에 들어오고
+	// 첫 안내도 바로 닿는다.
+	// 지름 72 cm 플레이어 캡슐은 매트리스 모서리에서 떼어 둔다. 예전 X=-85 시작점은
+	// 침대를 30 cm쯤 파고들어서 두 아침 모두 캡슐이 확 밀려나고 카메라가 튀었다.
 	const FVector PlayerLocation(-48.0f, 60.0f, 997.0f);
 	const FRotator PlayerActorRotation(0.0f, -128.0f, 0.0f);
 	const FRotator PlayerViewRotation(-14.0f, -128.0f, 0.0f);
@@ -136,23 +135,20 @@ namespace IGPrologueWorld
 	constexpr float StairTreadThickness = 25.0f;
 
 	/**
-	 * §14 CCTV 채널 5's vantage — corner-mounted high in the annex, looking
-	 * diagonally across the stalled material toward bay B. 92° is a 2.8 mm lens
-	 * on a third-inch sensor, which is what actually gets installed in a corridor
-	 * this narrow, and it is wide enough that the low shape can cross an edge
-	 * instead of walking through the middle of the picture.
+	 * §14 CCTV 채널 5의 시점. 별관 높은 구석에 달려 B 베이를 향해,
+	 * 멈춰 선 자재 너머를 대각선으로 내려다본다. 92°는 1/3인치 센서의 2.8 mm 렌즈에 해당한다.
+	 * 이렇게 좁은 복도에 실제로 다는 렌즈가 그 정도이고, 낮은 형체가 화면 한가운데를
+	 * 걸어 지나가지 않고 가장자리를 가로지를 만큼은 넓다.
 	 *
-	 * §17 requires the player to recognise this framing by eye in 밤3, so the
-	 * camera prop, the scene capture and the night-3 observation point all read
-	 * these three values. There is exactly one shot and this is it.
+	 * §17은 플레이어가 밤3에서 이 구도를 눈으로 알아보게 요구한다. 그래서 카메라 소품,
+	 * 씬 캡처, 밤3 관찰 지점이 이 세 값을 같이 읽는다. 샷은 이것 하나뿐이다.
 	 */
 	const FVector CctvCameraLocation(-355.0f, 486.0f, 1404.0f);
 	const FRotator CctvCameraRotation(-25.0f, 29.0f, 0.0f);
 	/**
-	 * 78° is a 4 mm lens, not the 2.8 mm the first pass used. The wider glass put
-	 * a third of the frame on the ceiling 36 cm above the housing, which measured
-	 * as a perfectly bright picture and showed nothing. Judged from the exported
-	 * frame at Docs/Media/cctv5-feed.png, not from the focal length.
+	 * 78°는 4 mm 렌즈에 해당한다. 처음에 쓴 2.8 mm가 아니다. 더 넓은 렌즈는 하우징 36 cm 위의
+	 * 천장이 화면의 3분의 1을 차지했고, 밝기는 멀쩡하게 측정되는데 보이는 건 없었다.
+	 * 초점 거리가 아니라 Docs/Media/cctv5-feed.png로 내보낸 프레임을 보고 정했다.
 	 */
 	constexpr float CctvCameraFieldOfView = 78.0f;
 
@@ -195,9 +191,8 @@ namespace IGPrologueWorld
 		}
 	}
 
-	// These products are never interacted with; the evidence bottles spawned
-	// later remain individual actors. At 16 m a 5-20 cm package is already a
-	// handful of pixels, so it can fade before the store itself disappears.
+	// 이 상품들은 상호작용이 없다. 나중에 스폰하는 증거 병은 개별 액터로 남는다.
+	// 16 m에서 5~20 cm짜리 포장은 이미 몇 픽셀이라, 매장이 사라지기 전에 먼저 페이드해도 된다.
 	constexpr int32 StoreStockCullStartCentimeters = 1600;
 	constexpr int32 StoreStockCullEndCentimeters = 2200;
 	// 기존 상품·가격표 1,301개에 냉장고 가격표 17개를 더한다.
@@ -353,16 +348,15 @@ AIGPrologueWorldScene::AIGPrologueWorldScene()
 	PostProcess = CreateDefaultSubobject<UPostProcessComponent>(TEXT("PostProcess"));
 	PostProcess->SetupAttachment(SceneRoot);
 	PostProcess->bUnbound = true;
-	// Adaptive exposure like an eye/camera: dark alleys stay dark but
-	// readable, the fluorescent store genuinely blooms after the walk.
+	// 눈이나 카메라처럼 적응하는 노출. 어두운 골목은 어둡지만 읽을 수 있고,
+	// 형광등 켜진 매장은 걸어온 뒤에 제대로 번진다.
 	PostProcess->Settings.bOverride_AutoExposureMethod = true;
 	PostProcess->Settings.AutoExposureMethod = AEM_Histogram;
 	PostProcess->Settings.bOverride_AutoExposureMinBrightness = true;
 	PostProcess->Settings.bOverride_AutoExposureMaxBrightness = true;
-	// These values are EV100 because extended luminance range is enabled.
-	// The old -1.2..1.1 clamp was below the actual fluorescent/store range,
-	// so the camera could not stop down and white fixtures clipped. Retain a
-	// bounded adaptation range, but let bright practicals reach a sane EV.
+	// 확장 휘도 범위를 켜 뒀으니 이 값은 EV100이다. 예전 -1.2..1.1 범위는 실제 형광등·매장 범위보다
+	// 낮아서 카메라가 조리개를 못 조이고 흰 조명이 날아갔다. 적응 범위는 제한하되,
+	// 밝은 실사용 조명이 적절한 EV까지 닿게 한다.
 	PostProcess->Settings.AutoExposureMinBrightness = -0.5f;
 	PostProcess->Settings.AutoExposureMaxBrightness = 5.0f;
 	PostProcess->Settings.bOverride_AutoExposureBias = true;
@@ -371,17 +365,16 @@ AIGPrologueWorldScene::AIGPrologueWorldScene()
 	PostProcess->Settings.AutoExposureSpeedUp = 2.0f;
 	PostProcess->Settings.bOverride_AutoExposureSpeedDown = true;
 	PostProcess->Settings.AutoExposureSpeedDown = 0.75f;
-	// The apartment deliberately contains a hot tungsten pool and an almost
-	// unlit wardrobe in the same frame. Bilateral local exposure preserves the
-	// wallpaper emboss and furniture silhouette without raising the global
-	// exposure until the night scene looks like daylight.
+	// 이 아파트는 한 프레임 안에 뜨거운 텅스텐 빛 웅덩이와 거의 불 안 켜진 옷장이 같이 들어온다.
+	// 바이래터럴 로컬 노출은 전체 노출을 올려 밤 장면이 낮처럼 보이게 하지 않고도
+	// 벽지 엠보싱과 가구 실루엣을 살린다.
 	PostProcess->Settings.bOverride_LocalExposureMethod = true;
 	PostProcess->Settings.LocalExposureMethod = ELocalExposureMethod::Bilateral;
 	PostProcess->Settings.bOverride_LocalExposureHighlightContrastScale = true;
 	PostProcess->Settings.LocalExposureHighlightContrastScale = 0.84f;
 	PostProcess->Settings.bOverride_LocalExposureShadowContrastScale = true;
-	// Preserve readable floor and door silhouettes in the unlit corridor while
-	// local detail enhancement carries the plaster response inside the beam.
+	// 불 꺼진 복도에서도 바닥과 문 실루엣이 읽히게 하고,
+	// 빔 안쪽 석고 질감은 로컬 디테일 강화가 맡는다.
 	PostProcess->Settings.LocalExposureShadowContrastScale = 0.76f;
 	PostProcess->Settings.bOverride_LocalExposureDetailStrength = true;
 	// 표면의 잔결을 후처리로 다시 강조하면 어두운 벽과 피부에 잡티가 떠 보인다.
@@ -392,7 +385,7 @@ AIGPrologueWorldScene::AIGPrologueWorldScene()
 	PostProcess->Settings.LocalExposureBlurredLuminanceKernelSizePercent = 48.0f;
 	PostProcess->Settings.bOverride_LocalExposureMiddleGreyBias = true;
 	PostProcess->Settings.LocalExposureMiddleGreyBias = -0.18f;
-	// Grade stays close to neutral; the atmosphere supplies the palette.
+	// 그레이딩은 중립에 가깝게 둔다. 팔레트는 분위기가 만든다.
 	PostProcess->Settings.bOverride_VignetteIntensity = true;
 	PostProcess->Settings.VignetteIntensity = 0.17f;
 	PostProcess->Settings.bOverride_FilmGrainIntensity = true;
@@ -400,10 +393,9 @@ AIGPrologueWorldScene::AIGPrologueWorldScene()
 	PostProcess->Settings.FilmGrainIntensity = 0.0f;
 	PostProcess->Settings.bOverride_ColorSaturation = true;
 	PostProcess->Settings.ColorSaturation = FVector4(0.96f, 0.96f, 0.96f, 1.0f);
-	// A restrained film curve gives PBR roughness and normal changes somewhere
-	// to read.  The toe is kept below the engine default so the unlit corridor
-	// retains material information instead of crushing into a single black,
-	// while the shoulder rolls practicals off before their fixture detail clips.
+	// 절제한 필름 커브로 PBR 러프니스와 노멀 변화가 보일 자리를 만든다.
+	// 불 꺼진 복도가 새까만 한 덩어리로 뭉개지지 않도록 토는 엔진 기본값보다 낮게 두고,
+	// 숄더는 조명 기구의 디테일이 날아가기 전에 밝은 빛을 눌러 준다.
 	PostProcess->Settings.bOverride_ColorContrast = true;
 	PostProcess->Settings.ColorContrast = FVector4(1.0f, 1.0f, 1.0f, 1.0f);
 	PostProcess->Settings.bOverride_FilmSlope = true;
@@ -417,13 +409,13 @@ AIGPrologueWorldScene::AIGPrologueWorldScene()
 	PostProcess->Settings.FilmBlackClip = 0.0f;
 	PostProcess->Settings.bOverride_FilmWhiteClip = true;
 	PostProcess->Settings.FilmWhiteClip = 0.035f;
-	// Restrained bloom keeps emissive signage readable instead of hazy.
+	// 블룸을 줄여서 발광 간판이 뿌옇지 않고 읽히게 한다.
 	PostProcess->Settings.bOverride_BloomIntensity = true;
 	PostProcess->Settings.BloomIntensity = 0.18f;
-	// Low motion blur: walking stays smooth but frames remain readable.
+	// 모션 블러는 약하게. 걸을 때 부드럽지만 프레임은 또렷하다.
 	PostProcess->Settings.bOverride_MotionBlurAmount = true;
 	PostProcess->Settings.MotionBlurAmount = 0.05f;
-	// Ambient occlusion seats furniture and shelf stock into their corners.
+	// 앰비언트 가림으로 가구와 진열대 상품이 모서리에 붙어 보이게 한다.
 	PostProcess->Settings.bOverride_AmbientOcclusionIntensity = true;
 	PostProcess->Settings.AmbientOcclusionIntensity = 0.48f;
 	PostProcess->Settings.bOverride_AmbientOcclusionRadius = true;
@@ -745,9 +737,8 @@ UStaticMeshComponent* AIGPrologueWorldScene::CreateBlock(
 		bEnableCollision
 			? UCollisionProfile::BlockAll_ProfileName
 			: UCollisionProfile::NoCollision_ProfileName);
-	// Paper-thin dressing (posters, price rails, seams, panel grooves) sits
-	// flush against its host surface; letting it cast shadows only produces
-	// self-shadow acne and doubled contact lines.
+	// 포스터·가격 레일·이음선·패널 홈 같은 종잇장 두께 장식은 붙은 면에 딱 붙어 있다.
+	// 그림자를 드리우면 셀프 섀도 아크네와 접촉선 이중 표시만 생긴다.
 	const FVector MeshSize = Block->GetStaticMesh()->GetBounds().BoxExtent * 2.0f
 		* Block->GetRelativeScale3D().GetAbs();
 	if (MeshSize.GetMin() < 3.0f || Material == GlassMaterial)
@@ -861,8 +852,7 @@ UStaticMeshComponent* AIGPrologueWorldScene::CreatePhysicsProp(
 			PropImpactArmedAtSeconds, PropWorld->GetTimeSeconds() + 2.0);
 	}
 	Prop->SetMassOverrideInKg(NAME_None, FMath::Max(0.05f, MassKg));
-	// Small household props should settle instead of skating and spinning for
-	// seconds after a light capsule contact.
+	// 작은 생활 소품은 가볍게 부딪힌 뒤 몇 초씩 미끄러지고 돌지 않고 가만히 자리 잡아야 한다.
 	Prop->SetUseCCD(true);
 	Prop->SetPhysicsMaxAngularVelocityInDegrees(720.0f);
 	Prop->SetAngularDamping(2.4f);
@@ -907,9 +897,9 @@ void AIGPrologueWorldScene::HandlePhysicsPropHit(
 	PropImpactLastAnySeconds = Now;
 	const float KnockVolume = FMath::GetMappedRangeValueClamped(
 		FVector2D(50.0f, 400.0f), FVector2D(0.18f, 0.50f), DeltaSpeed);
-	// 발소리가 아니라 물건 소리다. 그에게 보고하지 않는다 — §5.1의 낙하물 값은
+	// 발소리가 아니라 물건 소리다. 위층 사람에게 보고하지 않는다 — §5.1의 낙하물 값은
 	// 복도 소화기 하나에 묶여 있고, 실내화를 건드릴 때마다 그 값이 나가면 403호가
-	// 밤마다 시끄러운 방이 된다. 소품과 바닥이 모두 이 씬의 몸이라, 씬을 오클루전
+	// 밤마다 시끄러운 방이 된다. 소품과 바닥이 모두 이 씬의 몸이라, 씬을 가림
 	// 에서 빼야 닿는 자리의 소리가 제 바닥과 제 몸에 가려지지 않는다. 걷어찬
 	// 사람은 늘 그 옆에 있다. 냉장고 안의 병은 닫힌 냉장고가 가린다.
 	IGAudio::SpawnOneShotFromActorAt(
@@ -974,9 +964,8 @@ UPointLightComponent* AIGPrologueWorldScene::CreateLight(
 	Light->ContactShadowLength = 0.0f;
 	Light->ContactShadowLengthInWS = false;
 	Light->ShadowSharpen = 0.0f;
-	// Do not mute the BRDF at the light.  Material roughness and specular now
-	// own highlight width/energy, so brushed steel, plastic film and plaster no
-	// longer receive the same flattened response.
+	// 조명에서 BRDF를 죽이지 않는다. 하이라이트 폭과 에너지는 이제 머티리얼 러프니스와 스페큘러가 정하니
+	// 브러시드 스틸, 비닐 필름, 석고가 같은 납작한 반응을 받지 않는다.
 	Light->SetSpecularScale(1.0f);
 	Light->RegisterComponent();
 	Lights.Add(Light);
@@ -1152,8 +1141,8 @@ void AIGPrologueWorldScene::AddStaticPurchaseBagProxy(
 	UMaterialInterface* BagFilmMaterial =
 		TexMat(TEXT("M_CarrierBagFilm"), GlassMaterial);
 
-	// Five translucent sheets preserve the selected bottles while giving the
-	// carried actor a readable convenience-store-bag silhouette.
+	// 반투명 판 다섯 장으로 고른 병은 그대로 보이게 하면서,
+	// 들고 가는 액터가 편의점 비닐봉지 실루엣으로 읽히게 한다.
 	AddProxyPart(
 		BagFilmMaterial,
 		FVector(Depth * 0.5f, CenterY, Height * 0.5f),
@@ -1270,7 +1259,7 @@ void AIGPrologueWorldScene::LoadTexturedMaterials()
 		TEXT("M_LabelSoda"),
 		TEXT("M_CarrierBagFilm"),
 		TEXT("M_ConstructionFilm"),
-		// Villa surfaces and fittings from the reference photos.
+		// 참고 사진을 보고 만든 빌라 표면과 설비.
 		TEXT("M_Stucco_X"), TEXT("M_Stucco_Y"), TEXT("M_StuccoCeil"),
 		TEXT("M_StuccoDado_X"),
 		TEXT("M_GraniteTile_XY"),
@@ -1295,7 +1284,7 @@ void AIGPrologueWorldScene::LoadTexturedMaterials()
 		TEXT("M_MissingFloorSteelStair"), TEXT("M_RooftopWaterproofing_XY"),
 		TEXT("M_UtilityTankSteel"), TEXT("M_UtilityFoundation"), TEXT("M_UtilityGraniteCladding"), TEXT("M_UtilityConcreteDark"), TEXT("M_UtilityVillaBrick"), TEXT("M_UtilityStreetBrick"), TEXT("M_CctvStandby"), TEXT("M_UtilityMeterCounter"), TEXT("M_UtilityMeterLabel"),
 		TEXT("M_ApartmentNightGlass"), TEXT("M_NightSkyline"), TEXT("M_NightSkyGlow"), TEXT("M_AnnexPanel"), TEXT("M_RoomInterior"), TEXT("M_SpriteSeo"), TEXT("M_SpriteMok"),
-		// Aged paper stock for readable notes.
+		// 쪽지를 읽을 수 있게 낡은 종이 재질.
 		TEXT("M_PaperClean"), TEXT("M_PaperOld"),
 		TEXT("M_MovingBoxCardboardUV"), TEXT("M_RetailPET"), TEXT("M_LabelWater1L"), TEXT("M_LabelWater2L"),
 		TEXT("M_RetailPricePotato"), TEXT("M_RetailPriceShrimp"), TEXT("M_RetailPriceCorn"),
@@ -1450,13 +1439,12 @@ bool AIGPrologueWorldScene::AddStoreStockInstance(
 		Batch->SetCanEverAffectNavigation(false);
 		Batch->SetReceivesDecals(false);
 		Batch->SetCastShadow(bCastShadow);
-		// Tiny packages do not justify entries in the Lumen distance-field scene.
-		// They still receive direct light, material response and screen traces.
+		// 작은 포장 상품까지 루멘 디스턴스 필드 씬에 넣을 이유는 없다.
+		// 직접광, 머티리얼 반응, 스크린 트레이스는 그대로 받는다.
 		Batch->SetAffectDistanceFieldLighting(false);
-		// Start/end are kept as one authoring contract so a stock material may
-		// consume PerInstanceFadeAmount later. Opaque materials that do not use
-		// that node are still GPU-culled at the end distance; do not describe
-		// this interval as a visual blend until the material has been verified.
+		// 시작/끝은 한 쌍의 저작 계약으로 묶어 두어, 기본 머티리얼이 나중에 PerInstanceFadeAmount를
+		// 쓸 수 있게 한다. 그 노드를 안 쓰는 불투명 머티리얼은 끝 거리에서 GPU 컬링만 된다.
+		// 머티리얼에서 확인하기 전에는 이 구간을 시각적 블렌딩이라고 적지 말 것.
 		Batch->SetCullDistances(
 			IGPrologueWorld::StoreStockCullStartCentimeters,
 			IGPrologueWorld::StoreStockCullEndCentimeters);
@@ -1524,8 +1512,8 @@ void AIGPrologueWorldScene::AddStoreStockBottleLabel(
 
 void AIGPrologueWorldScene::FinalizeStoreStockBatches()
 {
-	// Register once per batch. Registering before every AddInstance rebuilds
-	// render state repeatedly during BeginPlay and produces an avoidable hitch.
+	// 배치마다 한 번만 등록한다. AddInstance 때마다 등록하면 BeginPlay 중에
+	// 렌더 상태를 계속 다시 만들어서 피할 수 있는 끊김이 생긴다.
 	for (const TPair<FString, TObjectPtr<UInstancedStaticMeshComponent>>& Pair :
 		StoreStockBatches)
 	{
@@ -1577,10 +1565,9 @@ bool AIGPrologueWorldScene::ValidateStoreStockBatches(
 
 UStaticMesh* AIGPrologueWorldScene::FindPhotoPropMesh(const TCHAR* AssetId) const
 {
-	// Interchange can create several meshes in one source folder. Registry
-	// iteration order is not stable, and choosing its first entry previously
-	// turned a cash register into a loose drawer and an outdoor set into one
-	// chair. Explicitly select the authored primary mesh.
+	// Interchange는 소스 폴더 하나에서 메시를 여러 개 만들기도 한다. 레지스트리 순회 순서는
+	// 일정하지 않아서 첫 항목을 고르면 계산대가 서랍 낱개로, 야외 세트가 의자 하나로 바뀐 적이 있다.
+	// 저작한 주 메시를 명시적으로 지정한다.
 	static const TMap<FName, FName> PreferredAssetNames = {
 		{TEXT("metal_office_desk"), TEXT("metal_office_desk")},
 	};
@@ -1589,11 +1576,9 @@ UStaticMesh* AIGPrologueWorldScene::FindPhotoPropMesh(const TCHAR* AssetId) cons
 		? PreferredAssetNames[AssetIdName]
 		: FName(FString::Printf(TEXT("%s_1k"), AssetId));
 
-	// Required photo props must be available while the world is constructed,
-	// including a first run with an empty Asset Registry discovery cache. The
-	// import pipeline owns this stable package convention, so load the authored
-	// primary object directly before falling back to a registry search for
-	// future import variants.
+	// 필수 사진 소품은 월드를 만드는 시점에 있어야 한다. 에셋 레지스트리 탐색 캐시가 빈 첫 실행도 마찬가지다.
+	// 임포트 파이프라인이 패키지 규칙을 고정해 주니 저작한 주 오브젝트를 바로 로드하고,
+	// 나중에 임포트 변형이 생기면 레지스트리 검색으로 넘어간다.
 	const FString PreferredObjectPath = FString::Printf(
 		TEXT("/Game/Photo/Props/%s/%s_1k/StaticMeshes/%s.%s"),
 		AssetId,
@@ -1628,8 +1613,8 @@ UStaticMesh* AIGPrologueWorldScene::FindPhotoPropMesh(const TCHAR* AssetId) cons
 		}
 	}
 
-	// A newly imported source may use a different suffix. Keep that fallback
-	// deterministic so two machines still build the same world.
+	// 새로 임포트한 소스는 접미사가 다를 수 있다. 이 폴백도 결정적으로 두어
+	// 기기가 달라도 같은 월드가 만들어지게 한다.
 	StaticMeshes.Sort([](const FAssetData& Left, const FAssetData& Right)
 	{
 		return Left.AssetName.LexicalLess(Right.AssetName);
@@ -1704,11 +1689,11 @@ UStaticMeshComponent* AIGPrologueWorldScene::PlacePhotoPropInternal(
 		*FString::Printf(TEXT("PhotoProp_%d"), BlockCounter++));
 	Prop->SetupAttachment(ActiveParent ? ActiveParent.Get() : SceneRoot.Get());
 	Prop->SetStaticMesh(Mesh);
-	// Imported photo props already carry the project's audited fallback LODs.
-	// Force that path instead of asking every third-party material (including
-	// translucent glass slots) for a Nanite shader permutation it cannot use.
-	// Without this, a cooked build may replace the scan with the grey default
-	// material even though it looked correct after an editor-side recompile.
+	// 임포트한 사진 소품에는 프로젝트가 검수한 폴백 LOD가 이미 들어 있다.
+	// 그 경로를 강제해서 투명 유리 슬롯을 포함한 서드파티 머티리얼마다
+	// 쓰지도 못할 Nanite 셰이더 퍼뮤테이션을 요구하지 않게 한다.
+	// 이걸 안 하면 에디터에서 재컴파일한 뒤엔 멀쩡했는데도 쿠크 빌드에서
+	// 스캔이 회색 기본 머티리얼로 바뀔 수 있다.
 	Prop->bDisallowNanite = true;
 	Prop->SetMobility(EComponentMobility::Static);
 	Prop->SetGenerateOverlapEvents(false);
@@ -1796,9 +1781,8 @@ void AIGPrologueWorldScene::InitializePrologue()
 
 	bPrologueInitialized = true;
 
-	// Interchange photo props are discovered asynchronously in editor-game
-	// launches.  Building the world before the registry finished meant every
-	// lookup missed and silently fell back to cubes on a cold run.
+	// 에디터 게임 실행에서는 Interchange 사진 소품을 비동기로 찾는다.
+	// 레지스트리가 끝나기 전에 월드를 만들면 조회가 전부 빗나가서 콜드 실행에서 조용히 큐브로 대체됐다.
 	FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"))
 		.Get()
 		.WaitForCompletion();
@@ -1807,8 +1791,8 @@ void AIGPrologueWorldScene::InitializePrologue()
 		TEXT("M_MovingBoxCardboardUV"),
 		CardboardMaterial);
 
-	// Unit 403 and its corridor live on the 4th floor, three slabs up.
-	// Static mobility is required so the static wall blocks can attach.
+	// 403호와 복도는 4층, 슬래브 세 장 위에 있다.
+	// 정적 벽 블록을 붙이려면 모빌리티가 Static이어야 한다.
 	UpperFloorRoot = NewObject<USceneComponent>(this, TEXT("UpperFloorRoot"));
 	UpperFloorRoot->SetupAttachment(SceneRoot);
 	UpperFloorRoot->SetMobility(EComponentMobility::Static);
@@ -1870,7 +1854,7 @@ void AIGPrologueWorldScene::InitializePrologue()
 			4040444);
 	}
 
-	// A tired ballast shimmer runs for the whole session.
+	// 지친 안정기 깜빡임이 세션 내내 이어진다.
 	GetWorldTimerManager().SetTimer(
 		CorridorFlickerHandle,
 		this,
@@ -1913,7 +1897,7 @@ bool AIGPrologueWorldScene::PositionPlayer()
 
 void AIGPrologueWorldScene::BuildApartment()
 {
-	// Everything here is 4th-floor local; the root lifts it into place.
+	// 여기 있는 건 전부 4층 로컬 좌표다. 루트가 제 위치로 들어 올린다.
 	ActiveParent = UpperFloorRoot;
 
 	UMaterialInterface* Jangpan = TexMat(TEXT("M_Jangpan"), FloorMaterial);
@@ -1929,7 +1913,7 @@ void AIGPrologueWorldScene::BuildApartment()
 	// 넝쿨무늬 벽지가 비쳤다. 두께를 반으로 갈라 복도 쪽 절반은 복도 도장, 집 쪽 절반은 벽지를 쓴다.
 	UMaterialInterface* CorridorPaint = TexMat(TEXT("M_Stucco_X"), WallMaterial);
 
-	// Shell: interior 380 x 430 cm (about 5 pyeong), 230 cm ceiling.
+	// 외벽: 실내 380 x 430 cm(약 5평), 천장 230 cm.
 	ApartmentPlacementFloor = CreateBlock(FVector(0, 10, -10), FVector(440, 470, 20), Jangpan);
 	IGPrologueWorld::TagFootstepSurface(
 		ApartmentPlacementFloor.Get(),
@@ -1941,10 +1925,9 @@ void AIGPrologueWorldScene::BuildApartment()
 	CreateBlock(FVector(200, -204, 115), FVector(20, 62, 230), WallY);
 	CreateBlock(FVector(200, 74, 115), FVector(20, 342, 230), WallY);
 	CreateBlock(FVector(200, -135, 217.5f), FVector(20, 76, 25), WallY);
-	// The east wall projects ten centimetres past the south wall into the
-	// corridor. Its exposed end is a Y-facing surface, so the wall's X-facing
-	// material stretched into dense horizontal bands at the authored corridor
-	// camera. 복도 쪽 면이라 벽지가 아니라 복도 도장으로 마구리를 덮는다. 도장 재질은 면 방향으로
+	// 동쪽 벽은 남쪽 벽보다 복도 쪽으로 10 cm 튀어나와 있다. 드러난 끝은 Y를 보는 면인데,
+	// X를 보는 벽 머티리얼을 쓰면 복도 카메라에서 가로줄이 촘촘하게 늘어났다.
+	// 복도 쪽 면이라 벽지가 아니라 복도 도장으로 마구리를 덮는다. 도장 재질은 면 방향으로
 	// 투영하므로 Y를 보는 면에서도 늘어나지 않는다. 양옆은 BuildCorridor가 덮는다.
 	CreateBlock(FVector(200, -245.6f, 115), FVector(20, 0.8f, 230), CorridorPaint, false);
 	CreateBlock(FVector(0, 225, 115), FVector(440, 20, 230), WallX);
@@ -1953,12 +1936,12 @@ void AIGPrologueWorldScene::BuildApartment()
 	CreateBlock(FVector(-72, -220, 115), FVector(296, 10, 230), WallX);
 	CreateBlock(FVector(203, -230, 115), FVector(34, 10, 230), CorridorPaint);
 	CreateBlock(FVector(203, -220, 115), FVector(34, 10, 230), WallX);
-	// A 210 cm clear opening leaves headroom above the 8 cm Korean shoe step.
-	// The former 200 cm soffit exactly touched the 192 cm player capsule once
-	// the pawn stood on the step, making the doorway look open but impassable.
+	// 열린 높이를 210 cm로 잡아서 8 cm 현관 신발 단 위에도 머리 공간이 남는다.
+	// 예전 200 cm 인방은 폰이 단 위에 서면 192 cm 캡슐에 딱 닿아서,
+	// 문이 열려 보이는데 지나갈 수 없었다.
 	CreateBlock(FVector(131, -230, 220), FVector(110, 10, 20), CorridorPaint);
 	CreateBlock(FVector(131, -220, 220), FVector(110, 10, 20), WallX);
-	// Entrance shoe step.
+	// 현관 신발 단.
 	CreateBlock(FVector(131, -195, 4), FVector(106, 40, 8), TexMat(TEXT("M_GraniteTile_XY"), ConcreteDarkMaterial));
 
 	// 얼룩 아래로 벽지의 꽃무늬와 요철이 이어진다. 투영 깊이는 벽에만 닿게 제한한다.
@@ -1981,13 +1964,13 @@ void AIGPrologueWorldScene::BuildApartment()
 	}
 
 	// §11 V2: 403호는 프롤로그(깨끗) → 밤4(천장 모서리 균열 진행)로 3단계
-	// 노화한다. Every plane is built now and hidden; SetUnit403AgeStage reveals
-	// them. Building them later would make the room pop the first time the story
-	// state changed, and the whole point is that the damage was always coming.
+	// 노화한다. 평면은 지금 전부 만들어서 숨겨 두고 SetUnit403AgeStage가 드러낸다.
+	// 나중에 만들면 이야기 상태가 처음 바뀔 때 방이 갑자기 튀어나온다.
+	// 손상은 처음부터 오고 있었다는 게 요점이다.
 	//
-	// The cracks start in the two ceiling corners over the wall he is behind. A
-	// player who never looks up never learns it, and one who does gets the only
-	// warning the apartment ever gives: this is spreading toward you.
+	// 균열은 위층 사람이 붙어 있는 벽 쪽의 천장 모서리 두 곳에서 시작한다.
+	// 위를 올려다보지 않는 플레이어는 끝내 모른다. 올려다보면 이 집이 주는 유일한 경고를 본다.
+	// 이게 너를 향해 번지고 있다는 경고다.
 	Unit403AgeStageOne.Reset();
 	Unit403AgeStageTwo.Reset();
 	if (PlaneMesh)
@@ -2015,8 +1998,8 @@ void AIGPrologueWorldScene::BuildApartment()
 				PlaneMesh,
 				Rotation))
 			{
-				// V2 contract: 0.15 cm off the surface, no shadow, no collision,
-				// no distance field. The trace only wets what is already there.
+				// V2 계약: 표면에서 0.15 cm 띄우고, 그림자·콜리전·디스턴스 필드 없음.
+				// 트레이스는 이미 있는 것만 적신다.
 				Plane->SetCastShadow(false);
 				Plane->SetCanEverAffectNavigation(false);
 				Plane->SetAffectDistanceFieldLighting(false);
@@ -2026,8 +2009,8 @@ void AIGPrologueWorldScene::BuildApartment()
 			}
 		};
 
-		// Stage one: hairline cracks in the north-east ceiling corner, and the
-		// first lift of wallpaper where the damp behind it has started to work.
+		// 1단계: 북동쪽 천장 모서리에 실금이 가고, 뒤에서 습기가 번지기 시작한 곳의
+		// 벽지가 처음으로 들뜬다.
 		AddAging(
 			Unit403AgeStageOne,
 			FVector(150.0f, 200.0f, 229.85f),
@@ -2041,9 +2024,8 @@ void AIGPrologueWorldScene::BuildApartment()
 			DampLift,
 			FRotator(90.0f, 0.0f, 0.0f));
 
-		// Stage two: it has crossed the ceiling and come down the corner. 곰팡이
-		// 모서리 is the same damp overlay taken further down the wall, because
-		// mould follows the water and the water has had four more nights.
+		// 2단계: 천장을 건너 모서리를 타고 내려왔다. 곰팡이 모서리는 같은 습기 오버레이를
+		// 벽 아래로 더 끌고 간 것이다. 곰팡이는 물을 따라가고, 물은 나흘 밤을 더 보냈다.
 		AddAging(
 			Unit403AgeStageTwo,
 			FVector(96.0f, 200.0f, 229.85f),
@@ -2087,10 +2069,9 @@ void AIGPrologueWorldScene::BuildApartment()
 		Bed->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
 	}
 
-	// Bedside table with an articulated lamp, desk with chair, wardrobe. Scanned
-	// props keep their aspect ratio, so "fit in 58x58x60" does not guarantee a
-	// 60 cm result. Measure the registered component and use its real upper
-	// bound for every object that rests on it.
+	// 관절 램프가 달린 협탁, 의자 딸린 책상, 옷장. 스캔 소품은 비율을 유지해서
+	// 58x58x60에 맞추라고 해도 60 cm가 나오지 않는다. 등록된 컴포넌트를 실측하고,
+	// 그 위에 얹는 물건은 전부 실제 상한을 기준으로 삼는다.
 	UStaticMeshComponent* BedsideTable = PlacePhotoProp(
 		TEXT("side_table_01"),
 		FVector(-160, -35, 0),
@@ -2141,9 +2122,8 @@ void AIGPrologueWorldScene::BuildApartment()
 		BedsideEmitterLocal = DeskLampFixture->GetRelativeTransform().TransformPosition(FVector(-.15f, -17.1f, 68.8f));
 	}
 	ApartmentPlacementLamp = DeskLampFixture;
-	// Furniture is dimensioned around a seated adult: 74 cm work surface and a
-	// roughly 43 cm chair seat. The source desk is two metres wide, so the usual
-	// aspect-preserving fit would shrink its height to about 41 cm.
+	// 가구 치수는 앉은 성인에 맞춘다: 작업면 74 cm, 의자 좌면 약 43 cm.
+	// 원본 책상은 폭이 2 m라서 평소처럼 비율을 지켜 맞추면 높이가 41 cm쯤으로 줄어든다.
 	UStaticMeshComponent* Desk = PlacePhotoPropExactSize(
 		TEXT("metal_office_desk"),
 		FVector(-100, -179, 0),
@@ -2222,9 +2202,9 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(-170, -104, 90), FVector(40, 80, 180), Furniture);
 	}
 
-	// Eye-level dressing gives the room a personal history without blocking a
-	// route or becoming false evidence. Each tiny mesh has a short draw range;
-	// at corridor distance it is sub-pixel and should not cost a draw call.
+	// 눈높이에 두는 소품으로 동선을 막지도, 가짜 증거가 되지도 않으면서
+	// 방에 사람 산 흔적을 준다. 작은 메시마다 그리기 범위가 짧아서
+	// 복도 거리에서는 서브픽셀이라 드로우 콜을 쓰지 않아야 한다.
 	auto AddApartmentDressing = [this](
 		const FVector& Center,
 		const FVector& Size,
@@ -2260,11 +2240,10 @@ void AIGPrologueWorldScene::BuildApartment()
 			TexMat(TEXT("M_PaperClean"), Bedding), nullptr, FRotator(0.0f, 3.0f, 0.0f));
 	}
 
-	// --- Built-in kitchen line along the east wall ---------------------------
-	// A real 원룸 is fitted, not furnished: one continuous run of white gloss
-	// carcasses with finger-pull grooves instead of handles, a stone counter,
-	// an inset stainless sink, an induction hob, a range hood, and the drum
-	// washer that always lives under the same worktop.
+	// --- 동쪽 벽을 따라 붙박이 주방 라인 ---------------------------
+	// 실제 원룸은 가구를 놓는 게 아니라 붙박이로 짠다. 흰 광택 캐비닛 몸통이 한 줄로 이어지고,
+	// 손잡이 대신 손가락 홈이 있고, 석재 상판, 싱크볼, 인덕션, 후드,
+	// 같은 상판 밑에 늘 들어가는 드럼세탁기가 있다.
 	UMaterialInterface* Gloss = TexMat(TEXT("M_KitchenGlossUV"), SignWhiteMaterial);
 	UMaterialInterface* CounterStone = TexMat(TEXT("M_CounterStoneUV"), StoreFloorMaterial);
 	UMaterialInterface* Stainless = TexMat(TEXT("M_StainlessUV"), MetalFrameMaterial);
@@ -2290,11 +2269,11 @@ void AIGPrologueWorldScene::BuildApartment()
 	else
 	{
 		// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
-		// Carcass, recessed toe kick and the splashback upstand.
+		// 캐비닛 몸통, 들어간 걸레받이, 벽 쪽 백스플래시 턱.
 		CreateBlock(FVector(162, 128, 46), FVector(56, 176, 72), Gloss);
 		CreateBlock(FVector(166, 128, 5), FVector(48, 176, 10), PlasticDarkMaterial);
 		CreateBlock(FVector(187, 128, 96), FVector(6, 176, 20), CounterStone, false);
-		// Worktop, split around the sink cut-out at Y 160..205.
+		// 싱크 컷아웃(Y 160..205)을 피해 나눈 상판.
 		CreateBlock(FVector(161, 99, 84.5f), FVector(60, 122, 5), CounterStone);
 		// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 		CreateBlock(FVector(161, 211, 84.5f), FVector(60, 14, 5), CounterStone);
@@ -2302,7 +2281,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		{
 			CreateBlock(FVector(161, RailY, 84.5f), FVector(60, 4, 5), CounterStone, false);
 		}
-		// Cabinet fronts under the hob and the sink; the groove is the handle.
+		// 인덕션과 싱크 아래 캐비닛 문. 홈이 손잡이 역할이다.
 		for (const float DoorY : {129.0f, 186.0f})
 		{
 			// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
@@ -2311,7 +2290,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		}
 	}
 
-	// Drum washer built into the south end of the run.
+	// 주방 라인 남쪽 끝에 붙박이로 넣은 드럼세탁기.
 	if (WasherMesh)
 	{
 		// 앞판·포트홀·드럼·조작 패널. 드럼은 캐비닛 속으로 들어간다.
@@ -2334,7 +2313,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(133.6f, 46, 44), FVector(2, 4, 14), Stainless, false);
 	}
 
-	// Inset stainless sink: a real basin with walls, a drain and a rim flange.
+	// 상판에 들어간 스테인리스 싱크: 벽, 배수구, 테두리 플랜지가 있는 실제 볼.
 	if (SinkMesh)
 	{
 		// 원점은 림 윗면 중심. 볼은 상판 구멍으로 26 cm 내려가고 수전이 같이 온다.
@@ -2358,7 +2337,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(
 			FVector(160, 182, 64.4f), FVector(9, 9, 1),
 			PlasticDarkMaterial, false, CylinderMesh);
-		// Gooseneck mixer tap: column, arc and spout, with the lever on the side.
+		// 구스넥 혼합 수전: 기둥, 아치, 주둥이, 옆에 레버.
 		CreateBlock(FVector(178, 182, 100), FVector(4.4f, 4.4f, 26), Stainless, false, CylinderMesh);
 		// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 		CreateBlock(
@@ -2369,7 +2348,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(181, 182, 112), FVector(3, 9, 3), Stainless, false);
 	}
 
-	// Induction hob: black glass, two element rings and the touch strip.
+	// 인덕션: 검은 유리, 화구 링 두 개, 터치 스트립.
 	if (HobMesh)
 	{
 		CreateBlock(
@@ -2390,7 +2369,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(141, 128, 88.6f), FVector(6, 30, 0.4f), ConcreteDarkMaterial, false);
 	}
 
-	// --- Wall units: carcass, gloss doors, valance with a live LED strip ----
+	// --- 벽 수납장: 몸통, 광택 문, LED 스트립이 켜진 발란스 ----
 	if (WallUnitsMesh)
 	{
 		// LED 띠는 구운 발광 텍스처다.
@@ -2411,7 +2390,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(158, 128, 143), FVector(5, 176, 5), Gloss, false);
 		CreateBlock(FVector(156.6f, 128, 142), FVector(2, 168, 1.6f), LightPanelMaterial, false);
 	}
-	// Range hood between the wall units, over the hob.
+	// 벽 수납장 사이, 인덕션 위의 레인지 후드.
 	if (RangeHoodMesh)
 	{
 		CreateBlock(
@@ -2443,7 +2422,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(139.6f, 50, 100), FVector(1.4f, 7, 20), PlasticDarkMaterial, false);
 	}
 
-	// Lived-in unit 403: wall AC unit, outlets, a July calendar, range hood.
+	// 사람 산 403호: 벽걸이 에어컨, 콘센트, 7월 달력, 레인지 후드.
 	// 에어컨은 Blender 메시. 같은 82 x 19 x 27 봉투, 앞면 +Y, 원점 바닥 중심.
 	UStaticMesh* WallAcMesh = PropMesh(TEXT("SM_WallAirConditioner"));
 	if (WallAcMesh)
@@ -2496,9 +2475,8 @@ void AIGPrologueWorldScene::BuildApartment()
 	CreateBlock(FVector(170, 90, 182), FVector(46, 40, 22), Metal, false);
 	CreateBlock(FVector(170, 90, 212), FVector(13, 13, 38), Metal, false, CylinderMesh);
 
-	// Ceiling: the flush LED slab every 원룸 has, plus the perimeter molding
-	// that finishes wallpaper to ceiling. Both are cold at this hour — the
-	// room is lit by the lamp and the window, not by the fixture.
+	// 천장: 원룸이면 다 있는 매입 LED 패널과, 벽지와 천장을 마감하는 둘레 몰딩.
+	// 이 시간에는 둘 다 꺼져 있다. 방은 조명 기구가 아니라 램프와 창으로 밝다.
 	// 꺼진 등이라 빛나지 않는 흰 플라스틱이다. 간판용 흰색은 스스로 빛나서
 	// 새벽에 천장을 올려다보면 불 꺼진 방에 판만 하얗게 떠 있었다.
 	CreateBlock(FVector(-30, 0, 227), FVector(96, 62, 6), FridgeInteriorMaterial, false);
@@ -2512,9 +2490,9 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(MoldX, 0, 224), FVector(5, 428, 7), Furniture, false);
 	}
 
-	// Apartment lighting: no ceiling light at this hour — only the warm
-	// bedside lamp, the strip left on under the wall units, and the cool
-	// spill through the window; the sky light carries the rest physically.
+	// 아파트 조명: 이 시간에는 천장등이 없다. 따뜻한 협탁 램프와
+	// 벽 수납장 밑에 켜 둔 스트립, 창으로 새어 드는 차가운 빛뿐이고
+	// 나머지는 스카이라이트가 물리적으로 채운다.
 	UPointLightComponent* BedsideLamp = CreateLight(
 		BedsideEmitterLocal, 255.0f, 340.0f,
 		FLinearColor(1.0f, 0.53f, 0.25f), true, 3.0f);
@@ -2522,9 +2500,9 @@ void AIGPrologueWorldScene::BuildApartment()
 	CreateLight(
 		FVector(-100, 190, 160), 132.0f, 460.0f,
 		FLinearColor(0.42f, 0.58f, 0.90f), true, 32.0f);
-	// A weak, shadowless cool bounce approximates the window contribution that
-	// would otherwise disappear behind the wardrobe at this small scale. It is
-	// intentionally too dim to flatten the lamp shadow or reveal the whole room.
+	// 약하고 그림자 없는 차가운 바운스로 창에서 들어오는 빛을 흉내 낸다.
+	// 이 작은 크기에서는 옷장 뒤로 사라질 빛이다. 램프 그림자를 납작하게 만들거나
+	// 방 전체를 드러낼 만큼은 일부러 어둡게 했다.
 	UPointLightComponent* WindowBounce = CreateLight(
 		FVector(-55, -98, 132), 22.0f, 270.0f,
 		FLinearColor(0.34f, 0.46f, 0.68f), false, 46.0f);
@@ -2542,7 +2520,7 @@ void AIGPrologueWorldScene::BuildApartment()
 	UnitPoweredLights.Add(UnderCabinet);
 	UnitPoweredLights.Add(HomeCeilingLight);
 
-	// Window frame and cross bars turn the glow plane into a real window.
+	// 창틀과 십자 살이 발광 판을 진짜 창처럼 보이게 한다.
 	// 창틀·블라인드·인터폰·스위치·신발장은 Blender 메시
 	// (Scripts/blender/build_apartment_fixtures.py)다. 창틀은 미닫이 두 짝과
 	// 만나는 살까지 기하이고 유리는 없다 — 달빛 발광판이 그 뒤에 그대로 선다.
@@ -2564,8 +2542,8 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(-100, 212, 150), FVector(124, 4, 5), PlasticDarkMaterial, false);
 		CreateBlock(FVector(-100, 212, 150), FVector(5, 4, 92), PlasticDarkMaterial, false);
 	}
-	// Venetian blind, drawn up into its stack: the headrail, the pulled-up
-	// slat bundle and the cord. Leaving it up keeps the moonlight beam.
+	// 베네치안 블라인드를 위로 말아 올린 모양: 헤드레일, 접힌 슬랫 뭉치, 줄.
+	// 올려 둬야 달빛이 들어온다.
 	// 메시 원점은 헤드레일 윗면 중심이고 줄은 아래로 84 cm 내려온다.
 	UStaticMesh* BlindMesh = PropMesh(TEXT("SM_VenetianBlind"));
 	if (BlindMesh)
@@ -2585,8 +2563,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(-36, 205, 160), FVector(1.2f, 1.2f, 76), SignWhiteMaterial, false);
 	}
 
-	// Entrance wall: video intercom, the switch bank beside it, and the shoe
-	// cabinet that stands against every Korean entryway.
+	// 현관 벽: 비디오 인터폰, 그 옆 스위치 뭉치, 한국 현관이면 어디나 서 있는 신발장.
 	// 인터폰과 스위치는 남쪽 벽면(Y -215)에 붙는 메시다. 원점이 벽면 바닥 중심,
 	// 앞면 +Y. 실물 크기의 외함 안에 LCD 하나만 들어가며 발광하지 않는다.
 	UStaticMesh* IntercomMesh = PropMesh(TEXT("SM_VideoIntercom"));
@@ -2642,7 +2619,7 @@ void AIGPrologueWorldScene::BuildApartment()
 		CreateBlock(FVector(24, -198, 111.5f), FVector(84, 34, 3), Furniture, false);
 	}
 
-	// Baseboard trim along the interior walls.
+	// 실내 벽을 따라 두른 걸레받이.
 	CreateBlock(FVector(0, 213, 5), FVector(378, 4, 10), Furniture, false);
 	CreateBlock(FVector(-188, 0, 5), FVector(4, 428, 10), Furniture, false);
 	CreateBlock(FVector(188, -193.5f, 5), FVector(4, 41, 10), Furniture, false);
@@ -2664,14 +2641,12 @@ void AIGPrologueWorldScene::BuildApartment()
 
 void AIGPrologueWorldScene::BuildCorridor()
 {
-	// 4F hallway of the villa: unit doors on the north side, windows to the
-	// alley on the south, the elevator at the east end and stairs going down
-	// into darkness at the west end. All coordinates are 4th-floor local.
+	// 빌라 4층 복도. 북쪽에 각 호 문, 남쪽에 골목으로 난 창, 동쪽 끝에 엘리베이터,
+	// 서쪽 끝에 어둠 속으로 내려가는 계단이 있다. 좌표는 전부 4층 로컬이다.
 	ActiveParent = UpperFloorRoot;
 
-	// Surfaces are the ones every Korean walk-up landing actually has:
-	// troweled stucco on the walls, 600 mm speckled granite tile underfoot,
-	// a dark granite skirting band, and a painted stucco soffit overhead.
+	// 표면은 한국 빌라 계단참에 실제로 있는 것들이다. 벽은 흙손 미장,
+	// 바닥은 600 mm 점박이 화강석 타일, 어두운 화강석 굽도리 띠, 천장은 칠한 미장 소핏이다.
 	UMaterialInterface* CorridorFloor = TexMat(TEXT("M_GraniteTile_XY"), ConcreteMaterial);
 	// 철제 계단은 복도 화강석 타일과 다른 물건이다. §11 규칙 2가 발밑을
 	// 선택으로 만드는데, 지금까지 이 계단은 소리만 금속이고 그림은 복도
@@ -2686,16 +2661,16 @@ void AIGPrologueWorldScene::BuildCorridor()
 	UMaterialInterface* SteelDoor = TexMat(TEXT("M_SteelDoorUV"), DoorMaterial);
 	UMaterialInterface* Stainless = TexMat(TEXT("M_StainlessUV"), MetalFrameMaterial);
 	UMaterialInterface* Metal = TexMat(TEXT("M_MetalUV"), MetalFrameMaterial);
-	// Thin cube UVs smear into horizontal bands on a tall jamb. The flat
-	// powder-coated metal fallback reads like a Korean steel-door casing.
+	// 얇은 큐브 UV는 키 큰 문설주에서 가로 띠로 번진다.
+	// 분체 도장한 납작한 금속 폴백은 한국 철문 문틀처럼 보인다.
 	UMaterialInterface* DoorTrim = PlasticDarkMaterial;
-	// Directional stone/metal UVs smear across the 1–2 cm portal strips. A
-	// matte charcoal powder coat is common on renovated Korean villa lifts and
-	// stays visually stable on every thin reveal face.
+	// 방향성 있는 석재/금속 UV는 1~2 cm 폭의 포털 띠에서 번진다.
+	// 무광 차콜 분체 도장은 리모델링한 한국 빌라 엘리베이터에 흔하고
+	// 얇은 틈새 면에서도 보기가 안정적이다.
 
-	// Floor and ceiling. The hallway runs well past our door so that leaving
-	// 404 means actually walking the building, not stepping into the lift.
-	// Interior X -320..700, Y -375..-235, height 240.
+	// 바닥과 천장. 복도는 우리 문을 한참 지나 이어진다. 404호를 나가면
+	// 엘리베이터로 곧장 들어가는 게 아니라 건물을 실제로 걷게 하려는 것이다.
+	// 내부 X -320..700, Y -375..-235, 높이 240.
 	IGPrologueWorld::TagFootstepSurface(
 		CreateBlock(FVector(190, -305, -10), FVector(1040, 160, 20), CorridorFloor),
 		IGPrologueWorld::FootstepConcreteTag);
@@ -2728,8 +2703,7 @@ void AIGPrologueWorldScene::BuildCorridor()
 				PlaneMesh,
 				Rotation))
 			{
-				// V2 contract: 0.15 cm clear of the surface, no shadow, no
-				// collision, out of the distance field.
+				// V2 계약: 표면에서 0.15 cm 띄우고, 그림자·콜리전·디스턴스 필드 없음.
 				Plane->SetCastShadow(false);
 				Plane->SetCanEverAffectNavigation(false);
 				Plane->SetAffectDistanceFieldLighting(false);
@@ -2743,13 +2717,11 @@ void AIGPrologueWorldScene::BuildCorridor()
 			FRotator(0.0f, -35.0f, 0.0f));
 	}
 
-	// South wall with hopper windows onto the alley. The openings are cut out
-	// of the masonry rather than drawn on it: a 20 cm slab with a glass plane
-	// and an aluminium frame buried inside it left the frame standing half a
-	// centimetre proud of solid concrete, which is the "blue rectangle stuck
-	// on the wall" this dressing exists to avoid. Piers, sill course and head
-	// course are separate blocks, so the reveal a player leans into is real
-	// depth and the pane sits in the outer half of it like a real sash.
+	// 골목으로 난 환기창이 달린 남쪽 벽. 개구부는 벽에 그려 넣지 않고 조적에서 파냈다.
+	// 20 cm 슬래브에 유리판과 알루미늄 프레임을 묻으면 프레임이 단단한 콘크리트 위로 0.5 cm 튀어나와서
+	// 벽에 파란 직사각형을 붙인 것처럼 보였다. 이 장식은 그걸 피하려는 것이다.
+	// 기둥, 문턱 줄, 상인방 줄을 따로 블록으로 만들어서 플레이어가 기대는 창 안쪽이 실제 깊이를 갖고,
+	// 유리는 실제 새시처럼 그 깊이의 바깥쪽 절반에 들어간다.
 	{
 		const float WindowXs[] = {-120.0f, 60.0f, 300.0f, 520.0f};
 		constexpr float OpeningHalfWidth = 44.0f;
@@ -2758,7 +2730,7 @@ void AIGPrologueWorldScene::BuildCorridor()
 		constexpr float WallWestX = -330.0f;
 		constexpr float WallEastX = 584.0f;
 
-		// Piers: masonry between the openings, plus the two end returns.
+		// 기둥: 개구부 사이의 조적과 양 끝 되돌림.
 		const int32 WindowCount = static_cast<int32>(UE_ARRAY_COUNT(WindowXs));
 		for (int32 PierIndex = 0; PierIndex < WindowCount + 1; ++PierIndex)
 		{
@@ -2776,7 +2748,7 @@ void AIGPrologueWorldScene::BuildCorridor()
 
 		for (const float WindowX : WindowXs)
 		{
-			// Sill course under the opening and head course over it.
+			// 개구부 아래 문턱 줄과 위 상인방 줄.
 			CreateBlock(
 				FVector(WindowX, -385, OpeningBottomZ * 0.5f),
 				FVector(OpeningHalfWidth * 2.0f, 20, OpeningBottomZ),
@@ -2785,17 +2757,15 @@ void AIGPrologueWorldScene::BuildCorridor()
 				FVector(WindowX, -385, (OpeningTopZ + 240.0f) * 0.5f),
 				FVector(OpeningHalfWidth * 2.0f, 20, 240.0f - OpeningTopZ),
 				CorridorWallX);
-			// The sash sits in the outer half of the reveal, lapping 1 cm into
-			// the masonry on every edge so it is held by the opening. It keeps
-			// collision: these windows never open, and the envelope has to
-			// stay sealed now that the opening is a real hole in the wall.
+			// 새시는 개구부 안쪽 절반에 앉고, 모서리마다 조적 속으로 1 cm 물려서 개구부가 잡아 준다.
+			// 콜리전은 그대로 둔다. 이 창들은 열리지 않고, 벽에 진짜 구멍이 뚫린 이상 외피는 막혀 있어야 한다.
 			// 창밖은 침실 창과 같은 건너편 빌라의 밤 풍경이다. 까만 판을 두면
 			// 복도 창이 벽에 붙인 남색 스티커처럼 읽혔다.
 			NightViewSurfaces.Add(CreateBlock(
 				FVector(WindowX, -390, 150),
 				FVector(90, 3, 74),
 				TexMat(TEXT("M_ApartmentNightGlass"), WindowDarkMaterial)));
-			// Aluminium trim ring on the corridor face of the reveal.
+			// 개구부 복도 쪽 면에 두르는 알루미늄 트림 링.
 			CreateBlock(FVector(WindowX, -377.5f, 184), FVector(88, 6, 5), PlasticDarkMaterial, false);
 			CreateBlock(FVector(WindowX, -377.5f, 116), FVector(88, 6, 5), PlasticDarkMaterial, false);
 			CreateBlock(FVector(WindowX - 41, -377.5f, 150), FVector(5, 6, 66), PlasticDarkMaterial, false);
@@ -2830,7 +2800,7 @@ void AIGPrologueWorldScene::BuildCorridor()
 		}
 	}
 
-	// East end: elevator door opening (Y -360..-250); west end: dark stairwell.
+	// 동쪽 끝: 엘리베이터 문 개구부(Y -360..-250). 서쪽 끝: 어두운 계단실.
 	// 북쪽 기둥은 승강로 북벽(Y -215)까지 닿아 복도 모서리에 틈이 남지 않는다.
 	CreateBlock(FVector(710, -232.5f, 120), FVector(20, 35, 240), CorridorWallY);
 	CreateBlock(FVector(710, -407.5f, 120), FVector(20, 95, 240), CorridorWallY);
@@ -2843,8 +2813,8 @@ void AIGPrologueWorldScene::BuildCorridor()
 	CreateBlock(FVector(642, -453.25f, 6), FVector(116, 3.5f, 12), Skirting, false);
 	CreateBlock(FVector(585.75f, -415, 6), FVector(3.5f, 76, 12), Skirting, false);
 	CreateBlock(FVector(698.25f, -407.5f, 6), FVector(3.5f, 95, 12), Skirting, false);
-	// Open stair throat. The former full-height wall made the five visible
-	// treads a dead-end decoration while route tests claimed a stair choice.
+	// 열어 둔 계단 입구. 예전에는 벽이 천장까지 막고 있어서 보이는 디딤판 다섯 개가
+	// 막다른 장식이었고, 경로 테스트는 계단 선택이 있다고 했다.
 	CreateBlock(FVector(-330, -237.5f, 120), FVector(20, 15, 240), PlasticDarkMaterial);
 	CreateBlock(FVector(-330, -372.5f, 120), FVector(20, 15, 240), PlasticDarkMaterial);
 	CreateBlock(FVector(-330, -305, 225), FVector(20, 120, 30), PlasticDarkMaterial);
@@ -2919,10 +2889,9 @@ void AIGPrologueWorldScene::BuildCorridor()
 		}
 	}
 
-	// Neighbouring unit doors. The reference landing is a charcoal steel slab
-	// with one brushed vertical band inset from the handle edge, small dark
-	// squares punched down that band, a lever, a keypad lock and a peephole —
-	// so that is exactly what gets built here, once per leaf.
+	// 이웃 호 문. 기준 사진의 계단참 문은 차콜색 강판 한 장이다. 손잡이 쪽에서 안으로 들여 브러시드 세로 띠가 하나 있고,
+	// 그 띠를 따라 작고 어두운 사각형이 찍혀 있으며 레버, 키패드 도어록, 도어스코프가 달렸다.
+	// 그래서 문짝마다 그대로 한 번씩 만든다.
 	// 문짝은 브러시드 스테인리스가 아니라 무광 도장 강판이다. 밴드·인레이·
 	// 레버·도어록·도어스코프는 이미 실제 기하이므로 표면만 바꾼다.
 	UMaterialInterface* UnitDoorLeaf =
@@ -2967,7 +2936,7 @@ void AIGPrologueWorldScene::BuildCorridor()
 			// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 			CreateBlock(FVector(DoorX, FaceY, 100), FVector(84, 5, 200), UnitDoorLeaf);
 			const float PlateY = FaceY - 2.9f;
-			// Brushed band down the leaf, with the punched square inlays.
+			// 문짝을 따라 내려오는 브러시드 띠와 찍힌 사각 인레이.
 			CreateBlock(FVector(DoorX + 14, PlateY, 100), FVector(13, 0.8f, 188), Stainless, false);
 			for (const float InlayZ : {36.0f, 68.0f, 100.0f, 132.0f, 164.0f})
 			{
@@ -2976,7 +2945,7 @@ void AIGPrologueWorldScene::BuildCorridor()
 					FVector(DoorX + 14, PlateY - 0.6f, InlayZ), FVector(5, 0.6f, 5),
 					PlasticDarkMaterial, false);
 			}
-			// Lever handle on a rose, digital lock above it, peephole at eye level.
+			// 로즈 위의 레버 손잡이, 그 위에 디지털 도어록, 눈높이에 도어스코프.
 			// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 			CreateBlock(FVector(DoorX + 32, PlateY - 1.0f, 95), FVector(4, 2, 12), Metal, false);
 			CreateBlock(FVector(DoorX + 32, PlateY - 3.5f, 95), FVector(3, 9, 3), Metal, false);
@@ -2995,9 +2964,8 @@ void AIGPrologueWorldScene::BuildCorridor()
 			FVector(DoorX + IntercomSide * 56.0f, -235, 130), nullptr, 0, 1, false);
 	};
 
-	// West to east the landing reads 401, 402, 403. Keeping the ordinary
-	// sequence matters: 403 is Yudam's home and the wall past it stays bare,
-	// so no door number turns into a horror sign.
+	// 계단참은 서쪽에서 동쪽으로 401, 402, 403 순이다. 평범한 순서를 지켜야 한다.
+	// 403호는 유담의 집이고 그 너머 벽은 비어 있으니 문 번호가 공포 표지가 되지 않는다.
 	const float NeighborDoorXs[] = {-30.0f, -150.0f};
 	const TCHAR* NeighborPlates[] = {TEXT("M_Plate402"), TEXT("M_Plate401")};
 	for (int32 NeighborIndex = 0; NeighborIndex < 2; ++NeighborIndex)
@@ -3013,15 +2981,15 @@ void AIGPrologueWorldScene::BuildCorridor()
 		}
 		else
 		{
-			// Powder-coated casing stays readable at this thin aspect ratio; the
-			// former stucco UV stretched into conspicuous horizontal stripes.
+			// 이렇게 얇은 비율에서는 분체 도장 문틀이 잘 읽힌다.
+			// 예전 미장 UV는 눈에 띄는 가로줄로 늘어났다.
 			// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 			CreateBlock(FVector(DoorX - 46, -233, 102), FVector(8, 7, 208), DoorTrim, false);
 			CreateBlock(FVector(DoorX + 46, -233, 102), FVector(8, 7, 208), DoorTrim, false);
 			CreateBlock(FVector(DoorX, -233, 204), FVector(100, 7, 8), DoorTrim, false);
 		}
-		// Unit number, on the landing face of the wall above the head trim.
-		// At Y -231.5 the plate was two centimetres deep inside the wall.
+		// 호수 표찰. 상인방 트림 위쪽 벽의 계단참 쪽 면에 붙인다.
+		// Y -231.5에서는 표찰이 벽 안으로 2 cm 들어가 있었다.
 		CreateBlock(
 			FVector(DoorX, -236, 214), FVector(16, 2, 8),
 			TexMat(NeighborPlates[NeighborIndex], FridgeInteriorMaterial), false);
@@ -3085,8 +3053,8 @@ void AIGPrologueWorldScene::BuildCorridor()
 	// 절반이다. 그래야 등 아래에서도 문 앞 한 뼘만 따뜻하게 읽힌다.
 	Unit401GapLightIntensity = 160.0f;
 
-	// Our 403 door casing and plate around the real swing door; the leaf
-	// itself is the AIGSwingDoor actor, which dresses its own face.
+	// 우리 403호 문틀과 표찰은 실제 여닫이문 둘레에 붙인다.
+	// 문짝 자체는 AIGSwingDoor 액터이고 그 앞면은 스스로 꾸민다.
 	if (UStaticMesh* WideFrame = PropMesh(TEXT("SM_UnitDoorFrameWide")))
 	{
 		CreateBlock(
@@ -3100,27 +3068,24 @@ void AIGPrologueWorldScene::BuildCorridor()
 		CreateBlock(FVector(190, -233, 102), FVector(8, 7, 208), DoorTrim, false);
 		CreateBlock(FVector(131, -233, 206), FVector(124, 7, 8), DoorTrim, false);
 	}
-	// The actual 404 opening also needs its three inside returns capped. The
-	// south-wall material is authored for the broad wall face and streaks when
-	// seen edge-on through this 20 cm reveal.
-	// Offset these caps a few millimetres into the opening. Making their outer
-	// faces exactly coplanar with the wall return caused a striped z-fighting
-	// pattern in the corridor capture.
+	// 실제 404호 개구부도 안쪽 되돌림 세 곳을 막아 줘야 한다.
+	// 남쪽 벽 머티리얼은 넓은 벽면용으로 만든 것이라 이 20 cm 개구부 안쪽을 옆에서 보면 줄이 간다.
+	// 이 마감판은 개구부 쪽으로 몇 mm 들여 놓는다. 바깥 면을 벽 되돌림과
+	// 정확히 같은 평면에 두었더니 복도 캡처에서 줄무늬 z-fighting이 생겼다.
 	CreateBlock(FVector(76.7f, -225, 105), FVector(1.4f, 22, 210), DoorTrim, false);
 	CreateBlock(FVector(184.4f, -225, 105), FVector(2.8f, 22, 210), DoorTrim, false);
 	CreateBlock(FVector(131, -225, 209.7f), FVector(110, 22, 0.4f), DoorTrim, false);
-	// Both read from the landing, so both have to clear the wall face at
-	// Y -235; at Y -233.5 the plate and the intercom were inside the wall.
+	// 둘 다 계단참에서 보이므로 Y -235 벽면보다 앞으로 나와야 한다.
+	// Y -233.5에서는 표찰과 인터폰이 벽 안에 들어가 있었다.
 	CreateBlock(
 		FVector(131, -236, 214), FVector(16, 2, 8),
 		TexMat(TEXT("M_Plate403"), FridgeInteriorMaterial), false);
 	CreateProp(TEXT("SM_EntranceCamera"), FVector(205, -235, 130), nullptr, 0, 1, false);
 
-	// Granite skirting, the way real landings finish the stucco to the tile.
-	// It stands on the landing side of each wall: the north face is at
-	// Y -235 and the south face at Y -375. Authored at -233.4 and -376.6 the
-	// whole 3.5 cm course was inside the wall it was supposed to finish, with
-	// a millimetre and a half showing.
+	// 화강석 굽도리. 실제 계단참이 미장과 타일을 마감하는 방식 그대로다.
+	// 각 벽의 계단참 쪽에 선다. 북쪽 면은 Y -235, 남쪽 면은 Y -375다.
+	// -233.4와 -376.6에 두었더니 3.5 cm 두께의 줄 전체가 마감해야 할 벽 안에 들어가고
+	// 1.5 mm만 드러났다.
 	// 북쪽 굽도리는 벽이 있는 구간에만 붙는다. X -325..255 한 줄로 깔던
 	// 예전 배치는 계단 개구부(X -325..-230)를 95 cm, 404호 현관(X 98..186)을
 	// 88 cm 가로질러 문지방 위로 3.5 cm 턱이 지나갔고, 열리는 문짝이 그것을
@@ -3179,9 +3144,9 @@ void AIGPrologueWorldScene::BuildCorridor()
 		// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 		CreateBlock(FVector(236, -370.25f, 140.5f), FVector(25, 9.5f, 65), Metal, false);
 	}
-	// The extinguisher is the one corridor prop authored to fall (밤1 beat
-	// 1-5). A physics body from birth, but kinematic until the scripted drop:
-	// visually identical to the old static block and free at rest.
+	// 소화기는 복도 소품 중 유일하게 떨어지도록 만든 것이다(밤1 비트 1-5).
+	// 처음부터 물리 바디지만 정해 둔 낙하 전까지는 키네마틱이다.
+	// 겉으로는 예전 정적 블록과 같고, 가만히 있을 때는 비용이 없다.
 	// 소화기도 같은 빌더의 메시다. 본체·헤드 두 볼록 껍데기를 충돌로 들고
 	// 오므로 떨어질 때 구르는 것도 실제 형상대로다.
 	UStaticMesh* FireExtinguisherMesh = PropMesh(TEXT("SM_FireExtinguisher"));
@@ -3213,13 +3178,13 @@ void AIGPrologueWorldScene::BuildCorridor()
 	if (CorridorExtinguisher && !FireExtinguisherMesh)
 	{
 		CorridorExtinguisher->SetSimulatePhysics(false);
-		// Valve stub rides the body so the silhouette survives the fall.
+		// 밸브 조각은 본체에 얹어서 떨어져도 실루엣이 유지된다.
 		UStaticMeshComponent* Valve = NewObject<UStaticMeshComponent>(
 			this, TEXT("CorridorExtinguisherValve"));
 		Valve->SetupAttachment(CorridorExtinguisher);
 		Valve->SetStaticMesh(CylinderMesh);
 		Valve->SetMaterial(0, PlasticDarkMaterial);
-		// Child scale compounds with the parent's (0.15, 0.15, 0.48).
+		// 자식 스케일은 부모의 (0.15, 0.15, 0.48)과 곱해진다.
 		Valve->SetRelativeScale3D(FVector(0.33f, 0.33f, 0.17f));
 		Valve->SetRelativeLocation(FVector(0.0f, 0.0f, 54.0f));
 		Valve->SetMobility(EComponentMobility::Movable);
@@ -3230,10 +3195,9 @@ void AIGPrologueWorldScene::BuildCorridor()
 		GeometryComponents.Add(Valve);
 	}
 
-	// Permanent first flight toward 5F. It turns north from the west landing,
-	// so it never overlaps the parallel flight descending toward 3F. The
-	// memory cut happens on the first tread, but the visible architecture is
-	// always here and therefore cannot pop in when the story state changes.
+	// 5층으로 가는 첫 계단참은 항상 있다. 서쪽 계단참에서 북쪽으로 꺾여서
+	// 3층으로 내려가는 나란한 계단과 겹치지 않는다. 기억 컷은 첫 디딤판에서 일어나지만
+	// 눈에 보이는 건축은 늘 거기 있으니 이야기 상태가 바뀔 때 갑자기 나타나지 않는다.
 	for (int32 UpperStepIndex = 0; UpperStepIndex < 4; ++UpperStepIndex)
 	{
 		const float StepY = -216.0f + UpperStepIndex * 22.0f;
@@ -3252,9 +3216,8 @@ void AIGPrologueWorldScene::BuildCorridor()
 		FVector(85, 0.6f, 54),
 		TexMat(TEXT("M_SteelDoorUV"), MetalFrameMaterial),
 		false);
-	// Threshold slab flush with the fourth tread. The former north closure and
-	// hidden portal are gone: BuildFifthFloorAnnex continues this exact shaft
-	// with fourteen physical treads to the roof.
+	// 네 번째 디딤판과 높이가 같은 문턱 슬래브. 예전 북쪽 막음벽과 숨은 포털은 없앴다.
+	// BuildFifthFloorAnnex가 이 승강로를 그대로 이어서 옥상까지 실제 디딤판 열네 개로 올라간다.
 	IGPrologueWorld::TagFootstepSurface(CreateBlock(
 		FVector(-277.5f, -125.0f, 63.0f),
 		FVector(85, 28, 18),
@@ -3301,9 +3264,8 @@ void AIGPrologueWorldScene::BuildCorridor()
 		FLinearColor(0.30f, 1.0f, 0.42f), false, 5.0f);
 	ExitLamp->SetVolumetricScatteringIntensity(0.4f);
 
-	// Ceiling fixtures down the whole hallway: flush round downlights, the way
-	// the reference landing is lit. The far one has a dying ballast and never
-	// stops shimmering.
+	// 복도 전체 천장 조명: 매입 원형 다운라이트. 기준 계단참이 그렇게 밝혀져 있다.
+	// 맨 끝 등은 안정기가 죽어 가서 계속 깜빡인다.
 	// 등은 Blender 메시 둘(Scripts/blender/build_ceiling_light.py)이다. 테와
 	// 확산 돔이 따로라, 죽어 가는 등이 돔의 재질을 바꾸는 예전 방식이 그대로
 	// 통한다. 둘 다 원점이 천장 접촉면이라 천장 아랫면 Z 240에 놓는다.
@@ -3326,8 +3288,8 @@ void AIGPrologueWorldScene::BuildCorridor()
 			CreateBlock(
 				FVector(FixtureX, -305, 237), FVector(26, 26, 4),
 				Stainless, false, CylinderMesh);
-			// Keep the emissive disc: putting a fixture out means darkening this
-			// too, or a lit ring hangs on a black ceiling.
+			// 발광 원판은 남긴다. 조명을 끌 때 이것도 어둡게 하지 않으면
+			// 검은 천장에 불 켜진 고리만 매달려 있게 된다.
 			CorridorLightDiscs.Add(CreateBlock(
 				FVector(FixtureX, -305, 234.5f), FVector(21, 21, 2),
 				LightPanelMaterial, false, CylinderMesh));
@@ -4105,8 +4067,8 @@ void AIGPrologueWorldScene::SetFixtureLive(
 		return;
 	}
 
-	// A fixture is the light AND the disc: kill both or the ceiling keeps a
-	// glowing ring where the lamp used to be.
+	// 조명 기구는 빛과 원판이 한 쌍이다. 둘 다 꺼야 한다.
+	// 안 그러면 등이 있던 자리에 빛나는 고리가 천장에 남는다.
 	float Scale = NightFixtureScale(Index, bCorridor);
 	if (bCorridor && !bTheHourSealed)
 	{
@@ -4624,10 +4586,9 @@ FVector AIGPrologueWorldScene::GetCorridorFixtureLocation(const int32 Index) con
 
 void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 {
-	// Release topology, all in one world: the existing 4F stair continues to
-	// the roof slab, a 1.2 m maintenance lane passes the real tank, and the
-	// second fire door enters the illegal annex. No portal or camera cut is
-	// allowed to stand in for this walk.
+	// 출시판 구조는 전부 한 월드다. 기존 4층 계단이 옥상 슬래브로 이어지고,
+	// 1.2 m 정비 통로가 실제 물탱크 옆을 지나며, 두 번째 방화문이 불법 증축 별관으로 들어간다.
+	// 포털이나 카메라 컷으로 이 걸음을 대신해서는 안 된다.
 	ActiveParent = nullptr;
 
 	// 수평 슬래브에는 XY 매핑을 쓴다. _X는 (X, Z) 마스킹이라 Z가 일정한
@@ -4659,9 +4620,9 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	MissingFloorCavityWallResidue = nullptr;
 	bMissingFloorCavityOpen = false;
 
-	// Fourteen 17 cm risers continue directly from the authored 4F threshold.
-	// Each box grows from the same 963 cm base, producing a solid, sweep-safe
-	// stair rather than independent floating treads.
+	// 17 cm 높이의 계단 열네 단이 4층 문턱에서 곧장 이어진다.
+	// 각 상자는 같은 963 cm 기준에서 위로 자라서
+	// 따로 뜬 디딤판이 아니라 단단하고 훑기에 안전한 계단이 된다.
 	constexpr float StairBaseZ = 963.0f;
 	constexpr float RiserHeight = 17.0f;
 	constexpr float TreadDepth = 22.0f;
@@ -4723,8 +4684,8 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 		FVector(85.0f, 23.0f, 18.0f),
 		StairSteel), IGPrologueWorld::FootstepMetalStairTag);
 
-	// Enclose the upper flight. The side walls overlap the existing stub by
-	// 10 cm, so there is no blue-sky seam when looking up from 4F.
+	// 위쪽 계단참을 둘러 막는다. 옆벽이 기존 스텁과 10 cm 겹쳐서
+	// 4층에서 올려다볼 때 하늘색 이음매가 보이지 않는다.
 	CreateBlock(
 		FVector(-332.5f, 52.5f, 1200.0f),
 		FVector(15.0f, 325.0f, 480.0f),
@@ -4734,8 +4695,8 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 		FVector(15.0f, 325.0f, 480.0f),
 		AnnexWallY);
 
-	// The reinforced roof slab is split around the stair opening. All three
-	// pieces collide; their top plane and the annex floor are exactly Z=1200.
+	// 보강한 옥상 슬래브는 계단 개구부를 피해 나눈다. 세 조각 모두 콜리전이 있고
+	// 윗면과 별관 바닥은 정확히 Z=1200이다.
 	MissingFloorRooftopRouteFloors.Add(CreateBlock(
 		FVector(-420.0f, -40.0f, 1190.0f),
 		FVector(160.0f, 520.0f, 20.0f),
@@ -4800,8 +4761,8 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 		Plate->SetCullDistance(1200);
 	}
 
-	// The route centerline is exactly 407.5 + 232.5 = 640 cm. Rail placement
-	// leaves a 120 cm clear lane and makes the corner physical, not a waypoint.
+	// 동선 중심선은 정확히 407.5 + 232.5 = 640 cm다. 난간은 120 cm 통로를 비워 두게 놓고
+	// 모서리를 웨이포인트가 아니라 물리적으로 만든다.
 	auto AddRail = [this, RailMetal](
 		const FVector& Start,
 		const FVector& End)
@@ -4824,9 +4785,9 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 				nullptr,
 				FRotator(0.0f, Yaw, 0.0f));
 		}
-		// Roughly one-metre post bays match ordinary Korean rooftop guardrails.
-		// The two continuous horizontal bars own collision between the posts, so
-		// denser greybox pickets only add visual noise without improving safety.
+		// 기둥 간격을 대략 1 m로 잡으면 보통의 한국 옥상 난간과 맞는다.
+		// 기둥 사이 콜리전은 연속 가로대 두 개가 맡으니, 그레이박스 난간살을 촘촘히 세워 봐야
+		// 안전성은 그대로고 눈만 어지러워진다.
 		const int32 PostCount = FMath::Max(2, FMath::CeilToInt(Length / 100.0f) + 1);
 		for (int32 PostIndex = 0; PostIndex < PostCount; ++PostIndex)
 		{
@@ -4856,8 +4817,8 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	AddRail(FVector(190.0f, 160.0f, 0.0f), FVector(190.0f, 445.0f, 0.0f));
 	AddRail(FVector(70.0f, 280.0f, 0.0f), FVector(70.0f, 445.0f, 0.0f));
 
-	// Door frames make both openings legible even before their interactive
-	// leaves are spawned by the night-three director.
+	// 밤3 디렉터가 상호작용 문짝을 스폰하기 전에도 문틀이 있어서
+	// 두 개구부가 모두 알아보인다.
 	for (const float DoorJambX : {-327.5f, -227.5f})
 	{
 		CreateBlock(
@@ -4877,9 +4838,8 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 			FVector(0, 700, 1195), FVector(800, 500, 10),
 			TexMat(TEXT("M_ConcreteDark_XY"), ConcreteDarkMaterial)),
 		IGPrologueWorld::FootstepGypsumTag);
-	// §11 V2 분진 퇴적: this is the one floor in the building deep enough in
-	// plaster dust to hold a print. The field covers the slab exactly, so a
-	// footfall in the stairwell or the corridor is reported and simply not drawn.
+	// §11 V2 분진 퇴적: 이 건물에서 발자국이 찍힐 만큼 석고 가루가 깊이 쌓인 바닥은 여기뿐이다.
+	// 필드가 슬래브를 정확히 덮으니, 계단실이나 복도에서 난 발소리는 기록만 되고 그려지지 않는다.
 	if (!SettledDust)
 	{
 		SettledDust = NewObject<UIGSettledDustComponent>(
@@ -4902,7 +4862,7 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	}
 	CreateBlock(FVector(0, 700, 1445), FVector(800, 500, 10), AnnexCeiling);
 	CreateBlock(FVector(0, 947.5f, 1320), FVector(800, 15, 240), AnnexWallX);
-	// South wall split around the second 90 cm fire door (X=85..175).
+	// 남쪽 벽은 두 번째 90 cm 방화문(X=85..175) 자리를 피해 나눈다.
 	CreateBlock(FVector(-157.5f, 452.5f, 1320), FVector(485, 15, 240), AnnexWallX);
 	CreateBlock(FVector(287.5f, 452.5f, 1320), FVector(225, 15, 240), AnnexWallX);
 	CreateBlock(FVector(130.0f, 452.5f, 1422.5f), FVector(90, 15, 35), AnnexWallX);
@@ -4910,8 +4870,8 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	CreateBlock(FVector(85.05f, 452.5f, 1320), FVector(.1f, 15, 240), AnnexWallY, false);
 	CreateBlock(FVector(174.95f, 452.5f, 1320), FVector(.1f, 15, 240), AnnexWallY, false);
 	CreateBlock(FVector(130, 452.5f, 1404.95f), FVector(90, 15, .1f), AnnexCeiling, false);
-	// Steel casings lapping the opening on the annex side. In the plane of the
-	// wall they were thinner than it and disappeared into it completely.
+	// 별관 쪽에서 개구부를 감싸는 강철 문틀. 벽 평면에 맞추면 벽보다 얇아서
+	// 벽에 완전히 묻혀 사라졌다.
 	for (const float DoorJambX : {80.0f, 180.0f})
 	{
 		CreateBlock(
@@ -4953,8 +4913,8 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 		CreateBlock(FVector(130.0f, 442.9f, 1407.0f), FVector(102.0f, 2.0f, 4.0f), AnnexPanel, false);
 	}
 
-	// Three finished bays in a row: only the middle one hides a cavity, and
-	// only sound can tell them apart. Gypsum faces with exposed stud edges.
+	// 마감한 칸이 세 개 나란히 있고, 가운데 하나만 빈 공동을 숨기고 있다.
+	// 소리만으로 구별할 수 있다. 면은 석고보드이고 스터드 모서리가 드러나 있다.
 	// 남쪽 첫 칸은 배관 점검 자리(Y 462..522, 높이 1230..1300)에 자리를 내주고 Y 524..620이다.
 	CreateBlock(FVector(257.5f, 572, 1320), FVector(15, 96, 240), AnnexWallY);
 	CreateBlock(FVector(249.0f, 522.0f, 1320), FVector(4, 4, 240), Stud, false);
@@ -4995,7 +4955,7 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 		CreateBlock(FVector(249.0f, BayY - 62.0f, 1320), FVector(4, 6, 240), Stud, false);
 		CreateBlock(FVector(249.0f, BayY + 62.0f, 1320), FVector(4, 6, 240), Stud, false);
 	}
-	// The riser: two tonnes of water passing behind bay B on its way down.
+	// 라이저: 물 2톤이 B칸 뒤를 지나 내려간다.
 	CreateBlock(
 		FVector(310, 750, 1320), FVector(24, 24, 240),
 		TexMat(TEXT("M_StainlessUV"), MetalFrameMaterial), false,
@@ -5103,13 +5063,12 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	AddSheeting(
 		TEXT("SM_ConstructionSheetFloor"), FVector(246, 552, 1318), FVector(142.31f, 269.77f, 100), FRotator(0, 90, 90));
 
-	// §14 CCTV 채널 5's camera, and it is a permanent fixture rather than part of
-	// the beat: §17's payoff table requires the player to stand at this exact
-	// vantage in 밤3 and recognise the framing they were shown in 밤2. If the
-	// camera only existed while the channel was live, that recognition would have
-	// nothing to land on. AIGCctvChannelFive reads MissingFloorCctvCamera's world
-	// transform, so this transform *is* the shot — moving it moves both.
-	// Corner mount flat to the ceiling, then a short arm out to the housing.
+	// §14 CCTV 채널 5의 카메라. 비트의 일부가 아니라 상시 설치물이다.
+	// §17의 보상 표는 플레이어가 밤3에 정확히 이 시점에 서서 밤2에 보여 준 구도를 알아보게 요구한다.
+	// 채널이 켜져 있는 동안에만 카메라가 있으면 그 알아봄이 닿을 곳이 없다.
+	// AIGCctvChannelFive는 MissingFloorCctvCamera의 월드 트랜스폼을 읽으니,
+	// 이 트랜스폼이 곧 샷이고 옮기면 둘이 같이 움직인다.
+	// 천장에 납작하게 붙인 코너 마운트에서 하우징까지 짧은 암이 나온다.
 	const FVector CctvMount(-372.0f, 478.0f, 1438.0f);
 	if (UStaticMeshComponent* MountPlate = CreateBlock(
 			CctvMount + FVector(0.0f, 0.0f, 1.0f),
@@ -5140,13 +5099,12 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	if (MissingFloorCctvCamera)
 	{
 		MissingFloorCctvCamera->SetCanEverAffectNavigation(false);
-		// The camera's own illuminator, and it is permanent for the same reason
-		// the housing is: a light that only exists while the channel is live would
-		// make 밤3's vantage a different place than the one 밤2 showed. Every
-		// corridor camera of this class has an IR ring, and it is what gives the
-		// shot its shape — near material readable, the far end of the room gone.
-		// Deliberately not in MissingFloorAnnexLights: the night-four breaker cuts
-		// the ceiling bulb, and this runs off the camera's own supply.
+		// 카메라 자체 조명이다. 하우징과 같은 이유로 상시 설치다.
+		// 채널이 켜진 동안에만 있는 조명이면 밤3의 시점이 밤2에서 보여 준 곳과 다른 장소가 된다.
+		// 이 종류의 복도 카메라에는 전부 IR 링이 있고, 샷의 모양을 만드는 게 그것이다.
+		// 가까운 자재는 보이고 방 안쪽 끝은 사라진다.
+		// MissingFloorAnnexLights에는 일부러 넣지 않았다. 밤4 차단기는 천장 전구를 끊는데,
+		// 이 조명은 카메라 자체 전원으로 돈다.
 		CreateLight(
 			IGPrologueWorld::CctvCameraLocation
 				+ IGPrologueWorld::CctvCameraRotation.Vector() * 12.0f,
@@ -5154,7 +5112,7 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 			640.0f,
 			FLinearColor(0.62f, 0.66f, 0.72f),
 			false);
-		// The lens housing, so the thing reads as pointed rather than as a box.
+		// 렌즈 하우징. 상자가 아니라 무언가를 향해 있는 물건으로 읽히게 한다.
 		CreateBlock(
 			IGPrologueWorld::CctvCameraLocation
 				+ IGPrologueWorld::CctvCameraRotation.Vector() * 9.0f,
@@ -5165,10 +5123,9 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 			IGPrologueWorld::CctvCameraRotation + FRotator(90.0f, 0.0f, 0.0f))
 			->SetCanEverAffectNavigation(false);
 	}
-	// §5.5 물리적 확인의 나머지 절반. One coax leaves this camera and never
-	// reaches the NVR: it runs the ceiling to the stair core and drops straight
-	// to the spare BNC input on the booth monitor. The channel is visible and
-	// unrecorded because of this cable, and the cable is here to be followed.
+	// §5.5 물리적 확인의 나머지 절반. 이 카메라에서 나온 동축 케이블 하나는 NVR에 닿지 않는다.
+	// 천장을 따라 계단실까지 가서 곧장 부스 모니터의 남는 BNC 입력으로 떨어진다.
+	// 채널이 보이는데 녹화되지 않는 건 이 케이블 때문이고, 케이블은 따라가 보라고 거기 있다.
 	const FVector CoaxRun[] = {
 		CctvMount + FVector(0.0f, 0.0f, 0.2f),
 		FVector(-372.0f, 466.0f, 1438.2f),
@@ -5198,9 +5155,9 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 		}
 	}
 
-	// ImageGen residue arrives as value masks, never as baked lighting. Thin
-	// masked receivers sit on the real wall/floor planes so the flashlight,
-	// contact angle and PBR surface underneath stay coherent. None collides.
+	// ImageGen 잔여물은 값 마스크로 들어오고 조명을 구워 넣지 않는다.
+	// 얇은 마스크 수신 면을 실제 벽/바닥 평면 위에 올려서
+	// 손전등, 접촉 각도, 밑의 PBR 표면이 일관되게 유지된다. 콜리전은 없다.
 	auto AddResidue = [this](
 		const FVector& Center,
 		const FVector& Size,
@@ -5251,9 +5208,9 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	MissingFloorAnnexLights.Add(CreateLight(
 		FVector(0, 700, 1420), 650.0f, 900.0f,
 		FLinearColor(1.0f, 0.93f, 0.82f), false));
-	// The upper flight is deliberately dim, but it must still read as fourteen
-	// grounded treads rather than a black transition volume. A cold bulkhead
-	// spill also silhouettes the first real roof door from the fourth floor.
+	// 위쪽 계단은 일부러 어둡게 두지만, 검은 전이 공간이 아니라
+	// 땅을 딛는 열네 단으로 읽혀야 한다. 차가운 격벽 빛이 번져서
+	// 4층에서 보이는 첫 옥상 문의 실루엣도 살린다.
 	// 4층에서 보이는 등이라 별관과 따로 센다.
 	BuildingLightZone = EIGLightZone::UpperStair;
 	MissingFloorAnnexLights.Add(CreateLight(
@@ -5263,10 +5220,9 @@ void AIGPrologueWorldScene::BuildFifthFloorAnnex()
 	MissingFloorAnnexLights.Add(CreateLight(
 		FVector(-35.0f, 224.0f, 1450.0f), 760.0f, 760.0f,
 		FLinearColor(0.48f, 0.58f, 0.72f), true, 12.0f));
-	// A separate battery emergency practical is deliberately not inserted into
-	// MissingFloorAnnexLights. When Mok cuts the annex breaker, this weak red
-	// pool survives and blends with the player's warm flashlight instead of
-	// reducing the finale to featureless black.
+	// 배터리 비상등은 일부러 MissingFloorAnnexLights에 넣지 않는다.
+	// 목한수가 별관 차단기를 내려도 이 약한 붉은 빛은 남아서
+	// 플레이어의 따뜻한 손전등과 섞이고, 피날레가 아무 특징 없는 검정이 되는 걸 막는다.
 	CreateBlock(
 		FVector(-389.0f, 700.0f, 1370.0f),
 		FVector(2.0f, 18.0f, 34.0f),
@@ -5299,8 +5255,8 @@ void AIGPrologueWorldScene::SetUnit403AgeStage(const int32 Stage)
 
 void AIGPrologueWorldScene::ApplyUnit403AgeStage()
 {
-	// Cumulative, not exclusive: stage two keeps stage one's cracks and adds to
-	// them. Damage does not move house.
+	// 단계는 누적이다. 2단계는 1단계 균열을 그대로 두고 더한다.
+	// 피해가 집을 옮겨 다니지는 않는다.
 	for (const TObjectPtr<UStaticMeshComponent>& Plane : Unit403AgeStageOne)
 	{
 		if (Plane)
@@ -5339,20 +5295,18 @@ void AIGPrologueWorldScene::SetTheHourSealed(const bool bSealed)
 		// 밤에도 먼지 자국과 문 아래 빛이 노이즈에 묻히지 않게 한다.
 		PostProcess->Settings.FilmGrainIntensity = 0.0f;
 		PostProcess->Settings.AutoExposureMaxBrightness = bSealed ? 1.30f : 5.0f;
-		// §11 V1: 자동노출 하한 잠금. Capping the ceiling alone still let the
-		// histogram adapt *down* into an unlit corridor and quietly hand the
-		// player night vision — which is exactly the currency the torch is
-		// supposed to be. Pinning the floor to the ceiling freezes exposure for
-		// the whole hour, so the dark stays as dark as it was authored and the
-		// beam is the only thing that reveals anything.
+		// §11 V1: 자동노출 하한 잠금. 상한만 막으면 히스토그램이 불 꺼진 복도 쪽으로 내려가며 적응해서
+		// 플레이어에게 야간 시야를 슬그머니 줘 버린다. 그건 손전등이 가져야 할 값이다.
+		// 하한을 상한에 못박으면 그 한 시간 동안 노출이 고정되고, 어둠은 만든 그대로 어둡고
+		// 빔이 닿는 곳만 보인다.
 		PostProcess->Settings.AutoExposureMinBrightness = bSealed ? 1.30f : -0.5f;
 	}
 	ApplyNightAtmosphere(bSealed);
 
-	// The 공동현관. Shut the leaf first: a swing door only consults its
-	// requirements while closed, so sealing an open door is a no-op and the
-	// player strolls out. ForceOpenState is instant and tick-free, which also
-	// dodges the proximity auto-reopen a scripted swing would expose.
+	// 공동현관. 먼저 문짝을 닫는다. 여닫이문은 닫혀 있을 때만 요구 조건을 보기 때문에
+	// 열린 문에 봉인을 걸어도 소용없고 플레이어가 걸어 나간다.
+	// ForceOpenState는 즉시 적용되고 틱이 없어서, 스크립트로 문을 돌렸을 때 드러나는
+	// 근접 자동 재개방도 피한다.
 	if (BuildingDoor)
 	{
 		if (bSealed)
@@ -5360,9 +5314,9 @@ void AIGPrologueWorldScene::SetTheHourSealed(const bool bSealed)
 			BuildingDoor->ForceOpenState(false);
 			TArray<FIGDoorRequirement> SealRequirements;
 			FIGDoorRequirement& Seal = SealRequirements.AddDefaulted_GetRef();
-			// Deliberately a state that is never granted during the hour. The
-			// release below drops the requirement instead of granting the tag,
-			// so no 'sealed' fact can ever be written into a save.
+			// 그 한 시간 동안 절대 부여되지 않는 상태로 일부러 잡는다.
+			// 아래의 해제는 태그를 부여하지 않고 요구 조건을 떼어 내므로
+			// 봉인됨이라는 사실이 세이브에 기록될 일이 없다.
 			Seal.RequiredState = FGameplayTag::RequestGameplayTag(
 				FName(TEXT("State.MissingFloor.Night.MorningCame")),
 				false);
@@ -5397,8 +5351,7 @@ void AIGPrologueWorldScene::SetTheHourSealed(const bool bSealed)
 		}
 	}
 
-	// The second seal, without which the stairs deliver the player into the
-	// open car park and out to the alley.
+	// 두 번째 봉인. 이게 없으면 계단이 플레이어를 열린 주차장으로, 골목 밖으로 내보낸다.
 	if (StairCoreNightGate)
 	{
 		StairCoreNightGate->SetHiddenInGame(!bSealed);
@@ -5536,9 +5489,8 @@ bool AIGPrologueWorldScene::OpenMissingFloorCavity()
 	MissingFloorCavityWallPanel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	if (MissingFloorCavityWallResidue)
 	{
-		// The receiver belongs to the removable face. Leaving it visible after
-		// the gypsum disappears would create a pair of handprints floating over
-		// the cavity — exactly the kind of physical break this reveal cannot bear.
+		// 수신 면은 떼어 낼 수 있는 면에 속한다. 석고가 사라진 뒤에도 보이게 남겨 두면
+		// 공동 위에 손자국 한 쌍이 떠 있게 되는데, 이 연출이 가장 견디지 못하는 물리적 어긋남이다.
 		MissingFloorCavityWallResidue->SetVisibility(false, true);
 		MissingFloorCavityWallResidue->SetHiddenInGame(true, true);
 	}
@@ -5587,16 +5539,16 @@ bool AIGPrologueWorldScene::DropCorridorExtinguisher()
 	bCorridorExtinguisherDropped = true;
 
 	CorridorExtinguisher->SetSimulatePhysics(true);
-	// A shove at the neck, toward the walkway, so the cylinder tips into the
-	// player's path instead of rolling into the wall.
+	// 목 부분을 통로 쪽으로 밀어서 실린더가 벽으로 굴러가지 않고
+	// 플레이어의 동선 쪽으로 쓰러지게 한다.
 	const FVector Neck =
 		CorridorExtinguisher->GetComponentLocation() + FVector(0.0f, 0.0f, 20.0f);
 	CorridorExtinguisher->AddImpulseAtLocation(
 		FVector(0.0f, 260.0f, 40.0f) * CorridorExtinguisher->GetMass(),
 		Neck);
 
-	// Physics only runs for the fall itself: once the clatter has settled the
-	// body freezes where it lies and costs nothing again.
+	// 물리는 넘어지는 동안에만 돈다. 덜컹거림이 가라앉으면
+	// 바디는 누운 자리에서 굳고 그 뒤로는 비용이 들지 않는다.
 	GetWorldTimerManager().SetTimer(
 		ExtinguisherSettleTimer,
 		FTimerDelegate::CreateWeakLambda(this, [this]()
@@ -5683,10 +5635,9 @@ float AIGPrologueWorldScene::ComputeListenerNearness()
 
 void AIGPrologueWorldScene::HandleCorridorFlicker()
 {
-	// A chapter that owns the corridor lighting suspends this. The timer runs
-	// for the whole session at 10 Hz and writes the intensity unconditionally,
-	// so without the gate anything else done to the west fixture is undone
-	// within a tenth of a second.
+	// 복도 조명을 챕터가 쥐고 있으면 이 함수는 멈춘다. 타이머는 세션 내내 10 Hz로 돌면서
+	// 밝기를 무조건 쓰기 때문에, 이 조건이 없으면 서쪽 조명에 다른 처리를 해도
+	// 0.1초 안에 덮여 버린다.
 	if (bCorridorFlickerSuspended || !bCommonInspectionLightsEnabled || !bMissingFloorAnnexPowered
 		|| !DegradedCorridorLight)
 	{
@@ -5713,7 +5664,7 @@ void AIGPrologueWorldScene::HandleCorridorFlicker()
 	const float Uniform = (Hash & 0xFFFF) / 65535.0f;
 	const float DropoutRoll = ((Hash >> 16) & 0xFFFF) / 65535.0f;
 	// 밤에는 낙하가 잦고 더 깊다. 안정기가 다 된 등은 어둠 속에서 더 자주 죽는다.
-	// 그가 등 가까이 오면 더 자주, 더 깊이 죽는다. 두드리거나 쫓는 동안은 더하다.
+	// 위층 사람이 등 가까이 오면 더 자주, 더 깊이 죽는다. 두드리거나 쫓는 동안은 더하다.
 	// 같은 규칙이 매번 같게 작동해야 플레이어가 등을 보고 거리를 읽는다.
 	const float Near = ComputeListenerNearness();
 	const float DropoutChance = (bTheHourSealed ? 0.09f : 0.05f) + 0.30f * Near;
@@ -5726,8 +5677,7 @@ void AIGPrologueWorldScene::HandleCorridorFlicker()
 
 void AIGPrologueWorldScene::BuildLobby()
 {
-	// Ground-floor lobby: elevator on the east wall, mailboxes on the north,
-	// and the framed-glass common entrance opening south onto the porch.
+	// 1층 로비: 동쪽 벽에 엘리베이터, 북쪽에 우편함, 유리 끼운 공동현관은 남쪽 현관 포치로 열린다.
 	UMaterialInterface* LobbyFloor = TexMat(TEXT("M_GraniteTile_XY"), StoreFloorMaterial);
 	UMaterialInterface* LobbyWallX = TexMat(TEXT("M_Stucco_X"), ConcreteMaterial);
 	UMaterialInterface* LobbyWallY = TexMat(TEXT("M_Stucco_Y"), ConcreteMaterial);
@@ -5743,15 +5693,15 @@ void AIGPrologueWorldScene::BuildLobby()
 	CreateBlock(FVector(573, -260, -10), FVector(286, 270, 20), LobbyFloor);
 	CreateBlock(FVector(565, -257.5f, 250), FVector(270, 265, 20), LobbyCeil);
 	CreateBlock(FVector(580, -135, 120), FVector(300, 20, 240), LobbyWallX);
-	// Split the west wall around a real stair-core doorway. The old solid
-	// slab forced a player standing inside the lobby to walk back outdoors
-	// and around the pilotis before the lower stair mouth became reachable.
+	// 서쪽 벽은 실제 계단실 출입구를 내도록 나눈다. 예전 통짜 슬래브 때문에
+	// 로비 안의 플레이어가 아래 계단 입구에 닿으려면
+	// 밖으로 나가 필로티를 돌아와야 했다.
 	CreateBlock(FVector(440, -370, 120), FVector(20, 30, 240), LobbyWallY);
 	CreateBlock(FVector(440, -200, 120), FVector(20, 110, 240), LobbyWallY);
 	CreateBlock(FVector(440, -305, 225), FVector(20, 100, 30), LobbyWallY);
-	// Enclosed ground-floor connector from the lobby doorway to the stair
-	// core. The core is vertically aligned with the west end of the 4F hall;
-	// leaving this span open made the new doorway lead into a five-metre void.
+	// 로비 출입구에서 계단실까지 이어지는 1층 폐쇄 연결통로.
+	// 계단실은 4층 복도 서쪽 끝 바로 아래에 있다.
+	// 이 구간을 열어 두면 새 출입구가 5미터 허공으로 이어졌다.
 	CreateBlock(FVector(170.5f, -305, -10), FVector(519, 120, 20), LobbyFloor);
 	CreateBlock(FVector(170.5f, -305, 250), FVector(519, 120, 20), LobbyCeil);
 	CreateBlock(FVector(170.5f, -375, 120), FVector(519, 20, 240), LobbyWallX);
@@ -5764,11 +5714,9 @@ void AIGPrologueWorldScene::BuildLobby()
 		CreateBlock(FVector(165, -243, 0), FVector(100, 100, 100), nullptr, false, BoothFrame);
 	}
 
-	// 없는 층: the management booth, tucked behind the connector's north wall
-	// where Korean villas actually put it — beside the way in. Mok Hansu's
-	// daytime post and the night's P2 stage: the complaint ledger, the carbon
-	// ledger underneath it, the CCTV monitor with one channel too many, and
-	// the inner room whose door edge shows the egg-crate foam
+	// 없는 층: 관리실. 한국 빌라가 실제로 두는 자리인 연결통로 북쪽 벽 뒤, 들어오는 길 옆에 숨어 있다.
+	// 목한수의 낮 근무지이자 밤의 P2 무대다: 민원 대장, 그 밑의 먹지 장부,
+	// 채널이 하나 더 많은 CCTV 모니터, 문 가장자리로 계란판 방음재가 보이는 안쪽 방
 	// (STORY_BIBLE_MISSING_FLOOR.md §8 밤2).
 	CreateBlock(FVector(170, -160, -10), FVector(240, 170, 20), LobbyFloor);
 	CreateBlock(FVector(170, -155, 250), FVector(240, 160, 20), LobbyCeil);
@@ -5812,7 +5760,7 @@ void AIGPrologueWorldScene::BuildLobby()
 	{
 		CreateBlock(FVector(240, -77.5f, 0), FVector(100, 75, 100), nullptr, false, InnerFrame, FRotator::ZeroRotator);
 	}
-	// Booth ceiling lamp block so the room is not a cave in the day section.
+	// 낮 구간에서 방이 동굴 같지 않도록 두는 관리실 천장 등 블록.
 	CreateBlock(FVector(170, -150, 237), FVector(24, 24, 4), PlasticDarkMaterial, false);
 	CreateLight(FVector(170, -150, 226), 900.0f, 420.0f,
 		FLinearColor(1.0f, 0.95f, 0.85f), false);
@@ -5828,19 +5776,18 @@ void AIGPrologueWorldScene::BuildLobby()
 
 	BuildInnerRoom();
 
-	// Granite skirting round the lobby, matching the landings upstairs.
+	// 로비 둘레 화강석 굽도리. 위층 계단참과 맞춘다.
 	CreateBlock(FVector(575, -146.75f, 6), FVector(250, 3.5f, 12), Skirting, false);
 	CreateBlock(FVector(451.75f, -200, 6), FVector(3.5f, 110, 12), Skirting, false);
 
-	// Street wall of the lobby, with the common-entrance opening at X 600..686.
-	// West of X 450 the ground floor is the open pilotis car park, which
-	// BuildAlley puts in — Korean villas give the whole ground level to
-	// parking and recess the entrance into it.
+	// 로비의 길 쪽 벽. 공동현관 개구부는 X 600..686.
+	// X 450 서쪽의 1층은 열린 필로티 주차장이고 BuildAlley가 만든다.
+	// 한국 빌라는 1층 전체를 주차장에 내주고 현관을 그 안쪽으로 들인다.
 	CreateBlock(FVector(525, -385, 120), FVector(150, 20, 240), LobbyWallX);
 	CreateBlock(FVector(703, -385, 120), FVector(34, 20, 240), LobbyWallX);
 	CreateBlock(FVector(643, -385, 225), FVector(86, 20, 30), LobbyWallX);
 
-	// East wall around the elevator opening (Y -360..-250).
+	// 엘리베이터 개구부(Y -360..-250) 둘레의 동쪽 벽.
 	CreateBlock(FVector(710, -197.5f, 120), FVector(20, 105, 240), LobbyWallY);
 	CreateBlock(FVector(710, -367.5f, 120), FVector(20, 15, 240), LobbyWallY);
 	CreateBlock(FVector(710, -305, 225), FVector(20, 110, 30), LobbyWallY);
@@ -5930,7 +5877,7 @@ void AIGPrologueWorldScene::BuildLobby()
 	CreateBlock(FVector(610, -148.65f, 134), FVector(21, 0.08f, 29.7f),
 		TexMat(TEXT("M_LobbyContactNotice"), SignWhiteMaterial), false);
 
-	// Lobby fluorescents: one over the mailboxes, one at the lift doors.
+	// 로비 형광등: 우편함 위 하나, 엘리베이터 문 앞 하나.
 	// 복도와 같은 Blender 등 메시 둘. 돔 슬롯은 예전처럼 씬이 재질을 건다.
 	UStaticMesh* LobbyLightRingMesh = PropMesh(TEXT("SM_CeilingLightRing"));
 	UStaticMesh* LobbyLightDomeMesh = PropMesh(TEXT("SM_CeilingLightDome"));
@@ -6074,7 +6021,7 @@ void AIGPrologueWorldScene::BuildInnerRoom()
 	// 마대 하나는 간이침대와 작업대 사이에 둔다. 문 앞(160, -22)에 두면 문에서 방으로 꺾어 드는 길을 막았다.
 	CreateProp(TEXT("SM_WasteSack"), FVector(-5, 28, 0), nullptr, 10.0f, 1.0f, true);
 
-	// 줄에 매단 백열등. 그가 깨면 켜고 나간 사이에도 켜 둔다. 연출은 세기로만 끈다.
+	// 줄에 매단 백열등. 관리인이 깨면 켜고 나간 사이에도 켜 둔다. 연출은 세기로만 끈다.
 	InnerRoomBulb = CreateProp(TEXT("SM_BareBulb"), FVector(90, 50, 235), nullptr, 0.0f, 1.0f, false);
 	if (InnerRoomBulb)
 	{
@@ -6117,16 +6064,14 @@ void AIGPrologueWorldScene::BuildAlley()
 	UMaterialInterface* DarkXY = DarkX;
 	UMaterialInterface* Metal = TexMat(TEXT("M_MetalUV"), MetalFrameMaterial);
 
-	// Asphalt strip from the west dead end to the store front.
+	// 서쪽 막다른 끝에서 매장 앞까지 이어지는 아스팔트.
 	CreateBlock(FVector(1040, -542.5f, -10), FVector(2720, 295, 20), AsphaltWorld);
 
-	// The shop is deeper than the alley is wide, so the ground in front of its
-	// northern half was missing entirely — from inside, looking out through
-	// the glass showed a hole. Pave that corner and close it with a wall.
+	// 매장이 골목 폭보다 깊어서 북쪽 절반 앞 땅이 아예 비어 있었다.
+	// 안에서 유리 너머를 보면 구멍이 보였다. 그 모서리를 포장하고 벽으로 막는다.
 	CreateBlock(FVector(2300, -365, -10), FVector(220, 650, 20), AsphaltWorld);
-	// The corner belongs to a patched cement-render annex, not to the opposing
-	// brick shop row. Its two axes use separate world projections so neither
-	// face collapses into the vertical colour stripe seen in the old capture.
+	// 이 모서리는 맞은편 벽돌 상가 열이 아니라 시멘트 렌더로 덧바른 별채에 속한다.
+	// 두 축은 월드 프로젝션을 따로 써서, 옛 캡처에 보이던 세로 색 줄무늬로 면이 뭉개지지 않는다.
 	CreateBlock(FVector(2190, -215, 230), FVector(20, 350, 460), VillaStuccoY);
 	CreateBlock(FVector(2300, -30, 230), FVector(240, 20, 460), VillaStuccoX);
 
@@ -6139,10 +6084,10 @@ void AIGPrologueWorldScene::BuildAlley()
 	CreateBlock(FVector(1515, -665, 4), FVector(250, 16, 12), TexMat(TEXT("M_Concrete_X"), ConcreteMaterial));
 	CreateBlock(FVector(2000, -665, 4), FVector(320, 16, 12), TexMat(TEXT("M_Concrete_X"), ConcreteMaterial));
 
-	// Manhole covers and the drainage channel running down the alley center.
-	// Keep the first cover clear of the villa threshold and CH02 offering.
-	// The old 72 cm cover sat less than a metre from the bowl and dominated
-	// the approach at ordinary first-person eye height.
+	// 맨홀 뚜껑과 골목 가운데로 흐르는 배수로.
+	// 첫 번째 뚜껑은 빌라 문턱과 CH02 제안 자리에서 떨어뜨려 놓는다.
+	// 예전 72 cm 뚜껑은 그릇에서 1 m도 안 떨어져 있어서
+	// 일반적인 1인칭 눈높이에서 접근로를 지배했다.
 	CreateBlock(FVector(430, -525, 1.5f), FVector(64, 64, 3), Metal, true, CylinderMesh);
 	CreateBlock(FVector(1520, -560, 1.5f), FVector(72, 72, 3), Metal, true, CylinderMesh);
 	CreateBlock(FVector(1040, -537, 0.8f), FVector(2720, 26, 2), Metal, false);
@@ -6166,7 +6111,7 @@ void AIGPrologueWorldScene::BuildAlley()
 			FVector(190, -396.5f, BandZ), FVector(1060, 3.0f, 14.0f),
 			TexMat(TEXT("M_Concrete_X"), ConcreteMaterial), false);
 	}
-	// Coping band at the parapet and a black roof railing above it.
+	// 난간 위의 코핑 띠와 그 위의 검은 옥상 난간.
 	CreateBlock(
 		FVector(190, -397, 1244), FVector(1068, 12, 10),
 		TexMat(TEXT("M_Concrete_X"), ConcreteMaterial), false);
@@ -6177,10 +6122,9 @@ void AIGPrologueWorldScene::BuildAlley()
 		CreateBlock(FVector(PostX, -392, 1274), FVector(2.4f, 2.4f, 56), PlasticDarkMaterial, false);
 	}
 
-	// --- Ground-floor pilotis car park (X -340..440) ------------------------
-	// The whole ground level is open parking on columns; the lobby entrance
-	// sits recessed at its east end. This is what makes the building read as
-	// a Korean villa from the alley instead of a wall with a door in it.
+	// --- 1층 필로티 주차장 (X -340..440) ------------------------
+	// 1층 전체가 기둥 위에 열린 주차장이고, 로비 현관은 그 동쪽 끝에 들어가 있다.
+	// 골목에서 보면 문 하나 달린 벽이 아니라 한국 빌라로 읽히는 건 이 때문이다.
 	{
 		UMaterialInterface* ParkFloor = TexMat(TEXT("M_Concrete_XY"), ConcreteMaterial);
 		// 로비 연결통로와 로비 바닥이 같은 높이로 이 슬래브 위에 한 장 더
@@ -6199,7 +6143,7 @@ void AIGPrologueWorldScene::BuildAlley()
 		// 함께 만든다. 여기서 통째로 덮으면 관리실 문이 다시 막힌다. 서쪽은
 		// 계단탑의 동쪽 벽이다(BuildStairCore).
 		CreateBlock(FVector(-215, -232, 120), FVector(250, 16, 240), DarkX);
-		// Columns on the street line, each with a concrete capital.
+		// 도로 경계선에 선 기둥들. 기둥마다 콘크리트 기둥머리가 있다.
 		for (const float ColumnX : {-300.0f, -140.0f, 20.0f, 180.0f, 340.0f})
 		{
 			CreateBlock(FVector(ColumnX, -378, 118), FVector(38, 38, 236), GranitePanelX);
@@ -6233,7 +6177,7 @@ void AIGPrologueWorldScene::BuildAlley()
 			CreateBlock(FVector(254, -248.75f, 108), FVector(100, 100, 100),
 				nullptr, false, FireAlarm);
 		}
-		// A single sodium bulkhead keeps the bay from being a black hole.
+		// 나트륨 격벽등 하나가 주차 칸이 블랙홀이 되지 않게 한다.
 		CreateBlock(FVector(-30, -244, 214), FVector(22, 14, 12), Metal, false);
 		UPointLightComponent* PilotisLamp = CreateLight(
 			FVector(-30, -252, 208), 300.0f, 480.0f,
@@ -6244,21 +6188,19 @@ void AIGPrologueWorldScene::BuildAlley()
 		PlacePhotoProp(TEXT("trashbag"), FVector(-236, -455, 0), FVector(58, 58, 56), 20.0f);
 		PlacePhotoProp(TEXT("cardboard_box_01"), FVector(-178, -452, 0), FVector(46, 38, 32), -35.0f);
 	}
-	// The north facade is split by a service gap, so the alley reads as a
-	// junction rather than one long tube. The neighbouring block starts where
-	// the villa ends.
-	// The lift projects 160 cm beyond the old villa edge. Give that shaft its
-	// own thin granite enclosure, then start the neighbouring brick block after
-	// it. The previous continuous brick facade intersected the lobby cab and
-	// appeared literally inside its left wall.
+	// 북쪽 입면은 서비스 틈으로 나눈다. 골목이 긴 터널이 아니라 교차로로 읽히게 하려는 것이다.
+	// 이웃 건물은 빌라가 끝나는 곳에서 시작한다.
+	// 엘리베이터는 예전 빌라 외곽보다 160 cm 튀어나온다. 그 승강로에 얇은 화강석 외벽을 따로 두고
+	// 이웃 벽돌 건물은 그 뒤에서 시작한다. 전에는 벽돌 입면이 이어져서 로비 카에 교차하고
+	// 말 그대로 왼쪽 벽 안에 나타났다.
 	// 승강기 벽도 같은 벽돌이다. 화강석 판의 알갱이는 24 cm 반복에서 이 높이로
 	// 서면 손바닥만 한 조각으로 읽혔다.
 	CreateBlock(FVector(800, -394, 655), FVector(160, 6, 1610), VillaBrickX);
 	CreateBlock(FVector(1015, -385, 230), FVector(270, 20, 460), VillaStuccoX);
 	CreateBlock(FVector(1845, -385, 230), FVector(1110, 20, 460), VillaStuccoX);
 
-	// Side alley running north between the two buildings: unlit, dead-ended,
-	// and just wide enough to notice on the way past.
+	// 두 건물 사이로 북쪽으로 뻗은 옆 골목: 불 꺼진 막다른 길이고
+	// 지나가면서 눈에 띌 정도의 폭만 된다.
 	{
 		const float GapCenterX = 1220.0f;
 		CreateBlock(FVector(GapCenterX, -250, -10), FVector(140, 290, 20), AsphaltWorld);
@@ -6269,7 +6211,7 @@ void AIGPrologueWorldScene::BuildAlley()
 		CreateBlock(FVector(GapCenterX - 78, -240, 230), FVector(16, 270, 460), DarkY);
 		CreateBlock(FVector(GapCenterX + 78, -240, 230), FVector(16, 270, 460), DarkY);
 		CreateBlock(FVector(GapCenterX, -110, 230), FVector(140, 20, 460), DarkX);
-		// Drain channel, gas meter cluster and a dead wall lamp.
+		// 배수로, 가스 계량기 묶음, 꺼진 벽등.
 		CreateBlock(FVector(GapCenterX, -250, 0.8f), FVector(24, 280, 2), Metal, false);
 		for (const float MeterZ : {96.0f, 140.0f})
 		{
@@ -6280,7 +6222,7 @@ void AIGPrologueWorldScene::BuildAlley()
 		}
 		CreateBlock(FVector(GapCenterX + 62, -168, 214), FVector(20, 26, 12),
 			PlasticDarkMaterial, false);
-		// Rubbish nobody has collected.
+		// 아무도 수거하지 않은 쓰레기.
 		PlacePhotoProp(TEXT("trashbag"), FVector(GapCenterX - 34, -152, 0),
 			FVector(58, 58, 56), 40.0f);
 		PlacePhotoProp(TEXT("cardboard_box_01"), FVector(GapCenterX + 30, -172, 0),
@@ -6299,17 +6241,16 @@ void AIGPrologueWorldScene::BuildAlley()
 			CreateBlock(FVector(GapCenterX + 40, -300, 24), FVector(30, 30, 48),
 				TexMat(TEXT("M_ConeOrange"), SnackRedMaterial), true, ConeMesh);
 		}
-		// One failing lamp deep inside: barely enough to show it dead-ends.
+		// 안쪽 깊이 고장 난 등 하나. 막다른 길이라는 걸 보여 줄 만큼만 켜진다.
 		UPointLightComponent* SideLamp = CreateLight(
 			FVector(GapCenterX + 50, -172, 206), 150.0f, 300.0f,
 			FLinearColor(0.95f, 0.72f, 0.45f), true, 9.0f);
 		SideLamp->SetVolumetricScatteringIntensity(0.70f);
 	}
 
-	// Windows for floors two to four. Korean villa windows are tall sashes in
-	// dark aluminium with a black railing across the lower half and a stone
-	// sill under them — that combination is most of what makes the facade
-	// read. One flat on the third floor is faintly awake.
+	// 2~4층 창. 한국 빌라 창은 키가 큰 새시에 어두운 알루미늄 프레임이고
+	// 아래쪽 반에 검은 난간이 가로지르며 그 밑에 돌 창턱이 있다.
+	// 입면이 입면으로 읽히는 건 거의 이 조합 덕이다. 3층의 한 세대는 희미하게 깨어 있다.
 	// 창틀·창턱·난간은 Blender 메시(SM_VillaWindow, build_villa_window.py) 하나를
 	// 열다섯 자리에 놓는다. 미닫이 두 짝의 프로파일과 물끊기까지 기하다. 유리
 	// 판은 그대로 상자다 — 깨어 있는 집 하나의 발광이 그 판이다. 원점은 벽면
@@ -6331,19 +6272,19 @@ void AIGPrologueWorldScene::BuildAlley()
 					nullptr, false, VillaWindowMesh, FRotator::ZeroRotator);
 				continue;
 			}
-			// Aluminium frame: head, cill, two jambs and the sliding mullion.
+			// 알루미늄 프레임: 상인방, 문턱, 문설주 둘, 미닫이 멀리언.
 			// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 			CreateBlock(FVector(WindowX, -397.5f, WindowZ + 60), FVector(104, 5, 6), PlasticDarkMaterial, false);
 			CreateBlock(FVector(WindowX, -397.5f, WindowZ - 60), FVector(104, 5, 6), PlasticDarkMaterial, false);
 			CreateBlock(FVector(WindowX - 50, -397.5f, WindowZ), FVector(6, 5, 116), PlasticDarkMaterial, false);
 			CreateBlock(FVector(WindowX + 50, -397.5f, WindowZ), FVector(6, 5, 116), PlasticDarkMaterial, false);
 			CreateBlock(FVector(WindowX, -397.5f, WindowZ), FVector(4, 5, 112), PlasticDarkMaterial, false);
-			// Stone sill with a drip edge.
+			// 물끊기 턱이 있는 돌 창턱.
 			// physics-audit: intentional 저작 메시가 없을 때만 짓는 폴백이다. 위 if와 배타적이라 화면에 함께 없다.
 			CreateBlock(
 				FVector(WindowX, -400, WindowZ - 66), FVector(112, 12, 7),
 				TexMat(TEXT("M_Concrete_X"), ConcreteMaterial), false);
-			// Black railing across the lower half.
+			// 아래쪽 반을 가로지르는 검은 난간.
 			CreateBlock(FVector(WindowX, -401, WindowZ - 6), FVector(108, 3.5f, 3.5f), PlasticDarkMaterial, false);
 			CreateBlock(FVector(WindowX, -401, WindowZ - 34), FVector(108, 3, 3), PlasticDarkMaterial, false);
 			for (int32 BarIndex = -4; BarIndex <= 4; ++BarIndex)
@@ -6427,7 +6368,7 @@ void AIGPrologueWorldScene::BuildAlley()
 		CreateBlock(FVector(640, -398, 760), FVector(6, 6, 6), PlasticDarkMaterial, false);
 	}
 
-	// Rain downspouts pin the facade to the ground.
+	// 빗물받이 홈통이 입면을 땅에 붙들어 맨다.
 	for (const float PipeX : {-320.0f, 255.0f})
 	{
 		CreateBlock(
@@ -6435,7 +6376,7 @@ void AIGPrologueWorldScene::BuildAlley()
 			DarkY, false, CylinderMesh);
 	}
 
-	// Common entrance dressing: canopy, name plate, keypad, threshold.
+	// 공동현관 꾸밈: 캐노피, 이름 표찰, 키패드, 문턱.
 	// 캐노피도 눕힌 판이라 수평 축으로 읽는다.
 	CreateBlock(FVector(643, -405, 240), FVector(104, 44, 6), DarkXY, false);
 	CreatePrintedBlock(
@@ -6448,7 +6389,7 @@ void AIGPrologueWorldScene::BuildAlley()
 		ScreenGlowMaterial, false);
 	CreateBlock(FVector(643, -402, 4), FVector(94, 30, 8), TexMat(TEXT("M_Concrete_XY"), ConcreteMaterial));
 
-	// Wall-mounted AC condenser units.
+	// 벽걸이 에어컨 실외기.
 	for (const FVector& UnitCenter : {FVector(310, -403, 320), FVector(1100, -403, 142)})
 	{
 		CreateBlock(UnitCenter, FVector(56, 26, 52), FridgeBodyMaterial, false);
@@ -6479,12 +6420,12 @@ void AIGPrologueWorldScene::BuildAlley()
 	}
 
 
-	// A red church cross on a far rooftop keeps watch over the district.
+	// 먼 옥상의 붉은 교회 십자가가 동네를 지켜본다.
 	// X 1750은 동쪽 샛길 입구 위 빈 하늘이라 동쪽 토막 지붕선(X 2000)으로 옮겼다.
 	CreateBlock(FVector(2000, -700, 545), FVector(10, 8, 96), AlarmMaterial, false);
 	CreateBlock(FVector(2000, -700, 566), FVector(58, 8, 10), AlarmMaterial, false);
 
-	// Parking cones and the AC drain pipes running to the street.
+	// 주차 콘과 길까지 이어지는 에어컨 배수관.
 	UStaticMesh* ParkingConeMesh = PropMesh(TEXT("SM_TrafficCone"));
 	if (ParkingConeMesh)
 	{
@@ -6514,15 +6455,12 @@ void AIGPrologueWorldScene::BuildAlley()
 			DarkY, false, CylinderMesh);
 	}
 
-	// Dark upstairs windows on the neighbouring block; nobody is awake at this
-	// hour. These belong to the street facade at Y -395, not to the pilotis
-	// back wall at Y -232: authored on the back wall's plane, every one of
-	// them sat 1.6 m inside the building, above a wall that stops at Z 240 and
-	// behind granite that hides it. Each pane now beds 1 cm into the stucco it
-	// is glazed into, and the bays that fell on the villa's own frontage are
-	// gone — that facade already carries its full sash-frame-sill-railing grid
-	// for floors two to four, so a bare pane there was a second window drawn
-	// over the first.
+	// 이웃 블록의 어두운 위층 창. 이 시간에는 아무도 깨어 있지 않다.
+	// 이 창들은 Y -232 필로티 뒷벽이 아니라 Y -395 길 쪽 입면에 속한다.
+	// 뒷벽 평면에 만들면 전부 건물 안으로 1.6 m 들어가서, Z 240에서 끝나는 벽 위,
+	// 가려 주는 화강석 뒤에 있었다. 이제 각 유리는 끼워지는 미장 속으로 1 cm 들어가고,
+	// 빌라 자기 정면에 걸치던 칸은 뺐다. 그 입면에는 2~4층 새시-프레임-창턱-난간 격자가 이미 다 있어서
+	// 거기 맨 유리를 두면 첫 번째 창 위에 두 번째 창을 그리는 셈이었다.
 	// 유리 뒤에는 방이 있다. M_RoomInterior가 창마다 방 사진 한 장을 원근에 맞춰 펴고,
 	// 그 집이 깨어 있으면 불을 켠다(UpdateNeighborhoodAwake). 재질이 없으면 예전
 	// 어두운 유리다.
@@ -6538,9 +6476,8 @@ void AIGPrologueWorldScene::BuildAlley()
 			false));
 	}
 
-	// South side: opposing building lined with shuttered shops — the
-	// text-dense storefront wall that makes it read as a Korean back street.
-	// Masonry, not flat render: brick above a dark painted plinth.
+	// 남쪽: 셔터를 내린 상가가 늘어선 맞은편 건물. 글자가 빽빽한 상가 벽이
+	// 한국 뒷골목으로 읽히게 한다. 납작한 렌더가 아니라 조적이다: 어두운 도장 걸레받이 위에 벽돌.
 	// 27 m를 한 판으로 두면 골목이 아니라 복도다. 두 자리(X 1210..1390, 1640..1800)를
 	// 샛길로 터서 상가를 세 토막으로 나눈다. 샛길 안쪽은 아래에서 짓는다.
 	const float FacadeX0[] = {-320.0f, 1390.0f, 1840.0f};
@@ -6555,9 +6492,8 @@ void AIGPrologueWorldScene::BuildAlley()
 			TexMat(TEXT("M_Concrete_X"), ConcreteMaterial), false);
 	}
 	{
-		// Four individualized storefronts: varied widths, awnings, blade
-		// signs, a display window, an A-frame board, gas bottles, planters —
-		// and second-storey PC-bang/noraebang signs, one of them still lit.
+		// 개성이 다른 상가 넷: 폭이 다르고, 어닝, 돌출 간판, 쇼윈도, 입간판, 가스통, 화분이 있다.
+		// 2층에는 PC방·노래방 간판이 있고 하나는 아직 켜져 있다.
 		UMaterialInterface* Shutter = TexMat(TEXT("M_Shutter_X"), PlasticDarkMaterial);
 		struct FShopSpec
 		{
@@ -6576,7 +6512,7 @@ void AIGPrologueWorldScene::BuildAlley()
 		{
 			const FShopSpec& Shop = Shops[ShopIndex];
 			const float HalfWidth = Shop.Width * 0.5f;
-			// Frame jambs and the fascia sign with its phone-number strip.
+			// 프레임 문설주와 전화번호 띠가 붙은 파시아 간판.
 			CreateBlock(FVector(Shop.X - HalfWidth - 6, -677, 100), FVector(12, 10, 200), DarkX, false);
 			CreateBlock(FVector(Shop.X + HalfWidth + 6, -677, 100), FVector(12, 10, 200), DarkX, false);
 			// 간판 텍스처를 16 cm 몸통에 통째로 주면 엔진 큐브의 여섯 면이
@@ -6591,18 +6527,18 @@ void AIGPrologueWorldScene::BuildAlley()
 				false);
 			CreateBlock(FVector(Shop.X, -670, 197), FVector(Shop.Width - 30, 2, 9),
 				FridgeInteriorMaterial, false);
-			// Striped awning over the entrance.
+			// 입구 위의 줄무늬 어닝.
 			CreateBlock(
 				FVector(Shop.X, -662, 206), FVector(Shop.Width + 16, 42, 3.5f),
 				Shop.Awning, false, nullptr, FRotator(-21, 0, 0));
-			// Blade sign hung off the west jamb.
+			// 서쪽 문설주에 매단 돌출 간판.
 			CreateBlock(
 				FVector(Shop.X - HalfWidth - 10, -664, 258), FVector(10, 24, 78),
 				Shop.Awning, false);
 
 			if (ShopIndex == 1)
 			{
-				// The hair salon keeps a dark display window instead of a shutter.
+				// 미용실은 셔터 대신 어두운 쇼윈도를 둔다.
 				CreateBlock(FVector(Shop.X, -676, 96), FVector(Shop.Width, 5, 192), GlassMaterial);
 				CreateBlock(FVector(Shop.X, -683, 96), FVector(Shop.Width, 4, 192), PlasticDarkMaterial, false);
 				CreateBlock(FVector(Shop.X, -679, 60), FVector(Shop.Width - 24, 6, 5), DarkX, false);
@@ -6612,27 +6548,25 @@ void AIGPrologueWorldScene::BuildAlley()
 				CreateBlock(FVector(Shop.X, -676, 96), FVector(Shop.Width, 8, 192), Shutter);
 			}
 		}
-		// A-frame board in front of the hof, gas bottles and foam boxes for
-		// the super, planters by the laundry.
+		// 호프집 앞 입간판, 슈퍼의 가스통과 스티로폼 상자, 세탁소 옆 화분.
 		CreateBlock(FVector(1445, -648, 38), FVector(42, 3, 74), SnackYellowMaterial, false,
 			nullptr, FRotator(-12, 0, 0));
 		CreateBlock(FVector(1445, -640, 38), FVector(42, 3, 74), SnackYellowMaterial, false,
 			nullptr, FRotator(12, 0, 0));
 		CreateBlock(FVector(2110, -655, 40), FVector(26, 26, 80), Metal, true, CylinderMesh);
 		CreateBlock(FVector(2136, -652, 40), FVector(26, 26, 80), Metal, true, CylinderMesh);
-		// Shopfront clutter stands on the road at Z 0 and beside the kerb,
-		// whose face is at Y -657. Authored one or two centimetres up and
-		// seven to ten centimetres back, each of these hovered over the
-		// asphalt with a corner inside the kerb stone.
+		// 가게 앞 잡동사니는 Z 0 도로 위, 면이 Y -657인 연석 옆에 선다.
+		// 1~2 cm 위로 7~10 cm 뒤로 만들었더니 하나같이 아스팔트 위에 뜨고
+		// 모서리가 연석 돌 안에 들어가 있었다.
 		CreateBlock(FVector(1985, -642, 10), FVector(40, 30, 20), FridgeInteriorMaterial);
 		CreateBlock(FVector(1985, -642, 29), FVector(38, 28, 18), FridgeInteriorMaterial);
 		CreateBlock(FVector(330, -645, 13), FVector(24, 24, 26), CoolerBodyMaterial, true, CylinderMesh);
 		CreateBlock(FVector(330, -645, 36), FVector(34, 34, 30), BottleGreenMaterial, false, SphereMesh);
 		CreateBlock(FVector(362, -643, 13), FVector(24, 24, 26), CoolerBodyMaterial, true, CylinderMesh);
 		CreateBlock(FVector(362, -643, 36), FVector(34, 34, 30), BottleGreenMaterial, false, SphereMesh);
-		// Upstairs: PC-bang sign dark, noraebang sign still glowing pink. Both
-		// boxes bolt back onto the brick at Y -680; at Y -672 they hung a
-		// centimetre off it with nothing carrying the load.
+		// 위층: PC방 간판은 꺼져 있고 노래방 간판은 분홍으로 아직 빛난다.
+		// 둘 다 Y -680 벽돌에 볼트로 붙는다. Y -672에서는 아무것도 하중을 받지 않은 채
+		// 1 cm 떠 있었다.
 		// 벽에 볼트로 붙은 광고판이라 인쇄는 골목 쪽 한 면뿐이다. 14 cm
 		// 몸통에 직접 주면 위아래 마구리에도 같은 상호가 눌려 찍힌다.
 		CreatePrintedBlock(
@@ -6651,8 +6585,7 @@ void AIGPrologueWorldScene::BuildAlley()
 	for (int32 WindowIndex = 0; WindowIndex < static_cast<int32>(UE_ARRAY_COUNT(SouthWindowXs)); ++WindowIndex)
 	{
 		const float OffsetZ = (WindowIndex % 2 == 0) ? 320.0f : 330.0f;
-		// Beds 1 cm into the brick face at Y -680 instead of hanging 2 cm
-		// clear of it.
+		// Y -680 벽돌면에서 2 cm 띄워 매달지 않고 1 cm 박아 넣는다.
 		NightViewSurfaces.Add(CreateBlock(
 			FVector(SouthWindowXs[WindowIndex], -679, OffsetZ),
 			FVector(80, 4, 90),
@@ -6660,10 +6593,10 @@ void AIGPrologueWorldScene::BuildAlley()
 			false));
 	}
 
-	// West dead end.
+	// 서쪽 막다른 끝.
 	CreateBlock(FVector(-330, -542.5f, 250), FVector(20, 295, 500), DarkY);
 
-	// Streetlights; the middle one is wired to fail as the player passes.
+	// 가로등. 가운데 것은 플레이어가 지나갈 때 나가도록 배선되어 있다.
 	// 골목 보안등은 아연도금 강관 기둥에 팔을 하나 내고 납작한 LED 등기구를 단
 	// 한국 주택가의 그 모양이다. 예전 자리에 서 있던 유럽식 주물 가로등(스캔 소품)은
 	// 골목을 외국 관광지처럼 보이게 해서 뺐다. 기둥 바깥 지름 11 cm, 높이 4 m,
@@ -6672,7 +6605,7 @@ void AIGPrologueWorldScene::BuildAlley()
 	const float StreetlightXs[] = {150, 1000, 1850};
 	for (const float PoleX : StreetlightXs)
 	{
-		// Concrete anchor plinth under every mast.
+		// 기둥마다 아래에 콘크리트 앵커 좌대.
 		CreateBlock(
 			FVector(PoleX, -640, 14), FVector(34, 34, 28),
 			TexMat(TEXT("M_Concrete_XY"), ConcreteMaterial), true, CylinderMesh);
@@ -6766,7 +6699,7 @@ void AIGPrologueWorldScene::BuildAlley()
 	if (UStaticMesh* Mirror = PropMesh(TEXT("SM_ConvexMirror")))
 		CreateBlock(FVector(1196, -680.5f, 240), FVector(100), nullptr, false, Mirror, FRotator(0, 145, 0));
 
-	// Utility poles with junction boxes for the Korean-alley silhouette.
+	// 한국 골목의 실루엣을 만드는 접속함 달린 전신주.
 	// X 600은 공동현관(힌지 X 604, Y -385) 문짝이 그리는 호 안이었다. 밖으로
 	// 95도 열리면 문짝이 이 4.5 m 전신주를 6 cm 물고 지나간다. 힌지에서 37 cm
 	// 밖에 안 되는 자리다. 호 밖(110 cm)이면서 현관 디딤판(X 596..690)도
@@ -6796,10 +6729,10 @@ void AIGPrologueWorldScene::BuildAlley()
 		}
 	}
 
-	// (Moonlight now comes from the physically based directional moon.)
+	// (달빛은 이제 물리 기반 방향광인 달에서 온다.)
 
-	// Trash and boxes: scanned bags/cartons where imported, plus a couple of
-	// physics cubes that can still be kicked down the alley.
+	// 쓰레기와 상자: 임포트된 곳에는 스캔한 봉투와 박스를 놓고,
+	// 골목에서 발로 찰 수 있는 물리 큐브도 몇 개 둔다.
 	if (!PlacePhotoProp(TEXT("trashbag"), FVector(-260, -520, 0), FVector(60, 60, 58), 20.0f))
 	{
 		CreatePhysicsProp(
@@ -6819,10 +6752,10 @@ void AIGPrologueWorldScene::BuildAlley()
 	// 연석(Y -673..-657, 높이 12 cm) 안으로 10 cm 들어가 연석에 잠겨 있었다.
 	// 아래 물리 상자에 이미 같은 계산을 적어 둔 자리다.
 	PlacePhotoProp(TEXT("cardboard_box_01"), FVector(1180, -630, 0), FVector(44, 36, 30), -35.0f);
-	// Beside the kerb and clear of the parking cone, not through either.
-	// Turned 65 degrees the box reaches 21.2 cm in X and 22.7 cm in Y, so at
-	// (2255, -640) it had a corner 5.7 cm inside the kerb stone and 11.2 cm
-	// inside the cone -- both of which the solver ejects on the first tick.
+	// 연석 옆, 주차 콘과도 겹치지 않는 자리.
+	// 상자를 65도 돌리면 X로 21.2 cm, Y로 22.7 cm 뻗는다. (2255, -640)에서는
+	// 한 모서리가 연석 돌 안으로 5.7 cm, 콘 안으로 11.2 cm 들어가서
+	// 솔버가 첫 틱에 둘 다 밀어냈다.
 	CreatePhysicsProp(
 		CubeMesh, CardboardMaterial,
 		FVector(0.36f, 0.30f, 0.24f), FVector(2240, -633, 13), FRotator(0, 65, 0), 0.7f);
@@ -7035,9 +6968,9 @@ void AIGPrologueWorldScene::BuildStore()
 
 void AIGPrologueWorldScene::BuildSkyAndFog()
 {
-	// Physically based pre-dawn: real atmospheric scattering with the sun
-	// still 8 degrees below the eastern horizon, a genuine directional moon,
-	// and a real-time sky light so every surface receives twilight ambience.
+	// 물리 기반 새벽 직전 하늘. 해는 동쪽 지평선 아래 8도에 있고 대기 산란은 실제로 계산한다.
+	// 방향광인 달이 따로 있고 실시간 스카이 라이트가 있어서
+	// 모든 표면이 여명의 주변광을 받는다.
 	SkyAtmosphere = NewObject<USkyAtmosphereComponent>(this, TEXT("SkyAtmosphere"));
 	SkyAtmosphere->SetupAttachment(SceneRoot);
 	SkyAtmosphere->RegisterComponent();
@@ -7071,7 +7004,7 @@ void AIGPrologueWorldScene::BuildSkyAndFog()
 	PreDawnSun = NewObject<UDirectionalLightComponent>(this, TEXT("PreDawnSun"));
 	PreDawnSun->SetupAttachment(SceneRoot);
 	PreDawnSun->SetMobility(EComponentMobility::Movable);
-	// The prologue's east is +X: nautical twilight, sun 14 degrees under.
+	// 프롤로그의 동쪽은 +X다. 항해박명이고 해는 지평선 아래 14도에 있다.
 	PreDawnSun->SetWorldRotation(FRotator(14.0f, 180.0f, 0.0f));
 	PreDawnSun->SetIntensity(120000.0f); // physical sun illuminance in lux
 	PreDawnSun->SetLightColor(FLinearColor(1.0f, 0.86f, 0.72f));
@@ -7095,7 +7028,7 @@ void AIGPrologueWorldScene::BuildSkyAndFog()
 	MoonLight->SetAtmosphereSunLight(true);
 	MoonLight->SetAtmosphereSunLightIndex(1);
 	MoonLight->SetVolumetricScatteringIntensity(0.15f);
-	// The moon owns single-light effects (volumetric fog) at this hour.
+	// 이 시간에는 달이 볼류메트릭 포그 같은 단일 광원 효과를 쥔다.
 	MoonLight->ForwardShadingPriority = 1;
 	MoonLight->RegisterComponent();
 
@@ -7107,7 +7040,7 @@ void AIGPrologueWorldScene::BuildSkyAndFog()
 	SkyAmbient->bLowerHemisphereIsBlack = true;
 	SkyAmbient->RegisterComponent();
 
-	// Thin pre-dawn haze; volumetric so the streetlights carve visible cones.
+	// 새벽 직전의 옅은 안개. 볼류메트릭이라 가로등이 눈에 보이는 빛줄기를 만든다.
 	HeightFog = NewObject<UExponentialHeightFogComponent>(this, TEXT("HeightFog"));
 	HeightFog->SetupAttachment(SceneRoot);
 	HeightFog->SetRelativeLocation(FVector(1000, -400, 0));
@@ -7216,7 +7149,7 @@ void AIGPrologueWorldScene::SpawnInteractables()
 	SpawnParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	// Fridge with its empty interior; the reveal drives the whole morning.
+	// 속이 빈 냉장고. 이걸 열어 보이는 장면이 아침 전체를 끌고 간다.
 	Fridge = World->SpawnActor<AIGFridge>(
 		AIGFridge::StaticClass(),
 		FTransform(FRotator::ZeroRotator, IGPrologueWorld::FridgeLocation),
@@ -7235,13 +7168,13 @@ void AIGPrologueWorldScene::SpawnInteractables()
 			GlassMaterial, TexMat(TEXT("M_MetalUV"), MetalFrameMaterial),
 			SnackRedMaterial, SnackYellowMaterial, BottleGreenMaterial);
 
-		// A single empty bottle lies on its side: the "no water" beat.
+		// 빈 병 하나가 옆으로 누워 있다. 「물이 없다」는 비트다.
 		CreatePhysicsProp(
 			PropMesh(TEXT("SM_WaterBottle"), CylinderMesh), GlassMaterial,
 			FVector::OneVector, FVector(150, -32, 986), FRotator(0, 0, 90), 0.15f);
 
-		// A standard 76 x 76 mm adhesive memo. Its top strip stays flush and the
-		// lower edge releases by only 1.8 mm, so the contact shadow reads as paper.
+		// 표준 76 x 76 mm 접착 메모지. 윗변은 붙어 있고 아랫변만 1.8 mm 떠 있어서
+		// 접촉 그림자가 종이처럼 읽힌다.
 		UStaticMesh* StickyNoteMesh = PropMesh(TEXT("SM_StickyNote76mm"));
 		const bool bHasAuthoredStickyNote = StickyNoteMesh != nullptr;
 		UStaticMeshComponent* StickyNote = CreateDecoOnComponent(
@@ -7258,7 +7191,7 @@ void AIGPrologueWorldScene::SpawnInteractables()
 		}
 	}
 
-	// Front door: always available; room clues remain optional.
+	// 현관문은 늘 열 수 있다. 방 단서는 선택이다.
 	HomeDoor = World->SpawnActor<AIGSwingDoor>(
 		AIGSwingDoor::StaticClass(),
 		FTransform(FRotator(0, -90, 0), IGPrologueWorld::HomeDoorLocation),
@@ -7278,8 +7211,8 @@ void AIGPrologueWorldScene::SpawnInteractables()
 			HomeDoor->ConfigurePrototypeVisuals(
 				CubeMesh,
 				TexMat(TEXT("M_UnitDoorPaintedSteel"), DoorMaterial),
-				// The authored stainless UV is useful on broad lift panels but
-				// compresses into horizontal bands on this 13 cm vertical inlay.
+				// 원본 스테인리스 UV는 넓은 엘리베이터 패널에는 쓸 만하지만
+				// 이 13 cm 세로 인레이에서는 가로 띠로 눌린다.
 				MetalFrameMaterial,
 				FVector(7, WideDoorLeafWidth, 204));
 			HomeDoor->SetLeverMesh(
@@ -7287,12 +7220,11 @@ void AIGPrologueWorldScene::SpawnInteractables()
 				MetalFrameMaterial,
 				FVector(7, WideDoorLeafWidth, 204));
 		}
-		// Korean entrance doors open outward — and it keeps the hallway clear.
+		// 한국 현관문은 바깥으로 열린다. 복도도 비워 둘 수 있다.
 		HomeDoor->SetOpenYaw(-95.0f);
 
-		// Fridge and wallet are optional investigations. Leaving immediately
-		// is the canonical PocketCard route, so objectives may suggest them but
-		// the physical door must never enforce either state.
+		// 냉장고와 지갑은 선택 조사다. 바로 나가는 게 정식 PocketCard 경로라서
+		// 목표가 권할 수는 있어도 실제 문이 어느 쪽 상태도 강제하면 안 된다.
 		TArray<FIGDoorRequirement> NoDoorRequirements;
 		HomeDoor->SetRequirements(MoveTemp(NoDoorRequirements));
 
@@ -7311,7 +7243,7 @@ void AIGPrologueWorldScene::SpawnInteractables()
 		}
 	}
 
-	// Common entrance of the villa: a properly framed glass door off the lobby.
+	// 빌라 공동현관: 로비에서 나가는 제대로 된 틀을 갖춘 유리문.
 	BuildingDoor = World->SpawnActor<AIGSwingDoor>(
 		AIGSwingDoor::StaticClass(),
 		FTransform(FRotator(0, -90, 0), FVector(604, -385, 0)),
@@ -7581,7 +7513,7 @@ void AIGPrologueWorldScene::SpawnInteractables()
 	BedroomWindowGlow->RegisterComponent();
 	ZoneLights[static_cast<int32>(EIGLightZone::HomeInterior)].Add(BedroomWindowGlow);
 
-	// Store sliding door.
+	// 매장 미닫이문.
 	StoreDoor = World->SpawnActor<AIGSlidingDoor>(
 		AIGSlidingDoor::StaticClass(),
 		FTransform(FRotator::ZeroRotator, IGPrologueWorld::StoreDoorLocation),
@@ -7644,16 +7576,15 @@ void AIGPrologueWorldScene::SpawnInteractables()
 			default:
 				break;
 			}
-			// Held low and to the side so the lathed bottle reads without
-			// filling the view; the mesh pivot is at the bottle's base.
+			// 낮게, 옆으로 들어서 선반 위 병이 시야를 채우지 않고도 읽히게 한다.
+			// 메시 피벗은 병 바닥에 있다.
 			if (PurchaseProfile == EIGPurchaseProfile::ProfileA500MlX2)
 			{
 				WaterBottle->CarryOffset = FVector(40.0f, 16.0f, -35.0f);
 			}
 			WaterBottle->CarryRotation = FRotator(-8.0f, -14.0f, 0.0f);
-			// Not simulated on the shelf: a lathed bottle standing on a wire
-			// shelf topples the instant physics settles, and this one is a
-			// pickup target rather than a kickable prop.
+			// 선반 위에서는 시뮬레이션하지 않는다. 와이어 선반 위에 선 선반 회전체 병은
+			// 물리가 안정되는 즉시 쓰러진다. 이 병은 발로 차는 소품이 아니라 집는 대상이다.
 			WaterBottle->ConfigurePrototypeVisuals(
 				PropMesh(TEXT("SM_WaterBottle"), CylinderMesh),
 				TexMat(TEXT("M_RetailPET"), GlassMaterial), ProfileScale, false);
@@ -7661,9 +7592,8 @@ void AIGPrologueWorldScene::SpawnInteractables()
 				WaterBottle->GetMeshComponent(),
 				PropMesh(TEXT("SM_BottleCap"), CylinderMesh), SnackBlueMaterial,
 				FVector(0, 0, 20.1f), FRotator::ZeroRotator, FVector::OneVector);
-			// A 55 mm commercial wrap band sits on the bottle's straight waist.
-			// Keeping it clear of the lower grip ribs prevents floating film and
-			// the stretched, torn-looking print of the old 86 mm sleeve.
+			// 55 mm 상업용 랩 띠를 병의 곧은 허리에 두른다. 아래쪽 그립 리브에서 떨어뜨려 두면
+			// 필름이 뜨지 않고, 예전 86 mm 슬리브처럼 인쇄가 늘어나 찢어진 듯 보이는 일이 없다.
 			CreateDecoOnComponent(
 				WaterBottle->GetMeshComponent(),
 				PropMesh(TEXT("SM_LabelSleeve"), CylinderMesh),
@@ -7701,7 +7631,7 @@ void AIGPrologueWorldScene::SpawnInteractables()
 			WaterBottles.Add(WaterBottle);
 		}
 	}
-	// Self-service checkout on the counter.
+	// 계산대 위 셀프 계산기.
 	Checkout = World->SpawnActor<AIGCheckoutCounter>(
 		AIGCheckoutCounter::StaticClass(),
 		FTransform(FRotator::ZeroRotator, IGPrologueWorld::CheckoutLocation),
@@ -7714,7 +7644,7 @@ void AIGPrologueWorldScene::SpawnInteractables()
 		Checkout->SetVisualsHidden(true);
 	}
 
-	// Progress volumes: stepping outside and entering the store.
+	// 진행 볼륨: 밖으로 나가는 것과 매장에 들어가는 것.
 	auto SpawnZone = [&](const FVector& Location, const FVector& Extent,
 		const TCHAR* StateTagName, const FText& Thought) -> AIGZoneTrigger*
 	{

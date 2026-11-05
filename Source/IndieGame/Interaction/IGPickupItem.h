@@ -15,20 +15,20 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	FIGPickupSignature,
 	AIGPickupItem*, Item);
 
-/** What happens to the item after a successful pickup. */
+/** 줍기에 성공한 뒤 아이템이 어떻게 되는지. */
 UENUM(BlueprintType)
 enum class EIGPickupMode : uint8
 {
-	/** Attach to the player camera and stay visible (water bottle). */
+	/** 플레이어 카메라에 붙여서 계속 보이게 한다(물병). */
 	CarryInHand,
-	/** Disappear into a pocket with only a thought line (wallet). */
+	/** 주머니에 들어가 사라지고 생각 한 줄만 남긴다(지갑). */
 	Pocket
 };
 
 /**
- * Grabbable world item, optionally physics-simulated while it sits in the
- * world. Picking it up records a story state and either parents the mesh to
- * the player camera or pockets it invisibly.
+ * 집을 수 있는 월드 아이템. 월드에 놓여 있는 동안 물리 시뮬레이션을 켤 수도 있다.
+ * 주우면 스토리 상태를 기록하고, 메시를 플레이어 카메라에 붙이거나
+ * 보이지 않게 주머니에 넣는다.
  */
 UCLASS(Blueprintable)
 class INDIEGAME_API AIGPickupItem : public AIGInteractableActor
@@ -38,7 +38,7 @@ class INDIEGAME_API AIGPickupItem : public AIGInteractableActor
 public:
 	AIGPickupItem();
 
-	/** Assigns mesh/material/scale and optionally enables simulation. */
+	/** 메시/머티리얼/스케일을 지정하고, 필요하면 시뮬레이션을 켠다. */
 	void ConfigurePrototypeVisuals(
 		UStaticMesh* Mesh,
 		UMaterialInterface* Material,
@@ -52,7 +52,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Pickup")
 	UStaticMeshComponent* GetMeshComponent() const { return MeshComponent; }
 
-	/** Consumes the pickup silently for checkpoint restores. */
+	/** 체크포인트 복원 때 줍기를 조용히 소비한 것으로 처리한다. */
 	UFUNCTION(BlueprintCallable, Category = "Pickup")
 	void ApplyRestoredPickedUpState(bool bAttachToPlayer);
 
@@ -62,14 +62,14 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pickup")
 	EIGPickupMode PickupMode = EIGPickupMode::CarryInHand;
 
-	/** Story state recorded when the item is taken. */
+	/** 아이템을 집을 때 기록하는 스토리 상태. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pickup|Story")
 	FGameplayTag StateTagOnPickup;
 
 	/**
-	 * Optional fixed store purchase profile represented by this pickup.
-	 * It is committed before StateTagOnPickup so checkout/autosave observers
-	 * can never snapshot an Unset or mismatched product.
+	 * 이 줍기 아이템이 나타내는 고정 매장 구매 프로필(선택).
+	 * StateTagOnPickup보다 먼저 확정해서, 계산대나 자동 저장이
+	 * Unset이거나 어긋난 상품을 스냅샷에 찍는 일을 막는다.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pickup|Story")
 	EIGPurchaseProfile PurchaseProfileOnPickup = EIGPurchaseProfile::Unset;
@@ -77,7 +77,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pickup|Story")
 	FText ThoughtOnPickup;
 
-	/** Camera-relative pose used by CarryInHand mode. */
+	/** CarryInHand 모드에서 쓰는 카메라 기준 자세. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Pickup")
 	FVector CarryOffset = FVector(34.0f, 15.0f, -14.0f);
 

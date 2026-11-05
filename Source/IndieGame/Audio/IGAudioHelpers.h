@@ -9,7 +9,7 @@ class UAudioComponent;
 class USoundAttenuation;
 class USoundBase;
 
-/** Small runtime audio utilities shared by prologue actors. */
+/** 프롤로그 액터들이 함께 쓰는 작은 런타임 오디오 유틸리티. */
 namespace IGAudio
 {
 	/**
@@ -59,11 +59,10 @@ namespace IGAudio
 	INDIEGAME_API ESoundSpatializationAlgorithm GetSpatializationAlgorithm();
 
 	/**
-	 * Creates a transient natural-falloff attenuation object.
+	 * 일회용 자연 감쇠 객체를 만든다.
 	 *
-	 * The bus decides the §10.4 reverb-send curve: how wet this cue gets as it
-	 * moves away from the listener. Every spatial cue in the building goes
-	 * through here, so distance stays a single readable axis.
+	 * 리버브 센드 곡선(§10.4)은 버스가 정한다. 큐가 청취자에게서 멀어질수록 얼마나 젖는지다.
+	 * 건물 안의 모든 공간 큐가 여기를 지나므로 거리가 읽기 쉬운 축 하나로 남는다.
 	 */
 	INDIEGAME_API USoundAttenuation* MakeAttenuation(
 		UObject* Outer,
@@ -87,8 +86,7 @@ namespace IGAudio
 		float MaskingRadius);
 
 	/**
-	 * Fire-and-forget spatialized one-shot. Returns the auto-destroying
-	 * component, or nullptr when the world or sound is unavailable.
+	 * 부르고 잊는 공간화 원샷이다. 자동으로 파괴되는 컴포넌트를 반환하고, 월드나 소리가 없으면 nullptr을 반환한다.
 	 */
 	INDIEGAME_API UAudioComponent* SpawnOneShotAt(
 		const UObject* WorldContext,
@@ -113,7 +111,7 @@ namespace IGAudio
 		float* OutAgeSeconds = nullptr);
 
 	/**
-	 * SpawnOneShotAt과 같되 소리를 낸 액터를 오클루전 트레이스에서 뺀다. 문의
+	 * SpawnOneShotAt과 같되 소리를 낸 액터를 가림 트레이스에서 뺀다. 문의
 	 * 걸쇠·경첩·닫힘은 문짝 두께 안에서 나서, 그냥 내면 제 문짝에 가려 먹먹해진다.
 	 * 다른 벽과 바닥은 그대로 가린다. 엘리베이터처럼 제 몸이 가려야 맞는 소리에는
 	 * 쓰지 않는다.
@@ -131,7 +129,7 @@ namespace IGAudio
 	/**
 	 * SpawnOneShotAt과 같되 소모음으로 건다. 박자마다 쏟아지는 소리(기는 걸음)
 	 * 전용이다. 상한에 닿으면 가장 먼저 밀리고, 스팅어·덮침·들숨 같은 대본 소리를
-	 * 밀어내지 못한다 — 그의 소리가 그의 걸음에 눌리면 안 된다(§21.1).
+	 * 밀어내지 못한다 — 위층 사람의 소리가 제 걸음에 눌리면 안 된다(§21.1).
 	 */
 	INDIEGAME_API UAudioComponent* SpawnExpendableOneShotAt(
 		const UObject* WorldContext,
@@ -169,13 +167,12 @@ namespace IGAudio
 		float FadeSeconds);
 
 	/**
-	 * SpawnOneShotAt with the building reverb send switched off entirely.
+	 * SpawnOneShotAt에서 건물 리버브 센드를 완전히 끈 것이다.
 	 *
-	 * §21.3 reserves this for one cue: the two knocks at the moment of capture.
-	 * The whole §10.4 grammar spends the game teaching the player to hear
-	 * distance as wetness, so the single cue that arrives perfectly dry says
-	 * **same space** more plainly than any volume could — he is holding you.
-	 * Do not reach for this to make something merely clearer.
+	 * §21.3은 이걸 한 큐에만 허락한다. 포획 순간의 노크 두 번이다. §10.4 문법 전체가 게임 내내
+	 * 플레이어에게 거리를 젖은 정도로 듣게 가르치니, 완전히 마른 채로 도착하는 이 큐 하나가
+	 * 어떤 볼륨보다 분명하게 같은 공간이라고 말한다. 위층 사람이 붙잡고 있다는 뜻이다.
+	 * 그냥 소리를 더 또렷하게 하려고 이걸 쓰지 마라.
 	 */
 	INDIEGAME_API UAudioComponent* SpawnDryOneShotAt(
 		const UObject* WorldContext,

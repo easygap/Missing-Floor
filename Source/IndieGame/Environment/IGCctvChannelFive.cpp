@@ -20,49 +20,45 @@
 namespace IGCctvFive
 {
 	/**
-	 * CIF — 352×288. This is not a stand-in for a better number; it is the
-	 * resolution the analog channel this monitor was built for actually carries,
-	 * and it is why the low shape stays a shape. It also keeps the whole feature
-	 * inside §14's render budget: about a tenth of the pixels of a 1080p capture.
+	 * CIF 352×288이다. 더 나은 값을 못 써서 이걸 쓴 게 아니다. 이 모니터가 만들어진 아날로그 채널이
+	 * 실제로 싣는 해상도이고, 그래서 낮은 형체가 형체로만 남는다. 이 기능 전체가 §14 렌더 예산 안에
+	 * 들어오는 이유도 된다. 1080p 캡처의 10분의 1 정도 픽셀이다.
 	 */
 	constexpr int32 FeedWidth = 352;
 	constexpr int32 FeedHeight = 288;
 
 	/**
-	 * Twelve captures a second. Analog multiplexers ran 4–12 fps per channel, so
-	 * this is both the authentic cadence and a fifth of the cost of rendering the
-	 * capture every frame. Anything faster would buy nothing the player can see
-	 * through 288 lines of snow.
+	 * 초당 12번 캡처한다. 아날로그 멀티플렉서는 채널당 4~12 fps로 돌았으니 이게 실제 박자이기도 하고,
+	 * 매 프레임 캡처하는 비용의 5분의 1이다. 이보다 빠르게 해 봐야 288줄짜리 눈보라 속에서는
+	 * 플레이어가 느낄 게 없다.
 	 */
 	constexpr float CaptureIntervalSeconds = 1.0f / 12.0f;
 
-	/** Snow while the tube finds sync, and snow while it loses it for good. */
+	/** 브라운관이 동기를 잡는 동안과 영영 잃는 동안 눈보라가 낀다. */
 	constexpr float AcquireSeconds = 0.32f;
 	constexpr float CollapseSeconds = 0.86f;
-	/** How long the collapse takes to reach full snow — a tear, not a fade. */
+	/** 붕괴가 완전한 눈보라가 되기까지 걸리는 시간이다. 서서히 사라지는 게 아니라 찢어진다. */
 	constexpr float CollapseTearSeconds = 0.30f;
 
-	/** Snow floor while the picture is up: a direct analog feed is never clean. */
+	/** 화면이 떠 있는 동안의 눈보라 바닥값이다. 직결된 아날로그 신호는 깨끗할 수 없다. */
 	constexpr float LiveStaticFloor = 0.06f;
 	constexpr float AcquireStaticFloor = 0.18f;
 
 	/**
-	 * Two dropouts during the live window, at seconds 1.45 and 3.90. They are
-	 * authored rather than random so the low shape's crossing is never hidden
-	 * behind one, and so the beat plays the same for every player.
+	 * 화면이 살아 있는 동안 신호가 끊기는 곳이 둘이고 1.45초와 3.90초에 있다. 랜덤이 아니라 직접 정했다.
+	 * 낮은 형체가 지나가는 순간을 가리면 안 되고, 모든 플레이어에게 같은 비트가 나와야 한다.
 	 */
 	constexpr float GlitchTimes[] = {1.45f, 3.90f};
 	constexpr float GlitchSeconds = 0.11f;
 	constexpr float GlitchStatic = 0.62f;
 
-	/** The tube's brightness. Emissive, so this is also how much it lights the desk. */
+	/** 브라운관 밝기다. 이미시브라서 책상을 비추는 정도이기도 하다. */
 	constexpr float ScreenGain = 1.15f;
 
 	/**
-	 * Forced adaptation target for the capture. Smaller is brighter, because both
-	 * bounds clamp the same value. Measured against Docs/Media/cctv5-feed.png —
-	 * the first authored guess of 0.62 produced a frame that passed every
-	 * brightness floor and showed nothing but the bulb.
+	 * 캡처용 적응 목표를 고정하는 값이다. 상한과 하한이 같은 값을 잡으니 작을수록 밝다.
+	 * Docs/Media/cctv5-feed.png로 측정했다. 처음 눈대중으로 잡은 0.62는 밝기 하한 검사를 다 통과했는데도
+	 * 화면에 전구밖에 안 보였다.
 	 */
 	constexpr float PinnedExposure = 0.045f;
 	constexpr float ExposureBias = 0.85f;
@@ -74,10 +70,9 @@ namespace IGCctvFive
 	constexpr float ScreenHeight = AIGPrologueWorldScene::CctvScreenHeight;
 
 	/**
-	 * §5.5's label, taped across the rear third of the monitor's top case, over
-	 * the input panel. That is where it goes in a real booth — the back of a
-	 * monitor pushed up against a wall is not somewhere anyone can read — and it
-	 * is legible from the front when she leans over the desk.
+	 * §5.5의 라벨이다. 모니터 윗면 케이스의 뒤쪽 3분의 1, 입력 패널 위에 테이프로 붙인다. 실제 관리실에서도
+	 * 거기 붙는다. 벽에 밀어 붙인 모니터 뒷면은 아무도 읽을 수 없는 자리이고, 유담이 책상 위로
+	 * 몸을 숙이면 앞에서 읽힌다.
 	 */
 	const FVector LabelCenter(123.0f, -97.6f, 121.5f);
 	const FVector LabelSize(12.8f, 4.8f, 0.5f);
@@ -86,7 +81,7 @@ namespace IGCctvFive
 	 * 화면에는 아무것도 지나가지 않는다. 대신 화면이 살아 있는 동안 건물이
 	 * 소리를 낸다 — 위에서, 기는 걸음 하나. 빈 복도를 보면서 그 복도가 비어
 	 * 있지 않다는 것을 귀로 안다. 형체 세 상자를 지우고 나서야 이 컷이 §4.6
-	 * (그를 보여 주지 않는다)과 §5.5(그 시간은 기계에 담기지 않는다)와 같은
+	 * (위층 사람을 보여 주지 않는다)과 §5.5(그 시간은 기계에 담기지 않는다)와 같은
 	 * 말을 하게 됐다. 밤3에 같은 화각에 직접 서는 회수는 복도와 전구로 남는다.
 	 */
 	constexpr float LiveSoundProgress = 0.46f;
@@ -96,7 +91,7 @@ namespace IGCctvFive
 	constexpr float LiveSoundFalloff = 4200.0f;
 	/**
 	 * 걸음 하나로는 14미터와 슬래브를 못 넘었다. CRT 베드와 60Hz 험 옆에서
-	 * 0.3초짜리 합성 한 걸음은 스피커로 사실상 안 들렸다. 밤1과 그의 실제
+	 * 0.3초짜리 합성 한 걸음은 스피커로 사실상 안 들렸다. 밤1과 위층 사람의 실제
 	 * 걸음과 같은 녹음으로 세 걸음을 친다. 셋째 걸음이 두 번째 끊김(3.90초)
 	 * 안에 떨어져 지나가는 순간 화면이 찢긴다. 4.6초짜리 _2는 쓰지 않는다.
 	 */
@@ -115,7 +110,7 @@ namespace IGCctvFive
 	constexpr int32 LiveScareStep = 1;
 	constexpr float LiveScareAmount = 0.65f;
 
-	/** The monitor is at her elbow, so it is close and quiet on the world bus. */
+	/** 모니터가 유담의 팔꿈치 옆에 있으니 WORLD 버스에서 가깝고 조용하다. */
 	constexpr float MonitorInnerRadius = 90.0f;
 	constexpr float MonitorFalloff = 720.0f;
 	constexpr float SwitchVolume = 0.52f;
@@ -149,9 +144,8 @@ bool AIGCctvChannelFive::Configure(AIGPrologueWorldScene* InScene)
 		return false;
 	}
 
-	// Loaded here, at night start, and never on the press. A synchronous load in
-	// the middle of a beat that plays exactly once would be a hitch nobody can
-	// replay to check.
+	// 밤이 시작할 때 여기서 불러오고, 버튼을 누를 때는 절대 불러오지 않는다. 딱 한 번 재생되는 비트 도중에
+	// 동기 로드를 하면 걸리는 순간이 생기는데, 다시 재생해서 확인할 수도 없다.
 	ScreenMaterial = LoadObject<UMaterialInterface>(
 		nullptr,
 		TEXT("/Game/Prototype/Materials/M_CctvChannelFive.M_CctvChannelFive"));
@@ -160,10 +154,9 @@ bool AIGCctvChannelFive::Configure(AIGPrologueWorldScene* InScene)
 		return false;
 	}
 
-	// The channel-5 face, hidden under the four-way split until it is pressed.
-	// Roll 90 makes texture V vertical and leaves the plane normal on -Y, facing
-	// whoever is standing at the desk — the same orientation the listener's card
-	// uses, for the same reason.
+	// 채널 5 화면이다. 누르기 전까지는 4분할 화면 밑에 숨어 있다.
+	// Roll 90이면 텍스처 V가 세로가 되고 평면 법선이 -Y에 남아 책상 앞에 선 사람을 향한다.
+	// 위층 사람의 카드와 같은 방향이고 이유도 같다.
 	ScreenFace = NewObject<UStaticMeshComponent>(this, TEXT("CctvScreenFace"));
 	if (!ScreenFace)
 	{
@@ -202,9 +195,8 @@ bool AIGCctvChannelFive::Configure(AIGPrologueWorldScene* InScene)
 	StaticMix = 1.0f;
 	ApplyMaterialParameters();
 
-	// §5.5 물리적 확인. The label is permanent: it must be readable before the
-	// press, so a player who finds it first understands what channel 5 is before
-	// they ever see it, and readable afterwards, when it is the only proof left.
+	// §5.5 물리적 확인. 라벨은 영구적이다. 누르기 전에도 읽혀야 하니, 라벨을 먼저 찾은 플레이어는
+	// 화면을 보기도 전에 채널 5가 뭔지 이해하고, 누른 뒤에도 읽혀야 하니 남은 증거가 이것뿐일 때 쓸 수 있다.
 	if (UMaterialInterface* LabelMaterial = LoadObject<UMaterialInterface>(
 			nullptr,
 			TEXT("/Game/Prototype/Materials/M_SignAux5MonitorOnly."
@@ -268,8 +260,8 @@ bool AIGCctvChannelFive::Play()
 	{
 		return false;
 	}
-	// 1회 한정. Enforced here as well as by the narrative beat flag, so no future
-	// caller can accidentally give the player a second look.
+	// 1회 한정. 내러티브 비트 플래그가 막는 것과 별개로 여기서도 막는다. 나중에 누가 부르더라도
+	// 플레이어가 두 번째로 볼 수는 없게 한다.
 	if (bUsed)
 	{
 		return false;
@@ -278,16 +270,14 @@ bool AIGCctvChannelFive::Play()
 	bLiveSoundPlayed = false;
 	LiveStepsPlayed = 0;
 
-	// §14 상시 렌더 금지 — everything the channel costs is allocated on this line
-	// and released again when it dies.
+	// §14 상시 렌더 금지. 채널이 쓰는 비용은 전부 이 줄에서 할당하고, 채널이 끝나면 다시 해제한다.
 	Feed = NewObject<UTextureRenderTarget2D>(this, TEXT("CctvChannelFiveFeed"));
 	if (!Feed)
 	{
 		return false;
 	}
-	// RTF_RGBA8_SRGB pairs with the material's Color sampler: SCS_FinalColorLDR
-	// writes gamma-encoded pixels, and the screen has to emit light proportional
-	// to the linear value, not to the encoding.
+	// RTF_RGBA8_SRGB는 머티리얼의 Color 샘플러와 짝이다. SCS_FinalColorLDR는 감마 인코딩된 픽셀을 쓰는데,
+	// 화면은 인코딩이 아니라 선형 값에 비례해서 빛을 내야 한다.
 	Feed->RenderTargetFormat = RTF_RGBA8_SRGB;
 	Feed->ClearColor = FLinearColor::Black;
 	Feed->bAutoGenerateMips = false;
@@ -315,23 +305,19 @@ bool AIGCctvChannelFive::Play()
 	Capture->FOVAngle = SceneActor->GetMissingFloorCctvFieldOfView();
 	Capture->TextureTarget = Feed;
 	Capture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
-	// Driven by CaptureScene() on a cadence instead. Persisting the rendering
-	// state keeps virtual shadow map caching from thrashing on a view that
-	// appears and disappears; with temporal AA off it costs nothing in ghosting.
+	// 매 프레임 캡처하지 않고 CaptureScene()으로 주기에 맞춰 돌린다. 렌더링 상태를 유지해서
+	// 나타났다 사라지는 뷰에서 가상 섀도 맵 캐시가 계속 무효화되지 않게 한다. 템포럴 AA는 꺼져 있어 잔상 비용은 없다.
 	Capture->bCaptureEveryFrame = false;
 	Capture->bCaptureOnMovement = false;
 	Capture->bAlwaysPersistRenderingState = true;
 	Capture->ShowFlags.SetTemporalAA(false);
 	Capture->ShowFlags.SetMotionBlur(false);
 	Capture->ShowFlags.SetBloom(false);
-	// The annex has one bare bulb and the camera's own illuminator. Pinning the
-	// exposure to a single value is what makes the far end of the corridor stay
-	// black instead of being lifted into readable grey by eye adaptation — the
-	// darkness at the end of that room is the reason the shape is frightening.
+	// 별관에는 맨 전구 하나와 카메라 자체의 조명뿐이다. 노출을 한 값으로 고정하면 복도 끝이 눈 적응으로
+	// 읽을 수 있는 회색으로 떠오르지 않고 계속 까맣게 남는다. 그 방 끝의 어둠이 형체를 무섭게 만든다.
 	//
-	// Min and Max both clamp the adaptation target, so a *smaller* value is a
-	// brighter picture. This one was measured against the exported frame, not
-	// reasoned about: -IGCctvExposure= sweeps it without a rebuild.
+	// Min과 Max 둘 다 적응 목표를 묶으니 값이 작을수록 화면이 밝다. 이 값은 머릿속으로 정한 게 아니라
+	// 내보낸 프레임으로 측정했다. -IGCctvExposure=로 다시 빌드하지 않고 값을 훑어볼 수 있다.
 	float Exposure = IGCctvFive::PinnedExposure;
 	FParse::Value(FCommandLine::Get(), TEXT("IGCctvExposure="), Exposure);
 	FPostProcessSettings& Post = Capture->PostProcessSettings;
@@ -339,8 +325,7 @@ bool AIGCctvChannelFive::Play()
 	Post.AutoExposureMinBrightness = Exposure;
 	Post.bOverride_AutoExposureMaxBrightness = true;
 	Post.AutoExposureMaxBrightness = Exposure;
-	// A cheap sensor runs its gain up in a dark room, and the noise that comes
-	// with it is the monitor material's snow.
+	// 싼 센서는 어두운 방에서 게인을 올리고, 그때 따라붙는 노이즈가 모니터 머티리얼의 눈보라다.
 	Post.bOverride_AutoExposureBias = true;
 	Post.AutoExposureBias = IGCctvFive::ExposureBias;
 	Post.bOverride_BloomIntensity = true;
@@ -349,8 +334,7 @@ bool AIGCctvChannelFive::Play()
 	Post.MotionBlurAmount = 0.0f;
 	Post.bOverride_SceneFringeIntensity = true;
 	Post.SceneFringeIntensity = 0.0f;
-	// The monitor material owns both of these; doing them twice would read as a
-	// filter over a filter rather than as a screen.
+	// 이 둘은 모니터 머티리얼이 맡는다. 여기서도 하면 화면이 아니라 필터 위에 필터가 있는 것처럼 보인다.
 	Post.bOverride_VignetteIntensity = true;
 	Post.VignetteIntensity = 0.0f;
 	Post.bOverride_FilmGrainIntensity = true;
@@ -359,8 +343,7 @@ bool AIGCctvChannelFive::Play()
 	// 지나가는 것은 소리로만 온다(UpdateLiveSound).
 
 	ScreenFace->SetHiddenInGame(false);
-	// The bed spans the picture and the tear, so the tube's dim ends underneath
-	// the noise that kills it rather than in silence.
+	// 베드 소리는 화면과 찢어지는 구간을 다 덮는다. 브라운관이 꺼져 가는 끝이 무음이 아니라 그걸 죽이는 노이즈 아래에 놓인다.
 	IGAudio::SpawnOneShotAt(
 		this,
 		UIGToneSequenceSoundWave::CreateCrtChannelBed(
@@ -393,8 +376,7 @@ void AIGCctvChannelFive::EnterState(const EIGCctvChannelState NextState)
 	{
 	case EIGCctvChannelState::Acquiring:
 		StaticMix = 1.0f;
-		// One capture immediately, so the first frame the snow clears onto is the
-		// corridor and not a black target.
+		// 바로 한 번 캡처한다. 눈보라가 걷히며 처음 보이는 프레임이 까만 타깃이 아니라 복도여야 한다.
 		SinceCaptureSeconds = IGCctvFive::CaptureIntervalSeconds;
 		break;
 
@@ -411,8 +393,7 @@ void AIGCctvChannelFive::EnterState(const EIGCctvChannelState NextState)
 			1.0f,
 			IGCctvFive::MonitorInnerRadius,
 			IGCctvFive::MonitorFalloff);
-		// The picture is gone the moment the tear starts. Tick stops issuing
-		// captures in this state, so no frame is rendered that nobody will see.
+		// 찢어지기 시작하는 순간 화면은 사라진다. 이 상태에서 Tick은 캡처를 요청하지 않으므로 아무도 안 볼 프레임은 렌더하지 않는다.
 		break;
 
 	case EIGCctvChannelState::Spent:
@@ -449,8 +430,7 @@ void AIGCctvChannelFive::ReleaseChannel()
 	}
 	if (Feed)
 	{
-		// Hand the target back before the material can sample a released
-		// resource; the parameter falls back to the graph's engine black.
+		// 머티리얼이 해제된 리소스를 샘플링하기 전에 타깃을 돌려준다. 파라미터는 그래프의 엔진 기본 검정으로 돌아간다.
 		if (ScreenInstance)
 		{
 			ScreenInstance->SetTextureParameterValue(TEXT("Feed"), nullptr);
@@ -587,7 +567,7 @@ void AIGCctvChannelFive::Tick(const float DeltaSeconds)
 		return;
 	}
 
-	// The capture runs only while there is a picture to take.
+	// 찍을 화면이 있을 때만 캡처가 돈다.
 	if (Capture && State != EIGCctvChannelState::Collapsing)
 	{
 		SinceCaptureSeconds += DeltaSeconds;

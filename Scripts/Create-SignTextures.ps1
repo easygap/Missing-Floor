@@ -5,8 +5,7 @@
 
 [CmdletBinding()]
 param(
-    # Rebuild only the landing door plates and the 401 note. This keeps a
-    # targeted Unreal import from touching unrelated authored signs.
+    # 층계참 문패와 401호 쪽지만 다시 만든다. 언리얼에 일부만 임포트할 때 관련 없는 간판까지 바뀌지 않게 하려는 것이다.
     [switch]$CorridorEntranceOnly,
     # 입주 프롤로그에서 사용하는 한글 임대차계약서만 다시 만든다.
     # 문서는 허구이며 주민등록번호는 표기하지 않는다.
@@ -89,9 +88,8 @@ $nearWhite = [System.Drawing.Color]::FromArgb(255, 236, 240, 238)
 $dark = [System.Drawing.Color]::FromArgb(255, 24, 26, 28)
 $red = [System.Drawing.Color]::FromArgb(255, 198, 40, 32)
 
-# Windows ships the old Hangul word-processor "Pyunji" face as a font file
-# even when it is not registered as a normal family. Loading it privately gives
-# the fridge note a restrained handwritten shape without rasterising AI text.
+# 윈도우에는 옛 한글 워드프로세서용 Pyunji 서체가 폰트 파일로 들어 있지만 일반 패밀리로는 등록되어 있지 않다. 프라이빗으로 불러 쓰면 AI 글자를
+# 래스터화하지 않고도 냉장고 쪽지에 절제된 손글씨 느낌을 낼 수 있다.
 $privateFonts = New-Object System.Drawing.Text.PrivateFontCollection
 $pyunjiFontPath = Join-Path $env:WINDIR 'Fonts\HMFMPYUN.TTF'
 if (Test-Path -LiteralPath $pyunjiFontPath -PathType Leaf) {
@@ -272,9 +270,8 @@ function Write-CorridorEntranceSigns {
     # 예비 BNC 입력에만 직결된 채널이라, 화면에는 뜨지만 어디에도 남지 않는다.
     # 설치업자가 붙인 라벨이 아니라 목한수가 직접 붙인 마스킹 테이프라서
     # 인쇄체가 아닌 유성펜 글씨이고, 글자는 문서가 지정한 두 줄 그대로다.
-    # 640×240 keeps the 8:3 shape of a 12.8×4.8 cm strip while clearing the print
-    # audit's 512×240 floor. She reads this leaning over the desk, so the marker
-    # strokes have to survive that distance.
+    # 640×240은 12.8×4.8 cm 띠의 8:3 비율을 지키면서 인쇄 감사의 최소치 512×240도 넘긴다.
+    # 유담이 책상에 기대서 읽는 글자라 그 거리에서도 펜 획이 보여야 한다.
     New-SignBitmap -Width 640 -Height 240 `
         -Background ([System.Drawing.Color]::FromArgb(255, 231, 224, 205)) `
         -FileName 'T_SignAux5MonitorOnly_D.png' -Draw {
@@ -316,12 +313,11 @@ if ($ArrivalPrologueOnly) {
     return
 }
 
-# --- Store fascia: exact fictional POS identity -----------------------------
+# --- 매장 간판: 가상의 POS 브랜드 -----------------------------
 New-SignBitmap -Width 1024 -Height 256 -Background ([System.Drawing.Color]::FromArgb(255, 5, 31, 66)) -FileName 'T_SignMain_D.png' -Draw {
     param($g, $w, $h)
 
-    # Deep-navy-to-teal fascia is plausible for a Korean independent chain
-    # while remaining clearly fictional and trademark-safe.
+    # 진한 남색에서 청록으로 가는 간판색은 국내 독립 체인처럼 보이면서도 가상 브랜드임이 분명하고 상표 문제도 없다.
     $rect = New-Object System.Drawing.Rectangle(0, 0, $w, $h)
     $gradient = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
         $rect,
@@ -331,7 +327,7 @@ New-SignBitmap -Width 1024 -Height 256 -Background ([System.Drawing.Color]::From
     $g.FillRectangle($gradient, $rect)
     $gradient.Dispose()
 
-    # A deterministic vector crescent keeps the mark readable at a distance.
+    # 벡터로 그린 초승달이라 항상 같은 모양이고 멀리서도 또렷하다.
     $moon = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 255, 238, 166))
     $cutout = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 4, 35, 73))
     $g.FillEllipse($moon, 43, 28, 145, 200)
@@ -348,7 +344,7 @@ New-SignBitmap -Width 1024 -Height 256 -Background ([System.Drawing.Color]::From
 }
 
 
-# --- Vertical blade sign ---------------------------------------------------
+# --- 세로 돌출 간판 ---------------------------------------------
 New-SignBitmap -Width 192 -Height 640 -Background $white -FileName 'T_SignBlade_D.png' -Draw {
     param($g, $w, $h)
     $chars = @('편', '의', '점')
@@ -357,7 +353,7 @@ New-SignBitmap -Width 192 -Height 640 -Background $white -FileName 'T_SignBlade_
     }
 }
 
-# --- Sale poster (storefront glass) ---------------------------------------
+# --- 할인 포스터(매장 유리창) -----------------------------------
 New-SignBitmap -Width 512 -Height 704 -Background $nearWhite -FileName 'T_PosterSale_D.png' -Draw {
     param($g, $w, $h)
     $band = New-Object System.Drawing.SolidBrush($red)
@@ -375,7 +371,7 @@ New-SignBitmap -Width 512 -Height 704 -Background $nearWhite -FileName 'T_Poster
     }
 }
 
-# --- Fridge note (the foreshadowing) --------------------------------------
+# --- 냉장고 쪽지(복선) ---------------------------------------
 New-SignBitmap -Width 512 -Height 512 `
     -Background ([System.Drawing.Color]::FromArgb(255, 245, 228, 130)) `
     -BackgroundImagePath $stickyNotePaper `
@@ -385,17 +381,17 @@ New-SignBitmap -Width 512 -Height 512 `
     Draw-CenteredText $g '- 나' $noteFontFamily 55 ([System.Drawing.FontStyle]::Regular) $dark ($w * 0.67) ($h * 0.67)
 }
 
-# --- 403 entrance easter egg ----------------------------------------------
+# --- 403호 현관 이스터에그 ------------------------------------
 Write-CorridorEntranceSigns
 
-# --- Building name plate over the common entrance --------------------------
+# --- 공용 현관 위 건물 이름판 ---------------------------------
 New-SignBitmap -Width 320 -Height 96 -Background ([System.Drawing.Color]::FromArgb(255, 30, 36, 48)) -FileName 'T_SignVilla_D.png' -Draw {
     param($g, $w, $h)
     Draw-CenteredText $g '달빛빌라' $malgun 50 ([System.Drawing.FontStyle]::Bold) $white ($w * 0.39) ($h * 0.5)
     Draw-CenteredText $g '27-3' $malgun 24 ([System.Drawing.FontStyle]::Regular) ([System.Drawing.Color]::FromArgb(255, 150, 200, 190)) ($w * 0.845) ($h * 0.52)
 }
 
-# --- Closed neighborhood shop signs (dark before dawn) ----------------------
+# --- 문 닫은 동네 가게 간판(동트기 전이라 어둡다) --------------
 New-SignBitmap -Width 512 -Height 128 -Background ([System.Drawing.Color]::FromArgb(255, 24, 60, 140)) -FileName 'T_SignLaundry_D.png' -Draw {
     param($g, $w, $h)
     Draw-CenteredText $g '하나세탁소' $malgun 72 ([System.Drawing.FontStyle]::Bold) $white ($w * 0.5) ($h * 0.5)
@@ -443,9 +439,8 @@ New-SignBitmap -Width 256 -Height 320 -Background $nearWhite -FileName 'T_Calend
             $x = [single]($w * (0.08 + $c * 0.125)); $y = [single]($h * (0.3 + $r * 0.13))
             $g.DrawRectangle($pen, $x, $y, [single]($w*0.1), [single]($h*0.09))
             $pen.Dispose()
-            # 2024-07-01 was Monday. Keep the texture itself consistent with
-            # the canonical Friday, July 26 incident instead of drawing a
-            # decorative but contradictory generic grid.
+            # 2024-07-01은 월요일이다. 텍스처의 달력도 정사에 못 박힌 7월 26일 금요일 사건과 맞춰야 해서, 그럴듯하지만 앞뒤가 안 맞는 일반 격자를 그리지
+            # 않는다.
             $day = $r * 7 + $c
             if ($r -eq 0) { $day = $c }
             if ($r -eq 0 -and $c -eq 0) { continue }
@@ -462,8 +457,8 @@ New-SignBitmap -Width 256 -Height 320 -Background $nearWhite -FileName 'T_Calend
     }
 }
 
-# --- Villa fittings, from the reference photos -----------------------------
-# Digital door lock: matte black slab, 3x4 keypad, a hairline touch strip.
+# --- 빌라 설비, 참고 사진 기준 --------------------------------
+# 디지털 도어락: 무광 검정 판, 3x4 키패드, 가는 터치 띠.
 New-SignBitmap -Width 192 -Height 512 -Background ([System.Drawing.Color]::FromArgb(255, 20, 21, 23)) -FileName 'T_DoorLock_D.png' -Draw {
     param($g, $w, $h)
     $keyBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 40, 42, 46))
@@ -482,7 +477,7 @@ New-SignBitmap -Width 192 -Height 512 -Background ([System.Drawing.Color]::FromA
     $strip.Dispose(); $keyBrush.Dispose()
 }
 
-# Distribution board door: the grey steel panel every Korean landing has.
+# 분전반 문: 한국 층계참마다 있는 회색 강판.
 New-SignBitmap -Width 256 -Height 384 -Background ([System.Drawing.Color]::FromArgb(255, 92, 96, 98)) -FileName 'T_MeterBox_D.png' -Draw {
     param($g, $w, $h)
     $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(255, 60, 63, 66), 3)
@@ -492,7 +487,7 @@ New-SignBitmap -Width 256 -Height 384 -Background ([System.Drawing.Color]::FromA
     $pen.Dispose()
 }
 
-# Video intercom handset plate on the corridor wall and inside the unit.
+# 복도 벽과 세대 안에 붙는 비디오 인터폰 수화기 판.
 New-SignBitmap -Width 256 -Height 320 -Background ([System.Drawing.Color]::FromArgb(255, 232, 234, 232)) -FileName 'T_Intercom_D.png' -Draw {
     param($g, $w, $h)
     $screen = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 26, 32, 36))
@@ -505,7 +500,7 @@ New-SignBitmap -Width 256 -Height 320 -Background ([System.Drawing.Color]::FromA
     $screen.Dispose(); $btn.Dispose()
 }
 
-# Wall switch plate: two rockers, one with the pilot dot lit.
+# 벽 스위치 판: 로커 둘, 하나는 파일럿 점이 켜져 있다.
 New-SignBitmap -Width 256 -Height 256 -Background ([System.Drawing.Color]::FromArgb(255, 238, 238, 234)) -FileName 'T_SwitchPlate_D.png' -Draw {
     param($g, $w, $h)
     $rocker = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(255, 248, 248, 245))

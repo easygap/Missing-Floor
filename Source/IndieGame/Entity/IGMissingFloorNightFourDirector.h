@@ -16,16 +16,16 @@ class UStaticMeshComponent;
 DECLARE_MULTICAST_DELEGATE(FIGNightFourResolvedSignature);
 
 /**
- * Night 4 vertical slice for 없는 층 (story bible v2.2 §7 P5, §8 night 4).
+ * 없는 층 밤4 버티컬 슬라이스 (스토리 바이블 v2.2 §7 P5, §8 밤4).
  *
- * The hydraulic mask is one physically named cleaning circuit, not four
- * arbitrary valves: roof cleaning drain -> float-valve bypass -> ground-floor
- * transfer pump. 이 순서로만 돈다. 순서가 틀린 조작은 기록되지 않고 경보와 함께 인터록이
+ * 수압 마스크는 임의의 밸브 넷이 아니라 이름이 붙은 하나의 물리적 청소 회로다.
+ * 옥상 청소 배수 -> 플로트 밸브 우회 -> 1층 이송 펌프. 이 순서로만 돈다.
+ * 순서가 틀린 조작은 기록되지 않고 경보와 함께 인터록이
  * 10초 선다(HandleControlMisorder). 그다음 벽을 다섯 단계로 뜯는다(0.10.0,
  * IGMissingFloorNightFourWall.cpp). 고정된 자리를 맞게 친 것만 단계가 되고, 엉뚱한 데를
  * 친 것은 판이 들썩이거나 겉만 깨진다. 확장 전 저장에서 이미 망치질을 시작한 판은 예전
- * 다섯 번 순서로 끝낸다. The two final targets change only the mourning
- * choice; discovery and the second report remain common state.
+ * 다섯 번 순서로 끝낸다. 마지막 표적 둘은 애도 선택만 바꾸고,
+ * 발견과 두 번째 보고는 공통 상태로 남는다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGMissingFloorNightFourDirector : public AActor
@@ -129,20 +129,19 @@ public:
 	int32 GetFinalRevealStage() const { return FinalRevealStage; }
 
 	/**
-	 * Places the authored finale meshes for the repository's screenshot tour.
-	 * This changes no narrative, puzzle, save or AI state.
+	 * 저장소 스크린샷 투어용으로 직접 만든 피날레 메시를 배치한다.
+	 * 서사, 퍼즐, 세이브, AI 상태는 바꾸지 않는다.
 	 */
 	void SetFinaleCapturePreview(bool bShowCavity, bool bShowMok);
 
-	/** Tier-3 capture during night 4 uses the same common-discovery state. */
+	/** 밤4의 3단계 포획도 공통 발견 상태를 그대로 쓴다. */
 	bool ResolveFailureEnding();
 
 	/**
-	 * The §20.4 substitute route to ending C: dawn arrived on night four with
-	 * the wall still closed. 듣기만 하는 밤 has no captures, so the tier never
-	 * reaches three and the ordinary route above can never fire — without this
-	 * the accessibility mode would be missing an ending, and §20.5 requires all
-	 * three to stay reachable in every mode.
+	 * 결말 C로 가는 §20.4의 대체 경로: 밤4 새벽이 왔는데 벽이 아직 닫혀 있는 경우.
+	 * 듣기만 하는 밤에는 포획이 없어서 단계가 3에 닿지 않으므로 위의 일반 경로는 발동할 수 없다.
+	 * 이게 없으면 접근성 모드에서 결말 하나가 빠지는데,
+	 * §20.5는 모든 모드에서 세 결말에 닿을 수 있어야 한다고 요구한다.
 	 */
 	bool ResolveDawnFailureEnding();
 	/**
@@ -151,7 +150,7 @@ public:
 	 */
 	bool WouldResolveDawnFailureEnding() const;
 
-	/** Shared tail of both ending-C routes: capture record, staging, cards. */
+	/** 결말 C 두 경로의 공통 마무리: 포획 기록, 연출, 카드. */
 	bool CommitFailureEnding(bool bRecordCapture);
 
 	/** 엔딩 C 동안 상호작용을 소비하고, 카드가 완전히 열린 뒤에만 재시도한다. */
@@ -228,7 +227,7 @@ private:
 	 * 봤느냐로 정해진다. 아무것도 못 봤으면 아무 말도 하지 않는다 — 없는
 	 * 말을 쥐여 주지 않는 것이 이 절의 규칙이다.
 	 *
-	 * 최대 세 줄이다. 그 이상은 목격이 아니라 목록 낭독이 된다. 앞은 그를
+	 * 최대 세 줄이다. 그 이상은 목격이 아니라 목록 낭독이 된다. 앞은 관리인을
 	 * 겨냥하는 서류이고 **마지막 줄은 가능하면 사람**이다 — 증거로 시작해
 	 * 사람으로 끝나야 이 장면이 고발이 아니라 애도가 된다.
 	 */
@@ -387,7 +386,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> WaterMaskBed;
 
-	/** Non-interactive plumbing and pump parts that keep P5 physically legible. */
+	/** P5를 물리적으로 읽히게 하는, 상호작용 없는 배관과 펌프 부품. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> EquipmentVisuals;
 
@@ -401,19 +400,19 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<class AIGReadableNote> ProcedureSheet;
 
-	/** Four separate material groups, all authored 3D and sharing one origin. */
+	/** 머티리얼 그룹 넷은 모두 직접 만든 3D이고 원점을 공유한다. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> CavityRevealVisuals;
 
-	/** Workwear, head/hands and gypsum board; never a near-field sprite. */
+	/** 작업복, 머리·손, 석고보드. 가까이서 보이는 스프라이트는 쓰지 않는다. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UStaticMeshComponent>> MokVisuals;
 
-	/** Lit masked detail over the continuous cavity shadow/silhouette meshes. */
+	/** 연속된 공동 그림자/실루엣 메시 위에 얹는, 조명을 받는 마스크 디테일. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> CavityDetailCard;
 
-	/** Face/jacket only; the 95 cm board, lower body and shadow remain 3D. */
+	/** 얼굴과 재킷만. 95 cm 보드, 하체, 그림자는 3D로 남는다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> MokDetailCard;
 
@@ -545,6 +544,6 @@ private:
 	FVector MokLastStepLocation = FVector::ZeroVector;
 	float MokStepDistance = 0.0f;
 	int32 MokStepIndex = 0;
-	/** 댄 줄이 아직 화면에 있어 그의 통과를 미룬 횟수. */
+	/** 댄 줄이 아직 화면에 있어 위층 사람의 통과를 미룬 횟수. */
 	int32 EntityPassWaits = 0;
 };

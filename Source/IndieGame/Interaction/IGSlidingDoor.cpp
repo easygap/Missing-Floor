@@ -65,11 +65,10 @@ void AIGSlidingDoor::ConfigurePrototypeVisuals(
 
 	PanelSlideDistance = PanelSize.Y * 0.92f;
 
-	// Panels meet at the actor center; each slides outward along its own Y sign.
+	// 패널 둘은 액터 중심에서 만나고, 각자 제 Y 부호 방향으로 바깥으로 민다.
 	LeftPanel->SetStaticMesh(CubeMesh);
 	LeftPanel->SetMaterial(0, GlassMaterial);
-	// Translucent panes should not generate an opaque VSM silhouette. The
-	// aluminum child frame still casts the door's readable shadow.
+	// 반투명 유리가 불투명한 VSM 실루엣을 만들면 안 된다. 읽히는 문 그림자는 알루미늄 자식 프레임이 드리운다.
 	LeftPanel->SetCastShadow(false);
 	LeftPanel->SetRelativeLocation(FVector(0.0f, -PanelSize.Y * 0.5f, PanelSize.Z * 0.5f));
 	LeftPanel->SetRelativeScale3D(PanelSize / 100.0f);
@@ -80,8 +79,8 @@ void AIGSlidingDoor::ConfigurePrototypeVisuals(
 	RightPanel->SetRelativeLocation(FVector(0.0f, PanelSize.Y * 0.5f, PanelSize.Z * 0.5f));
 	RightPanel->SetRelativeScale3D(PanelSize / 100.0f);
 
-	// Full aluminum framing per panel: stiles, rails, a mid rail and the dark
-	// meeting-edge seam, so each leaf reads as a real storefront door.
+	// 패널마다 알루미늄 프레임을 다 두른다. 세로틀, 가로틀, 중간 가로틀, 어두운 맞닿는 면 이음매가 있어서
+	// 각 문짝이 진짜 가게 유리문처럼 보인다.
 	int32 DetailIndex = 0;
 	auto AddPanelDetail = [this, CubeMesh, &DetailIndex, &PanelSize](
 		UStaticMeshComponent* Panel, UMaterialInterface* Material,
@@ -91,7 +90,7 @@ void AIGSlidingDoor::ConfigurePrototypeVisuals(
 			this,
 			*FString::Printf(TEXT("PanelDetail%d"), DetailIndex++));
 		Detail->SetupAttachment(Panel);
-		// Children of a scaled panel: convert to the panel's local frame.
+		// 스케일된 패널의 자식이니 패널 로컬 프레임으로 변환한다.
 		Detail->SetRelativeLocation(FVector(
 			LocalCenterCm.X / PanelSize.X * 100.0f,
 			LocalCenterCm.Y / PanelSize.Y * 100.0f,
@@ -113,7 +112,7 @@ void AIGSlidingDoor::ConfigurePrototypeVisuals(
 	{
 		UStaticMeshComponent* Panel = PanelIdx == 0 ? LeftPanel.Get() : RightPanel.Get();
 		const float InnerSide = PanelIdx == 0 ? 1.0f : -1.0f; // toward the meeting gap
-		// Stiles (outer + meeting edge), top/bottom/mid rails.
+		// 세로틀(바깥쪽과 맞닿는 쪽), 위/아래/중간 가로틀이다.
 		AddPanelDetail(Panel, FrameMaterial,
 			FVector(0, -InnerSide * (PanelSize.Y * 0.5f - 3.5f), 0),
 			FVector(PanelSize.X + 2.5f, 7, PanelSize.Z));
@@ -129,13 +128,13 @@ void AIGSlidingDoor::ConfigurePrototypeVisuals(
 		AddPanelDetail(Panel, FrameMaterial,
 			FVector(0, 0, -PanelSize.Z * 0.10f),
 			FVector(PanelSize.X + 3.0f, PanelSize.Y, 7));
-		// Dark meeting-edge seam strip.
+		// 맞닿는 면의 어두운 이음매 띠다.
 		AddPanelDetail(Panel, FrameMaterial,
 			FVector(0, InnerSide * (PanelSize.Y * 0.5f - 0.8f), 0),
 			FVector(PanelSize.X + 3.5f, 1.6f, PanelSize.Z));
 	}
 
-	// Floor guide rail and the overhead motion-sensor pod (static, on the root).
+	// 바닥 가이드 레일과 위쪽 모션 센서 포드다(정적이고 루트에 붙는다).
 	auto AddRootDetail = [this, CubeMesh, &DetailIndex](
 		UMaterialInterface* Material, const FVector& Center, const FVector& Size)
 	{
@@ -254,10 +253,8 @@ void AIGSlidingDoor::SetDoorOpen(const bool bInOpen)
 	}
 
 	bOpen = bInOpen;
-	// The leaves move as child components and therefore cannot sweep. Keep
-	// them non-blocking while opening/open/closing, then restore collision only
-	// after both leaves are fully closed. This prevents the automatic door from
-	// shoving or trapping a pawn at the sensor boundary.
+	// 문짝은 자식 컴포넌트로 움직여서 훑기할 수 없다. 열리는 중, 열린 중, 닫히는 중에는 막지 않게 두고
+	// 두 문짝이 완전히 닫힌 뒤에만 콜리전을 복원한다. 자동문이 센서 경계에서 폰을 밀거나 가두는 일이 없다.
 	LeftPanel->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	RightPanel->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	SlideAnimation.Begin(
@@ -271,9 +268,8 @@ void AIGSlidingDoor::SetDoorOpen(const bool bInOpen)
 		PlayChime();
 	}
 
-	// The store's automatic door is not an interactable — a pawn walking into
-	// the sensor is the whole verb — so the report belongs at the one place
-	// motion is actually committed.
+	// 가게 자동문은 상호작용 대상이 아니다. 폰이 센서에 걸어 들어가는 게 동작의 전부다.
+	// 그래서 보고는 움직임이 실제로 확정되는 이 한 곳에서 한다.
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())

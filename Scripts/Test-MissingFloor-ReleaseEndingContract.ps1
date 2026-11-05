@@ -553,7 +553,7 @@ Assert-ContainsAll $nightFourSource @(
 	'ReplySeconds += AIGHorrorHUD::EstimateDialogueSeconds(',
 	'IGNightFour::EntityPassBaseSeconds + ReplySeconds'
 ) '대치 줄 수에 따른 통과 지연'
-# 그의 애원은 본 것과 무관하게 같아야 한다. 달라지는 것은 유담 쪽이다.
+# 관리인의 애원은 본 것과 무관하게 같아야 한다. 달라지는 것은 유담 쪽이다.
 $mokLineBody = [regex]::Match(
 	$nightFourSource,
 	'"MokHansooFinalLine",(?<body>[\s\S]{0,200}?)\);')

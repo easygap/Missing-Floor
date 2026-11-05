@@ -118,18 +118,18 @@ public:
 	static bool IsAnySceneActive(const UWorld* World);
 	/** 05:30이 와도 끝까지 둘 일이 있다. 조립대에서 손에 든 덮개 조각, 진행 중인 장면. */
 	static bool IsHoldingDawn(const UWorld* World);
-	/** 힌트용: 그녀가 302호 조립대 곁에 있다. */
+	/** 힌트용: 유담이 302호 조립대 곁에 있다. */
 	bool IsPlayerAtAssemblyTable() const;
-	/** 힌트용: 그녀가 5층 배관 점검 자리(덧판) 앞에 있다. */
+	/** 힌트용: 유담이 5층 배관 점검 자리(덧판) 앞에 있다. */
 	bool IsPlayerAtInspectionSite() const;
 	/**
 	 * 검사용. 이 밤 302호를 불러온 직후처럼 되돌리고(판은 처음 자리, 단계는 Idle) 곧바로 한 번 살핀다. 서사 기록은
 	 * 그대로다. 기다리면 그사이 관리인이 문간의 플레이어를 보고 쫓아와 뒤 검사가 엉킨다.
 	 */
 	void SimulateStorageReloadForTesting() { StorageStage = EStorage::Idle; SetBoardPose(0, false); PollStorage(); }
-	/** 힌트용: 그녀가 3층 302호 안이나 문 앞 복도에 있다. */
+	/** 힌트용: 유담이 3층 302호 안이나 문 앞 복도에 있다. */
 	bool IsPlayerNearStorage() const;
-	/** 힌트용: 그녀가 지금 302호 방 안에 있다(판과 덧댄 것이 눈에 드는 자리). */
+	/** 힌트용: 유담이 지금 302호 방 안에 있다(판과 덧댄 것이 눈에 드는 자리). */
 	bool IsPlayerInStorageRoom() const { return StorageRoomBoxContainsPlayer(); }
 	/** 셋째 밤 갇힌 정우가 있는 302호에 들어가 판과 그 너머 구석을 본 적이 있다. 힌트가 이것을 보고 말을 고른다. */
 	static const FName SawStorageRoomBeat;
@@ -139,7 +139,7 @@ public:
 	 */
 	int32 GetAssemblyHintStage() const;
 	/**
-	 * 그녀가 실제로 본 자리. 대사와 힌트를 고를 때만 쓰고 진행 조건으로 쓰지 않는다. 저장에 남고,
+	 * 유담이 실제로 본 자리. 대사와 힌트를 고를 때만 쓰고 진행 조건으로 쓰지 않는다. 저장에 남고,
 	 * 그 자리를 이미 다룬 저장(대 보기, 벽 단계, 틀 세움)은 본 것으로 친다.
 	 */
 	static const FName SeenAnnexInspectionBeat;
@@ -319,13 +319,13 @@ private:
 	void JeongwooBraceForBox();
 	void PullDohaBox();
 	void JeongwooLeave();
-	/** 받치던 판을 놓는다(그녀가 자리를 떴거나 오래 안 당겼다). 정우는 다시 문을 잡으러 간다. */
+	/** 받치던 판을 놓는다(유담이 자리를 떴거나 오래 안 당겼다). 정우는 다시 문을 잡으러 간다. */
 	void JeongwooStopBracing();
 	/** 판 앞에 선 정우가 두 손에 힘을 싣는다. 판이 한 번 삐걱하고, 그때 당기라고 한다. */
 	void JeongwooTakeHold();
 	/** 판을 밀어 낸 정우가 그 자리에 쪼그려 숨을 고른다. 다 고르면 일어나 걸어 나온다. */
 	void JeongwooCatchBreath();
-	/** 판 밑 상자를 당긴 만큼 미끄러뜨린다. bTakeAtEnd면 다 빠진 뒤 숨긴다(그녀가 챙겼다). */
+	/** 판 밑 상자를 당긴 만큼 미끄러뜨린다. bTakeAtEnd면 다 빠진 뒤 숨긴다(유담이 챙겼다). */
 	void SlideDohaBox(float Distance, float Seconds, bool bTakeAtEnd);
 	void TickBoxSlide();
 	/** 5층 덧판에 대 본 덮개를 몇 초 들고 있다가 벽 밑에 기대 둔다. */
@@ -353,7 +353,7 @@ private:
 	void LiftMembrane();
 	void TickMembraneLift();
 	void TakeAssembledCover();
-	/** 5층 구석 덧판과 기대 둔 철골 틀을 그녀가 봤는지 본다(손전등이 비추는 시야 안, 가려지지 않음). */
+	/** 5층 구석 덧판과 기대 둔 철골 틀을 유담이 봤는지 본다(손전등이 비추는 시야 안, 가려지지 않음). */
 	void PollSightings();
 	/** 403호 책상에 둔 오빠 공구 주머니. 가져와 둔 회차에만 놓이고 살펴볼 수 있다. */
 	void RefreshHomePouch();

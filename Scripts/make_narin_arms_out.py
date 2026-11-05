@@ -19,7 +19,7 @@ from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Content" / "SourceArt" / "AI" / "NarinFront_20260914.png"
-# (쪽, 팔이 있는 x 범위, 어깨 축, 도는 각도). 그림 왼쪽이 그녀의 오른팔이다.
+# (쪽, 팔이 있는 x 범위, 어깨 축, 도는 각도). 그림 왼쪽이 유담의 오른팔이다.
 ARMS = (
     ("R", (255, 372), (338, 334), -22.0),
     ("L", (648, 772), (686, 334), 22.0),

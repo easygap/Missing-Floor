@@ -50,8 +50,7 @@ MESH_NAMES = (
     "SM_CalendarJournal",
 )
 
-# Mesh classes, budgets and the LOD curve are the bake contract; do not keep
-# a second copy of them here.
+# 메시 분류, 예산, LOD 곡선은 굽기 계약이다. 여기에 사본을 따로 두지 않는다.
 HERO_MESHES = mesh_lod_contract.HERO_MESHES
 
 PRINT_SURFACE_MESHES = {
@@ -182,9 +181,8 @@ TWO_SIDED_PRINT_MATERIALS = {
 }
 ALL_PRINT_MATERIALS = {**PRINT_MATERIALS, **ENTRANCE_PLATE_MATERIALS}
 
-# §14 CCTV 채널 5. The C++ binds the render target and drives the collapse by
-# these exact names, and a silently renamed parameter shows up as a dead black
-# screen in the one beat that cannot be replayed — so the names are a contract.
+# §14 CCTV 채널 5. C++이 이 이름들로 렌더 타깃을 바인딩하고 붕괴를 구동한다. 파라미터 이름이 조용히 바뀌면 다시 할 수 없는 단 한 번의 비트에서
+# 새까만 죽은 화면이 나온다. 그래서 이름이 계약이다.
 CCTV_MONITOR_MATERIAL = "M_CctvChannelFive"
 CCTV_SCALAR_PARAMETERS = {"Static", "Gain"}
 CCTV_TEXTURE_PARAMETERS = {"Feed"}
@@ -389,10 +387,8 @@ def validate_print_atlas() -> int:
         for page in manifest["pages"]
     ]
     if not all(unreal.EditorAssetLibrary.does_asset_exist(p) for p in imported):
-        # A manifest without imported pages is the ordinary state of a
-        # checkout that has not run the atlas stage of Build-ArtAssets.ps1.
-        # The material builder falls back to the individual textures, so this
-        # is a build that has not been optimised, not a broken one.
+        # 임포트된 페이지 없는 매니페스트는 Build-ArtAssets.ps1의 아틀라스 단계를 돌리지 않은 체크아웃의 평범한 상태다. 머티리얼 빌더가 개별 텍스처로
+        # 폴백하므로 최적화되지 않은 빌드일 뿐 깨진 빌드가 아니다.
         unreal.log_warning(
             "[IndieGame] Print atlas manifest present but the pages are not "
             "imported; materials keep their individual textures. Run "
@@ -414,10 +410,8 @@ def validate_print_atlas() -> int:
             texture.get_editor_property("never_stream"),
             f"아틀라스 페이지가 스트리밍된다. 인쇄물 글자가 낮은 밉으로 뭉개진다: {path}",
         )
-        # Pages are only as big as their own contents need, so each one is
-        # checked against its own recorded shape. An imported page that is not
-        # the shape the manifest packed means the UV rects address the wrong
-        # pixels.
+        # 페이지는 내용이 필요한 만큼만 커서, 각각을 자기 기록된 모양과 대조한다. 임포트된 페이지가 매니페스트가 패킹한 모양과 다르면 UV 사각형이 엉뚱한 픽셀을
+        # 가리킨다.
         width, height = texture_atlas_contract.page_dimensions(manifest, index)
         require(
             texture.blueprint_get_size_x() == width
@@ -660,9 +654,8 @@ def validate_surface_response_materials(material_specs=None) -> tuple[int, int]:
             )
             material_input(material, unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
 
-        # Existing rooted packages can retain disconnected legacy nodes after
-        # an in-place migration.  The shader compiler prunes them, so enforce
-        # the real pixel-shader cost rather than counting every editor node.
+        # 기존 루트 패키지는 제자리 마이그레이션 뒤에도 끊긴 옛 노드를 갖고 있을 수 있다. 셰이더 컴파일러가 그것을 정리하므로, 에디터 노드를 세지 말고 실제 픽셀
+        # 셰이더 비용을 강제한다.
         statistics = unreal.MaterialEditingLibrary.get_statistics(material)
         pixel_samples = int(
             statistics.get_editor_property("num_pixel_texture_samples")
@@ -900,8 +893,7 @@ def validate_materials() -> tuple[int, int]:
         "CCTV monitor material lost the render-target parameter: "
         f"expected {sorted(CCTV_TEXTURE_PARAMETERS)}, found {sorted(cctv_textures)}",
     )
-    # The tube is the light source in that corner of the booth, so it must stay
-    # unlit and emissive. A lit screen would need the booth lamp to read at all.
+    # 그 부스 구석에서는 브라운관이 광원이므로 언릿이고 발광이어야 한다. 조명을 받는 화면은 읽히려면 부스 램프가 필요하다.
     require(
         cctv.get_editor_property("shading_model")
         == unreal.MaterialShadingModel.MSM_UNLIT,

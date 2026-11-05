@@ -11,12 +11,11 @@ class UAudioComponent;
 DECLARE_MULTICAST_DELEGATE(FIGFifthDawnCompletedSignature);
 
 /**
- * 「다섯 번째 새벽」 — a fixed 160-second sensory memory between nights 3/4.
+ * 「다섯 번째 새벽」 — 밤3과 밤4 사이에 들어가는 고정 160초짜리 감각 기억.
  *
- * The camera is black and the ordinary HUD is suppressed, but this is not a
- * loading screen: Q/B still adds a player-owned knock and E/RT still leans
- * into the outside layer. Historical cues remain fixed, so input can never
- * rewrite Hwang's 7/29 reply or manufacture one on the final dawn.
+ * 화면은 검고 일반 HUD는 꺼지지만 로딩 화면이 아니다. Q/B는 여전히 플레이어의 노크를
+ * 더하고 E/RT는 바깥 층 쪽으로 몸을 기울인다. 과거의 큐는 고정이라서, 입력으로
+ * 황순금의 7/29 대답을 고쳐 쓰거나 마지막 새벽에 없던 대답을 만들어 낼 수 없다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGMissingFloorFifthDawnDirector : public AActor
@@ -27,10 +26,10 @@ public:
 	AIGMissingFloorFifthDawnDirector();
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** Starts the canonical timeline and takes movement, not look/input. */
+	/** 정해진 타임라인을 시작한다. 이동은 가져가고 시점·입력은 그대로 둔다. */
 	bool StartInterlude(AIGPlayerCharacter* InPlayer);
 
-	/** Player-owned experiential layer; neither method advances the history. */
+	/** 플레이어가 직접 하는 체험 레이어. 어느 쪽도 이력을 진행시키지 않는다. */
 	bool RegisterPlayerKnock();
 	bool SetPlayerListening(bool bListening);
 	/** 재관람 전용 우회 입력. 초회차이거나 막간 밖이면 false를 반환한다. */
@@ -40,9 +39,9 @@ public:
 	bool IsActive() const { return bActive; }
 	bool IsReplaySkipAvailable() const { return bReplaySkipAvailable; }
 
-	/** Release/probe receipt for all authored day boundaries and the final cut. */
+	/** 정해 둔 날짜 경계 전부와 마지막 컷에 대한 릴리스/프로브 확인. */
 	bool ValidateTimeline() const;
-	/** Runs start/input/finish plumbing without waiting 160 seconds in CI. */
+	/** CI에서 160초를 기다리지 않고 시작/입력/종료 배선만 돌린다. */
 	bool CompleteImmediatelyForProbe();
 
 	FIGFifthDawnCompletedSignature OnCompleted;

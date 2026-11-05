@@ -66,7 +66,7 @@ void AIGSwingDoor::ConfigurePrototypeVisuals(
 	DoorMesh->SetRelativeLocation(FVector(0.0f, PanelSize.Y * 0.5f, PanelSize.Z * 0.5f));
 	DoorMesh->SetRelativeScale3D(PanelSize / 100.0f);
 
-	// Lever handle bar on a rose plate.
+	// 로즈 플레이트에 달린 레버 손잡이 바다.
 	HandleMesh->SetStaticMesh(CubeMesh);
 	HandleMesh->SetMaterial(0, HandleMaterial);
 	HandleMesh->SetRelativeLocation(FVector(
@@ -75,8 +75,7 @@ void AIGSwingDoor::ConfigurePrototypeVisuals(
 		PanelSize.Z * 0.47f));
 	HandleMesh->SetRelativeScale3D(FVector(0.028f, 0.15f, 0.03f));
 
-	// Korean fire-door detailing: recessed panel grooves, digital lock,
-	// peephole, hinge knuckles and a door closer arm up top.
+	// 한국식 방화문 디테일이다. 들어간 패널 홈, 디지털 도어락, 도어 아이, 경첩 마디, 위쪽 도어클로저 팔.
 	int32 DetailIndex = 0;
 	auto AddDetail = [this, CubeMesh, &DetailIndex](
 		UMaterialInterface* Material, const FVector& Center, const FVector& Size,
@@ -98,10 +97,8 @@ void AIGSwingDoor::ConfigurePrototypeVisuals(
 		return Detail;
 	};
 
-	// A Korean unit door is a flat charcoal slab broken by ONE brushed band
-	// running its full height, inset from the handle edge, with small dark
-	// squares punched down it. Horizontal grooves would read as a Western
-	// panelled door, which is why there are none.
+	// 한국 호실 문은 평평한 차콜색 판이고, 전체 높이로 내려오는 브러시 띠 하나가 손잡이 쪽에서 안으로 들어가 있다.
+	// 띠에는 작은 검은 사각형이 줄지어 찍혀 있다. 가로 홈을 넣으면 서양식 패널 도어처럼 읽혀서 일부러 넣지 않았다.
 	const float FaceX = -PanelSize.X * 0.5f - 0.7f;
 	const float BandY = PanelSize.Y * 0.66f;
 	AddDetail(HandleMaterial,
@@ -113,7 +110,7 @@ void AIGSwingDoor::ConfigurePrototypeVisuals(
 			FVector(FaceX - 0.8f, BandY, PanelSize.Z * (0.18f + 0.16f * SquareIndex)),
 			FVector(0.7f, 5.0f, 5.0f));
 	}
-	// Digital door lock above the handle, with a faint standby diode.
+	// 손잡이 위 디지털 도어락이고, 희미한 대기 상태 LED가 있다.
 	AddDetail(HandleMaterial,
 		FVector(FaceX - 1.8f, PanelSize.Y - 16.0f, PanelSize.Z * 0.58f),
 		FVector(4.5f, 9.0f, 16.0f));
@@ -124,12 +121,12 @@ void AIGSwingDoor::ConfigurePrototypeVisuals(
 	AddDetail(HandleMaterial,
 		FVector(FaceX, PanelSize.Y * 0.5f, PanelSize.Z * 0.78f),
 		FVector(1.2f, 3.0f, 3.0f));
-	// Hinge knuckles on the pivot edge.
+	// 피벗 쪽 모서리의 경첩 마디다.
 	AddDetail(HandleMaterial,
 		FVector(0.0f, 1.5f, PanelSize.Z * 0.85f), FVector(4.5f, 4.5f, 9.0f));
 	AddDetail(HandleMaterial,
 		FVector(0.0f, 1.5f, PanelSize.Z * 0.15f), FVector(4.5f, 4.5f, 9.0f));
-	// Door closer arm on the interior top corner.
+	// 안쪽 위 모서리의 도어클로저 팔이다.
 	AddDetail(HandleMaterial,
 		FVector(PanelSize.X * 0.5f + 2.5f, 18.0f, PanelSize.Z - 8.0f),
 		FVector(5.0f, 24.0f, 6.0f));
@@ -151,11 +148,10 @@ void AIGSwingDoor::ConfigureFramedGlassVisuals(
 		return;
 	}
 
-	// Two glass insets in an aluminum frame with a mid rail and push bar.
+	// 알루미늄 프레임에 유리 인셋 둘, 중간 가로틀과 푸시 바가 있다.
 	DoorMesh->SetStaticMesh(CubeMesh);
 	DoorMesh->SetMaterial(0, GlassMaterial);
-	// The surrounding frame provides contact shadow; casting the full
-	// translucent slab as opaque made the open lobby doorway look boarded up.
+	// 둘러싼 프레임이 접촉 그림자를 준다. 반투명 판 전체를 불투명하게 그림자 캐스팅하면 열린 로비 출입구가 판자로 막힌 것처럼 보였다.
 	DoorMesh->SetCastShadow(false);
 	DoorMesh->SetRelativeLocation(FVector(0.0f, PanelSize.Y * 0.5f, PanelSize.Z * 0.5f));
 	DoorMesh->SetRelativeScale3D(
@@ -175,7 +171,7 @@ void AIGSwingDoor::ConfigureFramedGlassVisuals(
 		FVector Size;
 	};
 	const FFramePiece FramePieces[] = {
-		// Hinge stile, lock stile, bottom rail, top rail, mid rail.
+		// 경첩 쪽 세로틀, 잠금 쪽 세로틀, 아래 가로틀, 위 가로틀, 중간 가로틀이다.
 		{{0.0f, 4.0f, PanelSize.Z * 0.5f}, {PanelSize.X, 8.0f, PanelSize.Z}},
 		{{0.0f, PanelSize.Y - 4.0f, PanelSize.Z * 0.5f}, {PanelSize.X, 8.0f, PanelSize.Z}},
 		{{0.0f, PanelSize.Y * 0.5f, 5.0f}, {PanelSize.X, PanelSize.Y, 10.0f}},
@@ -231,8 +227,7 @@ void AIGSwingDoor::SetLeverMesh(
 		return;
 	}
 
-	// Pitch 90 lays the rose flat against the outer (-X) face; the lever arm
-	// then sweeps back toward the hinge the way a real lever does.
+	// Pitch 90이면 로즈가 바깥(-X) 면에 납작하게 붙고, 레버 팔은 진짜 레버처럼 경첩 쪽으로 쓸려 돌아간다.
 	HandleMesh->SetStaticMesh(LeverMesh);
 	HandleMesh->SetMaterial(0, Material);
 	HandleMesh->SetRelativeLocation(FVector(
@@ -398,7 +393,7 @@ void AIGSwingDoor::Tick(const float DeltaSeconds)
 		const float Clearance = Capsule ? Capsule->GetScaledCapsuleRadius() + 3.0f : 45.0f;
 		if (DistanceToLeaf >= 0.0f && DistanceToLeaf < Clearance)
 		{
-			// 문이 닫힐 자리에 서 있으면 다시 연다. 회전하는 문짝은 스윕이
+			// 문이 닫힐 자리에 서 있으면 다시 연다. 회전하는 문짝은 훑기이
 			// 안 되므로 움직이는 동안 캐릭터를 밀지 않게 해 둔다.
 			bOpen = true;
 			bSuppressNextCloseThud = true;
@@ -495,8 +490,8 @@ FText AIGSwingDoor::GetInteractionPrompt_Implementation(AActor* Interactor) cons
 	{
 		return BasePrompt;
 	}
-	// The quiet/loud verb pair only matters if the player can discover it.
-	// One short suffix teaches it everywhere without a tutorial screen.
+	// 조용히 여는 동작과 시끄럽게 여는 동작 짝은 플레이어가 알아낼 수 있어야 의미가 있다.
+	// 튜토리얼 화면 없이 짧은 접미사 하나로 어디서나 가르친다.
 	// 한 번 조용히 열어 본 뒤로는 모든 문에서 방법 설명을 뗀다. 줄을 바꾼 둘째 줄은 HUD가
 	// 동사 아래에 작게 쓴다.
 	if (IGOnboardingMemory::IsQuietDoorLearned())
@@ -511,9 +506,7 @@ FText AIGSwingDoor::GetInteractionPrompt_Implementation(AActor* Interactor) cons
 
 float AIGSwingDoor::GetInteractionHoldDuration_Implementation(AActor* Interactor) const
 {
-	// A door that will not open has nothing to ease: press it and let it
-	// rattle at once, rather than making the player fill a progress bar to
-	// learn that it is sealed.
+	// 안 열리는 문은 천천히 열 게 없다. 누르면 바로 덜컹거리게 한다. 잠겼다는 걸 알려고 진행 막대를 채우게 하지 않는다.
 	if (!bOpen && FindUnmetRequirement() != nullptr)
 	{
 		return 0.0f;
@@ -546,8 +539,8 @@ void AIGSwingDoor::CompleteInteraction_Implementation(const FIGInteractionContex
 				GetLatchSoundLocation(),
 				Unmet->bHeldShut ? 0.8f : 0.9f,
 				FMath::FRandRange(0.96f, 1.04f));
-			// Yanking a sealed door is the loudest thing a locked door does.
-			// The hour has to be a place where trying the exit costs you.
+			// 잠긴 문을 잡아당기는 건 잠긴 문이 낼 수 있는 가장 큰 소리다.
+			// 밤 시간은 출구를 시험하는 데 대가가 있는 곳이어야 한다.
 			ReportSwingNoise(NormalSwingLoudness);
 			if (!Unmet->LockedThought.IsEmpty())
 			{
@@ -558,8 +551,8 @@ void AIGSwingDoor::CompleteInteraction_Implementation(const FIGInteractionContex
 		}
 	}
 
-	// Reaching completion means the hold ran its course (or a director/capture
-	// tour called this directly): the careful, quiet swing. 닫힐 때도 경첩은 운다.
+	// 완료에 닿았다는 건 홀드를 끝까지 채웠다는 뜻이다(또는 디렉터/캡처 투어가 직접 불렀다). 조심스럽게
+	// 조용히 여는 동작이다. 닫힐 때도 경첩은 운다.
 	// 플레이어가 끝까지 눌러 연 경우만 익힌 것으로 센다. 연출이 대신 연 문은 아니다.
 	if (const APawn* InteractorPawn = Cast<APawn>(Context.Interactor.Get());
 		InteractorPawn && InteractorPawn->IsPlayerControlled() && Context.HeldDuration > 0.0f)
@@ -582,9 +575,8 @@ void AIGSwingDoor::EndInteraction_Implementation(
 {
 	Super::EndInteraction_Implementation(Context, EndReason);
 
-	// Only a deliberate early release is a tap. FocusLost fires from merely
-	// looking away mid-hold and Cancelled from cinematics and input locks —
-	// neither should slam a door.
+	// 의도해서 일찍 놓은 경우만 탭이다. FocusLost는 홀드 도중에 다른 데를 본 것만으로 발생하고
+	// Cancelled는 시네마틱과 입력 잠금에서 발생한다. 둘 다 문을 쾅 닫게 만들면 안 된다.
 	if (EndReason != EIGInteractionEndReason::Released)
 	{
 		return;
@@ -595,7 +587,7 @@ void AIGSwingDoor::EndInteraction_Implementation(
 	}
 	if (!bOpen && FindUnmetRequirement() != nullptr)
 	{
-		// Locked: the press already rattled through CompleteInteraction.
+		// 잠긴 문이다. 누른 순간 CompleteInteraction에서 이미 덜컹거렸다.
 		return;
 	}
 
@@ -680,8 +672,7 @@ bool AIGSwingDoor::BeginScriptedSwing(
 	const bool bPlayCreak,
 	const bool bSuppressCloseThud)
 {
-	// An authored swing is the building moving, not the player: it still
-	// sounds, at the ordinary loudness.
+	// 연출로 여는 문은 건물이 움직이는 것이지 플레이어가 아니다. 그래도 소리는 나고, 평소와 같은 크기다.
 	return BeginSwing(
 		bInOpen,
 		bPlayCreak,
@@ -855,9 +846,8 @@ bool AIGSwingDoor::BeginSwing(
 			(DurationScale > 1.0f ? 0.82f : 1.0f) * DoorVoice * FMath::FRandRange(0.95f, 1.05f));
 	}
 
-	// One report per committed swing, at the start of motion: this funnel is
-	// the only exactly-once, tick-free moment, and every caller passes through
-	// it — player tap, player hold, and every authored swing.
+	// 확정된 문 동작마다 움직임이 시작될 때 한 번 보고한다. 이 지점이 정확히 한 번, 틱 없이 지나가는 유일한
+	// 순간이고, 플레이어 탭, 플레이어 홀드, 모든 연출 동작이 다 여기를 지난다.
 	ReportSwingNoise(Loudness);
 
 	return true;

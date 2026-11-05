@@ -76,7 +76,7 @@ private:
 	float ListenerMinX = 0.0f;
 	bool bListenerKnocked = false;
 	FVector ListenerKnockAt = FVector::ZeroVector;
-	/** 위층 사람의 노크가 난 자리(그의 몸 자리가 아니라 소리가 난 자리). */
+	/** 위층 사람의 노크가 난 자리(몸 자리가 아니라 소리가 난 자리). */
 	bool bKnockSoundHeard = false;
 	bool bKnockSoundBound = false;
 	FVector KnockSoundAt = FVector::ZeroVector;

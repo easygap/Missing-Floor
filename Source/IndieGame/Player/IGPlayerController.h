@@ -30,7 +30,7 @@ enum class EIGSystemMenuMode : uint8
 	KeyBindings
 };
 
-/** Owns local-player input context setup and future player-facing UI coordination. */
+/** 로컬 플레이어의 입력 컨텍스트 설정과, 앞으로 생길 플레이어용 UI 조율을 맡는다. */
 UCLASS()
 class INDIEGAME_API AIGPlayerController : public APlayerController
 {
@@ -39,7 +39,7 @@ class INDIEGAME_API AIGPlayerController : public APlayerController
 public:
 	AIGPlayerController();
 	bool IsUsingGamepadForHud() const { return bUsingGamepadForHud; }
-	/** Re-pushes menu state after the native HUD is constructed or replaced. */
+	/** 네이티브 HUD가 만들어지거나 교체된 뒤 메뉴 상태를 다시 밀어 넣는다. */
 	void RefreshMenuHud() const;
 
 	/**
@@ -85,9 +85,8 @@ public:
 	bool CaptureKeyBindingInput(const struct FInputKeyEventArgs& Params);
 
 	/**
-	 * Harness hook for §24's 즉시 차단 19. The sealed hour has to turn the
-	 * evidence journal down, and a probe proves that by asking for it the way
-	 * the key does and then reading the screen.
+	 * 테스트 하네스용: §24의 즉시 차단 19. 봉쇄된 시간대는 증거 저널을 거부해야 하고,
+	 * 프로브는 키를 누를 때와 같은 방식으로 저널을 요청한 뒤 화면을 읽어 그것을 증명한다.
 	 */
 	void OpenMissingFloorJournalForTesting() { OpenMissingFloorJournal(); }
 	/** 검사용. 기록장 쪽을 넘기고(←가 -1) 닫는다. 키를 누른 것과 같은 길로 간다. */
@@ -192,7 +191,7 @@ private:
 		float MaximumSpacing,
 		float SpacingFraction,
 		int32& OutRow) const;
-	/** Hit tests the exact responsive rectangles drawn by the native front end. */
+	/** 네이티브 프런트엔드가 그린 반응형 사각형 그대로 히트 테스트한다. */
 	bool TryGetSystemMenuRowFromPointer(int32& OutRow) const;
 	bool TryGetDisplaySettingsRowFromPointer(
 		int32& OutRow,
@@ -236,7 +235,7 @@ private:
 	 * §9 「밤 5」 — 메타 개입은 본편 바깥, 엔딩 이후, 이 한 번이다.
 	 *
 	 * 엔딩 B를 본 세이브가 있으면 타이틀의 이어하기 밑에 행 하나가 조용히
-	 * 늘어난다. 고르면 로딩 없이 검정 화면 30초: 그녀 자신의 둘-쉬고-하나,
+	 * 늘어난다. 고르면 로딩 없이 검정 화면 30초: 유담 자신의 둘-쉬고-하나,
 	 * 긴 침묵, 그리고 B에서 복도 끝에서 돌아온 대답 둘이 같은 공간 잔향으로
 	 * 다시 온다. 새 사건도, 갇힌 사람도 암시하지 않는다.
 	 *
@@ -252,7 +251,7 @@ private:
 	UIGAccessibilitySubsystem* GetAccessibilitySubsystem() const;
 	UIGSaveSubsystem* GetSaveSubsystem() const;
 
-	/** Mapping context assigned by the player Blueprint or data asset. */
+	/** 플레이어 블루프린트나 데이터 에셋이 지정하는 매핑 컨텍스트. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;
 

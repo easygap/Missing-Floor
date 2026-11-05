@@ -11,15 +11,14 @@
 
 namespace IGSettledDust
 {
-	/** How often the field re-reads the subsystem, in seconds. */
+	/** 필드가 서브시스템을 다시 읽는 주기, 초 단위. */
 	constexpr float RebuildIntervalSeconds = 0.25f;
 	// 발자국은 발밑, 끌림은 바닥에서 약 40cm 위로 보고된다. 층간 흔적은 제외한다.
 	constexpr float FloorReportToleranceCentimeters = 80.0f;
 
 	/**
-	 * The same authored residue masks the fifth-floor walls use, so a print in
-	 * the dust is visibly the same material as the smear on the wall beside it.
-	 * Grey-white, rough, non-metallic: it reads only where light falls on it.
+	 * 5층 벽이 쓰는 잔여물 마스크와 같은 것을 쓴다. 먼지에 찍힌 발자국이 옆 벽의 얼룩과 같은 재질로 보이게 한다.
+	 * 회백색에 거칠고 비금속이라 빛이 닿는 곳에서만 읽힌다.
 	 */
 	const TCHAR* FootfallMaterialPath =
 		TEXT("/Game/Prototype/Materials/M_MissingFloorHandprints."
@@ -29,8 +28,7 @@ namespace IGSettledDust
 			"M_MissingFloorDragTrails");
 
 	/**
-	 * The engine plane is 100 cm square in XY with no thickness, so a mark's
-	 * scale is simply its size in centimetres over a hundred.
+	 * 엔진 Plane은 XY로 100 cm 정사각형이고 두께가 없다. 자국의 스케일은 cm 크기를 100으로 나눈 값이다.
 	 */
 	constexpr float PlaneUnitCentimeters = 100.0f;
 }
@@ -62,11 +60,10 @@ UInstancedStaticMeshComponent* UIGSettledDustComponent::CreateMarkLayer(
 		return nullptr;
 	}
 
-	// This component's class constructor also runs while its CDO is created.
-	// Creating another component there with NewObject asks UE's typed-element
-	// registry to represent an object before the registry exists.  Mark layers
-	// are runtime instance components instead: their actor owns and registers
-	// them after BeginPlay, when the world and registry are both available.
+	// 이 컴포넌트의 클래스 생성자는 CDO를 만들 때도 돈다. 거기서 NewObject로 컴포넌트를 또 만들면
+	// UE의 typed-element 레지스트리가 아직 없는 시점에 오브젝트 표현을 요청하게 된다.
+	// 그래서 자국 레이어는 런타임 인스턴스 컴포넌트로 만든다. 액터가 BeginPlay 뒤에 소유하고 등록하니
+	// 그때는 월드와 레지스트리가 다 있다.
 	UInstancedStaticMeshComponent* Layer =
 		NewObject<UInstancedStaticMeshComponent>(Owner, Name);
 	if (!Layer)
@@ -75,15 +72,13 @@ UInstancedStaticMeshComponent* UIGSettledDustComponent::CreateMarkLayer(
 	}
 	Layer->SetupAttachment(this);
 	Layer->SetMobility(EComponentMobility::Movable);
-	// Marks belong to the floor, not to this component's transform: absolute
-	// space keeps component space equal to world space so the instances stay
-	// exactly where they were pressed.
+	// 자국은 이 컴포넌트가 아니라 바닥에 속한다. 절대 좌표를 쓰면 컴포넌트 공간이 월드 공간과 같아져서
+	// 인스턴스가 눌린 자리에 그대로 남는다.
 	Layer->SetUsingAbsoluteLocation(true);
 	Layer->SetUsingAbsoluteRotation(true);
 	Layer->SetUsingAbsoluteScale(true);
-	// §11 V2: no shadow, no collision, no decals. The world already computes the
-	// light and the contact shadow of the floor underneath; a mark that cast its
-	// own would sit on top of the room instead of soaking into it.
+	// §11 V2: 그림자도 콜리전도 데칼도 없다. 월드가 이미 아래 바닥의 빛과 접촉 그림자를 계산한다.
+	// 자국이 제 그림자를 드리우면 방에 스며들지 않고 방 위에 얹혀 보인다.
 	Layer->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	Layer->SetGenerateOverlapEvents(false);
 	Layer->SetCanEverAffectNavigation(false);
@@ -208,8 +203,7 @@ void UIGSettledDustComponent::RebuildMarks()
 	DragTransforms.Reserve(Prints.Num());
 	for (const FIGDustPrint& Print : Prints)
 	{
-		// The field owns its extent. A print pressed into bare tile was still
-		// worth reporting; it simply has no dust to hold it.
+		// 필드의 범위는 필드가 정한다. 맨 타일에 찍힌 발자국도 보고할 가치는 있었다. 다만 그걸 붙잡아 줄 먼지가 없을 뿐이다.
 		if (Print.Location.X < FieldBounds.Min.X
 			|| Print.Location.X > FieldBounds.Max.X
 			|| Print.Location.Y < FieldBounds.Min.Y

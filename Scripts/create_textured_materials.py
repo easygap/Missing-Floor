@@ -25,12 +25,9 @@ PRINT_RESPONSE_MARKER = "IG_PrintResponse_v1"
 OPTICAL_RESPONSE_MARKER = "IG_OpticalResponse_v1"
 WET_GROUND_RESPONSE_MARKER = "IG_WetGroundResponse_v1"
 
-# A single 1K/2K scan still reads like wallpaper when it is repeated across a
-# whole room.  These restrained, material-family defaults add a second spatial
-# scale only where the source is non-directional enough to survive it.  The
-# values are deliberately small: they break repetition and wake up highlights
-# under a moving flashlight without turning plaster into rock or cloth into
-# foil.  Each material can override any value in its own spec.
+# 1K/2K 스캔 한 장을 방 전체에 반복하면 벽지처럼 보인다. 여기 있는 절제된 머티리얼 계열 기본값은 원본이 방향성이 약해서 견딜 수 있는 곳에만 두 번째
+# 공간 스케일을 더한다. 값은 일부러 작게 잡았다. 반복을 깨고 움직이는 손전등 아래에서 하이라이트를 살리는 정도지, 석고를 바위로 만들거나 천을 호일로 만들지
+# 않는다. 머티리얼마다 스펙에서 어느 값이든 덮어쓸 수 있다.
 SURFACE_RESPONSE_DEFAULTS = {
     "Jangpan": {
         "macro_strength": 0.045, "macro_scale": 4.6,
@@ -144,14 +141,11 @@ SURFACE_RESPONSE_DEFAULTS = {
     },
 }
 
-# mapping: XY (floors/ceilings), XZ (walls running along X), YZ (walls along Y),
-#          UV (mesh UVs with a tiling multiplier)
-# tile: world centimeters per texture repeat (or UV multiplier for UV mapping)
+# mapping: XY(바닥/천장), XZ(X 방향 벽), YZ(Y 방향 벽), UV(메시 UV에 타일링 배수)
+# tile: 텍스처 한 번 반복에 해당하는 월드 센티미터(UV 매핑이면 UV 배수)
 TEXTURED_MATERIALS = {
-    # --- apartment ---------------------------------------------------------
-    # Tile sizes are the real-world repeat of the surface: a 1K photo over a
-    # 115 cm span is ~9 px/cm, which is what makes floors and walls hold up
-    # when the camera is a metre away.
+    # --- 아파트 ---------------------------------------------------------
+    # tile 크기는 표면의 실제 반복 간격이다. 1K 사진을 115 cm에 펴면 약 9 px/cm라서 카메라가 1 m 앞에 있어도 바닥과 벽이 버틴다.
     "M_Jangpan":        {"tex": "Jangpan", "mapping": "XY", "tile": 115.0},
     "M_Wallpaper_X":    {"tex": "ApartmentWallpaperV2", "mapping": "XZ", "tile": 165.0,
                          "rough": 0.86, "ao": True, "tint": (0.72, 0.70, 0.65)},
@@ -162,8 +156,8 @@ TEXTURED_MATERIALS = {
                          "tint": (0.48, 0.48, 0.46)},
     "M_WoodFurnitureUV": {"tex": "WoodDark", "mapping": "UV", "tile": 1.0, "rough": 0.55},
     "M_BeddingUV":      {"tex": "Blanket", "mapping": "UV", "tile": 2.0, "rough": 0.95},
-    # --- alley -------------------------------------------------------------
-    # (M_AsphaltWorld is built by create_wet_asphalt: dew puddles + mirror wet)
+    # --- 골목 -------------------------------------------------------
+    # (M_AsphaltWorld는 create_wet_asphalt가 만든다: 이슬 웅덩이 + 거울 같은 젖음)
     "M_VillaStucco_X":  {"tex": "KoreanVillaStucco", "mapping": "XZ", "tile": 235.0,
                           "rough": 0.88, "ao": True, "tint": (0.82, 0.85, 0.88)},
     "M_VillaStucco_Y":  {"tex": "KoreanVillaStucco", "mapping": "YZ", "tile": 235.0,
@@ -182,9 +176,8 @@ TEXTURED_MATERIALS = {
     # 5층 별관 바닥이 그 상태였고, 프레임마다 보였던 긴 평행 줄무늬가 그것이다.
     "M_ConcreteDark_XY": {"tex": "Concrete", "mapping": "XY", "tile": 260.0,
                           "tint": (0.32, 0.33, 0.36)},
-    # --- store -------------------------------------------------------------
-    # Shop floors are buffed to a mirror; the photo roughness map is far too
-    # matte for that, so this one forces a polished value.
+    # --- 매장 -------------------------------------------------------
+    # 가게 바닥은 거울처럼 광을 낸다. 사진의 거칠기 맵은 그러기엔 너무 무광이라 이 머티리얼은 광택 값을 강제로 준다.
     "M_StoreTileWorld": {"tex": "StoreTile", "mapping": "XY", "tile": 60.0,
                          "force_rough": 0.31, "retail_finish": "floor"},
     "M_StoreCeilWorld": {"tex": "CeilingTile", "mapping": "XY", "tile": 60.0, "rough": 0.8, "retail_finish": "ceiling"},
@@ -196,12 +189,9 @@ TEXTURED_MATERIALS = {
                          "metallic": 0.85},
     "M_ShelfSteelUV":   {"tex": "MetalBrushed", "mapping": "UV", "tile": 1.0,
                          "tint": (0.60, 0.66, 0.72), "metallic": 0.4, "rough": 0.5},
-    # --- villa: corridor, lift car, facade, kitchenette ---------------------
-    # A Korean walk-up villa is troweled stucco inside the hallway, 600 mm
-    # speckled granite tile underfoot, and 900 mm granite cladding outside.
-    # The lift car is hairline stainless over a marble floor. Roughness is
-    # forced on the polished surfaces: the photo maps are far too matte to
-    # give back the reflections these materials are recognised by.
+    # --- 빌라: 복도, 엘리베이터 안, 파사드, 주방 ---------------------
+    # 한국 빌라는 복도 안쪽이 흙손질한 스터코이고, 바닥은 600 mm 점박이 화강암 타일, 바깥은 900 mm 화강암 마감이다. 엘리베이터 안은 헤어라인
+    # 스테인리스에 대리석 바닥이다. 광택면은 거칠기를 강제로 준다. 사진 맵은 이 머티리얼을 알아보게 하는 반사를 내기에는 너무 무광이다.
     # 덧칠한 공용부 벽은 생성 색상 원본 한 장으로 통일한다. 얇은 개구부도 면 방향으로 투영한다.
     "M_Stucco_X": {"tex": "Stucco", "mapping": "DOMINANT", "tile": 180., "retail_finish": "landing_wall"},
     "M_Stucco_Y": {"tex": "Stucco", "mapping": "DOMINANT", "tile": 180., "retail_finish": "landing_wall"},
@@ -209,8 +199,7 @@ TEXTURED_MATERIALS = {
     "M_StuccoDado_X": {"tex": "Stucco", "mapping": "DOMINANT", "tile": 180., "retail_finish": "landing_dado"},
     # 포천석 사진에서 새로 만든 원본과 600mm 줄눈. 테라초를 화강석으로 위장하지 않는다.
     "M_GraniteTile_XY": {"tex": "GraniteTile", "mapping": "DOMINANT", "tile": 60.0, "retail_finish": "granite"},
-    # Worktops need UV mapping, not world mapping: a world-XY stone smears
-    # into stripes the moment it wraps a vertical edge or a splashback.
+    # 상판은 월드 매핑이 아니라 UV 매핑이어야 한다. 월드 XY 돌은 수직 모서리나 백스플래시를 감는 순간 줄무늬로 번진다.
     "M_CounterStoneUV": {"tex": "MarbleFloor", "mapping": "UV", "tile": 1.3,
                          "desaturate": 0.7, "tint": (2.3, 2.3, 2.25),
                          "force_rough": 0.17},
@@ -260,7 +249,7 @@ TEXTURED_MATERIALS = {
     },
 }
 
-# Lit poster/label materials: texture straight onto mesh UVs.
+# 조명을 받는 포스터·라벨 머티리얼: 텍스처를 메시 UV에 그대로 얹는다.
 DECAL_MATERIALS = {
     "M_RetailTobaccoAd": {"tex_asset": "T_RetailTobaccoAd_D", "rough": 0.6},
     **{f"M_RetailPrice{sku}": {"tex_asset": f"T_RetailPrice{sku}_D", "rough": 0.7}
@@ -277,8 +266,7 @@ DECAL_MATERIALS = {
     "M_CaptureMercyNote": {
         "tex_asset": "T_CaptureMercyNote_D", "rough": 0.92, "two_sided": True,
     },
-    # §20.3's world response. Same pad as the five-capture note, so the same
-    # cheap recycled fibre and the same 0.92 roughness; only the words differ.
+    # §20.3의 월드 반응. 5회 캡처 쪽지와 같은 종이라서 값싼 재생 섬유에 거칠기 0.92도 같고, 문구만 다르다.
     "M_MercyNoteUnderDoor": {
         "tex_asset": "T_MercyNoteUnderDoor_D", "rough": 0.92, "two_sided": True,
     },
@@ -296,11 +284,8 @@ DECAL_MATERIALS = {
     "M_SignHair":      {"tex_asset": "T_SignHair_D", "rough": 0.45, "emissive_scale": 0.05},
     "M_SignHof":       {"tex_asset": "T_SignHof_D", "rough": 0.45, "emissive_scale": 0.5},
     "M_SignSuper":     {"tex_asset": "T_SignSuper_D", "rough": 0.45, "emissive_scale": 0.05},
-    # Aged paper stock for readable notes. The Korean copy is drawn over these
-    # at runtime by the HUD, so the sheets themselves carry no text — only
-    # creases, tape, water damage and age.
-    # V2 preserves the faulty first paper sheet for provenance while replacing
-    # the live materials with the verified, text-free ImageGen paper stock.
+    # 읽을 수 있는 쪽지용 낡은 종이. 한글 문구는 실행 중에 HUD가 그 위에 그리므로, 시트 자체에는 글자가 없고 구김·테이프·물 얼룩·세월 흔적만 있다.
+    # V2는 결함 있던 첫 종이 시트를 출처 기록용으로 보존하고, 실제 머티리얼은 검증된 글자 없는 ImageGen 종이로 바꾼다.
     "M_PaperClean": {
         "tex_asset": "T_PaperClean_V2_D", "rough": 0.82,
         "micro_stem": "T_PaperClean_V2", "normal_strength": 0.24,
@@ -321,7 +306,7 @@ DECAL_MATERIALS = {
     "M_DoorLock":      {"tex_asset": "T_DoorLock_D", "rough": 0.34, "emissive_scale": 0.12},
     "M_Intercom":      {"tex_asset": "T_Intercom_D", "rough": 0.34, "emissive_scale": 0.08},
     "M_SwitchPlate":   {"tex_asset": "T_SwitchPlate_D", "rough": 0.4, "emissive_scale": 0.1},
-    # Product labels: printed plastic film, so fairly smooth and unlit-free.
+    # 제품 라벨: 인쇄된 플라스틱 필름이라 꽤 매끈하고 조명도 받는다.
     "M_LabelWater": {
         "tex_asset": "T_LabelWater_D", "rough": 0.28,
         "micro_stem": "T_CarrierBagFilm", "normal_strength": 0.06,
@@ -342,9 +327,8 @@ DECAL_MATERIALS = {
         "micro_stem": "T_CarrierBagFilm", "normal_strength": 0.06,
         "rough_low": 0.20, "rough_high": 0.34, "specular": 0.56,
     },
-    # ImageGen scans are BaseColor inputs on authored geometry, not finished
-    # materials. Companion N/R/A/W/M maps make them respond to flashlight,
-    # Lumen reflections and contact shadowing without baking light into colour.
+    # ImageGen 스캔은 완성된 머티리얼이 아니라 제작된 지오메트리에 들어가는 BaseColor 입력이다. 짝이 되는 N/R/A/W/M 맵 덕분에 조명을 색에
+    # 굽지 않고도 손전등, Lumen 반사, 접촉 그림자에 반응한다.
     "M_AlleyCatTabbyUV": {
         "tex_asset": "T_AlleyCatTabby_D", "pbr_stem": "T_AlleyCatTabby",
         "specular": 0.32,
@@ -374,9 +358,8 @@ DECAL_MATERIALS = {
     },
 }
 
-# ImageGen source is split by Prepare-AIArt.ps1. Evidence sheets remain
-# grayscale value masks so one texture controls the irregular wet edge; the
-# surface overlays carry authored colour plus a keyed alpha channel.
+# ImageGen 원본은 Prepare-AIArt.ps1이 나눈다. 증거 시트는 그레이스케일 값 마스크로 두어 텍스처 하나가 불규칙한 젖은 가장자리를 조절하게
+# 하고, 표면 오버레이는 제작된 색과 키잉한 알파 채널을 가진다.
 EVIDENCE_MASK_MATERIALS = {
     "M_ApartmentWallPatina": {
         # 벽지 위의 투영 재질은 create_apartment_patina_material에서 만든다.
@@ -435,10 +418,8 @@ SURFACE_OVERLAY_MATERIALS = {
     "M_DecalDampWallpaper": {
         "tex_asset": "T_DecalDampWallpaper_D", "rough": 0.78,
     },
-    # Each person card is fixed to an authored viewing cue, receives real
-    # scene light, and stays masked/opaque so hair edges cannot sort like a
-    # translucent card. The listener front layer also carries conservative
-    # N/R/A maps and is paired with a continuous contact-shadow shell.
+    # 인물 카드는 각각 제작된 시점 단서에 고정되고 실제 씬 조명을 받으며, 머리카락 가장자리가 반투명 카드처럼 정렬되지 않도록 마스크/불투명으로 둔다. 위층
+    # 사람의 정면 레이어에도 보수적인 N/R/A 맵이 붙고 연속된 접촉 그림자 셸과 짝을 이룬다.
     "M_SpriteSeo": {"tex_asset": "T_SpriteSeo_D", "rough": 0.82},
     "M_SpriteMok": {"tex_asset": "T_SpriteMok_D", "rough": 0.86},
     "M_SpriteListenerFront": {
@@ -485,19 +466,16 @@ SURFACE_OVERLAY_MATERIALS = {
     },
 }
 
-# Emissive signage: the texture *is* the light source.
+# 발광 간판: 텍스처가 곧 광원이다.
 SIGN_MATERIALS = {
-    # At the old 2.2/1.8 multipliers the pale lettering clipped to cyan-white
-    # before the camera exposed the alley, erasing the Korean store identity.
-    # These remain visibly self-lit while preserving the print and mint band.
+    # 예전 2.2/1.8 배율에서는 옅은 글씨가 카메라가 골목에 노출을 맞추기도 전에 청백색으로 클리핑되어 매장의 한글 정체성이 사라졌다. 지금 값은 여전히 눈에
+    # 띄게 자체 발광하면서 인쇄와 민트 띠를 보존한다.
     "M_SignMainLit":  {"tex_asset": "T_SignMain_D", "emissive_scale": 0.85},
     "M_SignBladeLit": {"tex_asset": "T_SignBlade_D", "emissive_scale": 0.65},
 }
 
-# These materials are bound to the batched convenience-store stock. Unreal
-# does not compile the instanced-static-mesh shader permutation implicitly for
-# generated assets; without the persisted usage flag the editor substitutes
-# its grey default material at runtime even though the texture graph is valid.
+# 이 머티리얼들은 일괄 처리되는 편의점 재고에 묶인다. Unreal은 생성된 에셋에 대해 인스턴스드 스태틱 메시 셰이더 퍼뮤테이션을 암묵적으로 컴파일하지
+# 않는다. 사용 플래그를 저장해 두지 않으면 텍스처 그래프가 유효해도 에디터가 런타임에 회색 기본 머티리얼로 바꿔 버린다.
 INSTANCED_PRODUCT_MATERIALS = {
     *(f"M_RetailPrice{sku}" for sku in ("Potato", "Shrimp", "Corn", "CupBeef", "CupKimchi", "Biscuit", "Water", "Soda", "Barley", "GreenTea")),
     "M_RetailPET",
@@ -525,11 +503,8 @@ WRAPPED_LABEL_MATERIALS = {
     "M_LabelWater2L",
 }
 
-# High-visibility fallback materials still used by the authored convenience
-# store props. They remain deliberately inexpensive, but no longer render as
-# flat greybox colours: glass gains grazing opacity, bottles gain a coloured
-# rim, coated steel carries brushed micro-response, and dark plastics retain a
-# readable silhouette without fake emissive light.
+# 직접 제작한 편의점 소품이 아직 쓰는 눈에 잘 띄는 폴백 머티리얼. 일부러 싸게 만들되 더는 단색 그레이박스처럼 렌더되지 않는다. 유리는 스침 각에서
+# 불투명해지고, 병은 색 있는 테두리를 얻고, 코팅 강철은 브러시드 미세 반응을 갖고, 어두운 플라스틱은 가짜 발광 없이도 실루엣이 읽힌다.
 OPTICAL_PROP_MATERIALS = {
     "M_RetailPET": {
         "base": (0.18, 0.23, 0.25), "edge": (0.62, 0.69, 0.72),
@@ -949,11 +924,8 @@ def create_textured_materials(assets, tools, specs=None, update_in_place=False):
             created.append(retail_surface_contract.author(material, spec["retail_finish"]))
             continue
         if update_in_place and assets.does_asset_exist(asset_path):
-            # Most live structural materials are held by the prologue scene
-            # CDO before this commandlet begins.  Deleting their packages can
-            # leave a valid graph only in memory and no .uasset on disk.  Clear
-            # the graph in place so references remain stable and saving is
-            # atomic from the editor's point of view.
+            # 살아 있는 구조 머티리얼은 대부분 이 커맨드렛이 시작되기 전에 프롤로그 씬 CDO가 쥐고 있다. 패키지를 지우면 유효한 그래프가 메모리에만 있고 디스크에
+            # .uasset이 없는 상태가 될 수 있다. 참조가 유지되도록 그래프를 제자리에서 비우고, 에디터 입장에서는 저장이 원자적이게 한다.
             material = unreal.load_asset(asset_path)
             if material is None:
                 raise RuntimeError(f"Could not load material: {asset_path}")
@@ -978,9 +950,8 @@ def create_textured_materials(assets, tools, specs=None, update_in_place=False):
             0,
         )
 
-        # Colour chain: sample -> optional desaturation -> optional tint.
-        # Desaturation is what turns a confetti terrazzo scan into the fine
-        # grey speckle of Korean 화강석; a tint alone cannot remove chroma.
+        # 색 체인: 샘플 -> 선택적 채도 감소 -> 선택적 틴트. 채도 감소가 컨페티 같은 테라조 스캔을 한국 화강석의 고운 회색 반점으로 바꾼다. 틴트만으로는
+        # 채도를 없앨 수 없다.
         color_source = diffuse
         color_pin = "RGB"
         desaturate = spec.get("desaturate")
@@ -1013,10 +984,8 @@ def create_textured_materials(assets, tools, specs=None, update_in_place=False):
             color_source = tinted
             color_pin = ""
 
-        # A low-frequency copy of the same calibrated scan breaks the visible
-        # wallpaper grid on long walls.  It only changes luminance by a few
-        # percent and is disabled for UV props, where object UVs already give
-        # each asset a unique frame of the texture.
+        # 같은 보정 스캔을 저주파로 한 겹 더 얹어 긴 벽에서 보이는 벽지 격자를 깬다. 밝기는 몇 퍼센트만 바뀐다. UV 소품에서는 이미 오브젝트 UV가 에셋마다
+        # 텍스처의 고유한 부분을 주기 때문에 끈다.
         macro_strength = float(
             _surface_value(spec, base_name, "macro_strength", 0.0)
         )
@@ -1152,9 +1121,8 @@ def create_textured_materials(assets, tools, specs=None, update_in_place=False):
                 material,
                 _load_texture(rough_asset),
                 _make_uv_source(material, mapping, tile, 840),
-                # Roughness imports use TC_GRAYSCALE.  Sampling them as
-                # Linear Color makes the entire material fail compilation
-                # and Unreal falls back to the grey checkerboard material.
+                # 거칠기 임포트는 TC_GRAYSCALE을 쓴다. Linear Color로 샘플링하면 머티리얼 전체가 컴파일에 실패하고 Unreal이 회색 체커보드 머티리얼로
+                # 떨어진다.
                 unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE,
                 840,
             )
@@ -1239,9 +1207,8 @@ def create_textured_materials(assets, tools, specs=None, update_in_place=False):
             rough_source, rough_pin, unreal.MaterialProperty.MP_ROUGHNESS
         )
 
-        # Use every authored cavity map, including photo-prefixed assets.  AO
-        # is softened rather than multiplied at full strength so fine wallpaper
-        # emboss and plaster pores seat into light without dirty black seams.
+        # 사진 접두어가 붙은 에셋을 포함해서 제작된 캐비티 맵은 전부 쓴다. AO는 풀 강도로 곱하지 않고 부드럽게 줘서, 가는 벽지 엠보스와 석고 기공이 지저분한
+        # 검은 이음 없이 빛에 앉는다.
         ao_asset = f"T_{base_name}_A"
         if _texture_exists(assets, ao_asset):
             ao_sample = _sample(
@@ -1449,10 +1416,8 @@ def create_flat_texture_materials(
         # 아틀라스만 다시 굽는 패스는 페이지를 읽는 머티리얼만 만든다.
         if atlas_only and _atlas_binding(spec) is None:
             continue
-        # Artwork arrives in batches — a generated sheet may not have landed
-        # yet. Skipping the material is right: the C++ side already falls back
-        # to a flat colour for anything it cannot load, so a half-finished
-        # asset run still produces a playable build.
+        # 아트는 묶음으로 도착해서 생성된 시트가 아직 안 왔을 수 있다. 그 머티리얼을 건너뛰는 게 맞다. C++ 쪽이 로드하지 못한 것은 이미 단색으로 폴백하기
+        # 때문에, 반쯤 끝난 에셋 작업으로도 플레이 가능한 빌드가 나온다.
         source_asset = spec["tex_asset"]
         if not (
             assets.does_asset_exist(f"{TEXTURE_ROOT}/{source_asset}")
@@ -1464,18 +1429,13 @@ def create_flat_texture_materials(
 
         asset_path = f"{MATERIAL_ROOT}/{name}"
         if update_in_place and assets.does_asset_exist(asset_path):
-            # Sign materials are loaded by the prologue scene CDO while this
-            # commandlet is running, so deleting their packages fails with a
-            # sharing violation. Rebuilding the graph in place keeps those
-            # live references valid and still saves the corrected asset.
+            # 간판 머티리얼은 이 커맨드렛이 도는 동안 프롤로그 씬 CDO가 로드하고 있어서, 패키지를 지우면 공유 위반으로 실패한다. 그래프를 제자리에서 다시 만들면 그
+            # 참조가 유효한 채로 고친 에셋이 저장된다.
             material = unreal.load_asset(asset_path)
             if material is None:
                 raise RuntimeError(f"Could not load material: {asset_path}")
-            # Rooted materials are already referenced by the prologue CDO in
-            # commandlet runs. Appending a replacement graph and reconnecting
-            # the outputs is safe; the compiler prunes the disconnected legacy
-            # nodes. Deleting every expression here can invalidate a rooted
-            # object and crash the editor before the package is saved.
+            # 루트에 걸린 머티리얼은 커맨드렛 실행 중 이미 프롤로그 CDO가 참조한다. 교체 그래프를 덧붙이고 출력을 다시 잇는 것은 안전하고, 컴파일러가 끊긴 옛 노드를
+            # 정리한다. 여기서 표현식을 전부 지우면 루트 오브젝트가 무효가 되어 저장 전에 에디터가 크래시할 수 있다.
         else:
             material = _recreate_material(assets, tools, name)
         material.set_editor_property("two_sided", bool(spec.get("two_sided", False)))
@@ -1485,9 +1445,7 @@ def create_flat_texture_materials(
         if binding is not None:
             texture, transform = binding
             uv = _atlas_uv(material, transform)
-            # An in-place update leaves the pre-atlas sampler in the graph,
-            # and a disconnected sampler still holds -- and still cooks --
-            # the texture the page replaced.
+            # 제자리 갱신은 아틀라스 이전 샘플러를 그래프에 남기고, 끊긴 샘플러도 페이지가 대체한 텍스처를 계속 쥐고 있어서 쿠크된다.
             retired += _retire_pre_atlas_samples(material, texture)
             atlassed.append(name)
         else:
@@ -2113,10 +2071,8 @@ def enable_instanced_product_usage(created):
             raise RuntimeError(f"Missing instanced product material: {name}")
         material.set_editor_property("used_with_instanced_static_meshes", True)
         if name in WRAPPED_LABEL_MATERIALS:
-            # A closed film sleeve has no meaningful exposed back, but making
-            # these tiny surfaces two-sided prevents a platform winding-rule
-            # difference from turning the wrap invisible. The affected pixel
-            # area is negligible compared with the cooler glass behind it.
+            # 닫힌 필름 슬리브는 드러난 뒷면이 의미가 없지만, 이 작은 표면들을 양면으로 두면 플랫폼마다 와인딩 규칙이 달라서 감싼 필름이 안 보이게 되는 일을 막는다.
+            # 영향받는 픽셀 면적은 뒤의 쿨러 유리에 비하면 무시할 만하다.
             material.set_editor_property("two_sided", True)
         unreal.MaterialEditingLibrary.recompile_material(material)
         if material not in created:
@@ -2377,16 +2333,14 @@ def create_wet_asphalt(assets, tools, update_in_place=False):
         _make_uv_source(material, "XY", 260.0, 760),
         unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE, 760)
 
-    # Puddle mask: the same roughness map read at street scale.
+    # 웅덩이 마스크: 같은 거칠기 맵을 길 스케일로 읽는다.
     mask = _sample(
         material, _load_texture("T_Asphalt_R"),
         _make_uv_source(material, "XY", 1150.0, 1140),
         unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_GRAYSCALE, 1140)
     threshold = _expr(material, unreal.MaterialExpressionConstant, -1100, 1320)
-    # Real asphalt roughness commonly sits well above 0.5. The previous 0.42
-    # threshold therefore evaluated to zero across almost the whole scan and
-    # the authored wet alley rendered dry. This higher threshold extracts the
-    # broad darker basins, while a low dew floor keeps the rest merely damp.
+    # 실제 아스팔트의 거칠기는 보통 0.5를 한참 넘는다. 예전 임계값 0.42는 스캔 거의 전체에서 0으로 평가되어 손으로 만든 젖은 골목이 마른 채로
+    # 렌더링됐다. 이 높은 임계값은 넓고 어두운 웅덩이 바닥을 뽑고, 낮은 이슬 바닥값이 나머지를 축축한 정도로만 둔다.
     threshold.set_editor_property("r", 0.78)
     below = _expr(material, unreal.MaterialExpressionSubtract, -900, 1240)
     unreal.MaterialEditingLibrary.connect_material_expressions(threshold, "", below, "A")
@@ -2410,7 +2364,7 @@ def create_wet_asphalt(assets, tools, update_in_place=False):
         dew_floor, "", puddle, "B"
     )
 
-    # Base color darkens where wet.
+    # 젖은 곳은 베이스 컬러가 어두워진다.
     dark_scale = _expr(material, unreal.MaterialExpressionLinearInterpolate, -420, 120)
     one = _expr(material, unreal.MaterialExpressionConstant, -600, 40)
     one.set_editor_property("r", 1.0)
@@ -2425,7 +2379,7 @@ def create_wet_asphalt(assets, tools, update_in_place=False):
     unreal.MaterialEditingLibrary.connect_material_property(
         tinted, "", unreal.MaterialProperty.MP_BASE_COLOR)
 
-    # Roughness collapses to a mirror inside puddles.
+    # 웅덩이 안에서는 거칠기가 거울 수준으로 떨어진다.
     mirror = _expr(material, unreal.MaterialExpressionConstant, -420, 820)
     mirror.set_editor_property("r", 0.075)
     rough_mix = _expr(material, unreal.MaterialExpressionLinearInterpolate, -240, 780)
@@ -2435,7 +2389,7 @@ def create_wet_asphalt(assets, tools, update_in_place=False):
     unreal.MaterialEditingLibrary.connect_material_property(
         rough_mix, "", unreal.MaterialProperty.MP_ROUGHNESS)
 
-    # Standing water lies flat: blend the normal toward straight up.
+    # 고인 물은 평평하다: 노멀을 위쪽으로 블렌딩한다.
     flat = _expr(material, unreal.MaterialExpressionConstant3Vector, -420, 480)
     flat.set_editor_property("constant", unreal.LinearColor(0.0, 0.0, 1.0, 1.0))
     normal_mix = _expr(material, unreal.MaterialExpressionLinearInterpolate, -240, 440)
@@ -2516,8 +2470,7 @@ def create_cctv_monitor_material(assets, tools):
         uv, "", feed, "UVs"
     )
 
-    # A 2.8 mm CCTV lens on an IR sensor has no colour at all, so the feed is
-    # taken to luminance and given back only the tube's own phosphor cast.
+    # IR 센서에 2.8 mm CCTV 렌즈는 색이 전혀 없다. 그래서 피드를 휘도로 만들고 브라운관 고유의 형광체 색조만 돌려준다.
     mono = _expr(material, unreal.MaterialExpressionDesaturation, -1300, 0)
     full = _expr(material, unreal.MaterialExpressionConstant, -1500, 180)
     full.set_editor_property("r", 1.0)
@@ -2539,7 +2492,7 @@ def create_cctv_monitor_material(assets, tools):
         phosphor, "", tinted, "B"
     )
 
-    # 288 visible lines on a CIF channel read as 144 dark/bright pairs.
+    # CIF 채널의 가시 주사선 288줄은 어두운/밝은 쌍 144개로 읽힌다.
     v_mask = _expr(material, unreal.MaterialExpressionComponentMask, -1550, 420)
     v_mask.set_editor_property("r", False)
     v_mask.set_editor_property("g", True)
@@ -2592,7 +2545,7 @@ def create_cctv_monitor_material(assets, tools):
         scan_norm, "", scan_gain, "Alpha"
     )
 
-    # The slow sync bar. Nobody in the building ever adjusted the vertical hold.
+    # 느린 싱크 바. 건물에서 수직 홀드를 조정한 사람은 아무도 없다.
     time_expr = _expr(material, unreal.MaterialExpressionTime, -1800, 900)
     roll_speed = _expr(material, unreal.MaterialExpressionConstant, -1800, 1020)
     roll_speed.set_editor_property("r", -0.11)
@@ -2658,8 +2611,7 @@ def create_cctv_monitor_material(assets, tools):
         tube_gain, "", picture, "B"
     )
 
-    # 지직임. Animated value noise, one level: this runs on a 34 cm plane and
-    # the beat is seven seconds long, so it must not cost like a screen effect.
+    # 지직임. 애니메이션되는 밸류 노이즈 한 겹. 34 cm 평면에서 도는 것이고 비트도 7초라서, 화면 효과만큼 비싸면 안 된다.
     snow_scale = _expr(material, unreal.MaterialExpressionConstant, -1800, 1300)
     snow_scale.set_editor_property("r", 320.0)
     snow_uv = _expr(material, unreal.MaterialExpressionMultiply, -1620, 1240)
@@ -2724,8 +2676,7 @@ def create_cctv_monitor_material(assets, tools):
         static_amount, "", signal, "Alpha"
     )
 
-    # A curved tube loses its corners. This is also what keeps the monitor from
-    # lighting the booth like a lightbox instead of a screen.
+    # 곡면 브라운관은 모서리를 잃는다. 이 덕분에 모니터가 부스를 화면이 아닌 라이트박스처럼 밝히지 않는다.
     centre = _expr(material, unreal.MaterialExpressionConstant2Vector, -1550, 1700)
     centre.set_editor_property("r", 0.5)
     centre.set_editor_property("g", 0.5)
@@ -2830,9 +2781,8 @@ def run():
                 f"Surface material count mismatch: {len(surfaces)} / "
                 f"{len(TEXTURED_MATERIALS)}"
             )
-        # Only M_StainlessUV from this targeted set is used by an ISM.  The
-        # full-build helper also loads and appends seventeen retail-label
-        # materials, which must not inflate or dirty a surface-only migration.
+        # 이 부분 세트에서 ISM이 쓰는 것은 M_StainlessUV뿐이다. 전체 빌드 헬퍼는 소매 라벨 머티리얼 열일곱 개도 로드해서 덧붙이는데, 표면만 옮기는
+        # 마이그레이션이 그걸 부풀리거나 더럽히면 안 된다.
         for surface in surfaces:
             if surface.get_name() in INSTANCED_PRODUCT_MATERIALS:
                 surface.set_editor_property(
@@ -2961,9 +2911,8 @@ def run():
         )
         if len(signage) != len(names):
             raise RuntimeError("Could not build corridor entrance signage materials")
-        # The channel-5 tube ships in the same pass as its AUX label: the screen
-        # and the reason it is not recorded are one beat, and baking them apart
-        # is how the two end up contradicting each other (§19.9 위험 8).
+        # 채널 5 브라운관은 AUX 라벨과 같은 패스로 배포한다. 화면과 그것이 녹화되지 않는 이유는 한 비트라서, 따로 굽다 보면 둘이 서로 모순되게 된다(§19.9
+        # 위험 8).
         signage.append(create_cctv_monitor_material(assets, tools))
         if not assets.save_loaded_assets(signage, False):
             raise RuntimeError("Could not save corridor entrance signage materials")

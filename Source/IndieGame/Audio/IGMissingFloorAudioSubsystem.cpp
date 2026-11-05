@@ -33,7 +33,7 @@ namespace IGMissingFloorMix
 	constexpr float TitleCycleSeconds = 12.0f;
 	/**
 	 * 엔딩 카드가 닫힌 뒤의 첫 타이틀. 무음 카드 뒤에 3초를 더 비우고, 모티프는
-	 * 6초에 걸쳐 오르며, 그의 첫 노크는 24초에 온다. 한 번뿐이다.
+	 * 6초에 걸쳐 오르며, 위층 사람의 첫 노크는 24초에 온다. 한 번뿐이다.
 	 */
 	constexpr float PostEndingTitleSilenceSeconds = 3.0f;
 	constexpr float PostEndingTitleFadeSeconds = 6.0f;
@@ -526,7 +526,7 @@ void UIGMissingFloorAudioSubsystem::SetThreatState(
 	{
 		return;
 	}
-	// 대치 뒤 그가 잠들며 보내는 Calm은 붙든 피날레 드론을 걷지 않는다. 상태는
+	// 대치 뒤 위층 사람이 잠들며 보내는 Calm은 붙든 피날레 드론을 걷지 않는다. 상태는
 	// Finale로 남겨 두어야 나중에 붙듦을 풀고 Calm을 보낼 때 드론이 실제로 빠진다.
 	// 다른 상태가 오면 장면이 이미 넘어간 것이므로 붙듦을 푼다.
 	if (bFinaleScoreHeld)
@@ -736,14 +736,14 @@ void UIGMissingFloorAudioSubsystem::UpdatePresenceLayer(const float DistanceCent
 		FadePresenceLayer(0.0f, 0.12f);
 		return;
 	}
-	// 그가 듣는 거리의 3m 바깥에서 0, 3m 안에서 1. 밤이 깊을수록 그가 멀리서
+	// 위층 사람이 듣는 거리의 3m 바깥에서 0, 3m 안에서 1. 밤이 깊을수록 멀리서
 	// 들으므로 공기도 멀리서부터 무거워진다(밤1 12m, 밤2·3 14m, 밤4 16m). 1.6제곱이라
 	// 멀리서는 거의 없고 가까워질수록 급하게 차오른다. 추격 중에는 거리와 무관하게
 	// 절반은 깔린다.
 	const float Reach = GetPresenceReachCentimeters();
 	float Target = FMath::Pow(
 		FMath::Clamp((Reach - DistanceCentimeters) / (Reach - 300.0f), 0.0f, 1.0f), 1.6f);
-	// 그가 듣는 창에는 세계가 숨을 참는다(§10.2). WORLD가 −6dB 내려가도 코앞에서는
+	// 위층 사람이 듣는 창에는 세계가 숨을 참는다(§10.2). WORLD가 −6dB 내려가도 코앞에서는
 	// 이 층의 저역이 그 신호를 덮으므로, 같은 −6dB(진폭 절반)를 여기에도 건다.
 	if (bEntityListening)
 	{
@@ -869,7 +869,7 @@ bool UIGMissingFloorAudioSubsystem::PlayStinger(const EIGStinger Kind, const FVe
 	{
 		StingerComponent->FadeOut(0.08f, 0.0f);
 	}
-	// 놀람은 그의 걸음이나 다른 원샷에 밀리지 않고, 제가 대본 소리를 밀지도 않는다.
+	// 놀람은 위층 사람의 걸음이나 다른 원샷에 밀리지 않고, 제가 대본 소리를 밀지도 않는다.
 	// 처음부터 상시 소리로 건다. 일반 소리로 먼저 들어오면 ENTITY 네 자리가 차
 	// 있을 때 문 노크의 철판 타격 같은 대본 소리 하나를 밀어낸 뒤에야 상시가
 	// 됐다. 끝나면 스스로 지워지고 PruneVoices가 목록에서 걷는다.
@@ -940,7 +940,7 @@ void UIGMissingFloorAudioSubsystem::ReleaseScoreForDawn(const float FadeSeconds)
 	{
 		return;
 	}
-	// 그가 잠드는 것은 눈이 다 감긴 뒤다. 그때 Calm이 와서 추격 꼬리를 새로 치면
+	// 위층 사람이 잠드는 것은 눈이 다 감긴 뒤다. 그때 Calm이 와서 추격 꼬리를 새로 치면
 	// 스탭이 「문이 열린다. 아침이다.」 위로 4초를 운다. 눈을 감는 동안 먼저 걷고,
 	// 뒤따르는 Calm에는 걷을 음악이 남지 않게 한다.
 	const float Seconds = FMath::Max(0.05f, FadeSeconds);
@@ -1149,8 +1149,8 @@ float UIGMissingFloorAudioSubsystem::GetBusDuckingDecibels(
 	}
 	if (Bus == EIGAudioBus::World && bAuthoredSilence)
 	{
-		// WORLD starts at -8 dB; another -16 lands on the authored
-		// -24 dB silence floor while player breath remains untouched.
+		// WORLD는 -8 dB에서 시작하니 -16 dB를 더 내리면 정해 둔 -24 dB 무음 바닥에 닿는다.
+		// 플레이어 숨소리는 건드리지 않는다.
 		return -16.0f;
 	}
 	// 사람의 목소리가 나오는 동안에도 내 숨을 같은 만큼 내린다. 문밖의 말이 숨에 묻히지 않게.
@@ -1526,7 +1526,7 @@ void UIGMissingFloorAudioSubsystem::SwitchScore(
 	float Volume = 1.0f;
 	float ScorePitch = 1.0f;
 	// §10.2: 조사 드론은 「페이드인」이다. 갑자기 켜지는 스코어는 드론이 아니라
-	// 스팅이고, 스팅은 그의 것이지 음악의 것이 아니다. 추격만 빠르게 든다 —
+	// 스팅이고, 스팅은 위층 사람의 것이지 음악의 것이 아니다. 추격만 빠르게 든다 —
 	// 추격 진입 타격이 먼저 왔으니 음악이 그 뒤를 바로 받아야 한다.
 	float FadeInSeconds = 0.30f;
 	if (bTitleMode)
@@ -1543,7 +1543,7 @@ void UIGMissingFloorAudioSubsystem::SwitchScore(
 		// 밤과 티어가 오를수록 같은 음악이 급해진다. 음이 촘촘해지는 것은 밤마다
 		// 파형이 맡고, 빨라지는 것은 재생 배율이 맡는다(박자와 음높이가 같이 오른다).
 		// 밤2가 118BPM 그대로이고, 밤4 티어3이 약 132BPM이다. 순찰에는 여전히 음악이
-		// 없고, 드론은 여전히 그가 조사할 때만 운다.
+		// 없고, 드론은 여전히 위층 사람이 조사할 때만 운다.
 		int32 NightIndex = 2;
 		int32 Tier = 0;
 		if (NewState == EIGAudioThreatState::Investigating
@@ -1717,7 +1717,7 @@ void UIGMissingFloorAudioSubsystem::ResolveScoreEscalation(
 		}
 	}
 	OutNightIndex = FMath::Clamp(OutNightIndex, 1, 4);
-	// 그가 실제로 쓰는 티어다. 성급한 밤은 1에서 시작한다
+	// 위층 사람이 실제로 쓰는 티어다. 성급한 밤은 1에서 시작한다
 	// (AIGListenerEntity::RefreshNightTuning과 같은 규칙).
 	for (TActorIterator<AIGListenerEntity> It(World); It; ++It)
 	{
@@ -1767,7 +1767,7 @@ void UIGMissingFloorAudioSubsystem::StartTitleSoundscape()
 	if (bPostEndingTitleArmed)
 	{
 		// 엔딩 카드 바로 뒤의 타이틀. 방금 처음 정음에 닿은 귀를 곧바로 미해결
-		// 모티프와 그의 노크로 되돌리지 않는다. 몇 초 비운 뒤 모티프가 천천히 오르고
+		// 모티프와 위층 사람의 노크로 되돌리지 않는다. 몇 초 비운 뒤 모티프가 천천히 오르고
 		// 첫 노크는 한참 뒤에 온다. 그다음부터는 평소 주기와 네시 반 대답 그대로다.
 		bPostEndingTitleArmed = false;
 		StopScore(0.3f);
@@ -1794,7 +1794,7 @@ void UIGMissingFloorAudioSubsystem::StopTitleSoundscape()
 
 void UIGMissingFloorAudioSubsystem::ArmPostEndingTitle()
 {
-	// 이미 타이틀이면 늦었다. 남겨 두면 밤 5를 마치고 돌아올 때 엉뚱하게 발동한다.
+	// 이미 타이틀이면 늦었다. 남겨 두면 밤 5를 마치고 돌아올 때 엉뚱하게 작동한다.
 	bPostEndingTitleArmed = !bTitleMode;
 }
 

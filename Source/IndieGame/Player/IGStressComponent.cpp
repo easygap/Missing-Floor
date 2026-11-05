@@ -20,9 +20,8 @@
 namespace IGStress
 {
 	/**
-	 * §4.3-5 puts the audible pulse at three meters. The cue carries a little
-	 * further than the noise report so the player hears their own heart leak
-	 * before it has reached anyone — the warning has to arrive before the cost.
+	 * §4.3-5는 들리는 맥박을 2미터에 둔다. 이 소리는 소음 보고보다 조금 더 멀리 간다. 플레이어가 자기 심장 소리가
+	 * 누군가에게 닿기 전에 새어 나가는 걸 먼저 듣게 하는 것이다. 경고는 대가보다 먼저 와야 한다.
 	 */
 	constexpr float AudibleHeartbeatCarry = 420.0f;
 	constexpr float AudibleHeartbeatLoudness = 0.07f;
@@ -67,8 +66,8 @@ namespace IGStress
 UIGStressComponent::UIGStressComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-	// Calm gameplay has no fear presentation to integrate. Input setters wake
-	// the component when darkness, a threat, a scare or authored silence starts.
+	// 평온한 게임플레이에는 적분할 공포 연출이 없다. 어둠, 위협, 놀람, 저작된 정적이 시작될 때 입력 세터가
+	// 컴포넌트를 깨운다.
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 }
 
@@ -82,8 +81,7 @@ void UIGStressComponent::BeginPlay()
 		return;
 	}
 
-	// An unbounded post-process volume riding on the player. It sits at a
-	// higher priority than the world volume so the fear ramp always wins.
+	// 플레이어에 올려 두는 경계 없는 포스트 프로세스 볼륨이다. 월드 볼륨보다 우선순위가 높아서 공포 램프가 항상 이긴다.
 	FearPostProcess = NewObject<UPostProcessComponent>(Owner, TEXT("StressPostProcess"));
 	FearPostProcess->SetupAttachment(Owner->GetRootComponent());
 	FearPostProcess->bUnbound = true;
@@ -220,8 +218,8 @@ void UIGStressComponent::SuppressHeartbeat(
 
 float UIGStressComponent::GetBreathsPerMinute() const
 {
-	// Resting 13, hyperventilating 34. Breathing leads the heart slightly:
-	// the player hears themselves start to pant before the pulse catches up.
+	// 평상시 13, 과호흡 34다. 숨이 심장보다 조금 앞선다.
+	// 맥박이 따라오기 전에 플레이어가 먼저 자기 숨이 가빠지는 걸 듣는다.
 	const float Eased = FMath::Pow(Stress, 0.8f);
 	return FMath::Lerp(13.0f, 34.0f, Eased);
 }
@@ -262,9 +260,8 @@ void UIGStressComponent::UpdateStress(const float DeltaSeconds)
 {
 	const float Previous = Stress;
 
-	// A scare is a spike, not a plateau: the charge dumps into stress fast
-	// and then empties, so the level settles back to whatever the sustained
-	// sources justify.
+	// 놀람은 고원이 아니라 스파이크다. 충전된 값이 빠르게 스트레스로 쏟아지고 비워지며,
+	// 이후 수준은 지속되는 원인이 정당화하는 값으로 가라앉는다.
 	const float ScareTransfer = FMath::Min(ScareCharge, DeltaSeconds * 4.0f);
 	Stress += ScareTransfer;
 	ScareCharge -= ScareTransfer;
@@ -272,8 +269,7 @@ void UIGStressComponent::UpdateStress(const float DeltaSeconds)
 	Stress += Darkness * DarknessRate * DeltaSeconds;
 	Stress += ThreatPressure * ThreatRate * DeltaSeconds;
 
-	// Recovery only applies when nothing is pressing. Standing in the dark
-	// does not calm you down just because nothing is chasing you.
+	// 회복은 아무것도 압박하지 않을 때만 일어난다. 쫓는 게 없다고 어둠 속에 서 있는 것만으로 진정되지는 않는다.
 	const float Pressure = FMath::Max(Darkness * 0.5f, ThreatPressure);
 	if (Pressure < 0.05f && ScareCharge <= 0.0f)
 	{
@@ -294,8 +290,7 @@ void UIGStressComponent::UpdateStress(const float DeltaSeconds)
 
 	Stress = FMath::Clamp(Stress, 0.0f, 1.0f);
 
-	// Threat pressure has to be re-asserted every frame by whatever is
-	// hunting; otherwise a despawned pursuer would pin the player forever.
+	// 위협 압박은 쫓는 쪽이 매 프레임 다시 걸어 줘야 한다. 아니면 사라진 추격자가 플레이어를 영영 붙잡게 된다.
 	ThreatPressure = FMath::Max(0.0f, ThreatPressure - DeltaSeconds * 2.0f);
 
 	if (!FMath::IsNearlyEqual(Previous, Stress, 0.002f))
@@ -335,7 +330,7 @@ void UIGStressComponent::UpdateHeartbeat(const float DeltaSeconds)
 		ReboundAlpha = HeartbeatReboundRemaining / IGStress::BreathReboundSeconds;
 	}
 
-	// Below a threshold you simply do not hear your own pulse.
+	// 일정 수준 아래에서는 자기 맥박이 들리지 않는다.
 	if (Stress < 0.18f && ReboundAlpha <= 0.0f)
 	{
 		BeatPhase = 0.0f;
@@ -389,7 +384,7 @@ void UIGStressComponent::PlayHeartbeat(const float EffectiveStress)
 
 	UIGToneSequenceSoundWave* Heartbeat = NewObject<UIGToneSequenceSoundWave>(this);
 	Heartbeat->ConfigureNotes(MoveTemp(Beat), false);
-	// 2D: the player's own pulse is inside their head, not in the room.
+	// 2D다. 플레이어 자신의 맥박은 방 안이 아니라 머릿속에서 난다.
 	if (IsValid(HeartbeatComponent))
 	{
 		HeartbeatComponent->Stop();
@@ -420,7 +415,7 @@ void UIGStressComponent::PlayHeartbeat(const float EffectiveStress)
 		HeartbeatComponent->Play();
 	}
 
-	// 겁에 질리면(0.85 이상) 심장 소리가 새어 나간다. 평소 2 m쯤, 그가 귀를 세운 동안에는 4 m쯤 간다. 예전 0.115는
+	// 겁에 질리면(0.85 이상) 심장 소리가 새어 나간다. 평소 2 m쯤, 위층 사람이 귀를 세운 동안에는 4 m쯤 간다. 예전 0.115는
 	// 웅크린 걸음의 두 배가 넘어, 7 m 떨어져 가만히 서 있어도 들켰다. 기계 소리 곁에서는 묻힌다.
 	if (EffectiveStress >= 0.85f)
 	{
@@ -438,10 +433,8 @@ void UIGStressComponent::PlayHeartbeat(const float EffectiveStress)
 							? IGStress::AudibleHeartbeatLoudness * FMath::Clamp(ReboundScale, 1.0f, IGStress::BreathReboundScale)
 							: IGStress::AudibleHeartbeatLoudness,
 						Owner);
-					// §21.3 심박 소음화. Only when the report actually survived
-					// masking: beside the fridge the pulse is swallowed, and
-					// hearing it leak anyway would teach the player that cover
-					// does not work. The mix tells the truth or it teaches a lie.
+					// §21.3 심박 소음화. 보고가 마스킹을 통과해 실제로 남았을 때만 한다. 냉장고 옆에서는 맥박이 묻히는데
+					// 그래도 새어 나오면 엄폐가 소용없다고 가르치게 된다. 믹스는 사실을 말하거나 거짓을 가르치거나 둘 중 하나다.
 					if (Reported.Loudness > 0.0f)
 					{
 						IGAudio::SpawnOneShotAt(
@@ -504,7 +497,7 @@ void UIGStressComponent::UpdateBreathLayer(const float DeltaSeconds)
 		Level *= 0.28f;
 	}
 	Level = FMath::Clamp(Level, 0.0f, IGStress::BreathLevelCeiling);
-	// 겁먹을수록, 숨이 찰수록 빠르고 높다. 루프 속도를 못 바꾸니 피치로 — 그의
+	// 겁먹을수록, 숨이 찰수록 빠르고 높다. 루프 속도를 못 바꾸니 피치로 — 위층 사람의
 	// 숨이 추격에서 쓰는 것과 같은 수다.
 	const float Pitch = 1.0f + 0.10f * FMath::Max(Stress, Exertion);
 
@@ -702,8 +695,7 @@ void UIGStressComponent::UpdatePostProcess()
 		return;
 	}
 
-	// The ramp is held back until stress is genuinely high; a permanent
-	// vignette on a calm walk just looks like a broken camera.
+	// 스트레스가 정말 높아질 때까지 램프를 보류한다. 차분하게 걷는데 비네트가 계속 걸려 있으면 카메라가 고장 난 것처럼 보인다.
 	const float Ramp = FMath::GetMappedRangeValueClamped(
 		FVector2D(0.25f, 1.0f), FVector2D(0.0f, 1.0f), Stress);
 	// §18.3 멀미 완화 비네트는 공포와 무관하게 늘 서 있다. 같은 후처리를
@@ -744,8 +736,7 @@ void UIGStressComponent::UpdatePostProcess()
 			Comfort * IGStress::ComfortVignetteCeiling))
 		* GetHeartbeatWarningScale();
 
-	// Colour drains toward grey as fear rises — tunnel vision is partly a
-	// loss of colour discrimination, and it reads instantly on screen.
+	// 공포가 커질수록 색이 회색으로 빠진다. 터널 시야는 색 구별을 잃는 것이기도 해서 화면에서 바로 읽힌다.
 	Settings.bOverride_ColorSaturation = true;
 	Settings.ColorSaturation = FVector4(
 		Toward(bSealed ? 0.80f : 0.93f, 0.66f),
@@ -753,7 +744,7 @@ void UIGStressComponent::UpdatePostProcess()
 		Toward(1.0f, 0.70f),
 		1.0f);
 
-	// A cold cast at the edges of panic.
+	// 공황 직전 가장자리에 차가운 색조를 얹는다.
 	Settings.bOverride_ColorGain = true;
 	Settings.ColorGain = FVector4(
 		Toward(1.0f, 0.94f),

@@ -17,7 +17,7 @@ class UTexture2D;
 class UFontFace;
 class UIGInteractionComponent;
 
-/** HUD text roles; each maps to a font rasterized at its native pixel size. */
+/** HUD 텍스트 역할. 역할마다 원래 픽셀 크기로 래스터화한 폰트에 대응한다. */
 enum class EIGHudTextRole : uint8
 {
 	Objective,
@@ -28,16 +28,16 @@ enum class EIGHudTextRole : uint8
 	Hint
 };
 
-/** Visual and accessibility contract for a line presented in the lower HUD. */
+/** 하단 HUD에 나오는 대사의 시각·접근성 계약. */
 enum class EIGDialogueChannel : uint8
 {
-	/** Ji-woon's unvoiced inner monologue. This is story text, not a subtitle. */
+	/** 주인공의 소리 내지 않는 속말. 자막이 아니라 스토리 텍스트다. */
 	InnerVoice,
-	/** Text-first exchange whose copy is the primary delivery channel. */
+	/** 글이 주된 전달 수단인 대화. */
 	Conversation,
-	/** Subtitle paired with recorded speech; follows the subtitle toggle. */
+	/** 녹음된 음성에 짝지은 자막. 자막 토글을 따른다. */
 	VoiceSubtitle,
-	/** Diegetic machine or phone response. */
+	/** 작품 안 기계나 폰이 하는 응답. */
 	Device
 };
 
@@ -65,7 +65,7 @@ enum class EIGMissingFloorEpilogueScene : uint8
 	Card
 };
 
-/** Higher-priority lines may briefly interrupt and then resume a lower one. */
+/** 우선순위가 높은 줄은 낮은 줄을 잠시 끊고 끼어들었다가 이어 가게 할 수 있다. */
 enum class EIGDialoguePriority : uint8
 {
 	Ambient,
@@ -152,7 +152,7 @@ struct FIGDialogueScope
 	bool bReplayIfInterrupted = false;
 };
 
-/** Small value object kept outside UObject reflection to avoid per-line allocation churn. */
+/** UObject 리플렉션 밖에 둔 작은 값 객체. 줄마다 할당이 쏟아지는 것을 피한다. */
 struct FIGDialogueMessage
 {
 	/** 나눈 쪽들이 공유하는 대사 번호. 같은 문장을 다른 장면에서 말해도 서로 거두지 않는다. */
@@ -188,7 +188,7 @@ enum class EIGSoundCaptionWeight : uint8
 	Background
 };
 
-/** Queued non-dialogue audio description; authored timings remain the source of truth. */
+/** 대기열에 들어간 비대사 소리 설명. 정해 둔 타이밍이 기준이다. */
 struct FIGAudioCaptionMessage
 {
 	/** 설정을 「중요한 소리」로 내리면 떠 있는 배경 소리 자막과 밀린 것도 같이 내린다. */
@@ -223,12 +223,12 @@ struct FIGAudioCaptionMessage
 	bool bContinuation = false;
 };
 
-/** Snapshot of controller-owned front-end state consumed by the native HUD. */
+/** 컨트롤러가 가진 프런트엔드 상태의 스냅샷. 네이티브 HUD가 쓴다. */
 struct FIGSystemMenuPresentation
 {
 	bool bVisible = false;
 	bool bTitle = false;
-	/** Title key art is also retained when credits were opened from the title. */
+	/** 크레딧을 타이틀에서 열었을 때도 타이틀 키아트를 유지한다. */
 	bool bUseTitleBackdrop = false;
 	bool bCredits = false;
 	/** 첫 실행 콘텐츠 고지. 제작 정보와 같은 전체 화면 계층을 쓴다. */
@@ -273,13 +273,13 @@ struct FIGSystemMenuPresentation
 };
 
 /**
- * Lightweight native HUD for the prologue.
- * It intentionally avoids widget assets so the first playable build always has
- * interaction feedback, objectives, inner-voice lines and control hints.
+ * 프롤로그용 경량 네이티브 HUD.
+ * 위젯 에셋을 일부러 쓰지 않아서, 첫 플레이 가능 빌드에서도 항상
+ * 상호작용 피드백, 목표, 속말 대사, 조작 안내가 나온다.
  *
- * Korean text renders through bundled runtime composite fonts so typography
- * and glyph metrics stay identical in Editor and packaged builds. A system
- * font remains a development-only fallback for partial source checkouts.
+ * 한글 텍스트는 번들로 넣은 런타임 컴포지트 폰트로 그려서, 에디터와 패키지 빌드에서
+ * 서체와 글리프 크기가 똑같다. 소스 체크아웃이 일부만 있을 때는
+ * 시스템 폰트가 개발 전용 대체가 된다.
  */
 enum class EIGBindableAction : uint8;
 
@@ -315,16 +315,16 @@ public:
 	/** H를 한 번 더 누르면 풀이가 나온다고 아래 줄에 띄운다(매번). */
 	void ShowHintAnswerTip();
 
-	/** Pushes a short inner-voice line onto the local player's HUD. */
+	/** 로컬 플레이어의 HUD에 짧은 속말 대사를 올린다. */
 	static void PushThought(
 		const UObject* WorldContext,
 		const FText& Thought,
 		float DurationSeconds = 3.5f);
 
 	/**
-	 * Presents a speaker-aware line without taking movement or camera control.
-	 * Text-first channels remain visible because hiding them would remove story;
-	 * only VoiceSubtitle follows the player's subtitle toggle.
+	 * 화자를 알 수 있는 대사를 띄운다. 이동이나 카메라 제어는 가져가지 않는다.
+	 * 글 중심 채널은 숨기면 스토리를 지우는 셈이라 항상 보이고,
+	 * VoiceSubtitle만 플레이어의 자막 토글을 따른다.
 	 */
 	static void PushDialogue(
 		const UObject* WorldContext,
@@ -488,13 +488,13 @@ public:
 		const FText& Caption,
 		float DurationSeconds);
 
-	/** Shows a short grayscale edge wave pointing toward an authored fear cue. */
+	/** 정해 둔 공포 큐 방향을 가리키는 짧은 흑백 가장자리 파동을 보여 준다. */
 	static void PushFearDirection(
 		const UObject* WorldContext,
 		const FVector& WorldLocation,
 		float DurationSeconds = 1.1f);
 
-	/** Starts the authored first-person contact/recoil sequence for a valid knock. */
+	/** 유효한 노크에 대해 정해 둔 1인칭 접촉/반동 시퀀스를 시작한다. */
 	void PlayFirstPersonKnock();
 
 	/**
@@ -512,9 +512,9 @@ public:
 		float OwnershipDurationSeconds = 0.68f);
 
 	/**
-	 * Returns text bounds from the most recently completed HUD frame. The
-	 * packaged frontend probe uses this to prove that native menu copy stayed
-	 * inside the real Shipping canvas at every supported resolution.
+	 * 가장 최근에 끝난 HUD 프레임의 텍스트 경계를 돌려준다.
+	 * 패키지된 프런트엔드 프로브가 이걸로 지원하는 모든 해상도에서
+	 * 네이티브 메뉴 문구가 실제 Shipping 캔버스 안에 들어가는지 확인한다.
 	 */
 	bool GetLayoutValidationSample(
 		FVector2D& OutCanvasSize,
@@ -531,7 +531,7 @@ public:
 	bool WasAudioCaptionDrawnInLastHudFrame() const { return bAudioCaptionDrawnInLastHudFrame; }
 	bool HasPendingAudioCaption() const { return !CurrentAudioCaption.IsEmpty() || AudioCaptionQueue.Num() > 0; }
 
-	/** Last lower-third dialogue layout actually drawn by the Shipping probe. */
+	/** Shipping 프로브가 실제로 그린 마지막 하단 대사 레이아웃. */
 	bool GetDialogueRenderSample(
 		FVector2D& OutPanelMinimum,
 		FVector2D& OutPanelMaximum,
@@ -555,8 +555,8 @@ public:
 	bool IsNoiseRippleActive() const;
 
 	/**
-	 * Shows a reusable story-transition card over a fading black scrim.
-	 * All copy is supplied by the caller so the HUD remains chapter-agnostic.
+	 * 페이드되는 검은 스크림 위에 재사용 가능한 스토리 전환 카드를 띄운다.
+	 * 문구는 전부 호출한 쪽이 넘기므로 HUD는 챕터에 묶이지 않는다.
 	 */
 	static void ShowChapterCard(
 		const UObject* WorldContext,
@@ -616,12 +616,12 @@ public:
 		float DurationSeconds);
 
 	/**
-	 * Binds the objective source used after the wake-up sequence reaches free
-	 * roam. The object must implement IIGObjectiveProvider.
+	 * 기상 시퀀스가 자유 이동에 이른 뒤 쓸 목표 소스를 연결한다.
+	 * 객체는 IIGObjectiveProvider를 구현해야 한다.
 	 */
 	void SetObjectiveProvider(UObject* InObjectiveProvider);
 
-	/** Progress reported by the currently bound story objective provider. */
+	/** 지금 연결된 스토리 목표 제공자가 보고하는 진행도. */
 	UFUNCTION(BlueprintPure, Category = "HUD")
 	float GetObjectiveProgress() const;
 
@@ -629,9 +629,8 @@ public:
 	bool SupportsKoreanText() const { return KoreanFontMedium != nullptr; }
 
 	/**
-	 * 없는 층 night austerity (§11 V4): during the hour the objective line is
-	 * not shown at all. Pushed by the night director; off leaves every legacy
-	 * chapter's HUD byte-identical.
+	 * 없는 층의 밤 절제 (§11 V4): 그 시간 동안에는 목표 줄을 아예 띄우지 않는다.
+	 * 밤 디렉터가 설정한다. 꺼 두면 예전 챕터의 HUD는 바이트 단위로 그대로다.
 	 */
 	void SetNightPresentation(bool bInNightPresentation)
 	{
@@ -642,9 +641,8 @@ public:
 	bool IsNightPresentation() const { return bNightPresentation; }
 
 	/**
-	 * The fifth-dawn interlude owns a black frame. Ordinary crosshair, focus,
-	 * objective and dialogue stay out; directional accessibility captions may
-	 * still draw because sound is the only image in that scene.
+	 * 다섯 번째 새벽 막간은 검은 프레임을 쓴다. 일반 조준점, 초점, 목표, 대사는 나오지 않고,
+	 * 방향을 알려 주는 접근성 자막만 그릴 수 있다. 그 장면에서는 소리가 유일한 이미지이기 때문이다.
 	 */
 	void SetSensoryInterludePresentation(bool bEnabled)
 	{
@@ -704,22 +702,22 @@ public:
 		return MissingFloorEpilogueBodyLines;
 	}
 
-	/** Native, asset-independent accessibility panel driven by the controller. */
+	/** 컨트롤러가 구동하는, 에셋에 의존하지 않는 네이티브 접근성 패널. */
 	/** ResetArmedUntil은 FPlatformTime 초다. 그때까지 「기본값으로 초기화」가 한 번 더 누르기를 기다린다. */
 	void SetAccessibilityMenuState(bool bVisible, int32 SelectedRow, double ResetArmedUntil = -1.0);
-	/** Native title, pause and credits presentation shared by packaged builds. */
+	/** 패키지 빌드가 같이 쓰는 네이티브 타이틀·일시정지·크레딧 화면. */
 	void SetSystemMenuState(const FIGSystemMenuPresentation& Presentation);
 	/**
-	 * Daylight-only evidence journal for 없는 층. The controller owns pause and
-	 * input; the HUD only renders the requested page from the saved provenance.
+	 * 낮에만 쓰는 없는 층 증거 저널. 일시정지와 입력은 컨트롤러가 맡고,
+	 * HUD는 저장된 출처에서 요청한 페이지를 그리기만 한다.
 	 */
 	void SetMissingFloorJournalState(bool bVisible, int32 PageIndex);
 	bool IsMissingFloorJournalVisible() const { return bMissingFloorJournalVisible; }
 	/**
-	 * Harness hook: the line currently on screen, so a probe can assert *which*
-	 * refusal the game gave instead of inferring it from an absence. §24's
-	 * 즉시 차단 19 is about the sealed hour turning F9 and the journal down, and
-	 * "nothing happened" is also what a broken binding looks like.
+	 * 테스트 하네스용. 지금 화면에 떠 있는 줄을 읽어서, 프로브가 아무 일도 안 일어난 것을 근거로
+	 * 추측하지 않고 게임이 어떤 거부를 했는지 단정할 수 있게 한다.
+	 * §24의 즉시 차단 19는 봉쇄된 시간대가 F9와 저널을 거부하는 것에 관한 것인데,
+	 * 아무 일도 안 일어난 것은 바인딩이 깨졌을 때도 마찬가지다.
 	 */
 	/** 검사용. 떠 있는 대사·소리 자막과 밀린 줄을 모두 걷는다(새 문장 진열 검사가 한 줄만 띄워 찍을 때). */
 	void ClearDialogueForTesting()
@@ -783,9 +781,8 @@ public:
 	/** 검사용. 지금 떠 있는 소리 자막(방향 딱지 없이, 나눈 줄이면 지금 쪽). */
 	FText GetActiveAudioCaptionForTesting() const { return CurrentAudioCaption; }
 	/**
-	 * PushThought queues; it does not preempt. Reading only the line on screen
-	 * returns whatever was already speaking, so a probe that wants to know
-	 * whether the refusal was *given* has to look at the queue too.
+	 * PushThought는 대기열에 넣고 선점하지 않는다. 화면에 떠 있는 줄만 읽으면
+	 * 이미 말하던 줄이 돌아오므로, 거부가 나왔는지 알려는 프로브는 대기열도 봐야 한다.
 	 */
 	bool HasDialogueLineForTesting(const FString& Line) const
 	{
@@ -820,7 +817,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
-	/** Unbinds the noise-bus listener; HUDs are recreated per controller. */
+	/** 소음 버스 리스너를 해제한다. HUD는 컨트롤러마다 다시 만들어진다. */
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
@@ -888,7 +885,7 @@ private:
 	 */
 	void DrawCenterDot(bool bFocused);
 	bool DrawChapterCard(double CurrentTime);
-	/** Full-screen reading panel for whatever note is currently open. */
+	/** 지금 열린 쪽지를 위한 전체 화면 읽기 패널. */
 	void DrawNotePanel();
 	TWeakObjectPtr<AIGReadableNote> ReadingLayoutNote;
 	uint32 ReadingLayoutRevision = 0;
@@ -914,16 +911,15 @@ private:
 	/** §9 에필로그가 HUD 전체 프레임을 점유하는 동안 true를 반환한다. */
 	bool DrawMissingFloorEpilogue(double CurrentTime);
 	/**
-	 * One expanding arc at the screen edge, sized by how far the sound the
-	 * player just made actually carries (§5.1). No numbers, no meter: the ring
-	 * is the entire channel, which is why reduced motion keeps it (pinned at
-	 * its final radius) instead of suppressing it.
+	 * 화면 가장자리에 퍼지는 호 하나. 플레이어가 방금 낸 소리가 실제로 닿는 거리에 맞춰 크기를 정한다(§5.1).
+	 * 숫자도 미터도 없다. 이 고리가 채널의 전부라서,
+	 * 동작 줄이기를 켜도 없애지 않고 마지막 반경에 고정한 채 남긴다.
 	 */
 	void DrawNoiseRipple(double CurrentTime);
 	/** 숨어 있는 동안의 가림막. 장롱은 세로 문틈, 침대 밑은 가로로 긴 틈만 남긴다. */
 	void DrawHidingMask();
 	void HandleNoiseReported(const struct FIGNoiseEvent& Event);
-	/** Draws a scalable anti-aliased surface without allocating a Slate widget. */
+	/** Slate 위젯을 할당하지 않고 크기를 바꿀 수 있는 안티에일리어싱 면을 그린다. */
 	void DrawRoundedHudSurface(
 		const FVector2D& Position,
 		const FVector2D& Size,
@@ -1084,15 +1080,15 @@ private:
 	bool SupportsKorean() const { return KoreanFontMedium != nullptr; }
 
 
-	/** Aged-paper sheet the reading panel is printed on. */
+	/** 읽기 패널을 인쇄하는 낡은 종이 바탕. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> NotePaperTexture;
 
-	/** Text-free ImageGen key art; every title/menu glyph stays runtime-localized. */
+	/** 글자가 없는 키아트. 타이틀/메뉴 글자는 전부 런타임에 현지화한다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> FrontendTitleBackgroundTexture;
 
-	/** One 256x1 alpha ramp replaces stepped shade strips and extra draw calls. */
+	/** 256x1 알파 램프 하나로 단계별 음영 띠와 추가 드로우 콜을 대신한다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> FrontendShadeTexture;
 
@@ -1116,15 +1112,15 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> EpilogueDoorNoteTexture;
 
-	/** ImageGen-derived blank ledger paper. All Korean copy remains runtime text. */
+	/** 이미지 시안에서 뽑은 빈 장부 종이. 한글 문구는 전부 런타임 텍스트다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> MissingFloorJournalTexture;
 
-	/** ImageGen-derived M0 hand phases; screen-space only, never world geometry. */
+	/** 이미지 시안에서 뽑은 M0 손 단계. 화면 공간 전용이고 월드 지오메트리로는 쓰지 않는다. */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UTexture2D>> FirstPersonKnockFrames;
 
-	/** Existing world textures sampled as restrained evidence-card thumbnails. */
+	/** 월드에 이미 있는 텍스처를 절제된 증거 카드 썸네일로 샘플링한다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> JournalMeterTexture;
 
@@ -1137,11 +1133,11 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> JournalMetalTexture;
 
-	/** Runtime 9-slice mask; one 64 px allocation shared by every HUD surface. */
+	/** 런타임 9-슬라이스 마스크. 64 px 할당 하나를 모든 HUD 면이 공유한다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UTexture2D> HudRoundedMaskTexture;
 
-	/** Bundled faces keep typography and glyph metrics stable after packaging. */
+	/** 번들 서체. 패키징 뒤에도 서체와 글리프 크기가 바뀌지 않는다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UFontFace> KoreanBodyFontFace;
 
@@ -1151,11 +1147,11 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UFontFace> KoreanDisplayFontFace;
 
-	/** Per-role fonts rasterized at native size so Hangul stays crisp. */
+	/** 역할별 폰트를 원래 크기로 래스터화해서 한글이 선명하게 나온다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UFont> KoreanFontLarge;
 
-	/** Dedicated 64 px display face; scaling the 24 px HUD role looked soft. */
+	/** 64 px 전용 디스플레이 서체. 24 px HUD 역할을 키웠더니 흐릿했다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UFont> KoreanFrontendTitleFont;
 
@@ -1165,7 +1161,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UFont> KoreanFontSmall;
 
-	/** 15 px sender/status face used by the phone presentation contract. */
+	/** 폰 연출 계약이 쓰는 15 px 발신자/상태 서체. */
 	UPROPERTY(Transient)
 	TObjectPtr<UFont> KoreanPhoneMetaFont;
 
@@ -1253,9 +1249,9 @@ private:
 	double FearCueEndTime = -1.0;
 
 	/**
-	 * Single-slot ripple state. One slot on purpose: footsteps report every
-	 * footfall and a panicking heart every beat, so a per-event ring would
-	 * strobe the screen edge. The louder event wins; quieter ones are dropped.
+	 * 파문 상태는 슬롯 하나다. 일부러 그렇게 했다. 발소리는 발이 닿을 때마다,
+	 * 겁에 질린 심장은 박동마다 보고하므로 이벤트마다 고리를 만들면 화면 가장자리가 번쩍인다.
+	 * 더 큰 이벤트가 이기고, 작은 것은 버린다.
 	 */
 	FVector RippleWorldLocation = FVector::ZeroVector;
 	float RippleRadiusCentimeters = 0.0f;

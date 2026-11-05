@@ -13,24 +13,22 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	float, Stress);
 
 /**
- * The player's fear state, in one number from 0 (calm) to 1 (panicking).
+ * 플레이어의 공포 상태. 0(차분함)부터 1(패닉)까지 숫자 하나다.
  *
- * Stress rises from three sources — standing in the dark, being near
- * something that is hunting you, and scripted scares — and bleeds off slowly
- * when none of those apply. It is deliberately slow to fall: the point is
- * that the corridor stays frightening for a while after the light comes back.
+ * 스트레스는 세 곳에서 오른다. 어둠 속에 서 있는 것, 자신을 사냥하는 것 가까이에 있는 것,
+ * 스크립트된 놀람이다. 이 셋이 없으면 천천히 빠진다. 일부러 느리게 내려오게 했다.
+ * 불이 돌아온 뒤에도 복도가 한동안 무서워야 하기 때문이다.
  *
- * What it drives:
- *  - heartbeat rate and volume (procedural, no audio assets)
- *  - breathing rate, which the character's camera sway reads
- *  - the sound of that breathing: a looped scared breath that rises with
- *    fear and with exertion, a gasp on a scare, a shaky exhale when a chase
- *    lets go — §21.1 puts 「호흡」 on the player bus and this is where it is
- *  - a post-process ramp: vignette closes in, colour drains, the lens
- *    aberrates slightly at the edges
- *  - a fine camera tremor at high stress
+ * 이 값이 구동하는 것:
+ *  - 심장 박동 속도와 크기 (절차적, 오디오 에셋 없음)
+ *  - 호흡 속도. 캐릭터 카메라 흔들림이 읽는다
+ *  - 그 호흡 소리: 겁에 질린 숨이 반복되며 공포와 운동량에 따라 커지고,
+ *    놀라면 헉 하는 숨, 추격이 풀리면 떨리는 날숨이 난다.
+ *    §21.1이 「호흡」을 플레이어 버스에 두었는데 그 자리가 여기다
+ *  - 후처리 램프: 비네트가 좁아지고, 색이 빠지고, 가장자리에 렌즈 수차가 약간 생긴다
+ *  - 스트레스가 높을 때의 잔 카메라 떨림
  *
- * Nothing here kills the player. Fear is a lens, not a health bar.
+ * 여기서 플레이어를 죽이는 것은 없다. 공포는 체력 바가 아니라 렌즈다.
  */
 UCLASS(ClassGroup = (IndieGame), meta = (BlueprintSpawnableComponent))
 class INDIEGAME_API UIGStressComponent : public UActorComponent
@@ -51,25 +49,24 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Stress")
 	float GetStress() const { return Stress; }
 
-	/** An instant jolt: a slam, a figure appearing, a light dying. */
+	/** 순간적인 충격: 쾅 소리, 나타난 인물, 꺼지는 불빛. */
 	UFUNCTION(BlueprintCallable, Category = "Stress")
 	void ApplyScare(float Amount);
 
 	/**
-	 * Sustained pressure this frame, 0..1, from whatever is hunting the
-	 * player. The chase director sets this every tick; it decays on its own
-	 * if nothing does, so a dead pursuer cannot leave the player pinned.
+	 * 이번 프레임에 사냥꾼이 주는 지속 압박, 0..1. 추격 디렉터가 틱마다 설정한다.
+	 * 아무도 설정하지 않으면 스스로 줄어들므로, 죽은 추격자가 플레이어를 붙잡아 둘 수 없다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Stress")
 	void SetThreatPressure(float Pressure);
 
-	/** Told by the player pawn how dark it is where they stand, 0..1. */
+	/** 플레이어 폰이 서 있는 자리의 어둠(0..1)을 알려 준다. */
 	UFUNCTION(BlueprintCallable, Category = "Stress")
 	void SetDarkness(float InDarkness);
 
 	/**
-	 * Silences the bodily pulse for an authored reveal window. Any pulse already
-	 * playing is stopped; optionally one pulse resolves the silence at its end.
+	 * 연출된 공개 구간 동안 몸의 맥박을 끈다. 이미 울리던 맥박은 멈추고,
+	 * 구간이 끝날 때 맥박 하나로 정적을 풀어 줄 수도 있다.
 	 */
 	void SuppressHeartbeat(float DurationSeconds, bool bPlayOneBeatOnRelease);
 
@@ -81,7 +78,7 @@ public:
 	void EndBreathHold(bool bRebound);
 	bool IsBreathHeld() const { return bBreathHeld; }
 
-	/** Current breaths per minute, for the pawn's breath sway. */
+	/** 현재 분당 호흡수. 폰의 호흡 흔들림에 쓴다. */
 	UFUNCTION(BlueprintPure, Category = "Stress")
 	float GetBreathsPerMinute() const;
 
@@ -113,27 +110,25 @@ public:
 
 protected:
 	/**
-	 * Stress gained per second while standing in full darkness.
+	 * 완전한 어둠에 서 있을 때 초당 오르는 스트레스.
 	 *
-	 * This is per SECOND, which is easy to misread. At the original 0.055 the
-	 * meter reached half in nine seconds and pegged in eighteen — fine for a
-	 * corridor you cross once, useless for a chapter that spends minutes in
-	 * the dark, because a saturated meter stops meaning anything. At 0.012
-	 * full darkness takes ~42 s to reach half and ~83 s to saturate, so being
-	 * in the dark sets a floor and the scares still have somewhere to go.
+	 * 초당 값이라 오해하기 쉽다. 원래 0.055일 때는 미터가 9초 만에 절반, 18초 만에 꽉 찼다.
+	 * 한 번 건너는 복도라면 괜찮지만, 어둠 속에서 몇 분을 보내는 챕터에서는 소용이 없다.
+	 * 포화된 미터는 아무 의미가 없기 때문이다. 0.012에서는 완전한 어둠에서 절반까지 약 42초,
+	 * 포화까지 약 83초가 걸린다. 어둠은 하한선을 정하고, 놀람은 그 위로 올라갈 여지가 남는다.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stress", meta = (ClampMin = "0.0"))
 	float DarknessRate = 0.012f;
 
-	/** Stress gained per second at full threat pressure. */
+	/** 위협 압박이 최대일 때 초당 오르는 스트레스. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stress", meta = (ClampMin = "0.0"))
 	float ThreatRate = 0.42f;
 
-	/** Stress lost per second when nothing is applying pressure. */
+	/** 아무 압박도 없을 때 초당 줄어드는 스트레스. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stress", meta = (ClampMin = "0.0"))
 	float RecoveryRate = 0.075f;
 
-	/** Resting and panicked heart rates, in beats per minute. */
+	/** 안정 시와 공황 시 심박수, 분당 박동. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Stress", meta = (ClampMin = "30.0"))
 	float RestingBPM = 62.0f;
 
@@ -144,7 +139,7 @@ private:
 	friend class AIGAudioPresentationProbe;
 	friend class AIGGameplayRealismProbe;
 	bool IsBreathPresentationSuppressed() const;
-	/** Enables frame updates only while fear state is changing or audible. */
+	/** 공포 상태가 바뀌거나 들리는 동안에만 프레임 업데이트를 켠다. */
 	void RefreshTickState();
 	void UpdateStress(float DeltaSeconds);
 	void UpdateHeartbeat(float DeltaSeconds);
@@ -166,7 +161,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> HeartbeatComponent;
 
-	/** 그녀의 숨. 2D, PLAYER 버스, 상시 베드. 배수는 1이고 페이더가 볼륨이다. */
+	/** 유담의 숨. 2D, PLAYER 버스, 상시 베드. 배수는 1이고 페이더가 볼륨이다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> BreathComponent;
 	/** 들이켜거나 내쉬는 숨은 한 번에 하나만 낸다. */
@@ -183,7 +178,7 @@ private:
 	float Stress = 0.0f;
 	float Darkness = 0.0f;
 	float ThreatPressure = 0.0f;
-	/** Scare jolts decay separately so a jolt reads as a spike, not a plateau. */
+	/** 놀람 충격은 따로 줄어들어서, 평탄하게 이어지지 않고 순간 스파이크로 읽힌다. */
 	float ScareCharge = 0.0f;
 	float BeatPhase = 0.0f;
 	float HeartbeatSuppressionRemaining = 0.0f;

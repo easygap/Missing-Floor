@@ -97,8 +97,8 @@ void AIGResonantPanel::ReleasePanel()
 		GetActorLocation(), bNight ? 0.30f : 0.14f, 1, 70, 600, EIGAudioBus::World);
 	AIGHorrorHUD::PushAudioCaptionAt(this,
 		NSLOCTEXT("IGPanel", "Rattle", "벽판이 덜컥 튀어나오는 소리"), 2.0f, GetActorLocation());
-	// 늦게 튀어나온 판이 소리를 낸다. 소리를 낸 것은 판이다. 그녀를 시작점으로 알리면
-	// 숨어 있어도 그녀 자리로 찾아오고, 그녀의 발자취(위층 사람의 예측)에도 섞인다.
+	// 늦게 튀어나온 판이 소리를 낸다. 소리를 낸 것은 판이다. 유담을 시작점으로 알리면
+	// 숨어 있어도 유담 자리로 찾아오고, 유담의 발자취(위층 사람의 예측)에도 섞인다.
 	if (UIGNoiseSubsystem* Noise = GetWorld()->GetSubsystem<UIGNoiseSubsystem>())
 	{
 		Noise->ReportNoise(GetActorLocation(), bNight ? 0.48f : 0.18f, this);

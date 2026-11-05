@@ -12,49 +12,46 @@ class UStaticMesh;
 class UStaticMeshComponent;
 class UTextureRenderTarget2D;
 
-/** Where the one press has got to. */
+/** 단 한 번의 버튼이 어디까지 진행됐는지. */
 UENUM()
 enum class EIGCctvChannelState : uint8
 {
-	/** The four-way split. Nothing of channel 5 is allocated or rendering. */
+	/** 4분할 화면. 채널 5는 아무것도 할당되지 않았고 렌더링도 하지 않는다. */
 	Idle,
-	/** Snow, while a tube that has never carried this input finds sync. */
+	/** 이 입력을 한 번도 받아 본 적 없는 브라운관이 동기를 잡는 동안의 지직거리는 노이즈. */
 	Acquiring,
-	/** The corridor that should not exist. */
+	/** 있어서는 안 되는 복도. */
 	Live,
-	/** Snow again, tearing. The channel is dying and will not come back. */
+	/** 다시 노이즈가 찢어진다. 채널이 죽어 가고 다시 돌아오지 않는다. */
 	Collapsing,
-	/** Spent. Back to the split, and the button does nothing for the rest of the game. */
+	/** 끝났다. 4분할로 돌아가고, 이후 게임이 끝날 때까지 버튼은 아무 일도 하지 않는다. */
 	Spent
 };
 
 /**
  * §14 CCTV 채널 5 — 「관측 호러는 이 한 번뿐」.
  *
- * The desk monitor in the management booth is a four-way split, and the channel
- * selector has a fifth button. Pressing it shows a live picture of a corridor
- * that is not on any drawing: stalled material, plastic sheeting, one bulb —
- * and nothing moving. The corridor sounds once while the picture is up; the
- * picture itself stays empty (§4.6 그를 보여 주지 않는다). Then the channel
- * tears and the split comes back, once and for all (§8 비트 2-2).
+ * 관리실 책상 위 모니터는 4분할이고 채널 선택기에는 다섯 번째 버튼이 있다.
+ * 누르면 어느 도면에도 없는 복도가 실시간으로 비친다. 방치된 자재, 비닐 시트, 전구 하나,
+ * 그리고 움직이는 것은 없다. 화면이 떠 있는 동안 복도에서 소리가 한 번 난다.
+ * 화면 자체는 비어 있다(§4.6 위층 사람을 보여 주지 않는다).
+ * 그러고는 채널이 찢어지며 4분할이 돌아오고, 다시는 나오지 않는다(§8 비트 2-2).
  *
- * This is the first *visual* proof the fifth floor exists, and the reason the
- * player climbs in night 3. §19.3 is explicit that lifting the observation-horror
- * genre wholesale would make this a clone, so the whole feature is one cut: no
- * channel cycling, no rewind, no camera mode.
+ * 5층이 있다는 첫 시각적 증거이고, 플레이어가 밤3에 올라가는 이유다.
+ * 관측 호러 장르를 통째로 가져오면 이것이 복제품이 된다고 §19.3이 분명히 못 박았으므로,
+ * 기능 전체가 컷 하나다. 채널 전환도, 되감기도, 카메라 모드도 없다.
  *
- * §14 requires the render budget to be protected — 상시 렌더 금지. Nothing here
- * exists until Play() is called: the render target is allocated on the press, the
- * capture renders about twelve frames a second for the seconds it is live, and
- * the target and the capture are both released the moment the channel dies.
- * Between beats this actor holds one hidden plane.
+ * §14는 렌더 예산을 지키라고 요구한다(상시 렌더 금지). Play()가 호출되기 전에는
+ * 여기 아무것도 존재하지 않는다. 렌더 타깃은 버튼을 누를 때 할당하고,
+ * 캡처는 화면이 떠 있는 몇 초 동안 초당 12프레임쯤 렌더하며,
+ * 채널이 죽는 순간 타깃과 캡처를 모두 해제한다.
+ * 비트 사이에 이 액터가 들고 있는 것은 숨긴 평면 하나뿐이다.
  *
- * It also has to agree with §5.5. Channel 5 is wired straight into a spare BNC
- * input on the monitor with nothing looped through to the NVR, so it can be
- * watched and never recovered. That is why the world carries an `AUX 5 /
- * MONITOR ONLY` label on the monitor's own case and a coax that leaves the annex
- * camera and never reaches a recorder — §19.9 위험 8 is precisely the failure
- * where the screen and the rule contradict each other.
+ * §5.5와도 맞아야 한다. 채널 5는 모니터의 여분 BNC 입력에 바로 연결돼 있고
+ * NVR에는 아무것도 루프스루하지 않아서, 볼 수는 있어도 복구는 할 수 없다.
+ * 그래서 월드에 모니터 본체의 `AUX 5 / MONITOR ONLY` 라벨과,
+ * 별관 카메라에서 나와 녹화기에 닿지 않는 동축 케이블이 있다.
+ * 화면과 규칙이 서로 모순되는 것이 바로 §19.9 위험 8의 실패다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGCctvChannelFive : public AActor
@@ -65,50 +62,50 @@ public:
 	AIGCctvChannelFive();
 
 	/**
-	 * Builds the dark screen face over the booth monitor and the AUX label on its
-	 * case. Loads the monitor material now, at night start, so the press itself
-	 * never waits on a synchronous load in the middle of the beat.
+	 * 관리실 모니터 위에 꺼진 화면 면을, 본체에 AUX 라벨을 만든다.
+	 * 모니터 머티리얼은 밤이 시작될 때 미리 로드해서,
+	 * 버튼을 누른 순간 비트 한가운데서 동기 로드를 기다리는 일이 없게 한다.
 	 */
 	bool Configure(AIGPrologueWorldScene* InScene);
 
 	/**
-	 * The one press. Allocates the capture and starts the sequence; returns false
-	 * if the channel has already been spent, which is what makes the beat
-	 * unrepeatable at the source instead of relying on a narrative flag alone.
+	 * 단 한 번의 버튼. 캡처를 할당하고 시퀀스를 시작한다.
+	 * 이미 소진된 채널이면 false를 반환한다. 내러티브 플래그에만 기대지 않고
+	 * 소스에서부터 반복이 안 되게 만드는 방법이다.
 	 */
 	bool Play();
 
 	EIGCctvChannelState GetState() const { return State; }
 
-	/** True once the channel has been used, whether or not it is still on screen. */
+	/** 채널을 한 번 썼으면 true. 화면에 아직 떠 있든 아니든 상관없다. */
 	bool IsSpent() const { return bUsed && State == EIGCctvChannelState::Spent; }
 
-	/** True while the picture or its snow is on the monitor. */
+	/** 화면이나 노이즈가 모니터에 떠 있는 동안 true. */
 	bool IsOnScreen() const;
 
-	// -- receipts for the probe and the contracts ---------------------------
-	/** Scene-capture renders issued so far. Zero unless the channel was played. */
+	// -- 프로브와 계약 검사용 기록 ---------------------------
+	/** 지금까지 낸 씬 캡처 렌더 횟수. 채널을 재생하지 않았으면 0. */
 	int32 GetCaptureCount() const { return CaptureCount; }
-	/** True while a render target exists; must be false before and after. */
+	/** 렌더 타깃이 있는 동안 true. 재생 전후에는 false여야 한다. */
 	bool HasFeed() const { return Feed != nullptr; }
-	/** The feed's resolution, or zero when nothing is allocated. */
+	/** 피드 해상도. 할당된 게 없으면 0. */
 	FIntPoint GetFeedResolution() const;
 	/**
-	 * The channel's authored CIF resolution multiplied by any diagnostic scale.
-	 * 1× in every normal run, so the shipping assertion stays exact while a
-	 * -IGCctvFeedScale= run can still export a frame big enough to read.
+	 * 채널에 정해 둔 CIF 해상도에 진단용 배율을 곱한 값.
+	 * 일반 실행에서는 항상 1배라 출시 어서션이 정확히 맞고,
+	 * -IGCctvFeedScale= 실행에서는 읽을 만큼 큰 프레임을 내보낼 수 있다.
 	 */
 	FIntPoint GetExpectedFeedResolution() const;
-	/** Current value driven into the material's `Static` parameter. */
+	/** 머티리얼의 `Static` 파라미터에 지금 넣고 있는 값. */
 	float GetStaticMix() const { return StaticMix; }
-	/** True once the corridor sounded while the picture was up. Probe receipt. */
+	/** 화면이 떠 있는 동안 복도에서 소리가 났으면 true. 프로브 기록. */
 	bool HasLiveSoundPlayed() const { return bLiveSoundPlayed; }
 	/**
-	 * Harness hook: the live target, so a probe can read the picture instead of
-	 * inferring it. Null outside the beat, which is the point of §14's budget.
+	 * 테스트 하네스용. 라이브 타깃을 내준다. 프로브가 추측하지 않고 화면을 직접 읽을 수 있다.
+	 * 비트 밖에서는 null이며, §14의 예산이 요구하는 바로 그것이다.
 	 */
 	UTextureRenderTarget2D* GetFeedForTesting() const { return Feed; }
-	/** Seconds of picture, not counting the snow either side. */
+	/** 화면이 나오는 시간(초). 앞뒤의 노이즈는 제외. */
 	static constexpr float LiveSeconds = 5.60f;
 
 private:
@@ -125,7 +122,7 @@ private:
 	/** 씬의 층별 조명 구역을 풀어 둔 상태인지. ReleaseChannel이 한 번만 되돌린다. */
 	bool bHoldsRemoteView = false;
 
-	/** The channel-5 face, sitting a few millimetres in front of the split. */
+	/** 채널 5 화면. 4분할 화면 앞에 몇 밀리미터 띄워 놓는다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UStaticMeshComponent> ScreenFace;
 

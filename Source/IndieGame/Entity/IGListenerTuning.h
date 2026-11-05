@@ -45,7 +45,7 @@ struct FIGListenerTuning
 	/** LISTENING 창. 밤 기준값에 티어 배율이 곱해진 최종 초. */
 	float ListenWindowSeconds = 8.0f;
 
-	/** 순찰 노드 수. 밤이 깊어질수록 그가 도는 곳이 늘어난다. */
+	/** 순찰 노드 수. 밤이 깊어질수록 위층 사람이 도는 곳이 늘어난다. */
 	int32 PatrolNodeCount = 6;
 
 	/** CHASE 속도. 기는 속도에 §20.2의 배율을 곱한 절대값(cm/s). */

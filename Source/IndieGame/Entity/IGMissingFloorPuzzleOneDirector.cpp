@@ -20,10 +20,9 @@
 namespace IGPuzzleOne
 {
 	/**
-	 * Lobby coordinates, matching the fixtures BuildLobby placed on the street
-	 * wall. Duplicated here with intent: the scene's coordinate namespace is
-	 * .cpp-local, so a director either duplicates the numbers or the scene
-	 * grows an accessor per prop.
+	 * 로비 좌표다. BuildLobby가 길가 쪽 벽에 놓은 설비와 맞춘다. 일부러 여기 한 번 더 적었다. 씬의 좌표
+	 * 네임스페이스는 .cpp 안에서만 쓰이니, 디렉터가 숫자를 복제하거나 씬이 소품마다 접근 함수를
+	 * 하나씩 만들어야 한다.
 	 */
 	const FVector FifthMeterFace(542.0f, -364.6f, 152.0f);
 	// 왼쪽 아래 회로는 이름표가 비어 있다. 손잡이 축은 전원 상태와 무관하게 고정된다.
@@ -34,10 +33,8 @@ namespace IGPuzzleOne
 	const FVector ReadingSheetLocation(401.0f, -361.2f, 150.0f);
 
 	/**
-	 * Eight centimeters above the 4F ceiling slab (world Z 1160), directly over
-	 * the third corridor fixture, on the corridor centreline. A tight radius
-	 * keeps it a corridor cue — "somewhere above the ceiling" — rather than a
-	 * building-wide bed.
+	 * 4층 천장 슬래브(월드 Z 1160) 8 cm 위, 세 번째 복도 조명 바로 위 복도 중심선 위다. 반경을 좁게
+	 * 잡아서 건물 전체에 깔리는 배경음이 아니라 천장 위 어딘가에서 나는 복도 단서로 남게 한다.
 	 */
 	const FVector BallastHumLocation(300.0f, -305.0f, 1168.0f);
 	constexpr float BallastHumVolume = 0.28f;
@@ -52,10 +49,10 @@ namespace IGPuzzleOne
 	constexpr float BallastCueSecondTickSeconds = 0.55f;
 	constexpr float BallastSwellVolume = 0.5f;
 
-	/** Throwing a breaker is a deliberate, loud act. See §5.1. */
+	/** 차단기를 내리는 건 일부러 하는 시끄러운 행동이다. §5.1 참고. */
 	constexpr float BreakerHoldSeconds = 0.6f;
 	constexpr float BreakerNoiseLoudness = 0.55f;
-	/** Leaning in to read a dial barely sounds at all. */
+	/** 계량기 눈금을 읽으려고 몸을 숙이는 소리는 거의 나지 않는다. */
 	constexpr float DialNoiseLoudness = 0.05f;
 
 	const FName PuzzleId(TEXT("P1"));
@@ -123,8 +120,7 @@ bool AIGMissingFloorPuzzleOneDirector::Configure(AIGPrologueWorldScene* InScene)
 	// 서 있었다.
 	UMaterialInterface* SheetMaterial = LoadObject<UMaterialInterface>(
 		nullptr, TEXT("/Game/Prototype/Materials/M_LobbyMeterSheet.M_LobbyMeterSheet"));
-	// Reuse the material the lobby already put on this fixture so the
-	// interaction surface disappears into the prop it belongs to.
+	// 로비가 이 설비에 이미 입혀 둔 머티리얼을 그대로 쓴다. 상호작용 면이 그 소품 속에 묻혀 보이게 한다.
 	UMaterialInterface* ToggleMaterial = nullptr;
 	if (const UStaticMeshComponent* Toggle = InScene->GetUnnamedBreakerToggle())
 	{
@@ -135,8 +131,8 @@ bool AIGMissingFloorPuzzleOneDirector::Configure(AIGPrologueWorldScene* InScene)
 	SpawnParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	// The fifth dial. The thought does the work of the missing nameplate: the
-	// player is told what they are looking at, never what it means.
+	// 다섯째 계량기다. 이름표가 없는 대신 생각 대사가 알려 준다. 플레이어는 지금 보는 게 무엇인지는
+	// 듣지만 그게 무슨 뜻인지는 듣지 못한다.
 	//
 	// 이 액터는 그림을 갖지 않는다. 씬이 다섯 자리 모두에 문자판·유리·회전
 	// 원판을 세워 두는데, 여기에 15cm 판을 하나 더 띄우면 그 셋을 통째로
@@ -166,8 +162,8 @@ bool AIGMissingFloorPuzzleOneDirector::Configure(AIGPrologueWorldScene* InScene)
 	MeterDialEvidence->OnExamined.AddUObject(
 		this, &AIGMissingFloorPuzzleOneDirector::HandleMeterExamined);
 
-	// The unnamed breaker. A hold, so throwing it is a decision rather than a
-	// stray click — and the noise it makes is the price of checking.
+	// 이름 없는 차단기다. 누르고 있어야 하게 해서, 내리는 게 실수로 한 번 클릭한 게 아니라 결정이 되게 한다.
+	// 이때 나는 소리가 확인하는 값이다.
 	SpawnParameters.Name = TEXT("MissingFloorBreaker");
 	BreakerAction = World->SpawnActor<AIGMissingFloorEvidence>(
 		AIGMissingFloorEvidence::StaticClass(),
@@ -183,8 +179,7 @@ bool AIGMissingFloorPuzzleOneDirector::Configure(AIGPrologueWorldScene* InScene)
 		FVector(7.0f, 3.0f, 8.0f),
 		NSLOCTEXT("IGMissingFloor", "P1BreakerPrompt", "이름표 없는 차단기"),
 		FText::GetEmpty(),
-		// Files nothing on its own: what it produces is a sound, and the sound
-		// is what the player reasons from.
+		// 이것 자체로는 기록되는 게 없다. 결과물은 소리이고, 플레이어는 그 소리로 추리한다.
 		EIGMissingFloorTruth::None,
 		EIGMissingFloorSource::None,
 		IGPuzzleOne::BreakerHoldSeconds,
@@ -205,9 +200,8 @@ bool AIGMissingFloorPuzzleOneDirector::Configure(AIGPrologueWorldScene* InScene)
 		IGPuzzleOne::BreakerHoldSeconds, IGPuzzleOne::BreakerNoiseLoudness, false);
 	CommonLightAction->OnExamined.AddUObject(this, &AIGMissingFloorPuzzleOneDirector::HandleCommonLighting);
 
-	// The meter-reading sheet. Five columns; the fifth stops in July 2024.
-	// Authored as padded rows for now — a real column presentation is a HUD
-	// change and is tracked separately.
+	// 검침표다. 열이 다섯인데 다섯째 열은 2024년 7월에 멈춘다.
+	// 지금은 패딩한 행으로 적어 두었다. 제대로 된 열 표시는 HUD 작업이라 따로 챙기고 있다.
 	SpawnParameters.Name = TEXT("MissingFloorReadingSheet");
 	ReadingSheet = World->SpawnActor<AIGReadableNote>(
 		AIGReadableNote::StaticClass(),
@@ -291,8 +285,8 @@ void AIGMissingFloorPuzzleOneDirector::CreateBallastHum()
 	}
 	UIGAmbienceSoundWave* Wave =
 		NewObject<UIGAmbienceSoundWave>(this, TEXT("FifthFloorBallastWave"));
-	// The store's ballast buzz is literally the right sound: a fluorescent
-	// fitting with a thin high whine. Reused rather than re-synthesized.
+	// 가게 안정기가 우는 소리가 그대로 맞는 소리다. 형광등 기구에서 얇고 높게 앵 하는 소리가 난다.
+	// 새로 합성하지 않고 재사용한다.
 	Wave->Configure(EIGAmbienceMode::StoreBuzz, 0x5A17C0DEu);
 
 	BallastHum = NewObject<UAudioComponent>(this, TEXT("FifthFloorBallastHum"));
@@ -314,8 +308,7 @@ void AIGMissingFloorPuzzleOneDirector::CreateBallastHum()
 	{
 		AudioDirector->RegisterComponent(BallastHum, EIGAudioBus::World);
 	}
-	// Deliberately not played: there is nothing above the ceiling until the
-	// player gives that circuit power.
+	// 일부러 재생하지 않는다. 플레이어가 그 회로에 전원을 주기 전에는 천장 위에 아무것도 없다.
 }
 
 void AIGMissingFloorPuzzleOneDirector::HandleMeterExamined(
@@ -593,7 +586,7 @@ void AIGMissingFloorPuzzleOneDirector::HandleSheetRead(
 	AIGReadableNote* Note,
 	const bool bOpened)
 {
-	// File on open, not on close: the player has seen the fifth column.
+	// 닫을 때가 아니라 열 때 기록한다. 플레이어는 이미 다섯째 열을 봤다.
 	if (!bOpened)
 	{
 		return;

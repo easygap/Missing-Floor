@@ -88,7 +88,7 @@ namespace IGNightLoop
 	constexpr double RepeatCaptureWindowSeconds = 150.0;
 	constexpr float RepeatGraceStepSeconds = 6.0f;
 	constexpr int32 RepeatCaptureCap = 4;
-	// 깨어나면 이만큼까지 숨이 가라앉는다. 그대로 두면 깨자마자 새는 심장 소리가 그를 다시 부른다.
+	// 깨어나면 이만큼까지 숨이 가라앉는다. 그대로 두면 깨자마자 새는 심장 소리가 위층 사람을 다시 부른다.
 	constexpr float WakeStressCeiling = 0.55f;
 	constexpr float WakeStressSettleSeconds = 2.4f;
 	// 깨어난 뒤 속말이 나오기까지. 눈이 다 뜨이고 몸을 일으킨 뒤다.
@@ -121,8 +121,7 @@ void AIGNightLoopDirector::BeginPlay()
 		}
 	}
 
-	// A placed director adopts any entity already in the world; a spawner
-	// that creates both can also pair them explicitly via RegisterEntity.
+	// 배치된 디렉터는 월드에 이미 있는 엔티티를 가져온다. 둘 다 만드는 스포너는 RegisterEntity로 직접 짝지을 수도 있다.
 	if (!ListenerEntity.IsValid())
 	{
 		for (TActorIterator<AIGListenerEntity> It(GetWorld()); It; ++It)
@@ -277,9 +276,8 @@ void AIGNightLoopDirector::BeginCaptureReset(
 		Character->SetCaptureThreat(nullptr);
 	}
 
-	// Without an authored wake point the first capture teaches us one: the
-	// spot the player stood when the night began is better than nothing,
-	// but directors in real maps must call SetWakeTransform.
+	// 지정된 기상 위치가 없으면 첫 포획 때 하나를 배운다. 밤이 시작될 때 플레이어가 서 있던 자리는 아무것도
+	// 없는 것보다 낫지만, 실제 맵의 디렉터는 SetWakeTransform을 불러야 한다.
 	if (!bWakeTransformSet)
 	{
 		WakeTransform = Character->GetActorTransform();
@@ -525,8 +523,8 @@ void AIGNightLoopDirector::FinishReset()
 
 	if (AIGListenerEntity* Entity = ListenerEntity.Get())
 	{
-		// 단계는 서사 기록에 있다. 그만두고 다시 불러와도 느긋한 그가 돌아오지 않는다.
-		// 다른 괴이에게 잡힌 것은 그의 성과가 아니다. 단계는 그대로 두고 자리만 돌린다.
+		// 단계는 서사 기록에 있다. 그만두고 다시 불러와도 느긋한 위층 사람이 돌아오지 않는다.
+		// 다른 괴이에게 잡힌 것은 위층 사람의 성과가 아니다. 단계는 그대로 두고 자리만 돌린다.
 		if (Kind == EIGCaptureKind::Listener)
 		{
 			UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
@@ -562,9 +560,8 @@ void AIGNightLoopDirector::FinishReset()
 
 	QueueMercyNoteReveal();
 
-	// §20.3-1: two resets with nothing learned in between and the world adds one
-	// more thing to look at. The fifth-capture note above is the third net and a
-	// separate beat; these two never stand in for each other.
+	// §20.3-1: 알아낸 것 없이 두 번 초기화하면 월드가 볼거리를 하나 더 얹는다. 위의 5회 포획 쪽지는
+	// 세 번째 안전망으로 별개의 비트다. 이 둘은 서로를 대신하지 않는다.
 	if (const UWorld* World = GetWorld())
 	{
 		for (TActorIterator<AIGMissingFloorMercyDirector> It(World); It; ++It)
@@ -579,7 +576,7 @@ void AIGNightLoopDirector::FinishReset()
 		{
 			ReturnBeat->NotifyCaptureReset();
 		}
-		// §8 비트 3-7도 같은 빚을 진다. 그는 순찰 처음으로 돌아갔으니 복도에 다시 세운다.
+		// §8 비트 3-7도 같은 빚을 진다. 위층 사람은 순찰 처음으로 돌아갔으니 복도에 다시 세운다.
 		TActorIterator<AIGMissingFloorNightThreeDirector> PassBeat(World);
 		if (PassBeat)
 		{

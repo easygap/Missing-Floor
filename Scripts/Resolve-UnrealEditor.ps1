@@ -29,8 +29,7 @@ function Test-EngineAssociation {
 	)
 
 	if ($ExpectedAssociation -notmatch '^(\d+)\.(\d+)$') {
-		# Source builds commonly use a GUID association. The HKCU mapping is
-		# authoritative for those and cannot be compared as a semantic version.
+		# 소스 빌드는 흔히 GUID 연결을 쓴다. 그 경우 HKCU 매핑이 기준이고, 의미 있는 버전으로 비교할 수 없다.
 		return $true
 	}
 
@@ -58,12 +57,9 @@ if (-not [string]::IsNullOrWhiteSpace($ExplicitEditorPath)) {
 	$candidateRoots.Add($ExplicitEditorPath)
 }
 
-# Both variables are null anywhere that is not Windows, and Join-Path rejects
-# a null -Path outright. Called inside an array literal it threw before the
-# loop body's own emptiness check could run, and before any candidate was
-# tried at all -- so IG_UNREAL_EDITOR, the override this script's own error
-# message tells you to set, could not be used on such a machine. The check has
-# to happen before the join, not after it.
+# Windows가 아니면 두 변수 모두 null이고, Join-Path는 null -Path를 아예 받지 않는다. 배열 리터럴 안에서 호출하면 루프 본문의 빈
+# 값 검사가 돌기도 전에, 후보를 하나도 시도하기 전에 예외가 났다. 그래서 이 스크립트의 오류 메시지가 안내하는 IG_UNREAL_EDITOR 오버라이드를
+# 그런 머신에서는 쓸 수 없었다. 검사는 join 뒤가 아니라 앞에 있어야 한다.
 foreach ($programFiles in @($env:ProgramFiles, ${env:ProgramFiles(x86)})) {
 	if ([string]::IsNullOrWhiteSpace($programFiles)) {
 		continue

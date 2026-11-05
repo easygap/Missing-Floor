@@ -4,14 +4,14 @@
 #include "Sound/SoundWaveProcedural.h"
 #include "IGToneSequenceSoundWave.generated.h"
 
-/** Oscillator shape for one scheduled note. */
+/** 예약된 음 하나의 오실레이터 모양. */
 enum class EIGToneWaveform : uint8
 {
 	Sine,
-	/** Odd-harmonic blend that reads as a soft electronic square. */
+	/** 홀수 배음을 섞어서 부드러운 전자음 사각파처럼 들리게 한다. */
 	SoftSquare,
 	Triangle,
-	/** Band-limited value noise; Frequency acts as the noise bandwidth in Hz. */
+	/** 대역 제한 밸류 노이즈다. Frequency가 노이즈 대역폭(Hz) 역할을 한다. */
 	ValueNoise,
 	/** 매 샘플 독립 잡음, 전대역. 긁힘·바람·거친 표면의 재료. Frequency는 안 쓴다. */
 	WhiteNoise,
@@ -39,7 +39,7 @@ enum class EIGToneWaveform : uint8
 	Growl
 };
 
-/** Physical floor families used by the §21.2 stealth/noise matrix. */
+/** §21.2 스텔스/소음 매트릭스가 쓰는 바닥 재질 계열. */
 UENUM(BlueprintType)
 enum class EIGFootstepSurface : uint8
 {
@@ -52,9 +52,8 @@ enum class EIGFootstepSurface : uint8
 };
 
 /**
- * One note in a tone sequence. All fields are immutable once playback starts.
- * The amplitude envelope is a smooth attack over AttackFraction of the note,
- * followed by a (1 - t)^ReleasePower decay to zero.
+ * 톤 시퀀스의 음 하나다. 재생이 시작되면 필드는 모두 바뀌지 않는다.
+ * 진폭 엔벨로프는 음 길이의 AttackFraction만큼 부드럽게 올라가고, 이어서 (1 - t)^ReleasePower로 0까지 감쇠한다.
  */
 struct FIGToneNote
 {
@@ -73,13 +72,11 @@ struct FIGToneNote
 };
 
 /**
- * Allocation-stable procedural PCM source that mixes a fixed schedule of notes.
- * It backs every melodic or percussive cue in the prologue: the store jingle,
- * the entrance chime, scanner/register cues, door creaks and footsteps.
+ * 정해진 음 스케줄을 섞어 내는 절차적 PCM 소스다. 재생 중 할당이 늘지 않는다.
+ * 프롤로그의 선율이나 타악 큐를 전부 이것이 맡는다. 가게 징글, 입구 차임, 스캐너와 계산대 소리, 문 삐걱임, 발소리.
  *
- * Build the note list on the game thread via the static factories (or
- * ConfigureNotes) before handing the wave to an audio component; afterwards
- * the sample cursor is owned exclusively by the audio render thread.
+ * 웨이브를 오디오 컴포넌트에 넘기기 전에 게임 스레드에서 정적 팩토리(또는 ConfigureNotes)로 음 목록을 만든다.
+ * 그 뒤로 샘플 커서는 오디오 렌더 스레드가 독점한다.
  */
 UCLASS()
 class INDIEGAME_API UIGToneSequenceSoundWave final : public USoundWaveProcedural
@@ -90,12 +87,11 @@ public:
 	explicit UIGToneSequenceSoundWave(const FObjectInitializer& ObjectInitializer);
 
 	/**
-	 * Installs the note schedule. When bInLooping is true the pattern repeats
-	 * every LoopSeconds; otherwise the wave renders silence after the last
-	 * note and stops at its finite Duration.
+	 * 음 스케줄을 설정한다. bInLooping이 true이면 LoopSeconds마다 패턴이 반복되고, 아니면 마지막 음 뒤로는
+	 * 무음을 렌더하다가 정해진 Duration에서 멈춘다.
 	 */
 	void ConfigureNotes(TArray<FIGToneNote>&& InNotes, bool bInLooping, float LoopSeconds = 0.0f);
-	/** Applies a small integrated pitch drift without changing sequence timing. */
+	/** 시퀀스 타이밍은 그대로 두고 작은 피치 드리프트를 적분해서 얹는다. */
 	void ConfigurePitchWow(float DepthRatio, float RateHz);
 	/**
 	 * 방 울림. 음의 합에 피드백 지연 하나를 건다 — 짧은 지연(8~40ms)에 되먹임
@@ -105,14 +101,14 @@ public:
 	 * 이 곱을 같이 센다. 유한 파형은 꼬리가 60dB 죽을 때까지 길어진다.
 	 */
 	void ConfigureRoomTail(float DelaySeconds, float Feedback, float Damping, float Mix);
-	/** Finite authored length, including the protected release tail. */
+	/** 설계된 유한 길이다. 보호된 릴리스 꼬리를 포함한다. */
 	float GetConfiguredDurationSeconds() const { return Duration; }
-	/** True when ConfigureNotes installed an indefinitely repeating pattern. */
+	/** ConfigureNotes가 끝없이 반복되는 패턴을 넣었으면 true. */
 	bool IsConfiguredLooping() const { return bLooping; }
 
 	virtual int32 OnGeneratePCMAudio(TArray<uint8>& OutAudio, int32 NumSamples) override;
 
-	/** "Ding-dong" two-tone convenience-store entrance chime. */
+	/** 편의점 입구의 두 음 딩동 차임. */
 	static UIGToneSequenceSoundWave* CreateDoorChime(UObject* Outer);
 
 	/** Short descending squeak for a swinging hinge. 닫힐 때는 오르는 삐걱. */
@@ -137,10 +133,10 @@ public:
 	 */
 	static UIGToneSequenceSoundWave* CreateKickedPropKnock(UObject* Outer, bool bHollow);
 
-	/** Low thud used when a door settles shut. */
+	/** 문이 닫혀 자리잡을 때 나는 낮은 쿵 소리. */
 	static UIGToneSequenceSoundWave* CreateDoorThud(UObject* Outer);
 
-	/** Brief handle rattle for a locked door. */
+	/** 잠긴 문의 손잡이가 짧게 덜컹거리는 소리. */
 	static UIGToneSequenceSoundWave* CreateLockedRattle(UObject* Outer);
 
 	/**
@@ -150,7 +146,7 @@ public:
 	 */
 	static UIGToneSequenceSoundWave* CreateHeldDoorPush(UObject* Outer);
 
-	/** Single barcode-scanner beep. */
+	/** 바코드 스캐너의 삑 소리 하나. */
 	static UIGToneSequenceSoundWave* CreateScannerBeep(UObject* Outer);
 
 	/**
@@ -174,24 +170,22 @@ public:
 	/** 관리실 슬리퍼를 끄는 걸음. 발뒤꿈치가 닿고 밑창이 바닥을 쓸며 끌린다. */
 	static UIGToneSequenceSoundWave* CreateSlipperScuff(UObject* Outer);
 
-	/** Register confirmation beeps with a cash-drawer clunk. */
+	/** 계산대 확인 삑 소리에 돈통 쿵 소리가 붙는다. */
 	static UIGToneSequenceSoundWave* CreateRegisterSound(UObject* Outer);
 
 	/**
-	 * A dry relay crack followed by the short 120 Hz ring of a failing
-	 * fluorescent ballast. Kept separate from footsteps so a light going out
-	 * reads as an electrical event even when it happens behind the player.
+	 * 건조한 릴레이 딱 소리 뒤에 고장 난 형광등 안정기의 짧은 120 Hz 울림이 이어진다. 발소리와 따로 둬서
+	 * 조명이 꺼질 때 플레이어 뒤에서 나더라도 전기 이벤트로 들린다.
 	 */
 	static UIGToneSequenceSoundWave* CreateFluorescentBallastSnap(UObject* Outer);
 
 	/**
-	 * Looping, unintelligible low-band radio cadence heard through unit 401's
-	 * closed door. It suggests an early-morning prayer broadcast without
-	 * synthesizing words or a recognizable human voice.
+	 * 401호 닫힌 문 너머로 들리는, 알아들을 수 없는 저음역 라디오 리듬을 루프로 낸다. 단어나 알아볼 만한 사람 목소리를
+	 * 합성하지 않고도 이른 아침 기도 방송처럼 들리게 한다.
 	 */
 	static UIGToneSequenceSoundWave* CreateMuffledPrayerRadio(UObject* Outer);
 
-	/** One rough cardboard scrape and a small box-settle thump. */
+	/** 거친 골판지 긁는 소리 한 번에 작은 상자가 내려앉는 쿵 소리. */
 	static UIGToneSequenceSoundWave* CreateCardboardDrag(UObject* Outer);
 
 	/**
@@ -209,32 +203,32 @@ public:
 	 */
 	static UIGToneSequenceSoundWave* CreateTuningWrenchClink(UObject* Outer);
 
-	/** Dry paper lift and fingertip brush used by the daylight evidence journal. */
+	/** 낮 증거 일지에서 나는 건조한 종이 들림과 손끝 스침. */
 	static UIGToneSequenceSoundWave* CreateJournalPageTurn(UObject* Outer);
 
 	/** 문틈을 통과해 복도 타일에 안착하는 얇은 종이 소리. */
 	static UIGToneSequenceSoundWave* CreatePaperDoorSlide(UObject* Outer);
 
 	/**
-	 * Looping cheerful music-box store jingle.
-	 * PitchSemitones and TimeScale author the degraded CH02 version without
-	 * changing global audio-component pitch (which would couple both values).
+	 * 명랑한 오르골 가게 징글을 루프로 낸다.
+	 * PitchSemitones와 TimeScale로 CH02의 일그러진 버전을 만든다. 오디오 컴포넌트 전체 피치를 바꾸면
+	 * 두 값이 엮이기 때문에 그렇게 하지 않는다.
 	 */
 	static UIGToneSequenceSoundWave* CreateStoreJingle(
 		UObject* Outer,
 		float PitchSemitones = 0.0f,
 		float TimeScale = 1.0f);
 
-	/** Looping CH03 flooded-corridor bed with low water mass and sparse drops. */
+	/** CH03 침수된 복도의 루핑 베드다. 낮은 물의 질량감에 드문 물방울이 섞인다. */
 	static UIGToneSequenceSoundWave* CreateFloodedCorridorWaterBed(UObject* Outer);
 
 	/**
-	 * Soft shoe-on-floor step. PitchScale shifts the surface character
-	 * (lower = duller wood, higher = harder tile) and Amplitude scales loudness.
+	 * 바닥을 밟는 부드러운 신발 소리. PitchScale이 표면의 성격을 바꾸고(낮을수록 먹먹한 나무,
+	 * 높을수록 단단한 타일) Amplitude가 크기를 조절한다.
 	 */
 	static UIGToneSequenceSoundWave* CreateFootstep(UObject* Outer, float PitchScale, float Amplitude);
 
-	/** Surface-authored footfall; gameplay loudness is applied by the caller. */
+	/** 표면별로 만든 발소리다. 게임플레이 소음 크기는 호출자가 적용한다. */
 	static UIGToneSequenceSoundWave* CreateSurfaceFootstep(
 		UObject* Outer,
 		EIGFootstepSurface Surface,
@@ -264,7 +258,7 @@ public:
 		bool bFinale = false);
 
 	/**
-	 * 118 BPM pursuit loop: 52 Hz pulse plus a 220/223/227 Hz cluster.
+	 * 118 BPM 추격 루프다. 52 Hz 펄스와 220/223/227 Hz 클러스터로 이뤄진다.
 	 * 밤2가 기준이다. 밤1은 튕긴 불협 없이 펄스와 클러스터만 가고, 밤3부터 앞박
 	 * 쇳소리와 높은 불협이, 밤4에는 둘째 마디의 반박 펄스와 넷째 불협 줄이 붙는다.
 	 */
@@ -281,7 +275,7 @@ public:
 	/** 첫 밤에 잠을 깨우는 짧은 알람음. */
 	static UIGToneSequenceSoundWave* CreateAlarmFirstNote(UObject* Outer);
 
-	/** Two flat descending handset beeps that end a failed call attempt. */
+	/** 실패한 통화 시도를 끝내는, 평평하게 내려가는 수화기 삑 소리 두 번. */
 	static UIGToneSequenceSoundWave* CreateCallFailTone(UObject* Outer);
 
 	/**
@@ -294,7 +288,7 @@ public:
 	/** 계산대 호출벨. 손바닥으로 치는 종 하나의 짧은 타격과 느리게 맥놀이하는 울림. */
 	static UIGToneSequenceSoundWave* CreateServiceBellDing(UObject* Outer);
 
-	/** Tiny dry relay click for a small appliance switching off. */
+	/** 작은 가전이 꺼질 때 나는 아주 작고 건조한 릴레이 딸깍 소리. */
 	static UIGToneSequenceSoundWave* CreateRelayClick(UObject* Outer);
 
 	/**
@@ -304,27 +298,27 @@ public:
 	 */
 	static UIGToneSequenceSoundWave* CreateBreakerThrow(UObject* Outer);
 
-	/** Loaded carrier bag settling onto concrete: crinkle, then bottle knock. */
+	/** 짐이 든 비닐봉지가 콘크리트에 내려앉는다. 바스락거리다가 병이 부딪친다. */
 	static UIGToneSequenceSoundWave* CreatePlasticBagSetDown(UObject* Outer);
 
-	/** The same bag gathered and lifted: stretch creak and a light clink. */
+	/** 같은 봉지를 모아 들어 올린다. 늘어나는 삐걱 소리와 가벼운 쨍그랑 소리. */
 	static UIGToneSequenceSoundWave* CreatePlasticBagLift(UObject* Outer);
 
-	/** Duvet weight settling once: cloth friction with no breath rhythm. */
+	/** 이불 무게가 한 번 내려앉는 소리다. 천 마찰만 있고 숨 리듬은 없다. */
 	static UIGToneSequenceSoundWave* CreateClothSettle(UObject* Outer);
 
-	/** Flexible duct unfolding, then a ventilation fan holding low RPM. */
+	/** 유연한 덕트가 펴지고 환기 팬이 낮은 RPM으로 버틴다. */
 	static UIGToneSequenceSoundWave* CreateVentDuctSpinUp(UObject* Outer);
 
 	/**
-	 * A phone vibrating far away on a desk. The pattern dies before its third
-	 * bar completes; the screen never lights, so the sound is all there is.
+	 * 멀리 책상 위에서 폰이 진동한다. 패턴은 세 번째 마디가 끝나기 전에 죽는다. 화면은 켜지지 않으니
+	 * 소리가 전부다.
 	 */
 	static UIGToneSequenceSoundWave* CreatePhoneVibrationUnfinished(UObject* Outer);
 
-	// --- The Missing Floor: the one upstairs ------------------------------
+	// --- The Missing Floor: 위층 사람 ------------------------------
 
-	/** Close, exhausted inhale/exhale loop for the five-dawn black interlude. */
+	/** 다섯 새벽 사이 검은 막간에 쓰는, 가까이서 지친 사람이 들이쉬고 내쉬는 루프. */
 	static UIGToneSequenceSoundWave* CreateTrappedBreathBed(UObject* Outer);
 
 	/**
@@ -333,7 +327,7 @@ public:
 	 */
 	static UIGToneSequenceSoundWave* CreateEntityCrawlStep(UObject* Outer, bool bVinyl);
 
-	/** 그의 숨. 3.2초 루프, 들이쉬고 목이 울리고 내쉰다. 가까울수록 커진다. */
+	/** 위층 사람의 숨. 3.2초 루프, 들이쉬고 목이 울리고 내쉰다. 가까울수록 커진다. */
 	static UIGToneSequenceSoundWave* CreateEntityBreathLoop(UObject* Outer);
 
 	/** 어둠이 숨을 들이쉰다. 어둑시니가 나타나는 소리. 목소리가 없는 바람이다. */
@@ -377,64 +371,58 @@ public:
 	static UIGToneSequenceSoundWave* CreateCordlessDriverRun(UObject* Outer);
 
 	/**
-	 * Three deliberate knuckle knocks on a stud wall, evenly spaced. The
-	 * entity's idle cycle: it knocks, then listens. Muffle01 rolls off the
-	 * contact click for playback through a closed wall (1 = fully entombed).
+	 * 샛기둥 벽을 손마디로 일정한 간격에 세 번 천천히 두드린다. 위층 사람의 대기 주기다. 두드리고, 그다음 듣는다.
+	 * Muffle01은 닫힌 벽 너머로 재생할 때 접촉 딱 소리를 깎는다(1이면 완전히 묻힌다).
 	 */
 	static UIGToneSequenceSoundWave* CreateWallKnockTriple(UObject* Outer, float Muffle01 = 0.0f);
 
-	/** One player-timed knuckle tap; P4 assembles three calls into its rhythm. */
+	/** 플레이어가 박자를 맞추는 손마디 탭 한 번이다. P4가 이 호출 셋을 모아 리듬을 만든다. */
 	static UIGToneSequenceSoundWave* CreateWallKnockSingle(
 		UObject* Outer,
 		float Muffle01 = 0.0f);
 
 	/**
-	 * Two soft knocks, close together: the calmed reply it gives when an
-	 * answer reaches it, and the last thing a captured player hears.
+	 * 가까이 붙은 부드러운 노크 두 번이다. 대답이 닿았을 때 위층 사람이 진정해서 돌려주는 답이고,
+	 * 포획된 플레이어가 마지막으로 듣는 소리이기도 하다.
 	 */
 	static UIGToneSequenceSoundWave* CreateWallKnockReply(UObject* Outer);
 
 	/**
-	 * The family signal: two, a rest, one — "문 열어, 나야." The player's
-	 * P4 answer and, muffled, the reply that comes back through the studs.
+	 * 가족의 신호다. 둘, 쉬고, 하나 — 「문 열어, 나야.」 플레이어의 P4 답이고, 먹먹해진 채 샛기둥을
+	 * 통해 돌아오는 답이기도 하다.
 	 */
 	static UIGToneSequenceSoundWave* CreateAnswerKnockPattern(
 		UObject* Outer,
 		float Muffle01 = 0.0f);
 
 	/**
-	 * Looping crawl bed for the entity: palm plant, a long dry drag of
-	 * cloth-and-weight over concrete, and a plaster grit tail. Volume is
-	 * driven by movement speed so silence means it is holding still.
+	 * 위층 사람의 기어가는 소리를 루프로 낸다. 손바닥을 짚고, 천과 무게가 콘크리트 위를 길고 건조하게 끌고,
+	 * 석고 모래알이 꼬리를 남긴다. 볼륨은 이동 속도를 따라가서 무음이면 가만히 있다는 뜻이다.
 	 *
-	 * 끌림 2종 (§10.3): concrete is gritty and carries low. 장판 is thin vinyl
-	 * over screed, so it loses the rumble, hisses higher, and squeaks where the
-	 * cloth sticks and slips. Which floor he is on is a fact about *where* he
-	 * is, and a player who has learned both hears him come inside.
+	 * 끌림 2종 (§10.3): 콘크리트는 모래알이 까슬하고 낮게 깔린다. 장판은 몰탈 위의 얇은 비닐이라
+	 * 낮은 울림이 빠지고 더 높게 쉬익거리며, 천이 붙었다 미끄러지는 자리에서 끽 소리가 난다.
+	 * 위층 사람이 어느 바닥에 있는지는 어디에 있는지를 말해 주는 사실이어서, 둘 다 익힌 플레이어는
+	 * 위층 사람이 안으로 들어오는 걸 듣는다.
 	 */
 	static UIGToneSequenceSoundWave* CreateEntityDragLoop(
 		UObject* Outer,
 		bool bVinyl = false);
 
 	/**
-	 * Hardened plaster shell settling: two or three dry hairline cracks.
-	 * Played when the entity stops moving to listen.
+	 * 굳은 석고 껍질이 내려앉는 소리로, 마르고 가는 금 두세 번이다.
+	 * 위층 사람이 움직임을 멈추고 들으려 할 때 낸다.
 	 */
 	static UIGToneSequenceSoundWave* CreatePlasterSettle(UObject* Outer);
 
 	/**
-	 * 분진 낙하 (§10.3, parameters fixed by §21.3) — the fine powder his drag
-	 * scrapes off a joint, sifting down onto tile over 0.90 s. Deliberately the
-	 * thinnest cue in the game: broadband hiss high-passed at 6 kHz with an
-	 * exponential decay, and **no low frequency at all**. Powder has no mass, so
-	 * anything lower would turn it into the wall itself moving — that is
-	 * CreatePlasterSettle — or into falling debris, which is 미장 갈라짐.
+	 * 분진 낙하 (§10.3, 값은 §21.3이 고정) — 위층 사람이 끌고 가다 이음매에서 긁어낸 고운 가루가 0.90초에
+	 * 걸쳐 타일 위로 체에 걸러지듯 떨어진다. 일부러 게임에서 가장 얇은 큐로 만들었다. 6 kHz 하이패스를 건
+	 * 광대역 쉬익 소리에 지수 감쇠를 주고, 저주파는 전혀 넣지 않는다. 가루에는 질량이 없다. 더 낮은 소리가
+	 * 들어가면 벽 자체가 움직이는 소리(CreatePlasterSettle)나 떨어지는 파편(미장 갈라짐)이 돼 버린다.
 	 *
-	 * Being pure high frequency is also why it works: the §10.2 listening window
-	 * drops the low end by 6 dB, so this survives the duck that swallows
-	 * everything else, and it is the one cue that says "he passed here" rather
-	 * than "he is here". It rides BUS_ENTITY, so §10.4 reverb tells the player
-	 * whether the sift is two floors up or in this corridor.
+	 * 순수한 고주파라서 오히려 먹힌다. §10.2 듣기 구간이 저음을 6 dB 깎는데, 이 큐는 다른 모든 걸 삼키는
+	 * 그 더킹을 견뎌서, 위층 사람이 여기 있다가 아니라 여기를 지나갔다고 말하는 유일한 큐다.
+	 * BUS_ENTITY를 타므로 §10.4 리버브가 이 가루 소리가 두 층 위인지 이 복도인지 알려 준다.
 	 */
 	static UIGToneSequenceSoundWave* CreatePlasterDustFall(UObject* Outer);
 
@@ -447,44 +435,39 @@ public:
 	static UIGToneSequenceSoundWave* CreateBoardStackFall(UObject* Outer);
 
 	/**
-	 * 채널 전환 지직임 (§8 비트 2-2) — an analog tube losing and finding sync.
+	 * 채널 전환 지직임 (§8 비트 2-2) — 아날로그 브라운관이 동기를 잃었다 찾는 소리.
 	 *
-	 * bCollapse false is the 0.35 s acquire: hiss decaying as the picture locks.
-	 * bCollapse true is the 0.90 s death: hiss swelling, two sync tears, then
-	 * nothing. The channel dies once and cannot be pressed again, so the collapse
-	 * has to sound terminal rather than like a dropout that might come back.
+	 * bCollapse가 false이면 0.35초의 획득이다. 화면이 맞는 동안 쉬익 소리가 잦아든다.
+	 * true이면 0.90초의 죽음이다. 쉬익 소리가 부풀고, 동기가 두 번 찢어지고, 그다음은 아무것도 없다.
+	 * 이 채널은 한 번 죽으면 다시 누를 수 없으니, 돌아올 수도 있는 끊김이 아니라 끝처럼 들려야 한다.
 	 *
-	 * The hum is 60 Hz because the building is on Korean mains, and the thin
-	 * 15.734 kHz line whine is the NTSC horizontal rate this monitor was built
-	 * for. Both are there for the players who can hear them.
+	 * 험이 60 Hz인 건 건물이 한국 교류 전원을 쓰기 때문이고, 가는 15.734 kHz 선 소리는 이 모니터가 만들어진
+	 * NTSC 수평 주파수다. 둘 다 들을 수 있는 플레이어를 위해 넣었다.
 	 */
 	static UIGToneSequenceSoundWave* CreateCrtChannelSwitch(
 		UObject* Outer,
 		bool bCollapse);
 
 	/**
-	 * 모니터 험 (§8 비트 2-2) — what a live tube sounds like when nobody is
-	 * speaking: 60 Hz mains and its harmonics, a breath of hiss, the line whine.
-	 * Very quiet. Playing only while channel 5 is up is deliberate — the 4분할
-	 * monitor has been silent all night, so the hum arriving *with* the picture is
-	 * the ear's confirmation that this input was never on before.
+	 * 모니터 험 (§8 비트 2-2) — 아무도 말하지 않을 때 켜진 브라운관이 내는 소리다. 60 Hz 교류 험과 그 배음,
+	 * 숨결 같은 쉬익 소리, 선 소리. 아주 조용하다. 채널 5가 떠 있는 동안에만 재생하는 건 일부러 그렇게 했다.
+	 * 4분할 모니터는 밤새 조용했으니, 화면과 함께 험이 들어오는 게 이 입력이 전에는 켜진 적이 없다는 걸
+	 * 귀로 확인해 준다.
 	 *
-	 * Sized to the beat rather than looped, because a note envelope in this synth
-	 * always returns to zero at the loop point and a hum that pulses once a second
-	 * is worse than no hum. TotalSeconds should span the live window *and* the
-	 * collapse, so the tube's slow dim ends underneath the tearing noise.
+	 * 루프가 아니라 비트 길이에 맞춰 만든다. 이 신스의 음 엔벨로프는 루프 지점에서 늘 0으로 돌아가고,
+	 * 1초에 한 번 맥동하는 험은 험이 없는 것보다 나쁘기 때문이다. TotalSeconds는 화면이 떠 있는 구간과
+	 * 붕괴를 모두 덮어야 한다. 그래야 브라운관이 천천히 어두워지는 끝이 찢어지는 노이즈 밑에 놓인다.
 	 */
 	static UIGToneSequenceSoundWave* CreateCrtChannelBed(
 		UObject* Outer,
 		float TotalSeconds);
 
 	/**
-	 * 배관 수류, 원근 4단 (§21.3) — the riser running behind the finished wall.
+	 * 배관 수류, 원근 4단 (§21.3) — 마감된 벽 뒤에서 돌아가는 입상관 소리.
 	 *
-	 * DistanceStep 0..3 is how much building the water had to come through:
-	 * bandwidths 5000 / 2400 / 1100 / 480 Hz. Structure is a low-pass filter, so
-	 * the step *is* the distance, and the player reads it without being told.
-	 * Close water still has audible ticks; far water is only a hum. Looping.
+	 * DistanceStep 0..3은 물이 건물을 얼마나 통과해 왔는지다. 대역폭은 5000 / 2400 / 1100 / 480 Hz다.
+	 * 구조물은 로우패스 필터이므로 이 단계가 곧 거리이고, 플레이어는 설명 없이도 그걸 읽는다.
+	 * 가까운 물에는 똑딱 소리가 들리고 먼 물은 웅웅거릴 뿐이다. 루프.
 	 */
 	static UIGToneSequenceSoundWave* CreatePipeWaterFlow(
 		UObject* Outer,
@@ -501,34 +484,30 @@ public:
 	static UIGToneSequenceSoundWave* CreateRooftopTankSlosh(UObject* Outer);
 
 	/**
-	 * The answer P3 is actually asking for: 속이 찬 벽은 짧게 죽고, 빈 벽은
+	 * P3가 실제로 묻는 답이다. 속이 찬 벽은 짧게 죽고, 빈 벽은
 	 * 길게 운다.
 	 *
-	 * A cavity wall is two leaves with an air spring between them, and that
-	 * mass-air-mass system resonates — measured near 100–110 Hz in real stud
-	 * walls. Driven by the riser it rings on. A solid wall has no air spring, so
-	 * the same excitation dies almost immediately. This one difference is the
-	 * whole puzzle, and it has to be audible: the thought bubble must confirm
-	 * what the player already heard, never replace it.
+	 * 공동 벽은 사이에 공기 스프링을 낀 두 겹의 판이고, 이 질량-공기-질량 계가 공진한다. 실제 샛기둥 벽에서
+	 * 100~110 Hz 근처로 잰다. 입상관이 구동하면 계속 울린다. 찬 벽에는 공기 스프링이 없어서 같은 가진에도
+	 * 거의 바로 죽는다. 이 차이 하나가 퍼즐 전부이고 귀로 들려야 한다. 생각 말풍선은 플레이어가 이미 들은 걸
+	 * 확인해 줘야지, 그걸 대신하면 안 된다.
 	 */
 	static UIGToneSequenceSoundWave* CreateWallCavityResponse(
 		UObject* Outer,
 		bool bHollow);
 
 	/**
-	 * 밸브 개방 (§21.3) — 1.8 kHz metal ringing plus a 1.2 s ramp of water
-	 * starting to move, over 2.00 s. ValveIndex 0..2 picks one of the three
-	 * authored wheels (§10.3); larger wheels ring lower and fill slower.
+	 * 밸브 개방 (§21.3) — 1.8 kHz 금속 울림에 물이 움직이기 시작하는 1.2초짜리 램프가 붙고, 전체 2.00초다.
+	 * ValveIndex 0..2가 직접 만든 휠 세 개(§10.3) 중 하나를 고른다. 큰 휠일수록 낮게 울리고 천천히 찬다.
 	 */
 	static UIGToneSequenceSoundWave* CreateValveOpen(
 		UObject* Outer,
 		int32 ValveIndex);
 
 	/**
-	 * 망치 임팩트 (§21.3) — a 90 Hz impulse, gypsum fracture, and 1.4 s of the
-	 * building answering, over 1.60 s. StrikeIndex escalates the fracture
-	 * through the §10.3 three stages: the first blows bruise the board, the
-	 * later ones break through it, and the sound has to say which.
+	 * 망치 임팩트 (§21.3) — 90 Hz 임펄스, 석고 파열, 건물이 대답하는 1.4초, 전체 1.60초다.
+	 * StrikeIndex는 §10.3의 세 단계로 파열을 키운다. 처음 몇 번은 판을 멍들게 하고 뒤쪽은 뚫고 지나가는데,
+	 * 소리가 어느 쪽인지 말해 줘야 한다.
 	 */
 	static UIGToneSequenceSoundWave* CreateHammerImpact(
 		UObject* Outer,
@@ -552,33 +531,28 @@ public:
 	static UIGToneSequenceSoundWave* CreateWallpaperSeamRoller(UObject* Outer);
 
 	/**
-	 * 프로타주 문지름 (§21.3) — graphite laid flat and dragged over the carbon
-	 * ledger until the pressed letters come up. Band noise 900~4200 Hz, looping
-	 * for as long as the hold lasts.
+	 * 프로타주 문지름 (§21.3) — 흑연을 눕혀서 먹지 대장 위로 끌어, 눌린 글자가 올라올 때까지 문지른다.
+	 * 900~4200 Hz 대역 노이즈이고, 홀드가 이어지는 동안 루프한다.
 	 *
-	 * §5.1 rates this a sustained 0.25, three times a footstep, and until now it
-	 * made no sound at all: the player rubbed for 1.2 s in silence while the
-	 * noise bus told the one upstairs exactly where they were. A cost the player
-	 * cannot hear is not a cost they can choose.
+	 * §5.1은 이것을 발소리의 세 배인 지속 0.25로 친다. 지금까지는 소리가 전혀 없었다. 플레이어는 1.2초 동안
+	 * 조용히 문질렀는데 소음 버스는 위층 사람에게 정확한 위치를 알려 주고 있었다. 플레이어가 들을 수 없는 대가는
+	 * 플레이어가 고를 수 있는 대가가 아니다.
 	 *
-	 * The design says 입력 속도 연동. The shipped interaction is a hold rather
-	 * than a rubbing gesture, so the hold's own progress drives the intensity —
-	 * the stroke gets more insistent as the date surfaces.
+	 * 설계는 입력 속도 연동이다. 실제 상호작용은 문지르는 제스처가 아니라 홀드이므로, 홀드 진행도가 세기를
+	 * 이끈다. 날짜가 떠오를수록 손길이 집요해진다.
 	 */
 	static UIGToneSequenceSoundWave* CreateFrottageRub(UObject* Outer);
 
 	/**
 	 * 심박 소음화 (§21.3, §5.2) — 자기 몸이 배신하는 소리.
 	 *
-	 * Past stress 0.85 the pulse stops being something the player hears in their
-	 * head and becomes a sound in the room, audible to him within three meters
-	 * (§4.3-5). That transition already reported to the noise bus, but it sounded
-	 * identical, so the most dangerous state in the game had no tell.
+	 * 스트레스가 0.85를 넘으면 맥박이 플레이어가 머릿속에서 듣는 것이 아니라 방 안의 소리가 되어, 위층 사람이
+	 * 3미터 안에서 들을 수 있다(§4.3-5). 그 전환은 이미 소음 버스에 보고되고 있었지만 소리는 똑같아서,
+	 * 게임에서 가장 위험한 상태에 표시가 없었다.
 	 *
-	 * This is the ordinary lub-dub on the same beat, 6 dB down with the crisp
-	 * upper partial gone — the 220 Hz low pass of §21.3, realised by dropping the
-	 * partial rather than filtering, because this synth is additive. Played
-	 * spatially so §10.4 lets the corridor answer it.
+	 * 같은 박자의 평범한 두근두근이고, 6 dB 낮추고 또렷한 윗배음을 뺐다. §21.3의 220 Hz 로우패스인데,
+	 * 이 신스가 가산 합성이라 필터링하지 않고 배음을 빼는 쪽으로 구현했다. 공간화해서 재생하므로
+	 * §10.4가 복도가 거기에 답하게 한다.
 	 */
 	static UIGToneSequenceSoundWave* CreateAudibleHeartbeat(
 		UObject* Outer,
@@ -633,7 +607,7 @@ public:
 	 * 관리실 안쪽 방 — 방음재 너머로 새는 기계 험.
 	 *
 	 * 고역이 계란판에 다 먹혀 92Hz와 그 배음만 남는다. 사람이 안 쓰는
-	 * 창고에서는 아무것도 돌지 않는다 — §9에서 그가 발견되는 방이다.
+	 * 창고에서는 아무것도 돌지 않는다 — §9에서 관리인이 발견되는 방이다.
 	 */
 	static UIGToneSequenceSoundWave* CreateFoamedRoomHum(UObject* Outer);
 
@@ -688,17 +662,14 @@ public:
 	static UIGToneSequenceSoundWave* CreateRailingKnockTwo(UObject* Outer);
 
 	/**
-	 * §5.5 기록되지 않는 시간 — a phone take played back through its own speaker.
+	 * §5.5 기록되지 않는 시간 — 폰 녹음이 자기 스피커로 재생되는 소리.
 	 *
-	 * Built from the recording log rather than captured audio (§14), which is
-	 * what makes the silences exact: a suppressed event contributes no notes at
-	 * all and its duration simply passes. **노크가 있던 자리에 정확히 그 길이만큼의
-	 * 무음.** Nothing is faded or crossfaded over the gap; an edit would be a
-	 * different and much weaker idea than an absence.
+	 * 캡처한 오디오가 아니라 녹음 로그에서 만든다(§14). 그래서 침묵이 정확하다. 억제된 이벤트는 음을 하나도
+	 * 넣지 않고 그 길이만 지나간다. 노크가 있던 자리에 정확히 그 길이만큼의
+	 * 무음. 빈 구간 위에 페이드나 크로스페이드를 걸지 않는다. 편집 자국은 부재와는 다른, 훨씬 약한 발상이다.
 	 *
-	 * Everything sits above 400 Hz. A phone speaker has no low end, so the take
-	 * is audibly a recording — and the knock, which lives at 58~80 Hz, could not
-	 * have survived it even if the rule had let it through.
+	 * 전부 400 Hz 위에 있다. 폰 스피커에는 저음이 없으니 녹음이라는 게 들리고, 58~80 Hz에 있는 노크는
+	 * 규칙이 통과시켰더라도 거기서 살아남을 수 없었다.
 	 */
 	static UIGToneSequenceSoundWave* CreateRecordingPlayback(
 		UObject* Outer,
@@ -722,7 +693,7 @@ private:
 		const FIGToneNote& Note, FNoteRenderState& State, double NoteTimeSeconds, int32 NoteIndex);
 	static float EvaluateEnvelope(const FIGToneNote& Note, float NoteProgress01);
 
-	// Immutable after ConfigureNotes; read from the audio render thread.
+	// ConfigureNotes 뒤에는 바뀌지 않는다. 오디오 렌더 스레드에서 읽는다.
 	TArray<FIGToneNote> Notes;
 	int64 LoopSampleCount = 0;
 	int64 TotalSampleCount = 0;
@@ -733,7 +704,7 @@ private:
 	float TailDamping = 1.0f;
 	float TailMix = 0.0f;
 
-	// Render-thread-owned sample cursor and working memory.
+	// 렌더 스레드가 소유하는 샘플 커서와 작업 메모리.
 	uint64 GeneratedSampleCount = 0;
 	TArray<FNoteRenderState> NoteStates;
 	TArray<float> TailBuffer;

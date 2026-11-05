@@ -5,9 +5,8 @@
 #include "IGObjectiveProvider.generated.h"
 
 /**
- * Marker UObject interface for actors or objects that own the current
- * story objective. Implementations remain native so objective evaluation can
- * stay a small, allocation-free query from the HUD.
+ * 현재 스토리 목표를 가진 액터나 객체를 표시하는 마커 UObject 인터페이스.
+ * 구현은 네이티브로 두어서, 목표 평가가 HUD에서 부르는 작은 무할당 쿼리로 남게 한다.
  */
 UINTERFACE(MinimalAPI)
 class UIGObjectiveProvider : public UInterface
@@ -24,8 +23,8 @@ public:
 	virtual FText GetObjectiveText() const = 0;
 
 	/**
-	 * Normalized progress through the provider's objective sequence.
-	 * Inactive providers return zero; a completed sequence returns one.
+	 * 제공자의 목표 시퀀스에서 정규화한 진행도.
+	 * 비활성이면 0을 반환하고, 시퀀스를 마치면 1을 반환한다.
 	 */
 	virtual float GetObjectiveProgress() const = 0;
 };

@@ -3,11 +3,11 @@
 #include "CoreMinimal.h"
 
 /**
- * Shared screen-space contract for the title and pause menus.
+ * 타이틀 메뉴와 일시정지 메뉴가 같이 쓰는 화면 공간 계약.
  *
- * The native Canvas HUD and pointer hit testing must consume the same metrics.
- * Keeping that math here prevents the common failure where a responsive visual
- * moves while its invisible mouse target remains at a hard-coded 1080p row.
+ * 네이티브 Canvas HUD와 포인터 히트 테스트는 같은 수치를 써야 한다.
+ * 이 계산을 여기에 모아 두면, 반응형으로 그린 화면은 움직였는데
+ * 보이지 않는 마우스 타깃은 1080p 행에 그대로 남아 있는 흔한 문제를 막을 수 있다.
  */
 namespace IGFrontendMenuLayout
 {
@@ -167,8 +167,8 @@ namespace IGFrontendMenuLayout
 		{
 			return INDEX_NONE;
 		}
-		// Count the visible rows that sit above this one on screen. Works for any
-		// combination of hidden rows without a special case per combination.
+		// 이 행 위쪽에 보이는 행이 몇 개인지 센다.
+		// 숨은 행이 어떻게 섞여 있어도 경우마다 따로 처리할 필요가 없다.
 		int32 VisibleSlot = 0;
 		for (int32 Other = 0; Other < ActionCount; ++Other)
 		{

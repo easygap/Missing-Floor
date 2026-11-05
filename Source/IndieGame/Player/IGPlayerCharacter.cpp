@@ -150,7 +150,7 @@ namespace IGPlayerNoise
 	constexpr float ChaseHapticIntensity = 0.25f;
 	constexpr float ChaseHapticFadeInSeconds = 0.40f;
 	constexpr float HeartbeatHapticIntensity = 0.10f;
-	/** Quietest and loudest footfall reported to the noise bus (§5.1). */
+	/** 노이즈 버스에 보고하는 발소리 중 가장 작은 값과 가장 큰 값이다(§5.1). */
 	constexpr float MinimumFootstepLoudness = 0.06f;
 	constexpr float MaximumFootstepLoudness = 0.18f;
 	constexpr float CrouchFootstepLoudness = 0.05f;
@@ -165,7 +165,7 @@ namespace IGPlayerNoise
 	constexpr float MicrophoneCalibrationSeconds = 1.50f;
 	constexpr float MicrophoneMinimumThreshold = 0.028f;
 	constexpr float MicrophoneReportCooldownSeconds = 0.28f;
-	/** Capsule centre to sole, so a print lands on the floor and not the knee. */
+	/** 캡슐 중심에서 발바닥까지다. 발자국이 무릎이 아니라 바닥에 찍히게 한다. */
 	constexpr float FootPrintDropCentimeters = 88.0f;
 	const FName VinylSurfaceTag(TEXT("Footstep.Vinyl"));
 	const FName ConcreteSurfaceTag(TEXT("Footstep.Concrete"));
@@ -191,7 +191,7 @@ namespace IGPlayerNoise
 
 AIGPlayerCharacter::AIGPlayerCharacter()
 {
-	// Tick only powers optional camera motion; it stays off until enabled.
+	// 틱은 선택적인 카메라 움직임에만 쓴다. 켜기 전에는 꺼져 있다.
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 
@@ -222,11 +222,9 @@ AIGPlayerCharacter::AIGPlayerCharacter()
 	MovementComponent->JumpZVelocity = 330.0f;
 	MovementComponent->AirControl = 0.08f;
 	MovementComponent->SetCrouchedHalfHeight(48.0f);
-	// CharacterMovement's stock 750,000 push force is intended for heavy
-	// physics gameplay. Against a 200 g slipper or an empty bottle it launches
-	// the prop down the corridor from a light brush. Scale the impulse by mass
-	// and cap the continuous touch force so small dressing can still be nudged
-	// without exploding or spinning indefinitely.
+	// CharacterMovement 기본 밀기 힘 750,000은 무거운 물리 게임플레이용이다. 200 g짜리 슬리퍼나 빈 병에는
+	// 살짝만 스쳐도 복도 끝까지 날아간다. 임펄스를 질량에 비례하게 스케일하고 지속 접촉 힘에 상한을 둬서
+	// 작은 소품은 밀리되 터지거나 끝없이 돌지 않게 한다.
 	MovementComponent->bEnablePhysicsInteraction = true;
 	MovementComponent->bPushForceScaledToMass = true;
 	MovementComponent->bScalePushForceToVelocity = true;
@@ -240,13 +238,12 @@ AIGPlayerCharacter::AIGPlayerCharacter()
 	FirstPersonCamera->SetupAttachment(GetCapsuleComponent());
 	FirstPersonCamera->SetRelativeLocation(CameraBaseLocation);
 	FirstPersonCamera->bUsePawnControlRotation = true;
-	// ~standard 35mm feel; the default 90 reads wide-angle and warps depth.
+	// 35mm 표준 렌즈 느낌이다. 기본값 90은 광각으로 보이고 깊이가 왜곡된다.
 	FirstPersonCamera->SetFieldOfView(78.0f);
 
 	InteractionComponent = CreateDefaultSubobject<UIGInteractionComponent>(TEXT("InteractionComponent"));
 
-	// The torch hangs off the camera so it aims where you look, but it has
-	// its own sway on top of that — see UIGFlashlightComponent.
+	// 손전등은 카메라에 달려 있어서 보는 곳을 비추지만, 그 위에 따로 흔들림이 얹힌다. UIGFlashlightComponent를 참고.
 	Flashlight = CreateDefaultSubobject<UIGFlashlightComponent>(TEXT("Flashlight"));
 	Flashlight->SetupAttachment(FirstPersonCamera);
 	Flashlight->SetRelativeLocation(FVector(12.0f, 14.0f, -12.0f));
@@ -282,7 +279,7 @@ void AIGPlayerCharacter::BeginPlay()
 		{
 			ForeignNoiseHandle = Noise->OnNoiseReported.AddUObject(
 				this, &AIGPlayerCharacter::HandleForeignNoise);
-			// 그의 노크·대답·추격·다가오는 걸음은 소음 버스에 없다. 대체 채널용
+			// 위층 사람의 노크·대답·추격·다가오는 걸음은 소음 버스에 없다. 대체 채널용
 			// 신호로 따로 온다.
 			ForeignCueHandle = Noise->OnPresentationCue.AddUObject(
 				this, &AIGPlayerCharacter::HandleForeignNoise);
@@ -361,8 +358,8 @@ void AIGPlayerCharacter::Tick(const float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	// Feed the fear model how dark it is here. The probe traces, so it runs
-	// a few times a second and the result is smoothed between samples.
+	// 공포 모델에 이곳이 얼마나 어두운지 넣어 준다. 프로브가 트레이스를 쓰니 초당 몇 번만 돌리고,
+	// 샘플 사이는 결과를 부드럽게 이어 준다.
 	DarknessSampleTimer -= DeltaSeconds;
 	if (DarknessSampleTimer <= 0.0f)
 	{
@@ -409,11 +406,9 @@ void AIGPlayerCharacter::Tick(const float DeltaSeconds)
 
 float AIGPlayerCharacter::SampleAmbientDarkness(const bool bCountFlashlight) const
 {
-	// There is no cheap way to read scene luminance from gameplay code, so
-	// darkness is inferred from the lights that can actually reach us: any
-	// point/spot light within range and not occluded counts, weighted by
-	// inverse-square falloff. It is approximate, and it only has to be good
-	// enough to tell "lit corridor" from "dead stairwell".
+	// 게임플레이 코드에서 씬 휘도를 싸게 읽을 방법이 없다. 그래서 실제로 닿을 수 있는 조명에서 어둠을
+	// 추정한다. 범위 안에 있고 가려지지 않은 점광원과 스포트라이트를 거리 제곱 반비례로 가중해서 센다.
+	// 근사치이고, 불 켜진 복도와 죽은 계단실을 가를 만큼만 맞으면 된다.
 	const UWorld* World = GetWorld();
 	if (!World || !FirstPersonCamera)
 	{
@@ -422,9 +417,8 @@ float AIGPlayerCharacter::SampleAmbientDarkness(const bool bCountFlashlight) con
 
 	const FVector EyeLocation = FirstPersonCamera->GetComponentLocation();
 
-	// A working torch is enough light to keep the dark at bay — but only
-	// while it is genuinely lit. IsProvidingLight() is false through a
-	// brown-out, so a dying cell stops shielding the player from the dark.
+	// 켜진 손전등은 어둠을 막기에 충분한 빛이다. 단 정말 켜져 있을 때만이다. IsProvidingLight()는
+	// 브라운아웃 동안 false라서, 꺼져 가는 건전지는 플레이어를 어둠에서 더는 지켜 주지 못한다.
 	if (bCountFlashlight && Flashlight && Flashlight->IsProvidingLight())
 	{
 		return 0.0f;
@@ -457,7 +451,7 @@ float AIGPlayerCharacter::SampleAmbientDarkness(const bool bCountFlashlight) con
 			continue;
 		}
 
-		// Anything solid between us and the lamp contributes nothing.
+		// 조명과 사이에 단단한 것이 있으면 아무것도 더하지 않는다.
 		FHitResult Occlusion;
 		FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(IGDarknessProbe), false, this);
 		if (World->LineTraceSingleByChannel(
@@ -470,7 +464,7 @@ float AIGPlayerCharacter::SampleAmbientDarkness(const bool bCountFlashlight) con
 		Illumination += Light->Intensity * Falloff * Falloff / 1000.0f;
 	}
 
-	// 1.0 lit is roughly "one corridor fluorescent, two metres away".
+	// 1.0이 켜진 상태이고, 대략 복도 형광등 하나가 2미터 떨어진 정도다.
 	return 1.0f - FMath::Clamp(Illumination, 0.0f, 1.0f);
 }
 
@@ -523,8 +517,7 @@ void AIGPlayerCharacter::UpdateCarriedItem(const float DeltaSeconds)
 		return;
 	}
 
-	// Held objects lag behind the view instead of being welded to it: the
-	// faster the look, the further the item swings before settling back.
+	// 든 물건은 시점에 붙어 있지 않고 뒤처진다. 시선이 빠를수록 물건이 더 멀리 흔들렸다가 제자리로 돌아온다.
 	const FRotator ControlRotation = Controller->GetControlRotation();
 	const FRotator RotationDelta = (ControlRotation - PreviousControlRotation).GetNormalized();
 	PreviousControlRotation = ControlRotation;
@@ -536,7 +529,7 @@ void AIGPlayerCharacter::UpdateCarriedItem(const float DeltaSeconds)
 	CarrySwayOffset = FMath::RInterpTo(
 		CarrySwayOffset, FRotator::ZeroRotator, DeltaSeconds, 6.0f);
 
-	// A slow bob keeps the item alive in hand while standing still.
+	// 천천히 위아래로 흔들려서 가만히 서 있을 때도 손에 든 물건이 살아 있게 한다.
 	const float BobPhase = BreathTime * 2.0f * UE_PI * 0.35f;
 	const FVector CarryBob(
 		0.0f,
@@ -555,8 +548,8 @@ void AIGPlayerCharacter::SetCameraMotionEnabled(const bool bEnabled)
 	}
 
 	bCameraMotionEnabled = bEnabled;
-	// Tick stays on regardless: the fear model samples darkness even while a
-	// director owns the camera. UpdateCameraMotion gates itself on the flag.
+	// 틱은 항상 켜 둔다. 디렉터가 카메라를 쥐고 있을 때도 공포 모델은 어둠을 샘플링한다.
+	// UpdateCameraMotion은 플래그로 스스로 걸러 낸다.
 	SetActorTickEnabled(true);
 
 	if (!bEnabled && FirstPersonCamera)
@@ -1256,10 +1249,8 @@ void AIGPlayerCharacter::UpdateContextualActions(const float DeltaSeconds)
 
 void AIGPlayerCharacter::UpdateFootsteps(const float DeltaSeconds)
 {
-	// Footsteps are the player's voice in a game that hunts by sound, so the
-	// cadence must not depend on the camera-bob flag the way it used to: a
-	// director that never enabled camera motion would leave the player silent
-	// and the one upstairs deaf.
+	// 소리로 사냥하는 게임에서 발소리는 플레이어의 목소리다. 박자가 예전처럼 카메라 흔들림 플래그에
+	// 매이면 안 된다. 디렉터가 카메라 움직임을 켜지 않으면 플레이어는 소리가 없고 위층 사람은 못 듣게 된다.
 	if (DeltaSeconds <= 0.0f)
 	{
 		return;
@@ -1286,9 +1277,8 @@ void AIGPlayerCharacter::UpdateFootsteps(const float DeltaSeconds)
 	}
 	LastStepIndex = StepIndex;
 
-	// Absolute speed, not speed normalized against MaxWalkSpeed: the flood
-	// director lowers the cap, and a wader must not sound like a stroller
-	// merely because the denominator moved with them.
+	// MaxWalkSpeed에 대한 비율이 아니라 절대 속도를 쓴다. 침수 디렉터가 상한을 낮추는데, 분모가 같이 변했다는
+	// 이유로 물을 헤치는 사람이 산책하는 사람처럼 들리면 안 된다.
 	const float SpeedScale = FMath::Clamp(
 		GroundSpeed / IGPlayerNoise::ReferenceWalkSpeed,
 		0.0f,
@@ -1328,7 +1318,7 @@ void AIGPlayerCharacter::UpdateCameraMotion(const float DeltaSeconds)
 		const float BobScale = bReducedMotion
 			? IGPlayerNoise::ReducedMotionBobScale
 			: 1.0f;
-		// One full sine cycle spans two footsteps (left/right).
+		// 사인 한 주기가 발걸음 둘(왼발/오른발)에 해당한다.
 		const float StepPhase =
 			(TraveledDistanceAccum / StepDistance) * UE_PI;
 		TargetOffset.Z += -FMath::Abs(FMath::Sin(StepPhase))
@@ -1339,9 +1329,8 @@ void AIGPlayerCharacter::UpdateCameraMotion(const float DeltaSeconds)
 
 	if (!bReducedMotion && !bHoldingBreath)
 	{
-		// Slow breathing sway; more noticeable while standing still. The rate is
-		// the fear model's, so the chest visibly speeds up before the player has
-		// worked out why they are frightened.
+		// 느린 호흡에 따른 흔들림이다. 가만히 있을 때 더 눈에 띈다. 속도는 공포 모델이 정하므로,
+		// 플레이어가 왜 무서운지 깨닫기 전에 가슴이 먼저 빨라지는 게 보인다.
 		const float BreathScale = FMath::Lerp(1.0f, 0.35f, SpeedScale);
 		const float BreathsPerMinute =
 			StressComponent ? StressComponent->GetBreathsPerMinute() : 13.0f;
@@ -1361,7 +1350,7 @@ void AIGPlayerCharacter::UpdateCameraMotion(const float DeltaSeconds)
 			* BreathScale;
 	}
 
-	// Pressing Interact nudges the head forward and down, then springs back.
+	// 상호작용을 누르면 머리가 앞쪽 아래로 살짝 숙었다가 튕겨 돌아온다.
 	if (InteractPunch > KINDA_SMALL_NUMBER)
 	{
 		if (!bReducedMotion)
@@ -1453,7 +1442,7 @@ void AIGPlayerCharacter::UpdateCameraMotion(const float DeltaSeconds)
 
 void AIGPlayerCharacter::PlayFootstep(const float SpeedScale)
 {
-	// Deterministic per-step variation keeps the cadence from sounding looped.
+	// 걸음마다 결정론적으로 조금씩 달라서 박자가 반복 재생처럼 들리지 않는다.
 	const uint32 StepHash = static_cast<uint32>(LastStepIndex) * 2654435761u;
 	const float PitchVariation = 0.90f + 0.18f * ((StepHash >> 8) & 0xFF) / 255.0f;
 	const EIGFootstepSurface Surface = ResolveFootstepSurface();
@@ -1496,8 +1485,8 @@ void AIGPlayerCharacter::PlayFootstep(const float SpeedScale)
 		900.0f,
 		EIGAudioBus::Player);
 
-	// The AI receives the exact §21.2 matrix value. Audio gain stays separate,
-	// so changing a player's master volume can never change stealth balance.
+	// AI에는 §21.2 매트릭스 값이 정확히 전달된다. 오디오 게인은 따로 두어서 플레이어가 마스터 볼륨을 바꿔도
+	// 스텔스 균형이 바뀌지 않는다.
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())
@@ -1509,11 +1498,9 @@ void AIGPlayerCharacter::PlayFootstep(const float SpeedScale)
 		}
 	}
 
-	// §11 V2 분진 퇴적: the fifth floor's settled plaster holds a print. Reported
-	// unconditionally — the dust field discards marks that fall outside itself,
-	// so this stays ignorant of where dust actually lies. Alternating the print
-	// half a shoe left and right of centre makes a walked line read as a pair of
-	// tracks rather than a single smeared stripe.
+	// §11 V2 분진 퇴적: 5층에 가라앉은 석고 가루에는 발자국이 남는다. 조건 없이 보고한다. 먼지 필드가
+	// 자기 밖에 떨어진 자국은 버리므로, 먼지가 실제로 어디 있는지는 여기서 모른 채로 둔다. 발자국을 중심에서
+	// 신발 반 짝만큼 좌우로 번갈아 찍으면 걸어간 줄이 번진 줄 하나가 아니라 발자국 한 쌍의 줄로 읽힌다.
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGDustSubsystem* Dust = World->GetSubsystem<UIGDustSubsystem>())
@@ -1529,8 +1516,7 @@ void AIGPlayerCharacter::PlayFootstep(const float SpeedScale)
 		}
 	}
 
-	// Every footfall knocks the torch: alternate the kick left/right so the
-	// beam walks with the body instead of floating.
+	// 발걸음마다 손전등이 부딪힌다. 킥을 좌우로 번갈아 줘서 빔이 떠 있지 않고 몸과 같이 걷는다.
 	if (Flashlight
 		&& Flashlight->IsOn()
 		&& (!AccessibilitySubsystem
@@ -1728,8 +1714,7 @@ void AIGPlayerCharacter::UpdateMicrophoneNoise(const float DeltaSeconds)
 	}
 	const float Rms = FMath::Sqrt(
 		static_cast<float>(SquareSum / MicrophoneScratchSamples.Num()));
-	// Samples have served their only purpose. Release contents before another
-	// frame can observe them; no waveform, words or recording leave this scope.
+	// 샘플은 할 일을 마쳤다. 다른 프레임이 보기 전에 내용을 비운다. 파형, 말, 녹음은 이 스코프 밖으로 나가지 않는다.
 	MicrophoneScratchSamples.Reset();
 
 	if (MicrophoneCalibrationRemaining > 0.0f)
@@ -1744,8 +1729,8 @@ void AIGPlayerCharacter::UpdateMicrophoneNoise(const float DeltaSeconds)
 		return;
 	}
 
-	// The moving floor follows fans and device hiss slowly, while an actual
-	// voice/impact rises too quickly to calibrate itself out of detection.
+	// 움직이는 바닥은 선풍기와 장치 잡음을 천천히 따라가지만, 실제 목소리나 충격은 너무 빨리 올라가서
+	// 스스로 보정되어 감지에서 빠질 수 없다.
 	if (Rms < MicrophoneNoiseFloor * 1.45f)
 	{
 		MicrophoneNoiseFloor = FMath::Lerp(
@@ -1821,7 +1806,7 @@ bool AIGPlayerCharacter::CarryActor(
 	Item->SetActorRelativeRotation(RelativeRotation);
 	CarriedActor = Item;
 
-	// Cache the rest pose; UpdateCarriedItem animates around it.
+	// 기본 자세를 캐시한다. UpdateCarriedItem은 그 둘레에서 애니메이션한다.
 	CarriedBaseLocation = RelativeOffset;
 	CarriedBaseRotation = RelativeRotation;
 	CarrySwayOffset = FRotator::ZeroRotator;
@@ -1829,7 +1814,7 @@ bool AIGPlayerCharacter::CarryActor(
 	{
 		PreviousControlRotation = Controller->GetControlRotation();
 	}
-	// Carrying something is reason enough to keep the camera alive.
+	// 뭔가를 들고 있으면 카메라를 살려 둘 이유로 충분하다.
 	SetCameraMotionEnabled(true);
 	return true;
 }
@@ -1903,8 +1888,8 @@ void AIGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 		}
 	}
 
-	// The prototype remains playable before Blueprint input assets exist. Once an
-	// Enhanced Input action is assigned, that axis/action replaces its legacy fallback.
+	// 블루프린트 입력 에셋이 생기기 전에도 프로토타입은 플레이할 수 있다. Enhanced Input 액션이 지정되면
+	// 그 축/액션이 레거시 폴백을 대신한다.
 	if (!bHasEnhancedMove)
 	{
 		PlayerInputComponent->BindAxis(TEXT("MoveForward"), this, &ThisClass::MoveForward);
@@ -1928,8 +1913,7 @@ void AIGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 		PlayerInputComponent->BindAction(TEXT("Flashlight"), IE_Pressed, this, &ThisClass::ToggleFlashlight);
 	}
 
-	// These verbs are intentionally independent of Interact. In particular Q/B
-	// must never open a door while it is also filing a timed P4 knock.
+	// 이 동작들은 일부러 Interact와 독립이다. 특히 Q/B는 박자를 재는 P4 노크를 기록하는 동안 문을 열면 안 된다.
 	PlayerInputComponent->BindAction(
 		TEXT("Sprint"), IE_Pressed, this, &ThisClass::BeginSprint);
 	PlayerInputComponent->BindAction(
@@ -1953,8 +1937,7 @@ void AIGPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	PlayerInputComponent->BindAction(
 		TEXT("HoldBreath"), IE_Released, this, &ThisClass::EndHoldBreath);
 
-	// Save/load remains available even when no Blueprint input asset or front
-	// end menu has been authored yet. Autosaves are the only shipped slots.
+	// 블루프린트 입력 에셋이나 프런트엔드 메뉴가 아직 없어도 저장/불러오기는 쓸 수 있다. 출시되는 슬롯은 자동 저장뿐이다.
 	PlayerInputComponent->BindAction(
 		TEXT("LoadAutosave"),
 		IE_Pressed,
@@ -2067,7 +2050,7 @@ void AIGPlayerCharacter::Landed(const FHitResult& Hit)
 			{
 				return UIGToneSequenceSoundWave::CreateSurfaceFootstep(this, Surface, 0.82f, 0.82f);
 			}),
-		// 바닥 면 위에서 시작한 오클루전 트레이스는 그 바닥에 걸린다.
+		// 바닥 면 위에서 시작한 가림 트레이스는 그 바닥에 걸린다.
 		Hit.ImpactPoint + FVector(0.0f, 0.0f, 4.0f),
 		FootstepVolume * FMath::Lerp(0.85f, 1.35f, LandingLoudness),
 		0.86f,
@@ -2231,11 +2214,9 @@ void AIGPlayerCharacter::Knock()
 	}
 	if (!IsValid(FocusedActor))
 	{
-		// Nothing under the cursor. §7 P4 teaches 둘-쉬고-하나 and §8 비트 3-7
-		// asks her to walk a corridor on it, so the answer cannot require an
-		// authored surface to knock on — she knocks on whatever is beside her.
-		// The tap costs her position either way: the reply buys a pause and then
-		// sends him to the spot the answer came from.
+		// 커서 아래에 아무것도 없다. §7 P4가 둘-쉬고-하나를 가르치고 §8 비트 3-7이 그 박자로 복도를 걷게 하니,
+		// 답을 하려고 직접 만든 표면이 꼭 있어야 하면 안 된다. 유담은 옆에 있는 아무 데나 두드린다.
+		// 두드리면 어느 쪽이든 유담의 위치를 내준다. 대답이 잠깐 쉬는 시간을 사고, 그다음 위층 사람을 답이 나온 자리로 보낸다.
 		FVector KnockLocation = GetActorLocation();
 		bool bSurfaceInReach = false;
 		if (OfferAnswerKnock(GetActorLocation()))
@@ -2244,7 +2225,7 @@ void AIGPlayerCharacter::Knock()
 		}
 		else if (FirstPersonCamera)
 		{
-			// 그가 없는 낮과 프롤로그에서도 Q는 손이 닿는 벽을 두드린다. 화면 아래
+			// 위층 사람이 없는 낮과 프롤로그에서도 Q는 손이 닿는 벽을 두드린다. 화면 아래
 			// 힌트가 첫 프레임부터 「Q 두드리기」를 걸어 두는데 아무 일도 없으면
 			// 키가 고장 난 줄 안다. 팔 길이(120cm) 안에 막는 면이 있어야 한다.
 			const FVector ViewLocation = FirstPersonCamera->GetComponentLocation();
@@ -2259,7 +2240,7 @@ void AIGPlayerCharacter::Knock()
 					SurfaceParams))
 			{
 				bSurfaceInReach = true;
-				// 벽면 바로 앞 공기에서 난다. 면 위에서 시작한 오클루전 트레이스는
+				// 벽면 바로 앞 공기에서 난다. 면 위에서 시작한 가림 트레이스는
 				// 제 벽에 걸려 주먹 소리가 벽 너머 소리처럼 먹먹해진다.
 				KnockLocation = Surface.ImpactPoint - ViewDirection * 3.0f;
 			}
@@ -2267,7 +2248,7 @@ void AIGPlayerCharacter::Knock()
 		if (bSurfaceInReach)
 		{
 			// 402호 문 안쪽의 노크가 쓰는 것과 같은 석고 녹음이다. 같은 벽을
-			// 그는 녹음으로 치고 그녀는 합성으로 치면 두 손이 다른 벽을 친다.
+			// 위층 사람은 녹음으로 치고 유담은 합성으로 치면 두 손이 다른 벽을 친다.
 			IGAudio::SpawnOneShotAt(
 				this,
 				IGAudio::SampleVariantOr(
@@ -2296,8 +2277,7 @@ void AIGPlayerCharacter::Knock()
 	if (UWorld* World = GetWorld())
 	{
 
-		// Ordinary doors still answer the verb physically; they simply do not
-		// advance a puzzle unless a chapter director owns that surface.
+		// 보통 문도 이 동작에 물리적으로 답한다. 챕터 디렉터가 그 표면을 쥐고 있지 않으면 퍼즐은 진행시키지 않을 뿐이다.
 		// 현관문은 강철이다. 석고 소리로 철문을 치면 손이 벽을 친 줄 안다.
 		// 소리는 주먹이 닿은 자리에서 난다. 문 액터의 원점은 바닥의 경첩 축이라
 		// 거기서 내면 눈높이를 친 노크가 문턱 모서리에서 울린다. 시선이 문짝을
@@ -2343,9 +2323,8 @@ void AIGPlayerCharacter::Knock()
 				AIGPlayerCharacter::KnockLoudness,
 				this);
 		}
-		// A door is a perfectly good thing to answer on, so the cadence counts
-		// here too. Doing it after the noise report keeps the order honest: the
-		// building hears the knock, and then he decides what it meant.
+		// 문도 답을 하기에 아주 좋은 대상이라 박자를 여기서도 센다. 소음 보고 뒤에 하면 순서가 맞다.
+		// 건물이 노크를 듣고, 그다음에 위층 사람이 그게 무슨 뜻인지 정한다.
 		OfferAnswerKnock(FocusedActor->GetActorLocation());
 		// 현관문 밖의 손님도 같은 박자를 듣는다. 오빠의 노크면 물러간다.
 		for (TActorIterator<AIGNightThreatDirector> It(World); It; ++It)
@@ -2358,8 +2337,7 @@ void AIGPlayerCharacter::Knock()
 
 bool AIGPlayerCharacter::OfferAnswerKnock(const FVector& Where)
 {
-	// Recognition only. Whoever called owns the sound, the noise report and the
-	// feedback, so a knock is never heard twice for one tap.
+	// 인식만 한다. 부른 쪽이 소리, 소음 보고, 피드백을 맡으니 탭 한 번에 노크가 두 번 들리지 않는다.
 	UWorld* World = GetWorld();
 	if (!World)
 	{
@@ -2753,8 +2731,7 @@ void AIGPlayerCharacter::FinishHoldBreath(const bool bForcedRelease)
 		StressComponent->EndBreathHold(HeldSeconds >= 1.0f);
 	}
 
-	// The recoil is camera-first so accessibility can suppress it. A forced
-	// four-second release also becomes a small real sound for the pursuer.
+	// 반동은 카메라가 먼저라 접근성 설정으로 끌 수 있다. 4초를 채워 강제로 놓는 것도 추격자에게는 작은 실제 소리가 된다.
 	if (HeldSeconds >= 1.0f)
 	{
 		BreathTime += 0.35f;
@@ -3028,9 +3005,8 @@ void AIGPlayerCharacter::BeginInteraction()
 			}
 		}
 	}
-	// While a note is open the interact key means "put it down", wherever the
-	// player happens to be looking. Without this you can walk away from the
-	// wall you took the note off and then have no way to close it.
+	// 쪽지가 열려 있는 동안 상호작용 키는 플레이어가 어디를 보고 있든 내려놓기다. 이게 없으면 쪽지를 뗀 벽에서
+	// 걸어 나간 뒤 쪽지를 닫을 방법이 없다.
 	if (AIGReadableNote* OpenNote = AIGReadableNote::GetOpenNote())
 	{
 		OpenNote->PlayHandlingSound(false);
@@ -3062,8 +3038,7 @@ void AIGPlayerCharacter::BeginInteraction()
 		{
 			for (TActorIterator<AIGMissingFloorNightThreeDirector> It(GetWorld()); It; ++It)
 			{
-				// A knock surface advertises Q/B in the HUD; E/A must be inert so
-				// one press cannot also count as a door interaction.
+				// 두드리는 표면은 HUD에 Q/B를 띄우므로 E/A는 반응이 없어야 한다. 한 번 눌러서 문 상호작용으로도 세어지면 안 된다.
 				if (It->IsPlayerKnockTarget(FocusedActor))
 				{
 					return;
@@ -3099,9 +3074,8 @@ void AIGPlayerCharacter::BeginInteraction()
 						false));
 			if (bProfileCCommitted && !bHeavyBagInteractionProxyActive)
 			{
-				// Static-proxy version of setting the 4 kg bag down before
-				// using both hands. Input stays live; only the carried prop and
-				// concrete-contact foley change state.
+				// 4 kg짜리 가방을 두 손을 쓰기 전에 내려놓는 동작을 정적 프록시로 흉내 낸다. 입력은 살아 있고,
+				// 들고 있는 소품과 콘크리트 접촉 폴리 소리만 상태가 바뀐다.
 				bHeavyBagInteractionProxyActive = true;
 				HeavyBagRestLocation = CarriedBaseLocation;
 				CarriedBaseLocation += FVector(-8.0f, 2.0f, -48.0f);

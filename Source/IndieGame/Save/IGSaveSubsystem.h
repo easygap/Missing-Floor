@@ -19,7 +19,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(
 	FString, SlotName,
 	UIGSaveGame*, SaveGame);
 
-/** Serializes checkpoint snapshots without blocking the game thread. */
+/** 체크포인트 스냅샷을 게임 스레드를 막지 않고 직렬화한다. */
 UCLASS()
 class INDIEGAME_API UIGSaveSubsystem : public UGameInstanceSubsystem
 {
@@ -33,7 +33,7 @@ public:
 		FName MapPackageName,
 		FGameplayTag CheckpointTag);
 
-	/** Alternates between two autosave files so one previous checkpoint survives. */
+	/** 자동 저장 파일 두 개를 번갈아 써서 직전 체크포인트 하나가 남게 한다. */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool RequestAutosave(
 		FGameplayTag ChapterId,
@@ -43,11 +43,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool RequestLoad(const FString& SlotName);
 
-	/** Selects the newest compatible rotating autosave, then loads it. */
+	/** 이 빌드가 읽을 수 있는 가장 새로운 자동 저장을 골라 불러온다. */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool RequestLoadLatestAutosave();
 
-	/** True only when at least one rotating autosave can be loaded by this build. */
+	/** 이 빌드에서 불러올 수 있는 자동 저장이 하나라도 있을 때만 true. */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool HasCompatibleAutosave() const;
 
@@ -67,7 +67,7 @@ public:
 	 */
 	bool HasEndingBAutosave() const;
 
-	/** Invalidates both rotating autosaves after an explicit restart/menu reset. */
+	/** 명시적 재시작/메뉴 초기화 뒤에 두 자동 저장을 모두 무효로 만든다. */
 	UFUNCTION(BlueprintCallable, Category = "Save")
 	bool ClearRotatingAutosaves();
 

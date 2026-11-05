@@ -32,7 +32,7 @@ public:
 	bool IsBreakerThrownForTesting() const { return bBreakerThrown; }
 	bool IsBallastHumAudibleForTesting() const { return bBallastHumAudible; }
 
-	/** Spawns the puzzle's interactables against an already-built lobby. */
+	/** 이미 지어진 로비에 퍼즐의 상호작용 대상을 스폰한다. */
 	bool Configure(AIGPrologueWorldScene* InScene);
 
 	/**
@@ -73,7 +73,7 @@ private:
 	void HandleBreakerThrown(AIGMissingFloorEvidence* Evidence);
 	void HandleCommonLighting(AIGMissingFloorEvidence* Evidence);
 
-	/** Dynamic delegate target, so it has to be reflected. */
+	/** 다이내믹 델리게이트 대상이라 리플렉션에 등록해야 한다. */
 	UFUNCTION()
 	void HandleSheetRead(AIGReadableNote* Note, bool bOpened);
 	void CreateBallastHum();
@@ -97,7 +97,7 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<AIGReadableNote> ReadingSheet;
 
-	/** The hum from above the ceiling. Created silent, started on the throw. */
+	/** 천장 위에서 나는 웅웅 소리. 소리 없이 만들어 두고 던질 때 시작한다. */
 	UPROPERTY(Transient)
 	TObjectPtr<UAudioComponent> BallastHum;
 

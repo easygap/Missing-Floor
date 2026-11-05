@@ -358,8 +358,7 @@ def build_manifest(sources, placements, pages, page_size=PAGE_SIZE, gutter=GUTTE
             "y": y,
             "w": width,
             "h": height,
-            # Normalised against this entry's own page, which is not the same
-            # size as every other page.
+            # 이 항목이 올라간 페이지 크기를 기준으로 정규화한다. 모든 페이지의 크기가 같지는 않다.
             "uv_scale": [width / page_width, height / page_height],
             "uv_bias": [x / page_width, y / page_height],
             "source_size": [width, height],
@@ -479,9 +478,7 @@ def command_preflight() -> int:
                 )
 
     if manifest is not None and not problems:
-        # Everything is present; the last question is whether it is current.
-        # --check reports for itself, which would interleave with this report,
-        # so run it quietly and keep only the verdict.
+        # 전부 있다. 남은 건 최신인지 여부다. --check는 스스로 보고를 출력해서 이 보고와 섞이니, 조용히 돌리고 판정만 가져온다.
         import contextlib
         import io
 
@@ -601,12 +598,12 @@ def command_self_test() -> int:
                            and by_ - GUTTER < ay + ah + GUTTER)
                 assert not overlap, f"{an} overlaps {bn} on page {page_index}"
 
-    # Determinism: the same inputs in a different order pack the same way.
+    # 결정성: 같은 입력이 순서만 달라도 같은 배치로 패킹된다.
     shuffled = list(reversed(fixtures))
     again, _ = pack(shuffled)
     assert again == placements, "packing is not order-independent"
 
-    # Compose real pixels and confirm the manifest UVs address them.
+    # 실제 픽셀을 합성해서 매니페스트의 UV가 그 픽셀을 가리키는지 확인한다.
     with tempfile.TemporaryDirectory() as work:
         sources = []
         for index, (name, width, height) in enumerate(fixtures):
@@ -629,8 +626,7 @@ def command_self_test() -> int:
             centre = page.getpixel((entry["x"] + width // 2,
                                     entry["y"] + height // 2))
             assert centre == colour, f"{name} did not land where the manifest says"
-            # Where there is room for bleed it must carry the entry's own
-            # edge colour, never the page's void.
+            # 번짐을 둘 여유가 있는 곳에는 페이지의 빈 색이 아니라 항목 자기 가장자리 색이 들어가야 한다.
             if entry["x"] >= GUTTER:
                 bleed = page.getpixel((entry["x"] - GUTTER,
                                        entry["y"] + height // 2))
@@ -644,9 +640,8 @@ def command_self_test() -> int:
                 (int(u * page_width), int(v * page_height))) == colour, \
                 f"{name} UV transform does not address its own pixels"
 
-    # A realistic print set -- the shipping art is 64..512 px, not 1K -- has to
-    # land on one page and actually use it. Without this the packer could
-    # "pass" while spilling every texture onto a page of its own.
+    # 현실적인 인쇄물 세트(실제 아트는 1K가 아니라 64..512 px)는 한 페이지에 들어가서 그 페이지를 실제로 채워야 한다. 이 검사가 없으면 패커가
+    # 텍스처마다 페이지를 하나씩 쓰면서도 통과할 수 있다.
     realistic = []
     for index in range(48):
         width = (64, 128, 192, 256, 320, 512)[index % 6]
@@ -659,10 +654,8 @@ def command_self_test() -> int:
     occupancy = small_pages[0].occupancy()
     small_shape = page_shapes(small_pages)[0]
 
-    # Shrinking: a page that only holds a corner's worth must not ship as a
-    # full 2048 square. This is the assertion the tail-page saving rests on.
-    # Padding is what decides it, not raw area -- every entry carries two
-    # gutters on each axis into the pack.
+    # 축소: 구석 일부만 채운 페이지가 2048 정사각형 전체로 나가면 안 된다. 꼬리 페이지 절약이 이 검사에 달려 있다. 결정하는 건 원면적이 아니라 패딩이다.
+    # 항목마다 양 축에 거터가 두 겹씩 들어간다.
     sparse = [(f"T_Sparse{index:02d}_D", 256, 256) for index in range(12)]
     sparse_placements, sparse_pages = pack(sparse)
     assert len(sparse_pages) == 1
@@ -678,13 +671,12 @@ def command_self_test() -> int:
         assert x + width <= sparse_shape[0] and y + height <= sparse_shape[1], (
             f"{name} overruns the shrunk page")
 
-    # Shrinking must not depend on the order the page's contents arrive in.
+    # 축소가 페이지 내용이 들어오는 순서에 좌우되면 안 된다.
     reordered, _ = pack(list(reversed(sparse)))
     assert reordered == sparse_placements, "shrinking is order-dependent"
 
-    # Density: three times that set has to stay within one page of the
-    # theoretical floor. This is what catches a packer that fits everything but
-    # scatters it, which costs pages and therefore draw calls.
+    # 밀도: 이 세트의 세 배를 넣어도 이론상 최소 페이지 수에서 한 장 이내여야 한다. 다 넣긴 하는데 흩뿌려서 페이지, 즉 드로우 콜이 늘어나는 패커를 여기서
+    # 잡는다.
     dense = [
         (f"{name}_x{copy}", width, height)
         for copy in range(3)

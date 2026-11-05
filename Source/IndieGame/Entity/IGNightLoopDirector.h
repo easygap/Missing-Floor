@@ -19,7 +19,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(FIGCaptureSettledSignature, EIGCaptureKind 
  * 그 밤에 한 일은 그대로 남는다. 잃는 것은 그 밤의 시간과 눈에 보이는 무언가다.
  *
  * - 위층 사람: 지나온 길로 3m 넘게 끌려간 자리에서 깬다. 손전등은 잡힌 자리에
- *   떨어져 있고, 그는 한 단계 더 급해진다.
+ *   떨어져 있고, 한 단계 더 급해진다.
  * - 어둑시니: 마지막으로 불빛 아래 섰던 자리에서 깬다. 건전지가 준다.
  * - 손님: 그 문 안쪽 현관 바닥에서 깬다(손님이 자리를 정해 준다).
  * - 관리인: 403호 현관 안에 선 채로 정신이 든다(관리인이 자리를 정해 준다).
@@ -49,13 +49,13 @@ public:
 	void RegisterEntity(AIGListenerEntity* Entity);
 
 	/**
-	 * 위층 사람이 아닌 괴이가 잡았다. 그의 공격성 단계는 올리지 않는다. 그는 그
+	 * 위층 사람이 아닌 괴이가 잡았다. 공격성 단계는 올리지 않는다. 위층 사람은 그
 	 * 자리에 없었다. WakeAt을 주면 거기서 깬다(손님은 그 문 안 현관, 관리인은 403호
 	 * 현관). 비우면 지나온 길에서 고른다.
 	 */
 	void RequestExternalCapture(APawn* Player, EIGCaptureKind Kind, const FTransform* WakeAt = nullptr);
 
-	/** 403호 현관 안, 문을 보고 선 자리. 손님과 관리인이 그녀를 여기 둔다. */
+	/** 403호 현관 안, 문을 보고 선 자리. 손님과 관리인이 유담을 여기 둔다. */
 	static FTransform GetHomeEntryWake();
 
 	FIGCaptureSettledSignature OnCaptureSettled;

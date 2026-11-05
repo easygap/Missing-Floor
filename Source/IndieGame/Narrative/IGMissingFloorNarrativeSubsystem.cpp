@@ -34,10 +34,8 @@ namespace IGMissingFloorNarrative
 	}
 
 	/**
-	 * One evidence category: any one of these records satisfies it. Most
-	 * categories hold a single record; T6's location category holds two
-	 * because the design offers a patient route (compare the water through
-	 * the pipes) and a reckless one (knock on the wall and be heard).
+	 * 증거 범주 하나다. 이 중 기록 하나만 있어도 충족된다. 대부분은 기록이 하나이고, T6의 위치 범주만 둘이다.
+	 * 설계에 참을성 있는 길(배관을 통해 물소리를 비교)과 무모한 길(벽을 두드리고 들킨다)이 둘 다 있다.
 	 */
 	struct FCategory
 	{
@@ -45,9 +43,8 @@ namespace IGMissingFloorNarrative
 	};
 
 	/**
-	 * A truth crosses when EVERY category has at least one record. This table
-	 * is the executable form of STORY_BIBLE_MISSING_FLOOR.md §12 — the crossing
-	 * rules live here and nowhere else.
+	 * 모든 범주에 기록이 하나 이상 있으면 진실이 넘어간다. 이 표는 STORY_BIBLE_MISSING_FLOOR.md §12를
+	 * 코드로 옮긴 것이고, 넘어가는 규칙은 여기에만 있다.
 	 */
 	struct FRule
 	{
@@ -103,9 +100,9 @@ namespace IGMissingFloorNarrative
 				EIGMissingFloorTruth::SomeoneInTheWall,
 				TEXT("Truth.MissingFloor.SomeoneInTheWall"),
 				{
-					// Knowing what a hollow wall sounds like...
+					// 속 빈 벽이 어떤 소리인지 알고...
 					{{EIGMissingFloorSource::PipeAuditionCriterion}},
-					// ...and finding which wall it is, by water or by fist.
+					// ...그 벽이 어느 쪽인지는 물이나 주먹으로 찾는다.
 					{{
 						EIGMissingFloorSource::PipeWaterComparison,
 						EIGMissingFloorSource::WallEchoByHand,
@@ -170,8 +167,8 @@ namespace IGMissingFloorNarrative
 	}
 
 	/**
-	 * Serialized evidence names. Strings, not enum values, so appending to
-	 * EIGMissingFloorSource can never reinterpret an existing save.
+	 * 직렬화하는 증거 이름이다. 열거형 값이 아니라 문자열이라서 EIGMissingFloorSource 끝에 항목을 추가해도
+	 * 기존 세이브가 다르게 해석되지 않는다.
 	 */
 	/**
 	 * 선택적 목격의 직렬화 이름(§22.3). 증거 이름과 접두사 공간을 나눠 쓴다 —
@@ -293,9 +290,8 @@ FGameplayTag UIGMissingFloorNarrativeSubsystem::GetTruthTag(
 	{
 		return FGameplayTag();
 	}
-	// Every tag in this project comes from Config/DefaultGameplayTags.ini and
-	// is requested without erroring. A missing row therefore yields an invalid
-	// tag and silently disables the truth — the .ini rows are mandatory.
+	// 이 프로젝트의 태그는 전부 Config/DefaultGameplayTags.ini에서 오고, 에러 없이 요청한다.
+	// 그래서 행이 빠지면 유효하지 않은 태그가 나와 진실이 조용히 꺼진다. .ini 행은 필수다.
 	return FGameplayTag::RequestGameplayTag(FName(Rule->TagName), false);
 }
 
@@ -358,9 +354,8 @@ bool UIGMissingFloorNarrativeSubsystem::RegisterTruthSource(
 	Record->SourceIds.AddUnique(SourceId);
 	RecomputeConfirmations(/*bBroadcastNewlyConfirmed=*/true);
 
-	// FindRecord again: RecomputeConfirmations may reallocate nothing today,
-	// but reading through a pointer taken before a mutation is a trap worth
-	// not leaving behind.
+	// FindRecord를 다시 부른다. RecomputeConfirmations가 지금은 재할당을 안 하지만, 변경 전에 잡은 포인터를
+	// 변경 뒤에 읽는 건 남겨 두지 않는 편이 좋은 함정이다.
 	const FIGMissingFloorTruthRecord* Updated = FindRecord(TruthTag);
 	return Updated && Updated->bConfirmed && !bWasConfirmed;
 }
@@ -421,17 +416,16 @@ void UIGMissingFloorNarrativeSubsystem::SetStorePurchaseProfile(
 			: EIGPurchaseProfile::Unset;
 }
 
-// -- the hour's persistent runtime facts ------------------------------------
+// -- 한 시간 동안 이어지는 런타임 사실 ------------------------------------
 
 void UIGMissingFloorNarrativeSubsystem::SetNightIndex(const int32 NightIndex)
 {
 	const int32 Clamped = FMath::Clamp(NightIndex, 0, 4);
 	if (Clamped != Snapshot.Night.NightIndex)
 	{
-		// §20.2: 공격성 티어는 밤이 끝나면 1로 하강한다. Impatience earned by
-		// last night's captures does not carry in full, or a bad night 2 would
-		// make nights 3 and 4 unplayable. It descends rather than resets: a
-		// player who was never caught still starts at 0.
+		// §20.2: 공격성 티어는 밤이 끝나면 1로 하강한다. 지난밤 포획으로 쌓인 조급함이 그대로 넘어가면
+		// 나쁜 밤2가 밤3과 밤4를 못 하게 만든다. 초기화가 아니라 내려가는 것이라 한 번도 안 잡힌 플레이어는
+		// 여전히 0에서 시작한다.
 		Snapshot.Night.AggressionTier =
 			FMath::Min(Snapshot.Night.AggressionTier, 1);
 	}
@@ -692,9 +686,8 @@ void UIGMissingFloorNarrativeSubsystem::RestoreSnapshot(
 {
 	Snapshot = InSnapshot;
 
-	// Read the version before touching anything. Version 0 means the save
-	// predates this subsystem: nothing to migrate, just start empty rather
-	// than trusting default-constructed records.
+	// 뭘 건드리기 전에 버전부터 읽는다. 버전 0은 이 서브시스템보다 먼저 만든 세이브다. 옮길 게 없으니
+	// 기본 생성된 레코드를 믿지 말고 빈 상태로 시작한다.
 	if (Snapshot.SchemaVersion <= 0)
 	{
 		Snapshot.Truths.Reset();
@@ -710,7 +703,7 @@ void UIGMissingFloorNarrativeSubsystem::RestoreSnapshot(
 	}
 
 	NormalizeSnapshot();
-	// A restore must not announce truths the player learned last session.
+	// 복원할 때는 지난 세션에서 플레이어가 알게 된 진실을 새로 알리면 안 된다.
 	RecomputeConfirmations(/*bBroadcastNewlyConfirmed=*/false);
 	Snapshot.SchemaVersion = SnapshotSchemaVersion;
 }
@@ -719,9 +712,8 @@ void UIGMissingFloorNarrativeSubsystem::ResetNarrative()
 {
 	Snapshot = FIGMissingFloorNarrativeSnapshot();
 	Snapshot.Leftover.Version = 1;
-	// The opening voicemail is character memory, not a collectible. Seed it on
-	// reset as well as restore so a new-game reset cannot erase knowledge that
-	// the prologue has already established before the first playable frame.
+	// 처음 음성사서함은 수집품이 아니라 인물의 기억이다. 복원뿐 아니라 리셋 때도 심어 둔다. 새 게임 리셋이
+	// 첫 플레이 프레임 전에 프롤로그가 이미 세운 지식을 지우면 안 된다.
 	NormalizeSnapshot();
 	RecomputeConfirmations(/*bBroadcastNewlyConfirmed=*/false);
 	Snapshot.SchemaVersion = SnapshotSchemaVersion;
@@ -743,8 +735,8 @@ void UIGMissingFloorNarrativeSubsystem::RecomputeConfirmations(
 			continue;
 		}
 
-		// Every category must hold at least one record. Derived, never
-		// latched: a save missing its sources loses the truth with it.
+		// 모든 범주에 기록이 하나 이상 있어야 한다. 래치하지 않고 매번 계산한다. 출처가 빠진 세이브는
+		// 진실도 같이 잃는다.
 		bool bAllCategoriesMet = Rule->Categories.Num() > 0;
 		for (const IGMissingFloorNarrative::FCategory& Category : Rule->Categories)
 		{
@@ -798,8 +790,7 @@ void UIGMissingFloorNarrativeSubsystem::NormalizeSnapshot()
 		FIGMissingFloorTruthRecord& Record = Snapshot.Truths[Index];
 		const bool bKnown =
 			IGMissingFloorNarrative::FindRuleByTag(Record.TruthTag) != nullptr;
-		// A tag that is no longer registered arrives here already stripped by
-		// ClearInvalidTags, so an empty tag means "dropped by config".
+		// 등록이 사라진 태그는 ClearInvalidTags에서 이미 벗겨진 채로 여기 오므로, 빈 태그는 설정에서 빠졌다는 뜻이다.
 		if (!bKnown || SeenTags.Contains(Record.TruthTag.GetTagName()))
 		{
 			Snapshot.Truths.RemoveAt(Index);
@@ -807,14 +798,13 @@ void UIGMissingFloorNarrativeSubsystem::NormalizeSnapshot()
 		}
 		SeenTags.Add(Record.TruthTag.GetTagName());
 
-		// Drop evidence names this build no longer knows so a downgraded save
-		// cannot keep a truth alive through a record that means nothing.
+		// 이 빌드가 더는 모르는 증거 이름은 버린다. 다운그레이드한 세이브가 아무 뜻 없는 기록으로
+		// 진실을 계속 살려 두지 못하게 한다.
 		for (int32 SourceIndex = Record.SourceIds.Num() - 1; SourceIndex >= 0; --SourceIndex)
 		{
 			bool bRecognized = false;
-			// The three P4 provenance rows are real serialized sources too. The
-			// previous upper bound stopped at BreakerCutIntervention and silently
-			// discarded voicemail/notebook/journal on every restore.
+			// P4의 출처 행 셋도 실제로 직렬화되는 출처다. 이전 상한은 BreakerCutIntervention에서 멈춰서
+			// 복원할 때마다 음성사서함, 수첩, 일지를 조용히 버리고 있었다.
 			for (uint8 Raw = 1;
 				Raw <= static_cast<uint8>(EIGMissingFloorSource::AnswerRhythmJournal);
 				++Raw)
@@ -833,11 +823,9 @@ void UIGMissingFloorNarrativeSubsystem::NormalizeSnapshot()
 		}
 	}
 
-	// The opening voicemail is guaranteed starting knowledge. Save loading may
-	// finish after the night-three fixtures configure, so relying on that actor
-	// to register the source creates an order-dependent loss on real resumes.
-	// Restoring the baseline here keeps old, empty and current saves equivalent
-	// without confirming T9: the reply is still a separate required category.
+	// 처음 음성사서함은 처음부터 아는 지식이다. 세이브 불러오기가 밤3 설비 설정보다 늦게 끝날 수 있어서
+	// 그 액터가 출처를 등록하게 두면 실제 이어 하기에서 순서에 따라 잃는 일이 생긴다. 여기서 기준선을
+	// 복원하면 예전, 빈, 현재 세이브가 다 같아진다. T9은 확정하지 않는다. 답장은 여전히 별도로 필요한 범주다.
 	const FGameplayTag AnswerTruthTag =
 		GetTruthTag(EIGMissingFloorTruth::WaitingForAnAnswer);
 	const FName VoicemailSourceId =

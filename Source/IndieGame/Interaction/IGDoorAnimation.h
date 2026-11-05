@@ -3,8 +3,8 @@
 #include "CoreMinimal.h"
 
 /**
- * Minimal smoothstep tween shared by hinged and sliding door actors.
- * Owners enable Tick only while bActive is true, keeping doors tick-free at rest.
+ * 경첩 문과 미닫이 문 액터가 같이 쓰는 최소한의 smoothstep 트윈.
+ * 소유자는 bActive가 true인 동안만 Tick을 켜서, 문이 가만히 있을 때는 틱이 돌지 않게 한다.
  */
 struct FIGDoorAnimation
 {
@@ -25,7 +25,7 @@ struct FIGDoorAnimation
 		bActive = true;
 	}
 
-	/** Advances the tween; returns true when it finished on this update. */
+	/** 트윈을 진행한다. 이번 업데이트에서 끝났으면 true를 반환한다. */
 	bool Advance(const float DeltaSeconds)
 	{
 		if (!bActive)

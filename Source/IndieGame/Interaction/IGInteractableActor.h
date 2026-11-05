@@ -5,7 +5,7 @@
 #include "Interaction/IGInteractable.h"
 #include "IGInteractableActor.generated.h"
 
-/** Tick-free reusable base for world interaction targets. */
+/** 틱이 없는, 재사용하는 월드 상호작용 대상의 기반 클래스. */
 UCLASS(Abstract, Blueprintable)
 class INDIEGAME_API AIGInteractableActor : public AActor, public IIGInteractable
 {

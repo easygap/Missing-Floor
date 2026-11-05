@@ -57,10 +57,9 @@ void AIGPickupItem::ConfigurePrototypeVisuals(
 		MeshComponent->SetCollisionProfileName(UCollisionProfile::PhysicsActor_ProfileName);
 		MeshComponent->SetSimulatePhysics(true);
 		MeshComponent->SetMassOverrideInKg(NAME_None, FMath::Max(0.05f, MassKg));
-		// Small pickups otherwise tunnel through thin shelves and keep skating
-		// after a capsule touch. CCD is cheap for the handful of interactable
-		// props in this scene and the stronger damping gives them household
-		// rather than pinball behaviour.
+		// 작은 픽업은 CCD가 없으면 얇은 선반을 뚫고 지나가고, 캡슐에 한 번 닿은 뒤에도 계속 미끄러진다.
+		// 이 장면에서 상호작용하는 소품은 몇 개뿐이라 CCD 비용이 낮고, 감쇠를 더 세게 걸면 핀볼이 아니라
+		// 집안 물건처럼 움직인다.
 		MeshComponent->SetUseCCD(true);
 		MeshComponent->SetPhysicsMaxAngularVelocityInDegrees(720.0f);
 		MeshComponent->SetAngularDamping(2.0f);
@@ -81,10 +80,9 @@ void AIGPickupItem::BeginPlay()
 	InitialWorldTransform = GetActorTransform();
 	bInitialTransformCaptured = true;
 
-	// Runtime-spawned prototype actors are configured immediately after
-	// SpawnActor returns, which is after BeginPlay in an already running world.
-	// Reconcile on the next tick so StateTagOnPickup, pickup mode, and the
-	// fixed purchase profile have reached their authored values first.
+	// 런타임에 스폰한 프로토타입 액터는 SpawnActor가 돌아온 직후에 설정되는데, 이미 돌고 있는 월드에서는
+	// BeginPlay보다 뒤다. 다음 틱에 맞춰서, StateTagOnPickup, 픽업 모드, 고정 구매 프로필이
+	// 저작된 값에 먼저 닿게 한다.
 	bRestoreReconcilePending = true;
 	if (UWorld* World = GetWorld())
 	{
@@ -107,7 +105,7 @@ bool AIGPickupItem::CanInteract_Implementation(AActor* Interactor) const
 		return false;
 	}
 
-	// The hand can hold one item; remaining duplicates stop offering a prompt.
+	// 손에는 물건 하나만 들 수 있다. 남은 같은 물건들은 프롬프트를 더 내지 않는다.
 	if (PickupMode == EIGPickupMode::CarryInHand)
 	{
 		if (const AIGPlayerCharacter* Character = Cast<AIGPlayerCharacter>(Interactor);
@@ -164,8 +162,8 @@ void AIGPickupItem::CompleteInteraction_Implementation(const FIGInteractionConte
 		return;
 	}
 
-	// Commit only after a carry/pocket transition succeeded. Observers still
-	// see the stable profile and story state before OnPickedUp is broadcast.
+	// 손에 들거나 주머니에 넣는 전환이 성공한 뒤에만 확정한다. 관찰자는 OnPickedUp이 방송되기 전에
+	// 안정된 프로필과 스토리 상태를 본다.
 	CommitPurchaseProfile();
 	if (StateTagOnPickup.IsValid())
 	{
@@ -269,9 +267,8 @@ void AIGPickupItem::ReconcileRestoredPickedUpState()
 		return;
 	}
 
-	// A restart after the checkpoint should not offer the same item twice.
-	// Clearing the pending gate without touching bInteractionEnabled preserves
-	// callers that deliberately parked a future-chapter pickup.
+	// 체크포인트 뒤에 재시작하면 같은 물건을 두 번 내놓지 않는다. bInteractionEnabled는 건드리지 않고
+	// 대기 중인 게이트만 지운다. 다음 챕터용 픽업을 일부러 치워 둔 호출자는 그대로 보존된다.
 	if (!StateTagOnPickup.IsValid()
 		|| !IGStory::HasState(this, StateTagOnPickup))
 	{
@@ -284,8 +281,7 @@ void AIGPickupItem::ReconcileRestoredPickedUpState()
 		&& !MatchesRestoredPurchaseProfile()
 		&& !IsPurchaseCommitted())
 	{
-		// A pre-checkout save restores the selected bottle to the hand while
-		// leaving the other authored profiles on the shelf for another choice.
+		// 계산 전 세이브는 고른 병을 손에 돌려주고, 나머지 저작 프로필은 다른 선택을 위해 선반에 남긴다.
 		bRestoreReconcilePending = false;
 		return;
 	}
@@ -347,9 +343,8 @@ void AIGPickupItem::TryAttachRestoredPickup()
 		return;
 	}
 
-	// Do not consume or hide the only copy when no pawn ever becomes ready.
-	// The actor returns to its caller-owned enabled/parked state, so a later
-	// chapter reveal or direct player interaction remains a safe recovery.
+	// 폰이 끝내 준비되지 않으면 하나뿐인 물건을 소모하거나 숨기지 않는다. 액터는 호출자가 정한
+	// 활성/치워 둔 상태로 돌아가니, 나중에 챕터가 공개하거나 플레이어가 직접 상호작용해서 복구할 수 있다.
 	bRestoreReconcilePending = false;
 	UE_LOG(
 		LogIndieGame,
@@ -376,8 +371,8 @@ bool AIGPickupItem::FinishPickup(
 			: nullptr;
 	}
 
-	// Only one item can occupy the hand; duplicates (e.g. the two other water
-	// bottles consumed by a checkpoint restore) disappear into the pocket path.
+	// 손에는 하나만 놓을 수 있다. 같은 물건이 더 있으면(예: 체크포인트 복원으로 소비되는 나머지 물 두 병)
+	// 주머니 경로로 들어가 사라진다.
 	const bool bShouldCarry =
 		bAllowCarry
 		&& PickupMode == EIGPickupMode::CarryInHand
@@ -425,9 +420,8 @@ bool AIGPickupItem::FinishPickup(
 		{
 			AIGHorrorHUD::PushThought(this, ThoughtOnPickup, 3.4f);
 		}
-		// Only a real pickup sounds. Checkpoint restores come through here
-		// with feedback suppressed and must stay silent, or every load would
-		// ring the building's ear.
+		// 진짜 줍기일 때만 소리가 난다. 체크포인트 복원은 피드백을 끈 채 여기를 지나므로 조용해야 한다.
+		// 아니면 불러올 때마다 건물의 귀가 울린다.
 		if (UWorld* World = GetWorld())
 		{
 			if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())

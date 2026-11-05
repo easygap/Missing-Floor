@@ -14,20 +14,19 @@ class UIGNoiseSubsystem;
 /**
  * 밤1의 두 스크립트 비트 (STORY_BIBLE_MISSING_FLOOR.md §8 밤1).
  *
- * 1-4 첫 목격 — 계단 입구 존이 그를 3.5층 참 북서쪽 구석에 올린다. 북쪽 벽에
+ * 1-4 첫 목격 — 계단 입구 존이 위층 사람을 3.5층 참 북서쪽 구석에 올린다. 북쪽 벽에
  * 귀를 대고 등을 보인다. 4층에서 내려오는 사람은 두 계단 사이 벽 때문에 참에
- * 내려서야 그를 보고, 계속 내려가려면 팔 길이 안을 지나야 한다. 그동안 그는
+ * 내려서야 위층 사람을 보고, 계속 내려가려면 팔 길이 안을 지나야 한다. 그동안 위층 사람은
  * 쫓기 전에는 닿기만으로 잡지 않는다 — 소리 없이 지나가면 모른다는 것이 이
  * 비트가 가르치는 규칙이다.
  *
- * 1-5 강제 조우 — the fire-cabinet zone knocks the extinguisher off its
- * bracket. The clatter is a 0.6 sound the whole corridor hears, INVESTIGATE
- * plays out on the real AI with no bespoke chase code, and the distribution
- * board's hum pocket is the escape the player is meant to discover. Either
- * outcome — slipping away or being caught and reset — teaches the rule.
+ * 1-5 강제 조우 — 소화기함 존이 소화기를 브래킷에서 떨어뜨린다. 그 소리는 복도 전체가
+ * 듣는 0.6짜리 소음이고, 별도의 추격 코드 없이 진짜 AI에서 INVESTIGATE가 진행된다.
+ * 분전반의 웅웅 소리 포켓이 플레이어가 찾아내야 하는 도피처다.
+ * 빠져나가든 잡혀서 리셋되든 어느 쪽이든 규칙을 가르친다.
  *
- * Both beats are once-per-run narrative facts (MarkBeatPlayed), so a capture
- * reset does not replay them as jump scares.
+ * 두 비트 모두 회차당 한 번만 일어나는 서사 사실(MarkBeatPlayed)이라서,
+ * 포획 리셋이 점프 스케어로 다시 재생하지 않는다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGNightOneBeatDirector : public AActor
@@ -38,11 +37,11 @@ public:
 	static FVector GetSightingZoneCenter();
 	static FVector GetSightingStagePoint();
 	static FVector GetSightingShufflePoint();
-	/** 그를 지나 서쪽 계단으로 두 단 내려선 자리. 프로브가 「지나갔다」를 만들 때 쓴다. */
+	/** 위층 사람을 지나 서쪽 계단으로 두 단 내려선 자리. 프로브가 「지나갔다」를 만들 때 쓴다. */
 	static FVector GetSightingPassPoint();
 	AIGNightOneBeatDirector();
 
-	/** Arms both beat zones against an already-built corridor. */
+	/** 이미 지어진 복도에 두 비트의 존을 걸어 둔다. */
 	bool Configure(
 		AIGPrologueWorldScene* InScene,
 		AIGListenerEntity* InEntity,
@@ -69,19 +68,19 @@ private:
 
 	/**
 	 * 1-6 402호의 노크. 소화기 비트 뒤에 402호 문 앞을 지나면 문 안쪽에서
-	 * 두 번 두드린다. 402호는 빈집이다 — 그가 어디에나 있을 수 있다는 것을
+	 * 두 번 두드린다. 402호는 빈집이다 — 위층 사람이 어디에나 있을 수 있다는 것을
 	 * 형체 없이 알려 주는 한 번뿐인 소리. 추격도 조사도 부르지 않는다.
 	 */
 	UFUNCTION()
 	void HandleUnit402KnockZone(AIGZoneTrigger* Zone);
 	void PlayUnit402SecondKnock();
 
-	/** 그녀가 반 층 참을 지나 내려갔는지 0.2초마다 본다. 존이 울린 뒤부터 끝날 때까지다. */
+	/** 유담이 반 층 참을 지나 내려갔는지 0.2초마다 본다. 존이 울린 뒤부터 끝날 때까지다. */
 	void PollSightingDescent();
 	bool HasPlayerDescendedPastLanding() const;
 
 	/**
-	 * 존은 한 번만 울리므로, 그를 화면 밖에서 옮길 수 있을 때까지 여기서 다시
+	 * 존은 한 번만 울리므로, 위층 사람을 화면 밖에서 옮길 수 있을 때까지 여기서 다시
 	 * 본다. 보이는 곳에서 사라지면 순간이동이다(§4.6).
 	 */
 	void TryStageSighting();
@@ -121,7 +120,7 @@ private:
 	TObjectPtr<AIGZoneTrigger> Unit402KnockZone;
 	FTimerHandle Unit402KnockTimer;
 
-	/** The route the entity returns to once its cameo on the landing ends. */
+	/** 계단참 카메오가 끝나면 엔티티가 돌아가는 경로. */
 	TArray<FVector> CorridorPatrolPoints;
 
 	int32 BreakerPanelHumHandle = 0;
@@ -136,7 +135,7 @@ private:
 	FTimerHandle SightingRetryTimer;
 	FTimerHandle SightingStepTimer;
 	FTimerHandle SightingDescentTimer;
-	/** 계단 입구 위의 등. 그가 계단참에 있는 동안 죽어 있고, 끝나면 돌아온다. */
+	/** 계단 입구 위의 등. 위층 사람이 계단참에 있는 동안 죽어 있고, 끝나면 돌아온다. */
 	int32 SightingThroatFixture = INDEX_NONE;
 	FTimerHandle ImpactTimer;
 };

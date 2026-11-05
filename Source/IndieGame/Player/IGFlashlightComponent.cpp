@@ -30,8 +30,7 @@ namespace IGFlashlight
 UIGFlashlightComponent::UIGFlashlightComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-	// The torch is unavailable for most of CH01. Sway and flicker only need a
-	// frame update while its beam is visible.
+	// CH01 대부분은 손전등을 쓸 수 없다. 흔들림과 깜빡임은 빔이 보일 때만 프레임 갱신이 필요하다.
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 
 	Beam = CreateDefaultSubobject<USpotLightComponent>(TEXT("FlashlightBeam"));
@@ -65,9 +64,8 @@ UIGFlashlightComponent::UIGFlashlightComponent()
 	Spill->SetCastShadows(true);
 	Spill->SetVisibility(false);
 
-	// Volumetric scattering above already gives the beam a body in the air.
-	// The motes are the readable half: they glitter, and they cluster where he
-	// has just dragged himself past (§11 V1).
+	// 위의 볼류메트릭 산란이 이미 공기 중에 빔의 몸을 준다. 입자는 읽을 수 있는 나머지 절반이다.
+	// 반짝이고, 위층 사람이 방금 몸을 끌고 지나간 자리에 모인다(§11 V1).
 	BeamDust = CreateDefaultSubobject<UIGBeamDustComponent>(TEXT("BeamDust"));
 	BeamDust->SetupAttachment(this);
 }
@@ -189,7 +187,7 @@ void UIGFlashlightComponent::SetOn(const bool bNewOn)
 		Beam->SetIntensity(BeamIntensity * GetCellOutput());
 		Spill->SetIntensity(520.0f * GetCellOutput());
 		SetComponentTickEnabled(true);
-		// Kick the beam so switching on reads as a hand movement.
+		// 빔을 살짝 쳐서 켤 때 손을 움직인 것처럼 읽히게 한다.
 		if (!AccessibilitySubsystem
 			|| !AccessibilitySubsystem->IsReducedCameraMotionEnabled())
 		{
@@ -198,8 +196,8 @@ void UIGFlashlightComponent::SetOn(const bool bNewOn)
 		return;
 	}
 
-	// Do not carry a stale scare impulse into the next switch-on. Keeping the
-	// component asleep here removes a permanent per-frame update in CH01.
+	// 낡은 놀람 임펄스를 다음에 켤 때까지 끌고 가지 않는다. 여기서 컴포넌트를 재워 두면 CH01에서
+	// 상시 프레임 갱신이 사라진다.
 	SwitchedOffSeconds = World ? World->GetTimeSeconds() : -1.0;
 	BrownOutTimer = 0.0f;
 	KnockLooseAge = -1.0f;
@@ -208,8 +206,7 @@ void UIGFlashlightComponent::SetOn(const bool bNewOn)
 	Beam->SetRelativeRotation(FRotator::ZeroRotator);
 	if (BeamDust)
 	{
-		// No beam, no motes. Dust that survived the switch-off would be the one
-		// thing visible in a black corridor.
+		// 빔이 없으면 입자도 없다. 꺼진 뒤에 먼지가 남으면 새까만 복도에서 그것만 보인다.
 		BeamDust->ClearBeam();
 	}
 	SetComponentTickEnabled(false);
@@ -310,7 +307,7 @@ void UIGFlashlightComponent::TickComponent(
 
 	if (!bOn)
 	{
-		// Defensive self-healing for state changes made by future callers.
+		// 나중에 다른 호출자가 상태를 바꿔도 스스로 복구하게 해 둔 방어 코드다.
 		SetComponentTickEnabled(false);
 		return;
 	}
@@ -342,8 +339,7 @@ void UIGFlashlightComponent::TickComponent(
 
 	if (BeamDust)
 	{
-		// Drive from the beam, not from this component: the sway offset lives on
-		// the light, and the dust has to hang in the cone that is actually lit.
+		// 이 컴포넌트가 아니라 빔에서 가져온다. 흔들림 오프셋은 라이트에 있고, 먼지는 실제로 켜진 원뿔 안에 걸려 있어야 한다.
 		const FTransform BeamTransform = Beam->GetComponentTransform();
 		BeamDust->UpdateBeam(
 			BeamTransform.GetLocation(),
@@ -437,8 +433,8 @@ float UIGFlashlightComponent::SampleFlicker(const float DeltaSeconds)
 		return FlickerValue;
 	}
 
-	// Hash-based value noise: deterministic, no allocation, and cheap enough
-	// to run every frame. Two octaves give a ripple plus a slower wander.
+	// 해시 기반 밸류 노이즈다. 결정론적이고 할당이 없고 매 프레임 돌려도 싸다.
+	// 옥타브 둘로 잔물결과 더 느린 흔들림을 만든다.
 	auto Hash01 = [this](const int32 Step)
 	{
 		uint32 Value = static_cast<uint32>(Step) * 2654435761u + NoiseCounter;
@@ -464,7 +460,7 @@ float UIGFlashlightComponent::SampleFlicker(const float DeltaSeconds)
 	const float Weakness = 0.18f + 0.45f * Dying;
 	const float Ripple = 1.0f - (0.03f + 0.30f * Weakness) * (0.6f * Fast + 0.4f * Slow);
 
-	// Very rare, short brown-outs are presentation-only and always recover.
+	// 아주 드물고 짧은 브라운아웃은 연출일 뿐이고 항상 복구된다.
 	// 다 닳아 가는 건전지는 2초에 한 번꼴로 끊긴다. 끊겨도 늘 돌아온다.
 	if (BrownOutTimer > 0.0f)
 	{

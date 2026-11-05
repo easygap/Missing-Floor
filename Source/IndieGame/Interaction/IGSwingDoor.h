@@ -10,21 +10,21 @@ class USceneComponent;
 class UStaticMesh;
 class UStaticMeshComponent;
 
-/** One gate condition for a lockable door, checked in order. */
+/** 잠글 수 있는 문의 통과 조건 하나. 순서대로 검사한다. */
 USTRUCT(BlueprintType)
 struct INDIEGAME_API FIGDoorRequirement
 {
 	GENERATED_BODY()
 
-	/** Story state that must be present for the door to open. */
+	/** 문이 열리려면 있어야 하는 스토리 상태. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door")
 	FGameplayTag RequiredState;
 
-	/** Interaction prompt shown while this requirement is unmet. */
+	/** 이 조건이 채워지지 않은 동안 보여 주는 상호작용 프롬프트. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door")
 	FText LockedPrompt;
 
-	/** Inner-voice line pushed when the player tries the locked door. */
+	/** 플레이어가 잠긴 문을 열어 보려 할 때 띄우는 속말 대사. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Door")
 	FText LockedThought;
 
@@ -52,9 +52,9 @@ class AIGSwingDoor;
 DECLARE_MULTICAST_DELEGATE_OneParam(FIGSwingDoorLockedAttempt, AIGSwingDoor*);
 
 /**
- * Hinged interactable door. The actor location is the hinge axis; the panel
- * extends along +Y in local space. Optional story-state requirements keep it
- * locked with contextual feedback until the player is ready to leave.
+ * 경첩 달린 상호작용 문. 액터 위치가 경첩 축이고, 문짝은 로컬 +Y 방향으로 뻗는다.
+ * 스토리 상태 조건을 걸어 두면 플레이어가 나갈 준비가 될 때까지 문이 잠겨 있고,
+ * 상황에 맞는 피드백을 준다.
  */
 UCLASS(Blueprintable)
 class INDIEGAME_API AIGSwingDoor : public AIGInteractableActor
@@ -65,7 +65,7 @@ public:
 	AIGSwingDoor();
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** Builds the panel/handle meshes; call once before or during BeginPlay. */
+	/** 문짝/손잡이 메시를 만든다. BeginPlay 전이나 도중에 한 번 호출한다. */
 	void ConfigurePrototypeVisuals(
 		UStaticMesh* CubeMesh,
 		UMaterialInterface* DoorMaterial,
@@ -73,8 +73,8 @@ public:
 		const FVector& PanelSize);
 
 	/**
-	 * Storefront-style variant: aluminum frame, mid rail, push bar and two
-	 * glass insets, so the glass door reads as a door rather than a hole.
+	 * 상가식 변형: 알루미늄 프레임, 중간 가로대, 푸시 바, 유리 둘.
+	 * 유리문이 구멍이 아니라 문으로 읽히게 한다.
 	 */
 	void ConfigureFramedGlassVisuals(
 		UStaticMesh* CubeMesh,
@@ -87,18 +87,18 @@ public:
 	/** 잠긴(또는 붙들린) 문을 당긴 직후. 독백이 먼저 뜨고 그 뒤에 알린다. */
 	FIGSwingDoorLockedAttempt OnLockedAttempt;
 
-	/** Swing direction/extent; negative yaw opens toward local -Y. */
+	/** 여는 방향과 각도. 음수 yaw면 로컬 -Y 쪽으로 열린다. */
 	void SetOpenYaw(float InOpenYaw) { OpenYaw = InOpenYaw; }
 	/** 다 열고 닫는 데 걸리는 시간. 크게 젖히는 문은 그만큼 길게 둬야 빠르게 휙 돌지 않는다. */
 	void SetSwingDuration(float InSeconds) { SwingDuration = FMath::Max(0.05f, InSeconds); }
 	/**
 	 * 문 밖에 무엇이 붙어 있어 이 각도까지만 열린다(0이면 막는 것이 없다). 열다 걸리면 문짝이 거기서
-	 * 덜컥 서고 OnOpenBlocked가 온다. 닫는 것은 평소대로다. 밤2 문 앞에 엎드린 그가 쓴다.
+	 * 덜컥 서고 OnOpenBlocked가 온다. 닫는 것은 평소대로다. 밤2 문 앞에 엎드린 위층 사람이 쓴다.
 	 */
 	void SetBlockedOpenYaw(float InBlockedYaw) { BlockedOpenYaw = InBlockedYaw; }
 	FSimpleMulticastDelegate OnOpenBlocked;
 
-	/** Rotating leaf pivot; dressing attached here follows the swing. */
+	/** 회전하는 문짝 피벗. 여기에 붙인 장식은 문이 도는 대로 따라간다. */
 	USceneComponent* GetDoorPivot() const { return DoorPivot; }
 	const UStaticMeshComponent* GetLeafMesh() const { return DoorMesh; }
 
@@ -120,8 +120,8 @@ public:
 	FVector GetStandPoint(const FVector& From, float Out) const;
 
 	/**
-	 * Swaps the box handle for an authored lever mesh (rose plate + swept
-	 * lever, modelled in centimeters with the rose facing +Z).
+	 * 박스형 손잡이를 직접 만든 레버 메시로 바꾼다
+	 * (로제트 플레이트와 훑기 레버, 센티미터 단위로 모델링했고 로제트가 +Z를 향한다).
 	 */
 	void SetLeverMesh(UStaticMesh* LeverMesh, UMaterialInterface* Material, const FVector& PanelSize);
 
@@ -175,13 +175,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Door")
 	bool IsLocked() const;
 
-	/** Immediately snaps the leaf open or shut without audio or events. */
+	/** 소리와 이벤트 없이 문짝을 바로 열거나 닫는다. */
 	UFUNCTION(BlueprintCallable, Category = "Door|Script")
 	void ForceOpenState(bool bInOpen);
 
 	/**
-	 * Starts a lock-bypassing authored swing. A scripted close can play only
-	 * the hinge creak by enabling bPlayCreak and suppressing its final thud.
+	 * 잠금을 무시하고 연출용 스윙을 시작한다. 스크립트로 닫을 때는 bPlayCreak를 켜고
+	 * 마지막 쿵 소리를 막아서 경첩 삐걱거리는 소리만 낼 수 있다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Door|Script")
 	bool BeginScriptedSwing(
@@ -252,22 +252,22 @@ protected:
 	TArray<FIGDoorRequirement> Requirements;
 
 	/**
-	 * The 없는 층 verb (§5.3): holding eases the leaf open and barely sounds,
-	 * a tap yanks it and carries. Zero disables the hold entirely and restores
-	 * press-to-open, which is what a locked door does so its rattle is instant.
+	 * 없는 층의 동작 (§5.3): 누르고 있으면 문짝이 천천히 열리면서 소리가 거의 나지 않고,
+	 * 탭하면 홱 당겨서 멀리까지 들린다. 0이면 홀드를 아예 끄고 누르면 바로 열리게 되돌린다.
+	 * 잠긴 문이 덜컹대는 소리를 바로 내려고 그렇게 한다.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door|Noise", meta = (ClampMin = "0.0", Units = "s"))
 	float QuietOpenHoldSeconds = 1.4f;
 
-	/** Reported loudness for an eased open/close, 0..1. */
+	/** 천천히 열고 닫을 때 보고하는 소리 크기, 0..1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door|Noise", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float QuietSwingLoudness = 0.1f;
 
-	/** Reported loudness for a yanked open/close, 0..1. */
+	/** 홱 열고 닫을 때 보고하는 소리 크기, 0..1. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door|Noise", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float NormalSwingLoudness = 0.35f;
 
-	/** How much longer an eased swing takes than a yanked one. */
+	/** 천천히 여닫는 데 걸리는 시간이 홱 여닫을 때의 몇 배인지. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Door|Noise", meta = (ClampMin = "1.0"))
 	float QuietSwingDurationScale = 1.8f;
 
@@ -289,7 +289,7 @@ private:
 		bool bSuppressCloseThud,
 		float Loudness,
 		float DurationScale);
-	/** Reports one sound to the building's ear; silent when the bus is absent. */
+	/** 건물의 귀에 소리 하나를 보고한다. 버스가 없으면 조용히 넘어간다. */
 	void ReportSwingNoise(float Loudness) const;
 
 	FIGDoorAnimation DoorAnimation;

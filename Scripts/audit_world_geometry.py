@@ -42,21 +42,19 @@ from typing import Iterable
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# Builders that author world geometry from literal centimetres.
+# 센티미터 리터럴로 월드 지오메트리를 만드는 빌더들.
 SOURCES = (
     os.path.join("Source", "IndieGame", "Core", "IGPrologueWorldScene.cpp"),
 )
 
-# Scene roots the builders switch between. Every offset is authored in the
-# same file the geometry is; keep this table in step with those assignments.
+# 빌더가 오가는 씬 루트. 오프셋은 지오메트리와 같은 파일에서 정하므로, 그 대입이 바뀌면 이 표도 같이 고친다.
 FRAME_OFFSETS = {
     "nullptr": (0.0, 0.0, 0.0),
     "SceneRoot": (0.0, 0.0, 0.0),
     "UpperFloorRoot": (0.0, 0.0, 900.0),
 }
 
-# Tolerances, in centimetres. These are deliberately generous: the point is to
-# catch what a player reads as wrong, not to enforce micrometre contact.
+# 허용 오차(센티미터). 일부러 넉넉하게 잡았다. 플레이어에게 이상하게 보이는 것을 잡는 게 목적이지 마이크로미터 단위 접촉을 강제하려는 게 아니다.
 FLOAT_GAP_TOLERANCE = 1.0     # air under a prop before it reads as hovering
 SINK_TOLERANCE = 6.0          # base below its floor before it reads as buried
 SINK_HEIGHT_SHARE = 0.25      # ...or a quarter of the object's own height
@@ -64,25 +62,21 @@ EMBED_TOLERANCE = 3.0         # penetration into another solid
 CONTAINMENT_LIMIT = 0.70      # share of a prop's volume swallowed by structure
 FOOTPRINT_EPSILON = 0.5       # XY overlap needed to count as support
 SIMULATED_PENETRATION_TOLERANCE = 0.5  # a physics body inside static collision
-# Both horizontal spans a slab needs before it is something a prop stands on.
-# Below this it is a kerb, a cornice, a handrail -- things props legitimately
-# lap into, and things nothing "sinks" into.
+# 소품이 올라서는 바닥으로 인정받으려면 슬래브의 수평 두 방향 폭이 모두 이만큼 되어야 한다. 이보다 작으면 연석, 처마 돌림띠, 난간 같은 것이다. 소품이
+# 걸쳐 들어가는 게 정상이라 거기에 '가라앉는다'고 할 수도 없다.
 FLOOR_MIN_SPAN = 60.0
 
-# Below this, a box is dressing (a poster, a seam, a price rail, a decal
-# plane): it is meant to sit flush against a surface and cannot "float".
+# 이보다 얇으면 포스터, 이음매, 가격 레일, 데칼 평면 같은 장식용 상자다. 표면에 딱 붙게 만든 것이라 '떠 있을' 수 없다.
 MIN_SOLID_THICKNESS = 2.0
 
-# A slab this large in its two major axes is building structure, not a prop.
+# 주된 두 축으로 이만큼 큰 슬래브는 소품이 아니라 건물 구조다.
 STRUCTURE_MIN_SPAN = 150.0
 STRUCTURE_MAX_THICKNESS = 45.0
-# Nothing a person puts in a Korean walk-up is two and a half metres across.
-# At that size the box is a wall, a slab, a facade or a shutter.
+# 한국 빌라에서 사람이 두는 물건 중에 폭이 2.5 m인 것은 없다. 그 크기면 벽, 슬래브, 파사드, 셔터다.
 STRUCTURE_ABSOLUTE_SPAN = 250.0
 
-# The engine's unit shapes are 100 cm across, so a block built on one has a
-# real size. Anything else is an authored asset whose "size" argument is a
-# percentage scale of its own bounds, and tells us nothing about its volume.
+# 엔진 기본 도형은 한 변이 100 cm라서 이걸로 만든 블록은 실제 크기가 있다. 그 밖의 것은 제작된 에셋이라 'size' 인자가 자기 바운드의 퍼센트
+# 배율일 뿐이고 부피를 알려 주지 않는다.
 ENGINE_UNIT_MESHES = frozenset(
     {"nullptr", "CubeMesh", "PlaneMesh", "CylinderMesh", "SphereMesh", "ConeMesh"}
 )
@@ -139,7 +133,7 @@ STRUCTURE_MATERIAL_HINTS = (
 
 
 # ---------------------------------------------------------------------------
-# A tiny vector type so authored expressions evaluate the way C++ reads them
+# 작성된 식이 C++에서 읽히는 대로 계산되도록 만든 작은 벡터 타입
 # ---------------------------------------------------------------------------
 
 class Vec3:
@@ -150,7 +144,7 @@ class Vec3:
             y = z = x
         self.x, self.y, self.z = float(x), float(y), float(z)
 
-    # FVector member access shows up as Foo.X / Foo.Y / Foo.Z in the sources.
+    # FVector 멤버 접근은 소스에서 Foo.X / Foo.Y / Foo.Z로 나온다.
     @property
     def X(self):  # noqa: N802 - mirrors the engine field name
         return self.x
@@ -341,10 +335,9 @@ def to_python(expression: str) -> str:
     text = re.sub(r"\s+", " ", expression).strip()
     for source, target in _QUALIFIED_REPLACEMENTS.items():
         text = text.replace(source, target)
-    # The builders keep their shared dimensions in a file-level namespace; those
-    # names are hoisted into the evaluation scope, so the qualifier can go.
+    # 빌더는 공용 치수를 파일 수준 네임스페이스에 둔다. 그 이름들은 평가 스코프로 끌어올려져 있으니 한정자는 떼어도 된다.
     text = _NAMESPACE_QUALIFIER.sub(r"\1", text)
-    # Anything still carrying :: is an enum or a static we cannot evaluate.
+    # 아직 ::가 남아 있는 건 평가할 수 없는 enum이나 static이다.
     if _HEX_OR_WORD.search(text):
         raise Unresolved(f"qualified name in {expression!r}")
     text = _FLOAT_SUFFIX.sub("", text)
@@ -672,9 +665,8 @@ CONST_FLOAT_CONTINUED = re.compile(r",\s*(?P<name>\w+)\s*=\s*(?P<value>[^;{},]+)
 MUTABLE_INT = re.compile(
     r"(?<![(,])\b(?:int32|int)\s+(?P<name>\w+)\s*=\s*(?P<value>-?\d+)\s*;"
 )
-# `for (const float LegX : {-164.0f, -36.0f})` — the builders lay out repeated
-# legs, treads, rails and shelves this way, and skipping them would hide most
-# of the small parts from the audit.
+# `for (const float LegX : {-164.0f, -36.0f})` — 빌더는 반복되는 다리·디딤판·난간·선반을
+# 이렇게 배치한다. 건너뛰면 작은 부품 대부분이 감사에서 빠진다.
 # 값 목록을 중괄호로 바로 적는 범위 for. FVector도 이렇게 돈다 — 계량기함
 # 두 짝이 `for (const FVector& UnitCenter : {FVector(...), FVector(...)})`인데
 # 타입 목록에 FVector가 없어 그 안의 배치가 빠져 있었다.
@@ -698,8 +690,8 @@ STEP_FOR = re.compile(
     r"(?P<init>[^;]+);(?P<guard>[^;]*?)(?P=name)\s*(?P<op><=|<)\s*"
     r"(?P<limit>[^;]+);\s*(?P=name)\s*\+=\s*(?P<step>[^)]+)\)"
 )
-# `auto DressUnitDoor = [captures](const float DoorX, const float FaceY)` —
-# the builders factor repeated dressing (doors, meters, shelf bays) this way.
+# `auto DressUnitDoor = [captures](const float DoorX, const float FaceY)` — 빌더는 반복되는 장식(문,
+# 계량기, 선반 단)을 이렇게 묶는다.
 LAMBDA_DEF = re.compile(
     r"\b(?:const\s+)?auto\s*&?\s*(?P<name>\w+)\s*=\s*\[[^\]]*\]\s*"
     r"\((?P<params>[^;]*?)\)\s*(?:mutable\s*)?(?:->[^{;]+)?\s*(?=\{)"
@@ -714,7 +706,7 @@ CONST_VECTOR_CTOR = re.compile(
 CONST_ROTATOR = re.compile(
     r"\bconst\s+FRotator\s+(?P<name>\w+)\s*(?:=\s*)?\(?(?P<value>[^;{}]*)\)?\s*;"
 )
-# `const float NorthWindowXs[] = {300, 700, 1200};` indexed by a loop counter.
+# `const float NorthWindowXs[] = {300, 700, 1200};`를 루프 카운터로 인덱싱하는 형태.
 CONST_ARRAY = re.compile(
     r"\b(?:static\s+)?(?:const|constexpr)\s+(?:float|double|int32|FVector)\s+"
     r"(?P<name>\w+)\s*\[\s*\w*\s*\]\s*=\s*\{(?P<values>[^{}]*(?:\{[^{}]*\}[^{}]*)*)\}\s*;"
@@ -802,16 +794,15 @@ PLACEMENT_CALLS = {
     #  안에서 4 mm 드레싱으로 붙는다 — 드레싱은 이 감사가 어차피 봐준다.
     "CreatePrintedBlock": (0, 1, 2, 5, None, "block"),
     "AddStoreStockBlock": (0, 1, 2, None, 4, "stock"),
-    # (Mesh, Material, Scale, Location, Rotation, MassKg). Its third argument
-    # is a component scale, not centimetres, so the size is recovered from the
-    # engine unit shape it scales.
+    # (Mesh, Material, Scale, Location, Rotation, MassKg). 세 번째 인자는 센티미터가 아니라 컴포넌트 스케일이라, 크기는
+    # 스케일이 걸리는 엔진 기본 도형에서 역산한다.
     "CreatePhysicsProp": (3, 2, 1, None, 4, "physics"),
 }
 
-# Calls whose "size" argument is a scale of a 100 cm engine shape.
+# 'size' 인자가 100 cm 엔진 도형의 스케일인 호출들.
 SCALE_ARGUMENT_CALLS = {"CreatePhysicsProp"}
 
-# Where each call names the static mesh it uses, when it is not CreateBlock.
+# CreateBlock이 아닌 호출이 사용할 스태틱 메시를 어느 인자로 받는지.
 MESH_ARGUMENT_INDEX = {"CreatePhysicsProp": 0}
 
 
@@ -826,7 +817,7 @@ def function_bodies(text: str) -> Iterable[tuple[str, int, str]]:
         brace = text.find("{", close_paren)
         if brace < 0:
             continue
-        # Skip declarations that are not definitions (';' before '{').
+        # 정의가 아닌 선언은 건너뛴다('{' 앞에 ';'가 있는 경우).
         semicolon = text.find(";", close_paren)
         if 0 <= semicolon < brace:
             continue
@@ -952,9 +943,8 @@ def _block_after(text: str, offset: int) -> tuple[int, int] | None:
     return None
 
 
-# A placement can declare itself deliberate. Put this on the line above the
-# call, with the reason, and the audit will report it as exempt instead of a
-# finding -- hidden collision proxies and other invisible-on-purpose blocks.
+# 배치가 의도적임을 선언할 수 있다. 호출 바로 윗줄에 사유와 함께 적으면 감사가 지적 대신 예외로 보고한다. 숨겨 둔 콜리전 프록시처럼 일부러 안 보이게 만든
+# 블록이 대상이다.
 EXEMPT_MARKER = re.compile(r"physics-audit:\s*intentional(?:\s+(?P<why>.*))?")
 EXEMPT_REACH_LINES = 8
 
@@ -997,11 +987,9 @@ class BodyScanner:
         events: list[tuple[int, str, object]] = []
         skip: list[tuple[int, int]] = []
 
-        # Loops repeat their body; recurse into each iteration so repeated
-        # legs, treads, rails and shelves all reach the audit. Only the loops
-        # at this nesting level belong here — the ones inside them are found
-        # again by the recursive call, with the outer value already bound.
-        # Lambdas are the same idea: skip the definition, walk it per call.
+        # 루프는 본문을 반복하므로 반복마다 재귀로 들어간다. 반복되는 다리·디딤판·난간·선반이 모두 감사에 닿는다. 여기서는 이 중첩 단계의 루프만 다룬다. 그 안쪽
+        # 루프는 재귀 호출이 바깥 값을 묶은 채 다시 찾는다.
+        # 람다도 같은 방식이다. 정의는 건너뛰고 호출마다 훑는다.
         loops = []
         for pattern, loop_kind in ((RANGE_FOR, "loop"), (COUNT_FOR, "count"),
                                    (STEP_FOR, "step"),
@@ -1345,11 +1333,8 @@ class BodyScanner:
                 rotation = Rot3()
                 rotation_known = False
 
-        # `SizeCentimeters` is only a real size when the block keeps the
-        # engine's 100 cm unit shapes. With an authored mesh override the same
-        # argument is a percentage scale of that mesh's own bounds (a label
-        # sleeve is scaled 336%), so the box tells us nothing about the volume
-        # and must stay out of the geometric checks.
+        # `SizeCentimeters`는 블록이 엔진의 100 cm 기본 도형을 쓸 때만 진짜 크기다. 제작된 메시를 덮어쓰면 같은 인자는 그 메시 자체 바운드에
+        # 대한 퍼센트 배율이다(라벨 슬리브는 336%). 그러면 상자로는 부피를 알 수 없으므로 기하 검사에서 빼야 한다.
         if call_name in SCALE_ARGUMENT_CALLS:
             size = size * 100.0
 
@@ -1364,10 +1349,8 @@ class BodyScanner:
             if len(arguments) > slot:
                 mesh_token = arguments[slot].strip()
             movable_slot = layout["movable"]
-            # CH03's builder can request a Movable block. Those exist to be
-            # driven somewhere by a beat -- a receipt that flutters down, a
-            # water level that rises -- so the authored transform is a starting
-            # pose, not a resting place, and nothing has to hold it up.
+            # CH03 빌더는 Movable 블록을 요청할 수 있다. 그런 블록은 비트에 맞춰 어딘가로 움직이는 용도(팔랑거리며 떨어지는 영수증, 차오르는 물)라서 작성된
+            # 트랜스폼은 시작 자세이지 놓인 자리가 아니고, 받쳐 줄 것도 필요 없다.
             if (movable_slot is not None
                     and len(arguments) > movable_slot
                     and arguments[movable_slot].strip() == "true"):
@@ -1405,9 +1388,8 @@ class BodyScanner:
                 note = "authored"
             elif abs(size.x - 100.0) < 1e-6 and abs(size.y - 100.0) < 1e-6 \
                     and abs(size.z - 100.0) < 1e-6:
-                # `FVector(100.0f)` is the file's idiom for "this asset's own
-                # size", so the block is an authored mesh even where the
-                # override reached CreateBlock through a local.
+                # `FVector(100.0f)`는 이 파일에서 '에셋 자체 크기'를 뜻하는 관용구다. 그래서 로컬 변수를 거쳐 CreateBlock에 들어온 오버라이드라도 이
+                # 블록은 제작된 메시로 본다.
                 note = "authored"
         if bounds is not None and base_mesh == "PlaneMesh" and not note:
             note = "plane"
@@ -1415,10 +1397,8 @@ class BodyScanner:
         if rotation_known:
             world_size = rotated_extent(size, rotation)
         else:
-            # A rotation the audit cannot evaluate (an FVector::Rotation() off
-            # a runtime arm, say) makes the exact box unknowable. Bound it by
-            # the diagonal so the box still counts as something a neighbour can
-            # touch, and mark it so it is never itself judged.
+            # 평가할 수 없는 회전(런타임 팔에서 나온 FVector::Rotation() 같은 것)은 정확한 상자를 알 수 없게 만든다. 대각선으로 경계를 잡아 이웃이
+            # 닿을 수 있는 대상으로는 세되, 자기가 판정 대상이 되지 않도록 표시한다.
             diagonal = math.sqrt(size.x ** 2 + size.y ** 2 + size.z ** 2)
             world_size = Vec3(diagonal)
             note = "unknown-rotation"
@@ -1428,8 +1408,7 @@ class BodyScanner:
             source=self.relative_path,
             line=line,
             function=self.function,
-            # CH03 is spawned at its own stage origin, so its coordinates never
-            # meet the prologue building's. Key the frame by file as well.
+            # CH03은 자기 스테이지 원점에 스폰되므로 좌표가 프롤로그 건물과 만나지 않는다. 프레임 키에 파일 이름도 넣는다.
             frame=f"{os.path.basename(self.relative_path)}:{self.frame}",
             kind=kind,
             center=(
@@ -1558,10 +1537,8 @@ class Finding:
 
 def audit(boxes: list[Box]) -> list[Finding]:
     findings: list[Finding] = []
-    # Authored mesh overrides carry a percentage scale rather than a size, so
-    # their boxes are meaningless here. Everything else is real surface: thin
-    # dressing cannot itself float, but a switch plate is still what a breaker
-    # toggle is screwed to, so it stays in as something to touch.
+    # 제작된 메시 오버라이드는 크기가 아니라 퍼센트 배율을 가지니 상자가 여기서는 의미가 없다. 나머지는 모두 실제 표면이다. 얇은 장식은 스스로 뜰 수 없지만,
+    # 차단기 토글을 박는 건 스위치 판이므로 닿을 대상으로는 남긴다.
     surfaces = [b for b in boxes if b.note != "authored"]
     checkable = [
         b for b in surfaces
@@ -1570,7 +1547,7 @@ def audit(boxes: list[Box]) -> list[Finding]:
         and not b.exempt
     ]
 
-    # Group by frame so the 4F flat and the ground floor never interact.
+    # 프레임별로 묶어 4층 집과 1층이 서로 영향을 주지 않게 한다.
     by_frame: dict[str, list[Box]] = {}
     for box in surfaces:
         by_frame.setdefault(box.frame, []).append(box)
@@ -1585,7 +1562,7 @@ def audit(boxes: list[Box]) -> list[Finding]:
             if b.frame == frame and not b.is_structure()
         ]
 
-        # Horizontal surfaces a prop could legitimately rest on.
+        # 소품이 정상적으로 올라앉을 수 있는 수평면.
         supports = [
             b for b in frame_boxes
             if b.size[0] >= 8.0 and b.size[1] >= 8.0
@@ -1736,27 +1713,20 @@ def _check_embedding(prop: Box, structures: list[Box]) -> list[Finding]:
 
     for structure in structures:
         if any(abs(angle) > 1e-6 for angle in structure.rotation):
-            # A rotated slab's axis-aligned box is far bigger than the slab,
-            # so "inside it" means nothing. A raked handrail would otherwise
-            # swallow every baluster under it.
+            # 회전한 슬래브의 축 정렬 박스는 슬래브보다 훨씬 커서 '그 안에 있다'는 판정이 의미 없다. 기울어진 난간이면 그 밑의 난간동자가 전부 삼켜진 것으로 잡힌다.
             continue
         depths = boxes_overlap(prop, structure, 0.0)
         if depths is None:
             continue
         contained = (depths[0] * depths[1] * depths[2]) / volume
 
-        # Standing well below the surface it rests on, with its body above:
-        # the object was dropped through the floor rather than onto it.
+        # 올라앉은 표면보다 한참 아래에 서 있고 몸은 위에 있다. 바닥에 놓인 게 아니라 바닥을 뚫고 떨어진 물체다.
         #
-        # Only a floor-like slab can be sunk into. A kerb, a cornice or a
-        # handrail is thin in a horizontal axis too, and props lap into those
-        # by design -- a railing post passes its own rail, a crate laps the
-        # kerb it stands beside. And a slab lapping another slab is how a
-        # building is built, not an object dropped through a floor, so a
-        # slab-shaped prop is exempt as well.
+        # 가라앉을 수 있는 건 바닥 같은 슬래브뿐이다. 연석, 처마 띠, 난간은 수평 방향으로도 얇고, 소품이 그 위에 걸치는 게 원래 의도다. 난간 기둥이 자기
+        # 레일을 지나가고 상자가 옆 연석에 걸친다. 슬래브가 다른 슬래브에 걸치는 건 건물을 짓는 방식이지 바닥을 뚫고 떨어진 물체가 아니니, 슬래브 모양 소품도
+        # 예외다.
         #
-        # Trim is bedded into structure on purpose, so the bar is a visible
-        # share of the object's own height, not a bare millimetre count.
+        # 트림은 구조에 일부러 박아 넣는다. 그래서 기준은 밀리미터 수치가 아니라 물체 자기 높이에서 눈에 보이는 비율이다.
         top = structure.maximum[2]
         sink = top - prop.minimum[2]
         sink_limit = max(SINK_TOLERANCE, prop.size[2] * SINK_HEIGHT_SHARE)
@@ -1772,10 +1742,8 @@ def _check_embedding(prop: Box, structures: list[Box]) -> list[Finding]:
             ))
             continue
 
-        # Recessed fittings are normal building: a flush distribution board,
-        # a door jamb in its opening, a sunk floor channel. What is wrong is a
-        # prop with no face left outside the structure at all, because then
-        # nobody can ever see it.
+        # 오목하게 들어간 설비는 건물에서 정상이다. 벽에 묻힌 분전반, 개구부 안의 문틀, 파인 바닥 배수로 같은 것. 문제는 구조 밖으로 나온 면이 하나도 없는
+        # 소품이다. 그러면 아무도 볼 수 없다.
         if contained >= CONTAINMENT_LIMIT and _fully_swallowed(prop, structure):
             findings.append(Finding(
                 "EMBEDDED", "error", prop,

@@ -80,7 +80,7 @@ void UIGStoryStateSubsystem::RestoreStateSnapshot(
 			return;
 		}
 
-		// A restore requested by a listener becomes the final desired state for this batch.
+		// 리스너가 요청한 복원이 이번 배치의 최종 목표 상태가 된다.
 		bDeferredSilentRestore = false;
 		DeferredSilentSnapshot.Reset();
 		PendingMutations.Reset();

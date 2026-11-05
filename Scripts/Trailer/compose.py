@@ -131,7 +131,7 @@ while t < T['grab'] - 0.12:
     index += 1
 put('Player_Breath_Scared', T['approach'] + 0.3, 0.2, duration=T['grab'] - T['approach'] - 0.3, fade=0.1)
 
-# 붙잡힘. 발목을 낚아채는 소리, 바닥에 끌리는 몸, 귓가의 숨. 그가 멈춰 듣는 동안은 조용하다.
+# 붙잡힘. 발목을 낚아채는 소리, 바닥에 끌리는 몸, 귓가의 숨. 위층 사람이 멈춰 듣는 동안은 조용하다.
 # 바닥을 두드리는 노크 하나에 끊기고, 둘째 노크는 검은 화면에서 듣는다.
 put('Entity_Grab', T['grab'], 0.66, duration=min(1.25, T['cut'] - T['grab']), fade=0.02)
 put('Entity_Breath_Loop', T['grab'] + 0.4, 0.12, duration=max(0.2, T['cut'] - T['grab'] - 0.6), fade=0.2)

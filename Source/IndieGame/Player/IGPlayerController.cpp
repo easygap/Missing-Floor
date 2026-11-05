@@ -90,14 +90,14 @@ namespace IGNightFive
 	constexpr float SignalAtSeconds = 3.2f;
 	constexpr float AnswerAtSeconds = 12.6f;
 
-	/** 그녀 자신의 손이므로 가깝고 마른 소리. */
+	/** 유담 자신의 손이므로 가깝고 마른 소리. */
 	constexpr float SignalVolume = 0.86f;
 	constexpr float CloseRadius = 4000.0f;
 	constexpr float CloseFalloff = 6000.0f;
 	/**
 	 * 복도 끝이므로 작고 젖은 소리. 카메라 뒤 왼쪽 6m쯤에 두어 §10.4의 거리
 	 * 문법을 태운다 — 멀수록 젖는다. 카메라 자리에서 내면 ENTITY 젖음이 하한에
-	 * 붙어 그녀의 신호보다 말라 버리고, 그건 「같은 방」이라는 뜻이다.
+	 * 붙어 유담의 신호보다 말라 버리고, 그건 「같은 방」이라는 뜻이다.
 	 */
 	constexpr float AnswerVolume = 0.70f;
 	constexpr float FarRadius = 200.0f;
@@ -592,9 +592,8 @@ void AIGPlayerController::TickFrontendShippingProbe()
 	}
 	if (!bFrontendProbeCompilationDrained)
 	{
-		// Offscreen editor runs can still be compiling materials when the first
-		// settings frame is ready. Drain that work before collecting evidence so
-		// engine progress text never contaminates a product-facing capture.
+		// 오프스크린 에디터 실행은 첫 설정 프레임이 준비된 뒤에도 머티리얼을 컴파일하고 있을 수 있다. 증거를
+		// 모으기 전에 그 작업을 비워서 엔진 진행 문구가 제품용 캡처에 섞이지 않게 한다.
 		FAssetCompilingManager::Get().FinishAllCompilation();
 		if (GShaderCompilingManager)
 		{
@@ -657,8 +656,7 @@ void AIGPlayerController::TickFrontendShippingProbe()
 				FScreenshotRequest::RequestScreenshot(ScreenshotPath, true, false);
 			}
 			bFrontendAccessibilityScreenshotRequested = true;
-			// Give the requested capture a complete frame before changing focus
-			// to the other dense category.
+			// 요청한 캡처에 프레임 하나를 온전히 준 다음, 다른 빽빽한 카테고리로 초점을 옮긴다.
 			FrontendProbeNextActionTime = Now + 0.12;
 			FrontendProbeStepDeadline = Now + 4.0;
 			return;
@@ -836,8 +834,7 @@ void AIGPlayerController::TickFrontendShippingProbe()
 			}
 		}
 		ReleaseFrontendProbeKey(EKeys::Gamepad_FaceButton_Bottom);
-		// Performance has the most simultaneous display rows and is therefore
-		// the strongest packaged screenshot for horizontal text fitting.
+		// 성능 항목은 동시에 표시되는 행이 가장 많아서, 가로 글자 맞춤을 확인하는 패키지 스크린샷으로 가장 강하다.
 		DisplaySettingsSelection = IGSettingsMenuLayout::Quality;
 		RefreshMenuHud();
 		FrontendProbeStep = 18;
@@ -954,9 +951,8 @@ void AIGPlayerController::TickFrontendShippingProbe()
 		}
 		FrontendProbeStep = 22;
 		AwaitFrontendProbeFrame();
-		// Capture the settled reading state, not an early frame from the 240 ms
-		// entrance transition. This keeps visual evidence representative while
-		// layout validation still observes the animated path frame-by-frame.
+		// 240 ms 진입 전환 도중의 이른 프레임이 아니라 가라앉은 읽기 상태를 캡처한다. 시각 증거가 대표성을 갖고,
+		// 레이아웃 검증은 애니메이션 경로를 프레임 단위로 계속 본다.
 		FrontendProbeNextActionTime = Now + 0.30;
 		return;
 	case 22:
@@ -1356,8 +1352,7 @@ void AIGPlayerController::TickFrontendShippingProbe()
 		SetInputDevicePresentation(false);
 		FrontendProbeStep = 26;
 		AwaitFrontendProbeFrame();
-		// The normal 320 ms alpha entrance is part of the visual contract. Capture
-		// its settled state while reduced-motion runs remain instant.
+		// 평소 320 ms 알파 진입은 시각 계약의 일부다. 가라앉은 상태를 캡처하고, 움직임 감소 실행은 즉시 나타난다.
 		FrontendProbeNextActionTime = Now + 0.38;
 		FrontendProbeStepDeadline = Now + 5.0;
 		return;
@@ -2442,7 +2437,7 @@ void AIGPlayerController::ToggleSystemMenu()
 			bNewGameConfirmationArmed = false;
 			RefreshMenuHud();
 		}
-		// The title is an intentional gate. A stray Esc must not start the story.
+		// 타이틀은 일부러 둔 관문이다. 실수로 누른 Esc가 이야기를 시작하면 안 된다.
 		return;
 	case EIGSystemMenuMode::Credits:
 		ReturnFromCredits();
@@ -4071,8 +4066,8 @@ void AIGPlayerController::StartNewGame()
 		{
 			StoryState->ClearStates(false);
 		}
-		// Game-instance subsystems outlive a new game inside one process, so
-		// without this the previous run's truths and aggression tier leak in.
+		// 게임 인스턴스 서브시스템은 한 프로세스 안에서 새 게임을 시작해도 남아 있다. 이게 없으면 지난 플레이의
+		// 진실과 공격성 티어가 새어 들어온다.
 		if (UIGMissingFloorNarrativeSubsystem* MissingFloorState =
 			GameInstance->GetSubsystem<UIGMissingFloorNarrativeSubsystem>())
 		{
@@ -4891,7 +4886,7 @@ void AIGPlayerController::ShowTitleAfterEnding()
 		return;
 	}
 	SystemMenuSelection = 0;
-	// 엔딩 카드 바로 뒤다. 타이틀 음악과 그의 노크가 곧장 들어오지 않게 한 번 비운다.
+	// 엔딩 카드 바로 뒤다. 타이틀 음악과 위층 사람의 노크가 곧장 들어오지 않게 한 번 비운다.
 	if (UIGMissingFloorAudioSubsystem* AudioDirector = GetWorld()
 		? GetWorld()->GetSubsystem<UIGMissingFloorAudioSubsystem>()
 		: nullptr)
@@ -5306,7 +5301,7 @@ FVector AIGPlayerController::NightFiveListenPoint() const
 
 FVector AIGPlayerController::NightFiveAnswerPoint() const
 {
-	// 복도 끝. 보는 방향의 뒤 왼쪽이라 그녀의 신호(카메라 자리)와 방향부터 갈린다.
+	// 복도 끝. 보는 방향의 뒤 왼쪽이라 유담의 신호(카메라 자리)와 방향부터 갈린다.
 	FVector ViewLocation = FVector::ZeroVector;
 	FRotator ViewRotation = FRotator::ZeroRotator;
 	GetPlayerViewPoint(ViewLocation, ViewRotation);
@@ -5356,7 +5351,7 @@ bool AIGPlayerController::AdvanceNightFive(const float DeltaSeconds)
 	}
 	NightFiveSeconds += DeltaSeconds;
 
-	// 그녀 자신의 손. 게임이 기억한 마지막 입력이 그대로 돌아온다.
+	// 유담 자신의 손. 게임이 기억한 마지막 입력이 그대로 돌아온다.
 	if (NightFiveCuesPlayed == 0
 		&& NightFiveSeconds >= IGNightFive::SignalAtSeconds)
 	{

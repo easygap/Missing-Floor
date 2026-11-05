@@ -124,7 +124,7 @@ namespace IGAudio
 				FalloffDistance,
 				Bus,
 				bForceDry);
-			// 엔진은 소리에 주인 액터가 있을 때만 그 액터를 오클루전 트레이스에서
+			// 엔진은 소리에 주인 액터가 있을 때만 그 액터를 가림 트레이스에서
 			// 뺀다. 월드를 넘기면 주인이 없다. 주인을 거는 것은 부른 쪽이 고른 때뿐이다.
 			const UObject* SpawnContext = OcclusionOwner
 				? static_cast<const UObject*>(OcclusionOwner)
@@ -264,9 +264,8 @@ namespace IGAudio
 		FSoundAttenuationSettings& Settings = Attenuation->Attenuation;
 		Settings.bAttenuate = true;
 		Settings.bSpatialize = true;
-		// Resonance Audio is selected project-wide. Plugin spatialization gives
-		// the knock/pipe/entity contract its required binaural elevation cues;
-		// platforms without the plugin still fall back to UE's normal panning.
+		// Resonance Audio를 프로젝트 전체에서 쓴다. 노크·파이프·위층 사람 소리가 위아래 방향감을 내려면
+		// 플러그인 공간화가 필요하다. 플러그인이 없는 플랫폼은 UE 기본 패닝으로 처리된다.
 		// 스피커를 고르면 평범한 패닝으로 내린다 — 바이노럴을 스피커로 틀면
 		// 좌우가 서로 새어 위아래가 오히려 뭉개진다.
 		Settings.SpatializationAlgorithm = GetSpatializationAlgorithm();
@@ -274,7 +273,7 @@ namespace IGAudio
 		Settings.FalloffDistance = FMath::Max(1.0f, FalloffDistance);
 		Settings.DistanceAlgorithm = EAttenuationDistanceModel::NaturalSound;
 		Settings.dBAttenuationAtMax = -60.0f;
-		// 벽 너머의 소리는 먹먹하고 작다. 엔진 오클루전은 청자와 음원 사이에
+		// 벽 너머의 소리는 먹먹하고 작다. 엔진 가림은 청자와 음원 사이에
 		// 트레이스 하나를 긋는다. 예전엔 두 층 위 콘크리트 너머의 노크가 같은 방의
 		// 노크와 같은 스펙트럼으로 왔다 — 거리는 볼륨과 리버브가 말했지만 벽은
 		// 아무도 말하지 않았다.
@@ -289,9 +288,8 @@ namespace IGAudio
 		Settings.LPFRadiusMax = Settings.FalloffDistance;
 		Settings.LPFFrequencyAtMin = 20000.0f;
 		Settings.LPFFrequencyAtMax = 2600.0f;
-		// §10.4: volume tells the player a sound is far. Reverb tells them it is
-		// far *through the building* — and the moment it goes dry, it is in the
-		// room with them.
+		// §10.4: 볼륨은 소리가 멀다는 것만 알려 준다. 리버브는 건물을 거쳐서 멀다는 걸 알려 주고,
+		// 리버브가 사라지는 순간 소리는 이미 방 안에 들어와 있는 것이다.
 		if (bForceDry)
 		{
 			Settings.bEnableReverbSend = false;

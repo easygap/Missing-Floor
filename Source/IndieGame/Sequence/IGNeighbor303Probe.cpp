@@ -39,9 +39,9 @@ namespace IGNeighbor303Probe
 	 */
 	const FVector StairFeet(-407.5f, -135.0f, 826.0f);
 	const FVector StairLookAt(-407.5f, 40.0f, 760.0f);
-	/** 4층 참, 그 계단을 내려다보는 자리. 여기서 걸어 내려가야 센서등이 그녀를 보고 켜진다. */
+	/** 4층 참, 그 계단을 내려다보는 자리. 여기서 걸어 내려가야 센서등이 유담을 보고 켜진다. */
 	const FVector LandingFeet(-407.5f, -265.0f, 900.0f);
-	/** 303호가 3층에서 반 층 참으로 오르는 계단에 들어서면 그녀가 내려가기 시작한다. */
+	/** 303호가 3층에서 반 층 참으로 오르는 계단에 들어서면 유담이 내려가기 시작한다. */
 	constexpr float DescendWhenNeighborAbove = 640.0f;
 	constexpr float DescendSeconds = 1.6f;
 	constexpr float ArriveTimeoutSeconds = 45.0f;
@@ -174,7 +174,7 @@ void AIGNeighbor303Probe::Tick(const float DeltaSeconds)
 		return;
 	}
 	// 화면 없는 실행이라 HUD가 그려지지 않는다. 그리는 프레임이 하는 대로 대사 큐를 넘겨서
-	// 그녀의 말이 끝나는 때(내려가는 때와 뒤따르는 혼잣말)를 실제 플레이와 같게 둔다.
+	// 유담의 말이 끝나는 때(내려가는 때와 뒤따르는 혼잣말)를 실제 플레이와 같게 둔다.
 	if (const APlayerController* Controller = GetWorld()->GetFirstPlayerController())
 	{
 		if (AIGHorrorHUD* Hud = Cast<AIGHorrorHUD>(Controller->GetHUD()))
@@ -331,7 +331,7 @@ void AIGNeighbor303Probe::Tick(const float DeltaSeconds)
 		break;
 
 	case 2:
-		// 그녀가 문을 열고 복도로 나온다.
+		// 유담이 문을 열고 복도로 나온다.
 		if (!bActed && PhaseSeconds >= 1.0f)
 		{
 			bActed = true;

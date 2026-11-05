@@ -637,7 +637,7 @@ void AIGElevatorOverloadDirector::AddMirrorFigure()
 	{
 		return;
 	}
-	// 그녀가 선 자리와 이미 선 사람의 자리는 비켜 선다.
+	// 유담이 선 자리와 이미 선 사람의 자리는 비켜 선다.
 	const FVector PlayerLocal = Lift->GetCabRoot()->GetComponentTransform().InverseTransformPosition(Player->GetActorLocation());
 	for (const FVector2D& Slot : FigureSlots)
 	{
@@ -658,7 +658,7 @@ void AIGElevatorOverloadDirector::AddMirrorFigure()
 		{
 			continue;
 		}
-		// 다들 거울 쪽을 보고 선다. 거울 안에서는 그녀를 마주 본다.
+		// 다들 거울 쪽을 보고 선다. 거울 안에서는 유담을 마주 본다.
 		Lift->AddReflectionFigure(FVector(Slot.X, Slot.Y, 0.0f), 90.0f + FMath::FRandRange(-7.0f, 7.0f));
 		++FiguresShown;
 		if (FiguresShown == 1 || FiguresShown == MirrorFigureCount)

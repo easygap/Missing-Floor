@@ -13,18 +13,16 @@ class AIGPrologueWorldScene;
 class UIGNoiseSubsystem;
 
 /**
- * M1 vertical-slice stage for The Missing Floor (-IGListenerGreybox):
- * places the one upstairs in the real 4F corridor of the prologue villa,
- * strings its patrol along the corridor light fixtures, registers the first
- * hum-mask sources and pairs a night-loop director with the player's actual
- * wake pose. No legacy chapter content is altered; without the flag nothing
- * here exists.
+ * 「없는 층」 M1 버티컬 슬라이스 무대(-IGListenerGreybox).
+ * 프롤로그 빌라의 실제 4층 복도에 위층 사람을 놓고, 복도 조명을 따라 순찰 경로를 잇고,
+ * 첫 웅웅 소음 마스크 소스를 등록하고, 밤 루프 디렉터를 플레이어의 실제 기상 자세에 짝짓는다.
+ * 예전 챕터 콘텐츠는 건드리지 않으며, 플래그가 없으면 여기 있는 것은 아무것도 생기지 않는다.
  *
- * With -IGListenerGreyboxProbe it also runs the M1 smoke contract from
- * STORY_BIBLE_MISSING_FLOOR.md §4.5/§15: masking swallows sound, one sound
- * investigates, a second sound chases, touch captures, capture resets the
- * night and raises the aggression tier. Logs MISSINGFLOOR_GREYBOX PASS/FAIL
- * and exits with 0/1 for Scripts\Run-MissingFloor-Greybox.bat.
+ * -IGListenerGreyboxProbe를 주면 STORY_BIBLE_MISSING_FLOOR.md §4.5/§15의 M1 스모크 계약도 돌린다.
+ * 마스킹이 소리를 삼키고, 소리 하나는 조사로, 두 번째 소리는 추격으로 이어지고,
+ * 접촉하면 잡히고, 포획이 밤을 리셋하면서 공격 단계를 올린다.
+ * MISSINGFLOOR_GREYBOX PASS/FAIL을 로그로 남기고 Scripts\Run-MissingFloor-Greybox.bat용으로
+ * 0/1로 종료한다.
  */
 UCLASS()
 class INDIEGAME_API AIGListenerGreyboxDirector
@@ -72,7 +70,7 @@ private:
 	void StartArrivalCapture();
 	void AdvanceArrivalCapture();
 
-	/** Emits a synthetic sound near the entity, as the probe's stand-in ear bait. */
+	/** 위층 사람 근처에서 가짜 소리를 내 프로브의 미끼로 쓴다. */
 	void EmitProbeNoise();
 
 	class UIGMissingFloorNarrativeSubsystem* GetNarrative() const;
@@ -98,10 +96,10 @@ private:
 	void RequestArrivalAutosave();
 	bool AreArrivalBoxesOpened() const;
 
-	/** Central hour-boundary wiring: dormancy, booth lock, day verbs. */
+	/** 시간대 경계에 걸린 배선을 한곳에 모았다: 휴면, 부스 잠금, 낮 동작. */
 	void HandleHourActiveChanged(bool bActive);
 
-	// -- README/night capture tour (-IGNightCapture) -----------------------
+	// -- README/밤 캡처 투어 (-IGNightCapture) -----------------------
 	void StartNightCapture();
 	void AdvanceNightCapture();
 	void EnterCaptureStep(int32 StepIndex);
@@ -112,37 +110,34 @@ private:
 
 	// -- §11 V5 밤 구간 히스토그램 (-IGNightHistogram) ----------------------
 	//
-	// Eight authored night viewpoints, each measured for the fraction of pixels
-	// that fall below 5% luminance and above 98%. The design fixes those bands
-	// per point because the whole V1 lighting rework is a claim about contrast:
-	// darks that fall genuinely black, and no blown highlights anywhere. A
-	// screenshot proves neither. Counting pixels does.
+	// 밤 시점 8곳을 정해 놓고, 각각 휘도 5% 미만과 98% 초과인 픽셀의 비율을 잰다.
+	// 시점마다 이 범위를 정해 둔 이유는 V1 조명 개편이 결국 대비에 대한 주장이기 때문이다.
+	// 어두운 곳은 정말 검어야 하고, 어디에도 하이라이트가 날아가면 안 된다.
+	// 스크린샷으로는 둘 다 증명할 수 없고, 픽셀을 세야 한다.
 	//
-	// This is a pre-filter, not the art approval. Ratios inside their band mean
-	// the frame is not broken; whether it is *good* still needs eyes.
+	// 이건 아트 승인이 아니라 사전 필터다. 비율이 범위 안이면 화면이 깨지지는 않았다는 뜻이고,
+	// 보기 좋은지는 여전히 눈으로 봐야 한다.
 	void StartHistogramSweep();
 	void AdvanceHistogramSweep();
 	void EnterHistogramPoint(int32 PointIndex);
 	/**
-	 * Measures the frame the screenshot pipeline actually captured.
+	 * 스크린샷 파이프라인이 실제로 캡처한 프레임을 측정한다.
 	 *
-	 * Reading the viewport back buffer directly returns pure black under
-	 * -RenderOffScreen: there is no swap chain to read from, which is exactly
-	 * why no window appears. The screenshot delegate hands over the rendered
-	 * frame instead, and it is the same path that already writes the capture
-	 * tour's PNGs, so it is proven to work headless.
+	 * -RenderOffScreen에서는 뷰포트 백 버퍼를 직접 읽으면 순수한 검정이 나온다.
+	 * 읽어 올 스왑 체인이 없기 때문이고, 그래서 창도 뜨지 않는다. 대신 스크린샷 델리게이트가
+	 * 렌더된 프레임을 넘겨 준다. 캡처 투어의 PNG를 이미 쓰는 경로와 같아서,
+	 * 헤드리스에서 동작한다는 것이 확인돼 있다.
 	 */
 	void HandleHistogramScreenshot(
 		int32 Width,
 		int32 Height,
 		const TArray<FColor>& Colors);
 	/**
-	 * Writes one point's PNG from the bitmap that was just measured.
+	 * 방금 측정한 비트맵으로 한 지점의 PNG를 쓴다.
 	 *
-	 * The viewport client saves a screenshot itself only when nothing is bound to
-	 * OnScreenshotCaptured; binding it to count pixels replaces the file write
-	 * entirely. So the sweep had been measuring correctly and quietly leaving the
-	 * eight frames on disk untouched from whatever build wrote them last.
+	 * 뷰포트 클라이언트는 OnScreenshotCaptured에 바인딩된 게 없을 때만 스크린샷을 직접 저장한다.
+	 * 픽셀을 세려고 바인딩하면 파일 쓰기가 통째로 대체된다. 그래서 훑기은 측정은 제대로 하면서
+	 * 디스크의 프레임 8장은 마지막으로 만든 빌드의 것을 그대로 두고 있었다.
 	 */
 	void WriteHistogramFrame(
 		const TCHAR* PointName,
@@ -151,10 +146,10 @@ private:
 		const TArray<FColor>& Colors) const;
 	void HandleNightOneSolved();
 	void HandleNightTwoSolved();
-	/** §8 비트 2-5: 403호에 닿으면 밤2의 일을 마친 것이다. 밤은 침대에서 그녀가 끝낸다. */
+	/** §8 비트 2-5: 403호에 닿으면 밤2의 일을 마친 것이다. 밤은 침대에서 유담이 끝낸다. */
 	void HandleNightTwoReturnedHome();
 	void HandleNightThreeSolved();
-	/** §8 비트 3-7: 403호 안에 들어서면 밤3의 일을 마친 것이다. 밤은 침대에서 그녀가 끝낸다. */
+	/** §8 비트 3-7: 403호 안에 들어서면 밤3의 일을 마친 것이다. 밤은 침대에서 유담이 끝낸다. */
 	void HandleNightThreeReturnedHome();
 	/** 밤의 일을 적었다(불러온 밤 포함). 침대를 「아침까지 쉬기」로 바꾼다. */
 	void HandleNightGoalRecorded(int32 NightIndex);
@@ -195,7 +190,7 @@ private:
 	/** 밤1, P1 뒤 4층 복도 천장 밑에서 귀를 기울였다. */
 	void HandleNightOneCeilingListened(class AIGMissingFloorEvidence* Evidence);
 	void RefreshNightOneCeilingListen();
-	/** 귀를 기울인 소리를 위에서도 들었다. 천장에서 한 번 울리고 그가 4층 복도로 내려온다. */
+	/** 귀를 기울인 소리를 위에서도 들었다. 천장에서 한 번 울리고 위층 사람이 4층 복도로 내려온다. */
 	void PlayNightOneAboveAnswer();
 	/** 눕는다 → 검은 화면 → 침대에서 네시 반. 자는 동안은 보여 주지 않는다. */
 	void BeginNightAfterSleep(int32 NightIndex);
@@ -218,7 +213,7 @@ private:
 	void PollHwangPeek();
 	void PlayHwangPeek();
 	/**
-	 * 문이 열린 뒤의 시각표. 문짝은 움직이지 않으니 돌아보는 순간 그녀가 문을
+	 * 문이 열린 뒤의 시각표. 문짝은 움직이지 않으니 돌아보는 순간 유담이 문을
 	 * 닫는다. 대사가 아직이면 닫으면서 한다. 돌아보지 않으면 대사, 닫힘 순서다.
 	 */
 	void TickHwangPeekScene();
@@ -226,7 +221,7 @@ private:
 	bool IsFacingHwangDoor() const;
 	/**
 	 * 밤1 프롤로그 0-5의 「쿵, 쿵, 쿵」. 카드가 걷힌 뒤 침대 위 천장에서 먹먹하게
-	 * 난다. 복도의 그는 깨는 순간 첫 칸에서 두드리지 않는다.
+	 * 난다. 복도의 위층 사람은 깨는 순간 첫 칸에서 두드리지 않는다.
 	 */
 	void PlayNightOneCeilingKnock();
 	/** 밤1 프롤로그 0-5의 「드르륵」. 천장 노크 셋이 끝난 뒤 같은 자리에서 끌린다. */
@@ -248,7 +243,7 @@ private:
 	 */
 	void ScheduleFirstReportTexts(float DelaySeconds);
 	void AdvanceFirstReportTexts();
-	/** 신호가 돌아오자마자 보내는 문자. 그녀가 무엇을 신고했는지가 화면에 남는다. */
+	/** 신호가 돌아오자마자 보내는 문자. 유담이 무엇을 신고했는지가 화면에 남는다. */
 	void PlayFirstReportSent();
 	/** 신호가 돌아온 폰에 접수 문자가 온다. 새벽 독백 뒤에. */
 	void PlayFirstReportReceipt();
@@ -256,7 +251,7 @@ private:
 	void PlayFirstReportSiteCheck();
 	/**
 	 * 경찰이 직접 와서 5층 벽을 본다(2026-10-12). 출동 문자를 보내고 두 사람을 옥상으로
-	 * 올려 보낸다. 이미 오는 중이면 아무것도 안 한다. 서두르면(잠자리에 들려 하면) 그녀를
+	 * 올려 보낸다. 이미 오는 중이면 아무것도 안 한다. 서두르면(잠자리에 들려 하면) 유담을
 	 * 기다리지 않고 확인한다. 몸을 못 불러오면 false이고 예전처럼 문자만 온다.
 	 */
 	bool BeginSiteCheckVisit();
@@ -402,7 +397,7 @@ private:
 	 * 4 계산대에 놓임. 끝 알림과 대비 타이머가 겹쳐도 한 번만 넘어간다.
 	 */
 	uint8 StoreReceiptStep = 0;
-	/** 나린의 「찾아볼게요」가 끝났다(또는 거둬졌다). 단말기를 누르거나, 그녀가 가게를 떠났으면 조용히 뽑아 둔다. */
+	/** 나린의 「찾아볼게요」가 끝났다(또는 거둬졌다). 단말기를 누르거나, 유담이 가게를 떠났으면 조용히 뽑아 둔다. */
 	void ContinueStoreReceipt(bool bTalkCompleted);
 	/** 단말기에서 기록을 찾았다. 나린이 고개를 들고 날짜를 말한다. */
 	void SayStoreReceiptFound();
@@ -413,12 +408,12 @@ private:
 	void HandleStoreReceiptFallback();
 	/** 「뽑아 드릴게요」가 끝났다. 나린이 출력을 누르고 프린터에서 뜯어 손님 앞에 놓는다. */
 	void PrintStoreReceipt();
-	/** 그녀가 없는 사이 나린이 혼자 뽑아 두었다. 소리 없이 계산대에 놓는다. */
+	/** 유담이 없는 사이 나린이 혼자 뽑아 두었다. 소리 없이 계산대에 놓는다. */
 	void PlaceStoreReceiptQuietly();
 	/** 계산대 안의 나린. 장면이 갖고 있어 처음 찾을 때 한 번 받아 둔다. */
 	class AIGStoreClerk* FindStoreClerk();
 	TWeakObjectPtr<class AIGStoreClerk> StoreClerk;
-	/** 그녀가 계산대 둘레(가게 안)에 있는가. 나린의 말은 여기서만 이어진다. */
+	/** 유담이 계산대 둘레(가게 안)에 있는가. 나린의 말은 여기서만 이어진다. */
 	bool IsPlayerNearStoreCounter() const;
 	FTimerHandle NeighborhoodSoundTimer;
 	double LastCounterTalkAt = -100.0;
@@ -456,11 +451,11 @@ private:
 	/** 프로브·캡처가 무대를 몰고 있다. 새 지연은 이때 즉시 경로로 간다. */
 	bool IsScriptedRun() const;
 
-	/** §20.3's two automatic safety nets: the world moving when nothing else is. */
+	/** §20.3의 자동 안전망 둘: 아무 일도 없을 때 월드가 알아서 움직인다. */
 	UPROPERTY(Transient)
 	TObjectPtr<class AIGMissingFloorMercyDirector> Mercy;
 
-	/** Day interactions: the bed that ends the day, 401's door that talks. */
+	/** 낮 상호작용: 하루를 끝내는 침대, 말을 거는 401호 문. */
 	UPROPERTY(Transient)
 	TObjectPtr<class AIGMissingFloorEvidence> SleepTarget;
 	/** 밤1 P1 뒤, 안정기 소리가 가장 큰 4층 복도 천장 밑. */
@@ -506,7 +501,7 @@ private:
 	FTimerHandle StairNeighborTimer;
 	/** 303호 문을 나설 때. 음수면 아직 정하지 않았다. */
 	double StairNeighborDueAt = -1.0;
-	/** 내려가는 그녀 뒤에 유담이 속말을 할 때. 음수면 할 말이 없다. */
+	/** 내려가는 유담 뒤에 유담이 속말을 할 때. 음수면 할 말이 없다. */
 	double StairNeighborThoughtAt = -1.0;
 	bool bStairNeighborUnavailable = false;
 	/** 비켜서는 순간 떨어뜨렸다. 그 뒤 사라질 때 비트가 기록되기 전에도 봉투는 보인다. */
@@ -586,7 +581,7 @@ private:
 	FTimerHandle NightOneBallastTimer;
 	FTimerHandle NightOneRealizationTimer;
 	FTimerHandle NightOneAboveTimer;
-	/** 밤2 문 노크 전까지 복도 첫 칸의 그를 붙드는 한도. */
+	/** 밤2 문 노크 전까지 복도 첫 칸의 위층 사람을 붙드는 한도. */
 	FTimerHandle NightTwoDoorHoldTimer;
 	/** 밤3·4를 여는 소리의 뒷부분(철문의 덜컹, 떠나는 발소리)과 한 줄. */
 	FTimerHandle NightOpeningFollowTimer;
@@ -632,11 +627,11 @@ private:
 	{
 		Inactive,
 		AudioVisualContract,
-		/** §20.2 tuning table, §20.4 difficulty modes, §5.6 noise heatmap. */
+		/** §20.2 튜닝 표, §20.4 난이도 모드, §5.6 소음 히트맵. */
 		DifficultyContract,
-		/** §10.4 reverb grammar and the §11 V1 airborne-dust world model. */
+		/** §10.4 리버브 문법과 §11 V1 공중 먼지 월드 모델. */
 		PerceptionContract,
-		/** The torch beam actually populating and thickening over his lane. */
+		/** 위층 사람이 지나는 길 위에서 손전등 빔에 먼지가 실제로 차오르고 짙어지는지. */
 		BeamDustContract,
 		PuzzleOneContract,
 		SealContract,
@@ -645,7 +640,7 @@ private:
 		ChaseOnSecondSound,
 		CaptureOnTouch,
 		ResetAfterCapture,
-		/** §20.3's two automatic safety nets: the reset hint and the 90 s clock. */
+		/** §20.3의 자동 안전망 둘: 리셋 힌트와 90초 시계. */
 		MercyNetContract,
 		/** §5.5 기록되지 않는 시간: the recording rule and its one exception. */
 		RecordingRuleContract,
@@ -690,7 +685,7 @@ private:
 	float SetupRetrySeconds = 0.0f;
 	int32 FailureRetryCaptureCountBefore = 0;
 	bool bNightFourFailureRetryVerified = false;
-	/** Latch so the mercy step fires its nets once and then waits for the paper. */
+	/** 래치. 자비 단계는 안전망을 한 번만 발동하고, 그다음엔 종이를 기다린다. */
 	bool bMercyNetsFired = false;
 
 	/** §8 비트 3-7's cadence walk: the probe has to leave real gaps between taps. */
@@ -699,12 +694,11 @@ private:
 	bool bAnswerReachWasDormant = false;
 
 	/**
-	 * §14 CCTV 채널 5. The structural half of the contract runs anywhere: the
-	 * channel must own nothing before the press, allocate one CIF target for the
-	 * beat, cross the low shape through it, and release everything when it dies.
-	 * The pixel half needs a real RHI and is measured only when asked for, because
-	 * a scene capture under NullRHI returns black and black passes any floor —
-	 * which is exactly how the §11 V5 sweep first fooled itself.
+	 * §14 CCTV 채널 5. 구조 쪽 계약은 어디서든 돈다. 버튼을 누르기 전에는 채널이 아무것도
+	 * 갖고 있지 않아야 하고, 비트 동안 CIF 타깃 하나를 할당하고, 낮은 형상(low shape)이
+	 * 그것을 통과하고, 끝나면 전부 해제해야 한다.
+	 * 픽셀 쪽은 실제 RHI가 필요해서 요청했을 때만 잰다. NullRHI의 씬 캡처는 검은 화면을 돌려주는데,
+	 * 검정은 어떤 하한도 통과하기 때문이다. §11 V5 훑기이 처음 스스로를 속인 방식이 바로 그것이다.
 	 */
 	int32 CctvCapturesAtLive = 0;
 	int32 CctvCapturesAtDeath = 0;
@@ -715,17 +709,17 @@ private:
 	float CctvFeedLitFraction = 0.0f;
 	void MeasureCctvFeed(const class AIGCctvChannelFive* Channel);
 
-	/** Capture-tour state; inert unless -IGNightCapture is on the command line. */
+	/** 캡처 투어 상태. 명령줄에 -IGNightCapture가 없으면 동작하지 않는다. */
 	bool bNightCaptureRequested = false;
-	/** §11 V5 sweep; inert unless -IGNightHistogram is on the command line. */
+	/** §11 V5 훑기. 명령줄에 -IGNightHistogram이 없으면 동작하지 않는다. */
 	bool bHistogramRequested = false;
-	/** Reports measurements without enforcing bands, for authoring them. */
+	/** 밴드를 강제하지 않고 측정값만 보고한다. 밴드를 정할 때 쓴다. */
 	bool bHistogramReportOnly = false;
 	int32 HistogramPointIndex = -1;
 	float HistogramPointSeconds = 0.0f;
 	int32 HistogramFailures = 0;
 	int32 HistogramMeasured = 0;
-	/** Set while a point's screenshot is in flight, so the timer stands down. */
+	/** 한 지점의 스크린샷이 처리되는 동안 설정해서, 타이머가 물러나 있게 한다. */
 	bool bHistogramShotPending = false;
 	float HistogramShotWaitSeconds = 0.0f;
 	FDelegateHandle HistogramScreenshotHandle;
@@ -739,16 +733,16 @@ private:
 	int32 CaptureBurstFrame = 0;
 	float CaptureBurstEndsAt = 0.0f;
 	float CaptureBurstAccumulator = 0.0f;
-	/** One-shot latches for timed actions inside the current capture step. */
+	/** 현재 캡처 단계 안에서 시간을 맞춰 하는 동작의 일회성 래치. */
 	bool bCaptureActionADone = false;
 	bool bCaptureActionBDone = false;
 	bool bCaptureActionCDone = false;
 	FTimerHandle CaptureTimer;
 	FTimerHandle NightCaptureWarmupTimer;
 	FVector ProbeNoiseLocation = FVector::ZeroVector;
-	/** Trail sample the beam-dust step lit up, so it can be cleaned up after. */
+	/** 빔 먼지 단계가 밝힌 흔적 샘플. 끝나고 치울 수 있게 보관한다. */
 	FVector ProbeDustTrailLocation = FVector::ZeroVector;
-	/** Measured P3 wall discrimination, for the PASS receipt. */
+	/** 측정한 P3 벽 구분값. PASS 기록용. */
 	float ProbeHollowRingLevel = 0.0f;
 	float ProbeHollowRingSeconds = 0.0f;
 	float ProbeSolidRingSeconds = 0.0f;

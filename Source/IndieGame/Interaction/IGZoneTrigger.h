@@ -13,9 +13,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	AIGZoneTrigger*, Zone);
 
 /**
- * One-shot player volume. On first player entry it records an optional story
- * state, pushes an optional thought line and notifies listeners. If the state
- * already exists (checkpoint restore) the zone consumes itself silently.
+ * 한 번만 작동하는 플레이어 볼륨. 플레이어가 처음 들어오면 스토리 상태(선택)를 기록하고,
+ * 생각 한 줄(선택)을 띄우고, 리스너에게 알린다.
+ * 그 상태가 이미 있으면(체크포인트 복원) 조용히 스스로 소진된다.
  */
 UCLASS(Blueprintable)
 class INDIEGAME_API AIGZoneTrigger : public AActor
@@ -34,7 +34,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Zone|Events")
 	FIGZoneTriggeredSignature OnZoneTriggered;
 
-	/** Optional story state recorded on first entry. */
+	/** 처음 들어올 때 기록하는 스토리 상태(선택). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Zone|Story")
 	FGameplayTag StateTagOnEnter;
 

@@ -135,7 +135,7 @@ class _Reader:
             if self.peek() == ",":
                 self.at += 1
                 self.skip_space()
-                # A trailing comma before the close is legal in Unreal's text.
+                # Unreal 텍스트에서는 닫는 괄호 앞의 후행 쉼표가 허용된다.
                 if self.peek() == ")":
                     self.at += 1
                     return items

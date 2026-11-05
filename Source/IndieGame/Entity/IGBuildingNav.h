@@ -35,7 +35,7 @@ struct INDIEGAME_API FIGBuildingNavNode
  * (GetStairClimbFeet), 여기서는 그 점을 받아 잇기만 한다. 계단참에서 도는 길은
  * 자리와 방향을 같이 정한 자세 점으로 잇는다.
  *
- * 옥상과 5층은 없다. 그는 자기가 갇혔던 층에는 올라가지 않는다(설정집 §8 3-3).
+ * 옥상과 5층은 없다. 위층 사람은 자기가 갇혔던 층에는 올라가지 않는다(설정집 §8 3-3).
  */
 class INDIEGAME_API FIGBuildingNav
 {

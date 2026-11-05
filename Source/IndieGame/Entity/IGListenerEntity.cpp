@@ -36,7 +36,7 @@
 
 namespace IGListener
 {
-	// 어깨 폭. 팔꿈치는 그보다 넓게 벌어지지만 벽에 닿는 것은 팔이다.
+	// 어깨 폭. 팔꿈치는 위층 사람보다 넓게 벌어지지만 벽에 닿는 것은 팔이다.
 	constexpr float BodyRadius = 34.0f;
 	// 벽 듣기 자리에서 이만큼 안에 멈춰 있으면 벽 자세를 튼다.
 	constexpr float WallListenAnchorRadius = 30.0f;
@@ -47,12 +47,12 @@ namespace IGListener
 	// 들은 소리는 평소처럼 그 자리로 찾아오게 할 뿐이다.
 	constexpr float HiddenDetectRadius = 220.0f;
 	// 숨은 소리를 들은 뒤 이만큼 안에 손이 닿으면 끌어낸다. 그 뒤로 숨죽이고 있으면
-	// 그는 자리 앞에서 듣다가 떠난다.
+	// 위층 사람은 자리 앞에서 듣다가 떠난다.
 	constexpr double HiddenDetectMemorySeconds = 2.0;
 	// 숨은 자리 앞에서 손이 닿는 거리. 가구에 막혀 몸이 더 들어오지 못하므로 수평으로 잰다.
 	constexpr float HiddenReachRadius = 180.0f;
-	// Timing of the idle cycle. The triple knock is the player's masked
-	// window to move; keep these in step with CreateWallKnockTriple.
+	// 대기 주기의 타이밍. 세 번 노크가 플레이어가 소리를 가린 채 움직일 수 있는 구간이다.
+	// CreateWallKnockTriple과 맞춰 둔다.
 	constexpr float BangSeconds = 2.1f;
 	constexpr float BangMasking = 0.3f;
 	/** 한 밤에 대답이 통하는 횟수. 그 뒤로는 벽의 잔향만 돌아온다. */
@@ -69,30 +69,30 @@ namespace IGListener
 	// 끊기는 때의 이만큼에 얼굴이 멈춘다. 나머지는 멈춰서 듣는 시간이다.
 	constexpr float CaptureArriveFraction = 0.78f;
 	constexpr float CaptureFaceStopCentimeters = 45.0f;
-	/** Hearing bonus while deliberately listening. */
+	/** 일부러 귀를 기울이는 동안 청력에 더하는 보너스. */
 	constexpr float ListeningGain = 2.0f;
 	constexpr float HoldingGain = 1.5f;
-	/** A second sound within this window of the first confirms the prey. */
+	/** 첫 소리 뒤 이 시간 안에 두 번째 소리가 나면 먹잇감으로 확정한다. */
 	constexpr float ReactionMemorySeconds = 10.0f;
 
 	/**
-	 * Drag distance between audible dust sifts (§10.3 분진 낙하). About two
-	 * corridor bays: often enough that a moving entity keeps shedding evidence,
-	 * rare enough that the sift stays an event.
+	 * 들리는 분진 가루 소리 사이의 끌림 거리(§10.3 분진 낙하). 복도 칸 두 개쯤이다.
+	 * 움직이는 존재가 계속 흔적을 흘릴 만큼 잦고,
+	 * 사건으로 느껴질 만큼은 드물다.
 	 */
 	constexpr float DustSiftIntervalCentimeters = 260.0f;
-	/** The thinnest cue in the game. It hints; it never announces. */
+	/** 게임에서 가장 얇은 큐. 암시만 하고 알리지는 않는다. */
 	constexpr float DustSiftVolume = 0.42f;
 
-	/** How often the floor under him is re-traced while he moves, in seconds. */
+	/** 움직이는 동안 발밑 바닥을 다시 트레이스하는 주기(초). */
 	constexpr float DragSurfacePollInterval = 0.30f;
-	/** Sheet vinyl, tagged by the world scene for the §21.2 footstep matrix. */
+	/** 시트 비닐. §21.2 발소리 매트릭스를 위해 월드 씬이 태그를 단다. */
 	const FName VinylSurfaceTag(TEXT("Footstep.Vinyl"));
 	/** 계단탑의 철판 디딤판. 씬이 같은 발소리 표로 붙인다. */
 	const FName MetalStairSurfaceTag(TEXT("Footstep.MetalStair"));
 
 	/**
-	 * 연출이 세워 둔 그를 깨우는 크기. 걷기 0.15와 웅크린 걸음 0.05, 천천히 여는
+	 * 연출이 세워 둔 위층 사람을 깨우는 크기. 걷기 0.15와 웅크린 걸음 0.05, 천천히 여는
 	 * 문 0.1은 넘지 못하고 맨손 노크 0.30부터 넘는다.
 	 */
 	constexpr float BeatHoldBreakLoudness = 0.3f;
@@ -141,16 +141,16 @@ namespace IGListener
 	constexpr double HomeDoorIgnoreSeconds = 25.0;
 	/**
 	 * 듣기만 하는 밤, 제자리에서 듣는 중에 이 안에서 거듭 나는 소리는 듣기를 처음부터 다시 걸지 않는다.
-	 * 곁에 선 그녀의 심장 소리가 이 거리 안에서 난다.
+	 * 곁에 선 유담의 심장 소리가 이 거리 안에서 난다.
 	 */
 	constexpr float RepeatSoundHoldRadius = 150.0f;
-	/** 듣기만 하는 밤에 그녀에게 닿은 뒤 그녀의 소리를 흘려듣는 시간. 비켜 지나갈 틈이다. */
+	/** 듣기만 하는 밤에 유담에게 닿은 뒤 유담의 소리를 흘려듣는 시간. 비켜 지나갈 틈이다. */
 	constexpr double ReachIgnoreSeconds = 20.0;
 
 	/**
-	 * 4층 복도 서쪽 끝(복도 북쪽 벽 앞면 Y -235 너머)에서 옥상으로 오르는 계단. 그는 이 계단에 오르지 않는다. 아래쪽
+	 * 4층 복도 서쪽 끝(복도 북쪽 벽 앞면 Y -235 너머)에서 옥상으로 오르는 계단. 위층 사람은 이 계단에 오르지 않는다. 아래쪽
 	 * 디딤판은 높이 차가 작아 위층 소리로 치지 않았는데, 그 소리를 보러 기어 들어간 몸이 첫 디딤판에 걸려 길을 못 짜고
-	 * 그 자리에서 두드리고 듣기만 되풀이했다. 몸은 디딤판에 묻히고, 계단으로 내려오던 그녀는 그 곁을 지나갈 수 없었다.
+	 * 그 자리에서 두드리고 듣기만 되풀이했다. 몸은 디딤판에 묻히고, 계단으로 내려오던 유담은 그 곁을 지나갈 수 없었다.
 	 */
 	static bool IsOnRoofStair(const FVector& Location)
 	{
@@ -178,7 +178,7 @@ namespace IGListener
 	/** 합성 3연과 같은 간격. */
 	constexpr float DoorSteelSpacingSeconds = 0.62f;
 	/**
-	 * 욕실 ABS 문짝. 그의 손이 내는 나무 타격(석고 노크와 같은 녹음)을 높여 속 빈 판으로
+	 * 욕실 ABS 문짝. 위층 사람의 손이 내는 나무 타격(석고 노크와 같은 녹음)을 높여 속 빈 판으로
 	 * 낸다. 철문보다 가볍고 짧게 운다.
 	 */
 	const TCHAR* const HollowDoorSamples[DoorSteelHitCount] = {
@@ -190,7 +190,7 @@ namespace IGListener
 	constexpr float GlassDoorVolumeScale = 0.62f;
 	/**
 	 * 문 앞 복도에서 문 노크에 숨이 걸리는 거리. 두어 칸이다. 집 안에서는 거리와
-	 * 상관없이 걸린다. 순찰 노크에는 놀람이 없다 — 이 노크가 무서운 것은 그녀의
+	 * 상관없이 걸린다. 순찰 노크에는 놀람이 없다 — 이 노크가 무서운 것은 유담의
 	 * 문이라서다.
 	 */
 	constexpr float DoorKnockStartleCentimeters = 600.0f;
@@ -201,7 +201,7 @@ namespace IGListener
 	constexpr float AmbushHoldSeconds = 12.0f;
 	/** §20.3 관찰. 지켜볼 틈이 있을 만큼 귀를 대고 있다가 가던 길로 돌아간다. */
 	constexpr float ObservationHoldSeconds = 10.0f;
-	/** 관찰하러 가는 길이 지켜보는 그녀에게서 떨어져 있어야 하는 거리. 복도 폭의 두 배쯤. */
+	/** 관찰하러 가는 길이 지켜보는 유담에게서 떨어져 있어야 하는 거리. 복도 폭의 두 배쯤. */
 	constexpr float ObservationClearanceCentimeters = 300.0f;
 	/** §19.8 방위 자막 거리. 자막은 기본값이 켜짐이라 먼 소리까지 적으면 밤새 글이 뜬다. */
 	constexpr float NearCaptionCentimeters = 1600.0f;
@@ -213,7 +213,7 @@ namespace IGListener
 	constexpr double ChaseApproachCueIntervalSeconds = 0.75;
 
 	// -- 놓친 뒤 -----------------------------------------------------------------
-	// 소리가 끊겼다고 바로 멈추지 않는다. 마지막 소리 자리에 닿고도 조용하면 그녀가
+	// 소리가 끊겼다고 바로 멈추지 않는다. 마지막 소리 자리에 닿고도 조용하면 유담이
 	// 가던 쪽으로 몇 미터 더 따라가 본다. 그래도 없으면 둘레를 뒤진다.
 	constexpr double ChaseMomentumAfterSeconds = 1.2;
 	/** 이보다 오래 떨어진 두 소리는 이어서 방향을 읽지 않는다. */
@@ -276,7 +276,7 @@ namespace IGListener
 	/** 자세 점 사이를 뒤로 물러나는 빠르기. 기는 동작을 거꾸로 틀어 무릎으로 밀며 물러난다. */
 	constexpr float PoseBackwardSpeed = 200.0f;
 	/**
-	 * 몸 가운데에서 손끝까지. 기는 자세의 손목이 85 cm 앞에 있고 주먹이 그보다 몇 cm 더 나온다. 벽 앞에 닿은 것으로
+	 * 몸 가운데에서 손끝까지. 기는 자세의 손목이 85 cm 앞에 있고 주먹이 위층 사람보다 몇 cm 더 나온다. 벽 앞에 닿은 것으로
 	 * 치는 거리다. 앞으로 가장 멀리 뻗은 손끝은 103 cm라 닫힌 문 앞에서는 더 멀리 선다(ClosedDoorStandOff).
 	 */
 	constexpr float FrontReach = 92.0f;
@@ -304,7 +304,7 @@ namespace IGListener
 	constexpr float FloorContactHeight = 15.0f;
 	/** 몸을 디딤판 위로 띄우는 상한. */
 	constexpr float StairLiftLimit = 35.0f;
-	/** 쫓는 동안 길을 다시 짜는 간격. 그녀가 계단을 오르내리면 길도 따라 바뀐다. */
+	/** 쫓는 동안 길을 다시 짜는 간격. 유담이 계단을 오르내리면 길도 따라 바뀐다. */
 	constexpr double ChaseReplanSeconds = 0.8;
 	/** 다른 목표면 길을 새로 짠다. */
 	constexpr float ReplanGoalShift = 140.0f;
@@ -380,7 +380,7 @@ namespace IGListener
 	constexpr float HomeDoorStanceTurnY = -310.0f;
 	/** 벽 자세 자리에서 쓰는 몸 폭. 복도를 지나갈 수 있게 어깨 폭만 막는다. */
 	constexpr float HomeDoorStanceBodyRadius = 26.0f;
-	/** 벽 자세로 붙어 있을 때 문이 열리다 그의 머리에 걸리는 각도. 밤2 대본과 같다. */
+	/** 벽 자세로 붙어 있을 때 문이 열리다 위층 사람의 머리에 걸리는 각도. 밤2 대본과 같다. */
 	constexpr float HomeDoorStanceBlockedYaw = -27.0f;
 }
 
@@ -389,16 +389,16 @@ AIGListenerEntity::AIGListenerEntity()
 	PrimaryActorTick.bCanEverTick = true;
 
 	Body = CreateDefaultSubobject<UCapsuleComponent>(TEXT("Body"));
-	// Low and wide: an upper body on elbows with the legs trailing behind.
-	// 반지름은 어깨 폭이다. 팔꿈치는 그보다 넓게 벌어지지만, 90 cm 문틀과 폭 105 cm
+	// 낮고 넓다. 팔꿈치로 상체를 받치고 다리를 뒤로 끈다.
+	// 반지름은 어깨 폭이다. 팔꿈치는 위층 사람보다 넓게 벌어지지만, 90 cm 문틀과 폭 105 cm
 	// 계단을 지나야 하는 몸이라 벽에 닿는 것은 팔이지 몸통이 아니다.
 	Body->InitCapsuleSize(IGListener::BodyRadius, 58.0f);
 	Body->SetCollisionProfileName(TEXT("Pawn"));
 	Body->SetCanEverAffectNavigation(false);
 	SetRootComponent(Body);
 
-	// The entity is never player-possessed and never uses a controller brain;
-	// the state machine below is the whole mind.
+	// 이 존재는 플레이어가 빙의하지도 않고 컨트롤러 AI도 쓰지 않는다.
+	// 아래 상태 머신이 마음의 전부다.
 	AutoPossessAI = EAutoPossessAI::Disabled;
 }
 
@@ -425,8 +425,8 @@ void AIGListenerEntity::BeginPlay()
 				this, &AIGListenerEntity::HandleNoise);
 		}
 
-		// The crawl bed runs for the entity's whole life; movement only
-		// changes its volume, so silence always means "it stopped".
+		// 기는 소리 베드는 존재가 살아 있는 내내 돈다. 움직임은 볼륨만 바꾸니
+		// 소리가 없으면 멈췄다는 뜻이다.
 		DragLoopComponent = NewObject<UAudioComponent>(this);
 		DragLoopComponent->RegisterComponent();
 		DragLoopComponent->AttachToComponent(
@@ -449,7 +449,7 @@ void AIGListenerEntity::BeginPlay()
 		}
 		DragLoopComponent->Play();
 
-		// 숨은 늘 쉰다. 멈춰 있어도 가까우면 들린다 — 끌림이 0인 자리에서 그가
+		// 숨은 늘 쉰다. 멈춰 있어도 가까우면 들린다 — 끌림이 0인 자리에서 위층 사람이
 		// 거기 있다는 것을 알려 주는 유일한 소리다.
 		BreathLoopComponent = NewObject<UAudioComponent>(this);
 		BreathLoopComponent->RegisterComponent();
@@ -479,8 +479,8 @@ void AIGListenerEntity::BeginPlay()
 		}
 	}
 
-	// §20.4: the mode is a user setting, read once when he wakes into the world.
-	// A run started from the harness can override it without writing it back.
+	// §20.4: 모드는 사용자 설정이고, 위층 사람이 월드에 깨어날 때 한 번 읽는다.
+	// 하네스에서 시작한 실행은 저장하지 않고 덮어쓸 수 있다.
 	Difficulty = IGListenerTuning::ResolveActiveDifficulty();
 	RefreshNightTuning();
 
@@ -493,10 +493,10 @@ void AIGListenerEntity::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	if (NoiseSubsystem)
 	{
 		NoiseSubsystem->OnNoiseReported.Remove(NoiseHandle);
-		// Never leave the building masked by a dead entity's knock window.
+		// 죽은 존재의 노크 구간이 건물을 가린 채로 남기면 안 된다.
 		NoiseSubsystem->SetGlobalMasking(0.0f);
 	}
-	// 듣던 그가 사라지면 세계가 참던 숨도 돌아온다.
+	// 듣던 위층 사람이 사라지면 세계가 참던 숨도 돌아온다.
 	if (UWorld* World = GetWorld();
 		World && !bDormant
 		&& (State == EIGListenerState::Listening || State == EIGListenerState::Holding))
@@ -553,8 +553,8 @@ void AIGListenerEntity::Tick(const float DeltaSeconds)
 	UpdateStairPitch(DeltaSeconds);
 	UpdatePresentationPose(LastMoveSpeed, DeltaSeconds);
 	UpdateDragLoop(LastMoveSpeed);
-	// Only while he is actually moving, and only a few times a second: a trace
-	// per frame for a sound that changes at a doorway would be pure waste.
+	// 실제로 움직일 때만, 초당 몇 번만 한다. 문턱에서 바뀌는 소리 하나를 위해
+	// 프레임마다 트레이스를 쏘면 낭비다.
 	if (LastMoveSpeed > 1.0f)
 	{
 		DragSurfacePollSeconds += DeltaSeconds;
@@ -573,7 +573,7 @@ void AIGListenerEntity::Tick(const float DeltaSeconds)
 
 void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 {
-	// Leaving the knock window always clears its masking, whatever comes next.
+	// 노크 구간을 벗어나면 다음에 뭐가 오든 가림을 항상 푼다.
 	if (State == EIGListenerState::Banging && NoiseSubsystem)
 	{
 		NoiseSubsystem->SetGlobalMasking(0.0f);
@@ -664,7 +664,7 @@ void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 			case EIGListenerState::Investigating:
 			case EIGListenerState::Holding:
 				// 들은 것 없이 가는 걸음(매복, 관찰)은 평소 순찰처럼 들린다. 조사
-				// 드론이 켜지면 아무것도 듣지 못한 그가 들킨 소리를 낸다.
+				// 드론이 켜지면 아무것도 듣지 못한 위층 사람이 들킨 소리를 낸다.
 				AudioState = bSilentApproach
 					? EIGAudioThreatState::Calm
 					: EIGAudioThreatState::Investigating;
@@ -707,7 +707,7 @@ void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 	}
 
 	// 상태가 바뀌는 소리. 예전엔 조사도 추격도 소리 없이 시작됐다 — 음악이
-	// 바뀌는 것 말고는 그가 무엇을 들었는지 알 길이 없었다.
+	// 바뀌는 것 말고는 위층 사람이 무엇을 들었는지 알 길이 없었다.
 	if (!bDormant)
 	{
 		const bool bWasIdle =
@@ -744,7 +744,7 @@ void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 						EIGStinger::ChaseStart, GetActorLocation() + FVector(30.0f, 0.0f, 30.0f));
 				}
 			}
-			// 굳은 몸이 튀어 나가며 미장이 갈라진다(§4.6이 허락한 그의 소리). 침묵
+			// 굳은 몸이 튀어 나가며 미장이 갈라진다(§4.6이 허락한 위층 사람의 소리). 침묵
 			// 중이라 타격이 안 났으면 이것도 내지 않는다.
 			if (bPlayedChaseStinger)
 			{
@@ -770,9 +770,9 @@ void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 			|| (PreviousState == EIGListenerState::Searching
 				&& NewState == EIGListenerState::Patrolling))
 		{
-			// 대답 노크에 얼어붙은 순간, 그리고 그가 뒤지기를 그만두고 돌아서는 순간에
-			// 그녀가 숨을 내쉰다. 소리를 놓친 순간에는 아니다 — 그때부터 그는 둘레를
-			// 뒤진다. 멀리 있던 그녀는 그가 돌아선 줄 모른다.
+			// 대답 노크에 얼어붙은 순간, 그리고 위층 사람이 뒤지기를 그만두고 돌아서는 순간에
+			// 유담이 숨을 내쉰다. 소리를 놓친 순간에는 아니다 — 그때부터 위층 사람은 둘레를
+			// 뒤진다. 멀리 있던 유담은 위층 사람이 돌아선 줄 모른다.
 			if (AIGPlayerCharacter* PlayerCharacter =
 				Cast<AIGPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this, 0)))
 			{
@@ -832,7 +832,7 @@ void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 		break;
 
 	case EIGListenerState::Searching:
-		// 놓친 자리는 그가 선 자리가 아니라 마지막으로 들은 자리다.
+		// 놓친 자리는 위층 사람이 선 자리가 아니라 마지막으로 들은 자리다.
 		SearchAnchor = LastHeardLocation;
 		SearchTarget = SearchAnchor;
 		SearchRetargetSeconds = 0.0f;
@@ -850,8 +850,8 @@ void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 		break;
 
 	case EIGListenerState::Waiting:
-		// The learned family answer does not stun a monster. It makes Doha
-		// plant both elbows and listen like a person expecting the next knock.
+		// 배운 가족의 대답이 괴물을 기절시키지는 않는다.
+		// 도하가 두 팔꿈치를 짚고, 다음 노크를 기다리는 사람처럼 귀를 기울이게 만들 뿐이다.
 		ListenerPhase = 1.0f;
 		ListenerPhaseIndex = INDEX_NONE;
 		bWaitStirred = false;
@@ -881,7 +881,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 			{
 				break;
 			}
-			// No route: haunt the spawn point in place.
+			// 길이 없으면 스폰 지점을 제자리에서 맴돈다.
 			EnterState(EIGListenerState::Banging);
 			break;
 		}
@@ -890,7 +890,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 		const float PatrolSpeed = CrawlSpeed * (IsAlert() ? IGListener::AlertCrawlScale : 1.0f);
 		if (MoveTowardGoal(*Target, PatrolSpeed * AdvanceGait(DeltaSeconds), DeltaSeconds))
 		{
-			// 밤2 문 앞의 그는 대본의 노크 사이에 제 노크를 끼워 넣지 않는다.
+			// 밤2 문 앞의 위층 사람은 대본의 노크 사이에 제 노크를 끼워 넣지 않는다.
 			if (bBeatHold)
 			{
 				break;
@@ -965,8 +965,8 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 				bCallFromAbove = bFromAbove;
 				break;
 			}
-			// Tier 3 stops walking the route and goes to sit on the player's
-			// habit instead (§5.6). Everything else takes the next stop.
+			// 3단계는 경로를 걷지 않고 플레이어의 습관 위에 가서 앉는다(§5.6).
+			// 나머지는 다음 정지 지점으로 간다.
 			if (!TryBeginAmbush())
 			{
 				AdvancePatrolIndex();
@@ -977,8 +977,8 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 
 	case EIGListenerState::Investigating:
 	{
-		// 위층 소리를 향해 가던 중에 연출이 건물을 멈추면(P4의 8초) 그도 멈춘다.
-		// 그 침묵 속에서 그의 걸음만 올라오면 벽의 대답이 묻힌다.
+		// 위층 소리를 향해 가던 중에 연출이 건물을 멈추면(P4의 8초) 위층 사람도 멈춘다.
+		// 그 침묵 속에서 위층 사람의 걸음만 올라오면 벽의 대답이 묻힌다.
 		if (bCallFromAbove && IsAuthoredSilenceActive())
 		{
 			break;
@@ -1044,7 +1044,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 				break;
 			}
 			// 귀를 대 보았고, 아무것도 없었다. 두드리지 않고 가던 길로 돌아간다 —
-			// 여기서 노크가 나면 위층의 그녀에게는 들켰다는 말이 된다.
+			// 여기서 노크가 나면 위층의 유담에게는 들켰다는 말이 된다.
 			if (bObservationHold)
 			{
 				EnterState(EIGListenerState::Patrolling);
@@ -1064,7 +1064,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 
 	case EIGListenerState::Chasing:
 	{
-		// §4.5 그는 문을 부수지 않는다. 쫓던 소리가 닫힌 403호 안으로 들어가면
+		// §4.5 위층 사람은 문을 부수지 않는다. 쫓던 소리가 닫힌 403호 안으로 들어가면
 		// 문 앞까지 와서 두드린다. 문짝을 밀며 추격 음악만 이어지던 자리다.
 		FVector DoorCenter = FVector::ZeroVector;
 		FVector Outward = FVector::ZeroVector;
@@ -1078,7 +1078,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 		}
 		else
 		{
-			// 소리가 끊겨도 바로 서지 않는다. 마지막 소리 자리에 닿았는데 조용하면 그녀가
+			// 소리가 끊겨도 바로 서지 않는다. 마지막 소리 자리에 닿았는데 조용하면 유담이
 			// 가던 쪽으로 몇 미터 더 간다. 계단 쪽으로 가던 소리면 계단을 탄다.
 			const double Quiet = GetWorld()->GetTimeSeconds() - LastHeardTime;
 			const FVector Goal = bHasMomentumTarget ? ChaseMomentumTarget : LastHeardLocation;
@@ -1187,7 +1187,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 			PlayPlantSettle(SearchSpotIsHiding[SearchSpotIndex] ? 0.32f : 0.45f);
 			if (AudioDirector)
 			{
-				// 그가 멈춰 듣는 동안 건물도 숨을 참는다(청취 창의 −6dB).
+				// 위층 사람이 멈춰 듣는 동안 건물도 숨을 참는다(청취 창의 −6dB).
 				AudioDirector->SetEntityListening(true);
 			}
 		}
@@ -1198,7 +1198,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 	{
 		const float WaitFor = WaitSecondsForTier();
 		// 희망이 닳는 것을 몸이 먼저 말한다. 끝나기 2초 전에 팔꿈치를 고쳐 짚고 숨이
-		// 돌아온다. 노크로 알리지는 않는다 — 그의 노크 하나는 다시 대답하라는 말로
+		// 돌아온다. 노크로 알리지는 않는다 — 위층 사람의 노크 하나는 다시 대답하라는 말로
 		// 읽히는데, 기다리는 동안의 대답은 받지 않는다.
 		const float StirAt = WaitFor >= 4.0f ? WaitFor - 2.0f : WaitFor * 0.5f;
 		if (!bWaitStirred && StateSeconds >= StirAt)
@@ -1206,11 +1206,11 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 			bWaitStirred = true;
 			PlayPlasterSettle(0.42f, 0.94f);
 		}
-		// Hope, then the spot the answer came from.
+		// 희망이 먼저 오고, 그다음에 대답이 온 자리를 본다.
 		if (StateSeconds >= WaitFor)
 		{
 			// 갈 자리는 대답을 들을 때 적어 두었다(NotifyAnswerKnock). 닫힌 문에 대고
-			// 안에서 한 대답이면 그 뒤 그녀가 집을 나섰어도 문 앞으로 가서 두드리고,
+			// 안에서 한 대답이면 그 뒤 유담이 집을 나섰어도 문 앞으로 가서 두드리고,
 			// 위층에서 온 대답이면 계단 아래까지 가서 그쪽으로 고개를 든다. 기다리는
 			// 동안 움직이지 않았으니 위층인지만 다시 잰다.
 			const bool bFromAbove =
@@ -1223,8 +1223,8 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 	}
 
 	case EIGListenerState::CaptureHold:
-		// With a director bound, the reset (and the aggression raise) is its
-		// call; the self-reset only covers a directorless test arena.
+		// 디렉터가 묶여 있으면 리셋(과 공격성 상승)은 디렉터가 정한다.
+		// 스스로 리셋하는 건 디렉터가 없는 테스트 아레나에서만이다.
 		if (StateSeconds >= IGListener::CaptureHoldSeconds
 			&& !OnPlayerCaptured.IsBound())
 		{
@@ -1255,7 +1255,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 
 	// Touching the player ends the night. 예전엔 조사·추격·수색 셋에서만 잡았다.
 	// 두드리는 2.1초, 듣는 8초, 서서 기다리는 6초 동안 110cm 안에 서 있어도
-	// 아무 일이 없었다 — 그의 팔이 닿는 자리는 상태를 가리지 않는다. 대답 뒤의
+	// 아무 일이 없었다 — 위층 사람의 팔이 닿는 자리는 상태를 가리지 않는다. 대답 뒤의
 	// 기다림(Waiting)만 약속이라 예외다.
 	if (!bDormant
 		&& State != EIGListenerState::Waiting
@@ -1288,7 +1288,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 					ECC_Visibility, ReachParams);
 			}
 			// §4. 숨은 사람은 손이 닿는 것만으로는 잡히지 않는다. 장롱 문짝은 손을 막고
-			// 침대는 막지 못하지만, 어느 쪽이든 그는 소리로만 안다. 코앞에서 소리를 냈을
+			// 침대는 막지 못하지만, 어느 쪽이든 위층 사람은 소리로만 안다. 코앞에서 소리를 냈을
 			// 때만 그 자리를 열어 끌어낸다.
 			const AIGPlayerCharacter* HidingPlayer = Cast<AIGPlayerCharacter>(Player);
 			if (HidingPlayer && HidingPlayer->IsConcealedInHidingSpot())
@@ -1296,7 +1296,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 				bLungeArmed = false;
 				const bool bHeardInside = GetWorld()->GetTimeSeconds() - LastHeardHiddenPlayerSeconds
 					<= IGListener::HiddenDetectMemorySeconds;
-				// 잠긴 욕실은 가구와 다르다. 그는 문을 열지 않으니 문 너머로 손을 넣지 못한다.
+				// 잠긴 욕실은 가구와 다르다. 위층 사람은 문을 열지 않으니 문 너머로 손을 넣지 못한다.
 				// 덧댄 것이 움직이거나 누르는 동안에는 손을 대지 않는다. 그때 잡으면 포획이 둘 겹친다.
 				if (bHeardInside
 					&& HidingPlayer->GetHidingSpot()
@@ -1309,10 +1309,9 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 				}
 				return;
 			}
-			// 듣기만 하는 밤: he reaches the sound, and that is where it ends.
-			// Touching costs nothing, so the night can never be taken away —
-			// the story, the puzzles and all three endings stay exactly the
-			// same (§20.4). 닿은 뒤에는 물러난다(LeaveAfterReach).
+			// 듣기만 하는 밤: 위층 사람이 소리에 닿으면 거기서 끝난다.
+			// 닿아도 잃는 게 없으니 밤을 빼앗길 일이 없고,
+			// 이야기, 퍼즐, 세 엔딩이 모두 그대로다(§20.4). 닿은 뒤에는 물러난다(LeaveAfterReach).
 			// 두 팔 길이 안. 덮치는 동작이 먼저 오고 그 끝에 포옹이 온다.
 			if (State == EIGListenerState::Chasing)
 			{
@@ -1330,7 +1329,7 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 				BeginCapture(Player);
 			}
 			// 듣기만 하는 밤에는 잡을 자리와 같은 조건에서 물러난다. 쫓던 중이 아니어도 그렇다. 옥상 계단 밑에서
-			// 위의 소리를 듣던 그는 바로 위 디딤판에 선 유담과 닿아 있으면서도 듣기와 순찰만 되풀이해, 둘 다 계단을
+			// 위의 소리를 듣던 위층 사람은 바로 위 디딤판에 선 유담과 닿아 있으면서도 듣기와 순찰만 되풀이해, 둘 다 계단을
 			// 비키지 못했다.
 			else if (Distance <= CaptureRadius && bReachable && !Tuning.bCaptureEnabled
 				&& (!bTouchCaptureSuppressed || bPursuing))
@@ -1343,13 +1342,13 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 
 void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 {
-	// Its own presentation sounds never enter the bus, so no self-filter is
-	// needed beyond ignoring events it instigated by design.
+	// 자기 연출 소리는 버스에 들어가지 않으니, 자신이 일으킨 이벤트를 무시하는 것 말고
+	// 따로 걸러 낼 필요가 없다.
 	if (Event.Instigator.Get() == this)
 	{
 		return;
 	}
-	// 낮의 그는 잠들어 있다. 몸이 없는 자리에서 들으면 음악과 패드만 깨어난다.
+	// 낮의 위층 사람은 잠들어 있다. 몸이 없는 자리에서 들으면 음악과 패드만 깨어난다.
 	// 새벽에 눈을 감는 반 초 동안 멈춰 세운 그(Tick 꺼짐)도 듣지 않는다. 상태
 	// 기계는 서 있는데 소리만 받으면 들숨과 추격 타격이 새벽 위로 난다.
 	if (bDormant || !IsActorTickEnabled())
@@ -1362,7 +1361,7 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 	{
 		return;
 	}
-	// 잡은 뒤 잠깐은 그녀가 내는 소리를 듣지 않는다. 바닥에서 일어나 숨을 고르는 소리에
+	// 잡은 뒤 잠깐은 유담이 내는 소리를 듣지 않는다. 바닥에서 일어나 숨을 고르는 소리에
 	// 곧장 돌아오면 깨어난 것이 아니다. 건물과 연출이 내는 소리는 그대로 듣는다.
 	if (Event.TimeSeconds < PerceptionGraceUntil)
 	{
@@ -1377,7 +1376,7 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 		}
 	}
 	const AIGSwingDoor* Door = HomeDoor.Get();
-	// 듣기만 하는 밤에는 열린 문도 닫힌 문과 같이 친다. 잡지 않는 그는 문간에서 듣고 떠난다(ShouldGoToHomeDoor).
+	// 듣기만 하는 밤에는 열린 문도 닫힌 문과 같이 친다. 잡지 않는 위층 사람은 문간에서 듣고 떠난다(ShouldGoToHomeDoor).
 	const bool bHomeSound = Door
 		&& (!Door->IsOpen() || !Tuning.bCaptureEnabled)
 		&& IsHomeSoundAt(Event.Location, Event.Instigator.Get());
@@ -1391,7 +1390,7 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 	{
 		return;
 	}
-	// 듣기만 하는 밤의 연출 자리(첫째 밤 3.5층 참 첫 목격)에서는 벽에 귀를 댄 자세를 지킨다. 잡지 않는 그가 소리를 보러
+	// 듣기만 하는 밤의 연출 자리(첫째 밤 3.5층 참 첫 목격)에서는 벽에 귀를 댄 자세를 지킨다. 잡지 않는 위층 사람이 소리를 보러
 	// 기어 나오면 좁은 참 가운데에서 길을 짜지 못하고 두드리고 듣기만 되풀이해, 내려오던 유담이 참을 지나갈 수 없었다.
 	// 표준 난이도에서는 그대로 듣고 쫓는다.
 	if (bTouchCaptureSuppressed && !Tuning.bCaptureEnabled)
@@ -1416,7 +1415,7 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 	}
 	if (bBeatHold)
 	{
-		// 작은 소리는 흘려듣는다. 닫힌 집 안의 소리도 그렇다. 그는 이미 그 문
+		// 작은 소리는 흘려듣는다. 닫힌 집 안의 소리도 그렇다. 위층 사람은 이미 그 문
 		// 앞에 서 있고, 풀어 주면 순찰로 돌다가 대본 노크 사이에 제 노크를 끼운다.
 		if (bHomeSound || Event.Loudness < IGListener::BeatHoldBreakLoudness)
 		{
@@ -1463,10 +1462,10 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 	bHasMomentumTarget = false;
 	bMomentumTried = false;
 
-	// 위에서 난 소리. 그는 계단을 기어오르지 못하고(CrawlTowards는 Z를 버린다)
+	// 위에서 난 소리. 위층 사람은 계단을 기어오르지 못하고(CrawlTowards는 Z를 버린다)
 	// 자기가 갇혔던 층에는 올라가지 않는다(§8 3-3, §13). 닿을 수 없는 추격을
 	// 거는 대신 계단 아래까지 와서 듣고, 두 번 들렸으면 위를 향해 두드린다.
-	// 쫓던 그녀가 계단을 올라가 버린 경우도 같다. 아래층 소리(밤2 1층의
+	// 쫓던 유담이 계단을 올라가 버린 경우도 같다. 아래층 소리(밤2 1층의
 	// 붕괴)는 지금처럼 추격이 된다.
 	//
 	// 1~4층은 이제 계단탑으로 이어져 있다. 그 사이의 소리에는 계단을 타고 간다
@@ -1479,7 +1478,7 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 	if (bUnreachableAbove)
 	{
 		const FVector Below = bHasStairFoot ? StairFoot : Event.Location;
-		// 계단 아래 자리는 4층 복도다. 그가 다른 층에 있으면 계단을 타고 거기까지 온다.
+		// 계단 아래 자리는 4층 복도다. 위층 사람이 다른 층에 있으면 계단을 타고 거기까지 온다.
 		// 옥상 소리 바로 밑은 복도 밖일 때가 많다. 그대로 가면 벽에 머리를 대고 복도를 가로질러 서서 몸이
 		// 양쪽 벽에 걸렸다. 위층 복도에서는 가운데 줄을 벗어나지 않는다.
 		LastHeardLocation = bHasStairFoot ? StairFoot : FVector(Below.X, Below.Y, GetActorLocation().Z);
@@ -1529,12 +1528,12 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 
 	if (bSecondSound && Tuning.bChaseEnabled)
 	{
-		// A sound that answers twice is a someone.
+		// 두 번 대답하는 소리는 사람이 있다는 뜻이다.
 		EnterState(EIGListenerState::Chasing);
 		return;
 	}
 	// 듣기만 하는 밤에는 두 번째 소리가 추격이 되지 않는다. 그래도 추격처럼, 이미 보러 가는 중이면 들은 자리만
-	// 고치고 걸음은 끊지 않는다. 곁에서 듣는 중이면 듣기를 처음부터 다시 걸지 않는다. 0.4초마다 나는 그녀의 심장
+	// 고치고 걸음은 끊지 않는다. 곁에서 듣는 중이면 듣기를 처음부터 다시 걸지 않는다. 0.4초마다 나는 유담의 심장
 	// 소리에 조사를 거듭 새로 걸자 돌아서던 몸이 복도 한가운데 굳어 서서 길을 막았다(첫째 밤 4층 복도).
 	if (bSecondSound
 		&& (State == EIGListenerState::Investigating
@@ -1547,7 +1546,7 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 
 	bReactingToSound = true;
 	EnterState(EIGListenerState::Investigating);
-	// 엎드려 있던 자리에서 돌아선다. 매복이 들킨 순간이자 그녀가 들킨 순간이다.
+	// 엎드려 있던 자리에서 돌아선다. 매복이 들킨 순간이자 유담이 들킨 순간이다.
 	if (bWasLyingInWait)
 	{
 		PlayAlertVocal();
@@ -1565,12 +1564,11 @@ bool AIGListenerEntity::CanHear(const FIGNoiseEvent& Event) const
 		FMath::Abs(Event.Location.Z - GetActorLocation().Z);
 	if (HeightGap > FloorHeightThreshold)
 	{
-		// Another floor: the structure eats some of the sound.
+		// 다른 층이면 구조물이 소리를 일부 먹는다.
 		Distance *= CrossFloorDistancePenalty;
 	}
-	// §20.2 기본 청취 반경. The night sensitivity scales his ear, not the sound:
-	// a hammer still carries as far as a hammer carries, and the same footstep
-	// simply reaches him from farther away as the nights go on.
+	// §20.2 기본 청취 반경. 밤 민감도는 소리가 아니라 위층 사람의 귀를 키운다.
+	// 망치는 여전히 망치만큼 퍼지고, 같은 발소리가 밤이 갈수록 더 먼 데서 위층 사람에게 닿는다.
 	return Distance
 		<= Event.Radius * HearingMultiplier() * Tuning.HearingSensitivity;
 }
@@ -1595,16 +1593,16 @@ float AIGListenerEntity::HearingMultiplier() const
 
 float AIGListenerEntity::ListenSecondsForTier() const
 {
-	// §20.2 gives the night base and §4.3-7 the tier axis; the tuning table has
-	// already multiplied them, so there is one number left to obey. 수색을 마치고
+	// §20.2가 밤 기본값을, §4.3-7이 단계 축을 정한다. 튜닝 표가 둘을 이미 곱해 놨으니
+	// 따라야 할 숫자는 하나뿐이다. 수색을 마치고
 	// 돌아가는 동안에는 칸마다 더 오래 듣는다.
 	return Tuning.ListenWindowSeconds * (IsAlert() ? IGListener::AlertListenScale : 1.0f);
 }
 
 float AIGListenerEntity::WaitSecondsForTier() const
 {
-	// Hope wears out: each reset it waits less on an answer. 조용한 밤 stretches
-	// every one of those waits by half again — more time to answer, same fear.
+	// 희망은 닳는다. 리셋할 때마다 대답을 기다리는 시간이 줄어든다. 조용한 밤은
+	// 그 대기를 전부 1.5배로 늘린다. 대답할 시간은 더 주고 공포는 그대로다.
 	// 한 밤 안에서도 두 번째 대답은 0.6배, 세 번째는 0.35배만 기다린다.
 	static constexpr float Seconds[4] = {20.0f, 12.0f, 6.0f, 6.0f};
 	static constexpr float AnswerDecay[3] = {1.0f, 0.6f, 0.35f};
@@ -1620,7 +1618,7 @@ float AIGListenerEntity::WaitSecondsForTier() const
 void AIGListenerEntity::SetAggressionTier(const int32 Tier)
 {
 	AggressionTier = FMath::Clamp(Tier, 0, 3);
-	// The tier is one of the three axes, so the resolved numbers move with it.
+	// 단계는 세 축 중 하나라서 해석된 숫자도 따라 움직인다.
 	RefreshNightTuning();
 }
 
@@ -1629,11 +1627,11 @@ void AIGListenerEntity::BeginObservationHold(const FVector& Target)
 	if (bDormant || State == EIGListenerState::CaptureHold
 		|| State == EIGListenerState::FinaleLured)
 	{
-		// Never interrupt a capture or the authored finale pass to be helpful.
+		// 포획이나 정해 둔 피날레 구간은 도와주겠다고 끊지 않는다.
 		return;
 	}
-	// Keep his own floor: he crawls, and the state machine cannot drag him
-	// through a slab to reach a spot the mercy net picked. 위층의 벽을 자기 층에
+	// 자기 층에 머문다. 기어 다니는 몸이라 자비 그물이 고른 자리에 닿으려고
+	// 슬래브를 뚫고 끌려갈 수는 없다. 위층의 벽을 자기 층에
 	// 눌러 찍으면 엉뚱한 벽에 가 붙는다 — 밤3의 공동 벽이면 403호 현관 앞이다.
 	// 그래서 위층 소리에 늘 가는 자리, 계단 아래까지만 가서 그쪽으로 고개를 든다.
 	const float Rise = Target.Z - GetActorLocation().Z;
@@ -1663,7 +1661,7 @@ bool AIGListenerEntity::CanBeginObservationHold(
 {
 	// 도움이 위협을 바꾸면 안 된다. 순찰하거나 제 노크 뒤에 듣는 중일 때만 된다.
 	// 소리에 반응하는 중(박자에 귀를 세움, 위층 소리 아래의 청취 포함)이거나 연출이
-	// 붙든 그, 문 앞의 그는 떼어 내지 않는다.
+	// 붙든 그, 문 앞의 위층 사람은 떼어 내지 않는다.
 	if (bDormant || bBeatHold || bAtHomeDoor || bReactingToSound
 		|| (State != EIGListenerState::Patrolling
 			&& State != EIGListenerState::Listening))
@@ -1677,13 +1675,13 @@ bool AIGListenerEntity::CanBeginObservationHold(
 	{
 		return false;
 	}
-	// 목격이어야 도움이다. 그녀가 다른 층에 있으면 보이는 것은 없고, 그가 듣는
+	// 목격이어야 도움이다. 유담이 다른 층에 있으면 보이는 것은 없고, 위층 사람이 듣는
 	// 동안 세계가 숨을 참는 것만 닿는다 — 볼 곳이 아니라 들킨 신호다.
 	if (FMath::Abs(Witness.Z - Here.Z) > FloorHeightThreshold)
 	{
 		return false;
 	}
-	// 가는 길이 그녀 곁을 지나면 도움이 포획이 된다. 좁은 복도라 넉넉히 비킨다.
+	// 가는 길이 유담 곁을 지나면 도움이 포획이 된다. 좁은 복도라 넉넉히 비킨다.
 	const FVector Destination = bAbove ? StairFoot : Target;
 	const float Clearance = FMath::PointDistToSegment(
 		FVector(Witness.X, Witness.Y, 0.0f),
@@ -1767,20 +1765,20 @@ void AIGListenerEntity::SetStairFoot(const FVector& Location)
 bool AIGListenerEntity::TryAnswerKnock(const FVector& KnockLocation)
 {
 	const UWorld* World = GetWorld();
-	// 새벽에 멈춰 세운 그(Tick 꺼짐)는 잠든 그와 같이 대답을 받지 않는다.
+	// 새벽에 멈춰 세운 그(Tick 꺼짐)는 잠든 위층 사람과 같이 대답을 받지 않는다.
 	if (!World || bDormant || !IsActorTickEnabled())
 	{
 		return false;
 	}
-	// Nothing to answer while it is holding her, and the night-four authored
-	// pass must not be divertible by a knock.
+	// 유담을 붙들고 있는 동안에는 대답할 게 없다. 밤4의 정해 둔 구간도
+	// 노크 하나로 비켜 가게 해서는 안 된다.
 	if (State == EIGListenerState::CaptureHold
 		|| State == EIGListenerState::FinaleLured)
 	{
 		return false;
 	}
-	// Out of earshot the taps are just taps on a wall. Checked before the tap is
-	// recorded so a sequence started two floors away cannot be completed here.
+	// 들리는 범위 밖의 두드림은 그냥 벽 치는 소리다. 두드림을 기록하기 전에 확인해서
+	// 두 층 밖에서 시작한 시퀀스를 여기서 완성하지 못하게 한다.
 	if (!CanHearAnswerFrom(KnockLocation))
 	{
 		return false;
@@ -1797,8 +1795,8 @@ bool AIGListenerEntity::TryAnswerKnock(const FVector& KnockLocation)
 	if (AnswerTapTimes.Num() > 0
 		&& Now - AnswerTapTimes.Last() > AnswerSequenceResetSeconds * WindowScale)
 	{
-		// Too long a gap: this is the beginning of a new attempt, not the end of
-		// the old one. The player owns the silence between taps (§7 P4).
+		// 간격이 너무 길면 이전 시도의 끝이 아니라 새 시도의 시작이다.
+		// 두드림 사이의 정적은 플레이어 몫이다(§7 P4).
 		AnswerTapTimes.Reset();
 	}
 	AnswerTapTimes.Add(Now);
@@ -1808,7 +1806,7 @@ bool AIGListenerEntity::TryAnswerKnock(const FVector& KnockLocation)
 	}
 	if (AnswerTapTimes.Num() == 1)
 	{
-		// 새 박자의 첫 탭이다. 45초 안에 몇 번째로 그를 세우는지 센다.
+		// 새 박자의 첫 탭이다. 45초 안에 몇 번째로 위층 사람을 세우는지 센다.
 		if (Now - TapStallWindowStart > IGListener::TapStallWindowSeconds)
 		{
 			TapStallWindowStart = Now;
@@ -1828,9 +1826,9 @@ bool AIGListenerEntity::TryAnswerKnock(const FVector& KnockLocation)
 		MatchesAnswerCadence(PairInterval, RestInterval, WindowScale);
 	AnswerTapTimes.Reset();
 	// 닫힌 집 안에서 친 박자도 소리다. 소음을 흘려듣는 자리에서는 박자도 흘려듣는다
-	// (HandleNoise). 붙들린 그는 문 안에서 친 둘-쉬고-하나에 밤2 대본을 깨지 않는다.
+	// (HandleNoise). 붙들린 위층 사람은 문 안에서 친 둘-쉬고-하나에 밤2 대본을 깨지 않는다.
 	// 음성사서함이 가르친 박자라 그 밤에 문에 대고 치는 사람이 많다. 문 앞을 막 떠난
-	// 그도 그 박자에 되돌아오지 않는다.
+	// 위층 사람도 그 박자에 되돌아오지 않는다.
 	const AIGSwingDoor* Door = HomeDoor.Get();
 	const bool bIgnoredHomeCadence = Door
 		&& !Door->IsOpen()
@@ -1851,7 +1849,7 @@ bool AIGListenerEntity::TryAnswerKnock(const FVector& KnockLocation)
 			// P4 전에는 아직 대답이 아니다(§4.3 규칙 6). 박자에 멈춰 귀를 세우지만
 			// 기다리지도, 답하지도 않는다. 두 배로 듣는 그 몇 초 동안 한 발만 떼도
 			// 두 번째 소리가 되고, 가만히 있으면 청취가 끝난 뒤 그 자리를 보러 온다.
-			// 이미 무언가를 쫓는 중이면 박자는 그냥 소리다. 연출이 붙든 그도 서 있던
+			// 이미 무언가를 쫓는 중이면 박자는 그냥 소리다. 연출이 붙든 위층 사람도 서 있던
 			// 자리를 지킨다 — 붙듦을 푸는 것은 소음의 몫이다.
 			if (TapStallCount > IGListener::TapStallsPerWindow)
 			{
@@ -1873,7 +1871,7 @@ bool AIGListenerEntity::TryAnswerKnock(const FVector& KnockLocation)
 		// 넘어가지 않고, 듣기가 끝나면 그 자리를 보러 온다.
 		AttendAnswerTap(KnockLocation, Now);
 	}
-	// Either way the tap was a knock aimed at him, so the caller keeps it.
+	// 어느 쪽이든 이 두드림은 위층 사람을 향한 노크였으니, 호출한 쪽이 그대로 가져간다.
 	return true;
 }
 
@@ -1904,7 +1902,7 @@ bool AIGListenerEntity::MatchesAnswerCadence(
 
 void AIGListenerEntity::AttendAnswerTap(const FVector& KnockLocation, const double Now)
 {
-	// 연출이 붙든 그, 문 앞에 선 그는 박자를 따로 듣지 않는다. 쫓는 그에게
+	// 연출이 붙든 그, 문 앞에 선 위층 사람은 박자를 따로 듣지 않는다. 쫓는 위층 사람에게
 	// 탭은 그냥 새 자리다. 이때의 탭은 평소 소리 규칙(HandleNoise)을 탄다.
 	if (bBeatHold || bAtHomeDoor)
 	{
@@ -1986,11 +1984,11 @@ bool AIGListenerEntity::IsAuthoredSilenceActive() const
 
 bool AIGListenerEntity::CanHearAnswerFrom(const FVector& KnockLocation) const
 {
-	// The answer only reaches it within ordinary hearing of a knock-loud
-	// sound; whispering the code from another floor does nothing. 험도 대답을
+	// 대답은 노크만큼 큰 소리가 보통 청력 범위 안에 있을 때만 닿는다.
+	// 다른 층에서 암호를 속삭여 봐야 아무 일도 없다. 험도 대답을
 	// 가린다 — 냉장고 옆에서 친 노크가 그에게는 닿는데 같은 노크의 소음은
 	// 험에 삼켜지던 모순을 없앤다. 소음과 대답은 같은 귀로 듣는다.
-	// 그의 노크 3연이 거는 전역 마스킹(-0.3)은 뺀다. 그 창에 친 대답도 대답이다 —
+	// 위층 사람의 노크 3연이 거는 전역 마스킹(-0.3)은 뺀다. 그 창에 친 대답도 대답이다 —
 	// 기계 옆의 험만 대답을 삼킨다.
 	const float Masking = NoiseSubsystem
 		? FMath::Max(0.0f, NoiseSubsystem->GetMaskingAt(KnockLocation) - NoiseSubsystem->GetGlobalMasking())
@@ -2013,7 +2011,7 @@ void AIGListenerEntity::NotifyAnswerKnock(const FVector& KnockLocation)
 		return;
 	}
 	// 한 밤에 세 번. 네 번째부터 대답은 오지 않고 벽의 잔향만 남는다 — 그리고
-	// 그는 그 자리를 들었다.
+	// 위층 사람은 그 자리를 들었다.
 	if (AnswersThisNight >= IGListener::AnswersPerNight)
 	{
 		// 들은 자리는 소음과 같은 규칙으로 적는다. 문에 대고 안에서 친 대답이면 문
@@ -2042,11 +2040,11 @@ void AIGListenerEntity::NotifyAnswerKnock(const FVector& KnockLocation)
 
 	AnswerKnockLocation = KnockLocation;
 	// 기다림이 끝나면 갈 자리를 지금 적는다. 문 안에서 친 대답인지는 대답한 그 순간
-	// 그녀가 어디 있었는지로 가린다. 기다리는 동안에는 아무 소리도 이 자리를 바꾸지
+	// 유담이 어디 있었는지로 가린다. 기다리는 동안에는 아무 소리도 이 자리를 바꾸지
 	// 않는다(HandleNoise는 Waiting을 듣지 않는다).
 	NoteAnswerLocation(KnockLocation);
 	EnterState(EIGListenerState::Waiting);
-	// It answers: two knocks. The reply every tester should get chills from.
+	// 대답한다: 두 번 두드린다. 테스터라면 누구나 소름이 돋았을 답이다.
 	IGAudio::SpawnOneShotAt(
 		this,
 		UIGToneSequenceSoundWave::CreateWallKnockReply(this),
@@ -2083,8 +2081,8 @@ void AIGListenerEntity::SetDormant(const bool bInDormant)
 
 	SetActorHiddenInGame(bDormant);
 	SetActorEnableCollision(!bDormant);
-	// Tick off is the whole dormancy: no state machine, no knocking, no
-	// hearing, no threat pressure. Cheapest possible daytime.
+	// 낮에는 틱만 끄면 휴면이 전부다. 상태 머신도, 노크도, 청취도, 위협 압박도 없다.
+	// 낮 비용이 가장 싸다.
 	SetActorTickEnabled(!bDormant);
 
 	if (bDormant)
@@ -2108,7 +2106,7 @@ void AIGListenerEntity::SetDormant(const bool bInDormant)
 		}
 		bBeatHold = false;
 		HomeDoorIgnoreUntil = -1000.0;
-		// A knock window must never outlive the knocker into the day.
+		// 노크 구간이 두드린 존재보다 오래 남아 낮까지 이어지면 안 된다.
 		if (NoiseSubsystem)
 		{
 			NoiseSubsystem->SetGlobalMasking(0.0f);
@@ -2138,7 +2136,7 @@ void AIGListenerEntity::SetDormant(const bool bInDormant)
 	}
 	else
 	{
-		// Wake at the route start, impatience preserved.
+		// 경로 시작점에서 깨어난다. 초조함은 그대로 남는다.
 		ResetToPatrolStart(/*bRaiseAggression=*/false);
 	}
 }
@@ -2153,8 +2151,8 @@ void AIGListenerEntity::BeginFinalePass(
 		return;
 	}
 
-	// Do not route through SetDormant(false): normal waking deliberately resets
-	// to the patrol start, while this one authored beat begins behind Mok.
+	// SetDormant(false)를 거치지 않는다. 보통 깨어날 때는 순찰 시작점으로 리셋하지만
+	// 이 정해 둔 비트 하나는 목한수 뒤에서 시작한다.
 	bDormant = false;
 	SetActorHiddenInGame(false);
 	SetActorEnableCollision(false);
@@ -2205,7 +2203,7 @@ void AIGListenerEntity::ParkForBeat(const FVector& Where, const float Yaw)
 	ClearNavPath();
 	PlayerTrail.Reset();
 	AlertUntilSeconds = -1000.0;
-	// 이 한 줄이 카메오를 성립시킨다. 남겨 두면 그는 조사 중인 상태로 서 있다가
+	// 이 한 줄이 카메오를 성립시킨다. 남겨 두면 위층 사람은 조사 중인 상태로 서 있다가
 	// 아까 들은 자리로 기어간다.
 	bReactingToSound = false;
 	bAmbushArmed = false;
@@ -2260,23 +2258,21 @@ void AIGListenerEntity::ResetToPatrolStart(const bool bRaiseAggression)
 	LastCeilingKnockSeconds = -1000.0;
 	// 포획으로 되감긴 04:30에는 첫 칸에서 다시 두드린다. 천장 노크는 한 판에 한 번이다.
 	bSilenceNextStopKnock = false;
-	// The hour restarts at 04:30, so the air restarts with it (§5.4). Leaving
-	// the lane behind would let a reset player read a path nobody walked.
+	// 시간이 04:30에서 다시 시작하니 공기도 함께 다시 시작한다(§5.4).
+	// 자국을 남겨 두면 리셋한 플레이어가 아무도 걷지 않은 길을 읽게 된다.
 	bDustTrailSeeded = false;
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGDustSubsystem* Dust = World->GetSubsystem<UIGDustSubsystem>())
 		{
 			Dust->ClearDisturbances();
-			// The floor goes back to 04:30 too. A swept fifth floor is how the
-			// player knows the hour really did restart, and leaving last loop's
-			// tracks would have them searching where they have not been.
+			// 바닥도 04:30으로 돌아간다. 쓸린 5층이 시간이 정말 다시 시작했다는 증거이고,
+			// 지난 회차 흔적을 남겨 두면 가 보지 않은 곳을 뒤지게 된다.
 			Dust->ClearSettledPrints();
 		}
 	}
-	// §5.6: the habit survives the reset. He does not forget where you have been
-	// loud just because the clock went back to half past four — that memory is
-	// the whole point of the heatmap, and it only halves when a night ends.
+	// §5.6: 습관은 리셋 뒤에도 남는다. 시계가 4시 반으로 돌아갔다고
+	// 소란을 피운 곳을 잊지 않는다. 그 기억이 히트맵의 핵심이고, 밤이 끝날 때만 절반으로 준다.
 	RefreshNightTuning();
 	EnterState(EIGListenerState::Patrolling);
 }
@@ -2289,13 +2285,13 @@ bool AIGListenerEntity::IsInCaptureGrace() const
 
 void AIGListenerEntity::LeaveAfterReach()
 {
-	// 잡힌 뒤처럼 그녀가 내는 소리만 흘려듣는다. 건물과 연출의 소리는 그대로 듣는다.
+	// 잡힌 뒤처럼 유담이 내는 소리만 흘려듣는다. 건물과 연출의 소리는 그대로 듣는다.
 	const UWorld* World = GetWorld();
 	PerceptionGraceUntil = World ? World->GetTimeSeconds() + IGListener::ReachIgnoreSeconds : -1000.0;
 	bReactingToSound = false;
 	PlayerTrail.Reset();
 	AdvancePatrolIndex();
-	// 물러나는 것이니 그녀 반대쪽에서 그녀와 가장 먼 순찰 자리로 간다. 다음 자리를 그대로 고르면 바로 곁의 자리가
+	// 물러나는 것이니 유담 반대쪽에서 유담과 가장 먼 순찰 자리로 간다. 다음 자리를 그대로 고르면 바로 곁의 자리가
 	// 뽑혀, 3.5층 참에서 한 걸음 옮겨 두드리고 듣기만 되풀이하며 계단을 계속 막았다(첫째 밤).
 	if (const APawn* Her = CachedPlayer.Get(); Her && PatrolPoints.Num() > 1)
 	{
@@ -2389,7 +2385,7 @@ void AIGListenerEntity::ArriveBelowUpperSound(const bool bKeepHolding)
 {
 	const UWorld* World = GetWorld();
 	const double Now = World ? World->GetTimeSeconds() : 0.0;
-	// 두 번 들렸을 때만 위를 향해 두드린다. 밸브 한 번은 그를 계단 아래까지
+	// 두 번 들렸을 때만 위를 향해 두드린다. 밸브 한 번은 위층 사람을 계단 아래까지
 	// 불러낼 뿐이고, 벽을 연달아 두드리는 급한 길은 발밑에서 올라오는 노크를
 	// 산다(§7 P3). 연출이 건물을 멈춘 동안(P4의 8초)과 12초 안의 되풀이는
 	// 듣기만 한다. 밤4 망치질마다 3연이 따라오면 안 된다.
@@ -2460,7 +2456,7 @@ void AIGListenerEntity::NoteHeardLocation(
 {
 	LastHeardLocation = Location;
 	RoomAhead = nullptr;
-	// 집 안에서 들은 욕실 소리. 그는 벽을 따라 기지 않고 욕실 문 앞으로 간다.
+	// 집 안에서 들은 욕실 소리. 위층 사람은 벽을 따라 기지 않고 욕실 문 앞으로 간다.
 	if (const AIGBathroomRefuge* Room = AIGBathroomRefuge::FindRoomAt(GetWorld(), Location))
 	{
 		if (!Room->IsInside(GetActorLocation()) && IsInsideHome(GetActorLocation()) && Room->GetDoor())
@@ -2524,7 +2520,7 @@ bool AIGListenerEntity::ShouldGoToHomeDoor() const
 {
 	const AIGSwingDoor* Door = HomeDoor.Get();
 	const UWorld* World = GetWorld();
-	// 열린 문이면 들어가 쫓는다. 듣기만 하는 밤은 예외다. 잡을 수 없는 그가 집 안의 심장 소리를 따라 문간에 걸려
+	// 열린 문이면 들어가 쫓는다. 듣기만 하는 밤은 예외다. 잡을 수 없는 위층 사람이 집 안의 심장 소리를 따라 문간에 걸려
 	// 서 있으면 집을 나갈 길만 막았다(첫째 밤, 문을 열어 둔 채 잔 뒤). 닫힌 문 앞처럼 서서 듣고 떠난다.
 	if (!Door || !World || (Door->IsOpen() && Tuning.bCaptureEnabled) || !bReactingToSound)
 	{
@@ -2605,7 +2601,7 @@ void AIGListenerEntity::LeaveHomeDoor()
 	bReactingToSound = false;
 	AdvancePatrolIndex();
 	EnterState(EIGListenerState::Patrolling);
-	// 문 안쪽에서 숨죽이던 그녀가 그제야 숨을 내쉰다.
+	// 문 안쪽에서 숨죽이던 유담이 그제야 숨을 내쉰다.
 	if (AIGPlayerCharacter* PlayerCharacter =
 		Cast<AIGPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this, 0)))
 	{
@@ -2656,8 +2652,8 @@ bool AIGListenerEntity::CrawlTowards(
 {
 	bBlockedByHomeDoor = false;
 	FVector ToTarget = Target - GetActorLocation();
-	// Crawling cannot climb: steer on the floor plane and let collisions
-	// keep it honest about stairs it has not been routed through.
+	// 기는 몸은 오르지 못한다. 바닥 평면에서 조향하고, 경로로 안내받지 않은 계단은
+	// 콜리전이 알아서 막게 둔다.
 	ToTarget.Z = 0.0f;
 	const float Distance = ToTarget.Size();
 	if (Distance <= 24.0f)
@@ -2724,7 +2720,7 @@ bool AIGListenerEntity::CrawlTowards(
 	FaceDirection(Direction, DeltaSeconds, bInStairCore ? IGListener::StairTurnDegreesPerSecond : 160.0f);
 
 	const FVector Before = GetActorLocation();
-	// 계단이 층을 잇게 된 뒤로 그가 기는 바닥 끝에 내려가는 단이 있다. 기는
+	// 계단이 층을 잇게 된 뒤로 위층 사람이 기는 바닥 끝에 내려가는 단이 있다. 기는
 	// 몸은 높이를 버리고 미끄러지므로, 그대로 두면 계단 위 허공을 기어 간다.
 	// 걸음 끝에 바닥이 없으면 벽에 막힌 것과 같이 서게 한다. 지금 선 자리에
 	// 바닥이 없을 때(순간이동 직후 따위)는 막지 않는다 — 그 자리를 벗어나야 한다.
@@ -2782,8 +2778,8 @@ bool AIGListenerEntity::CrawlTowards(
 		FVector::Dist2D(Before, GetActorLocation());
 	LastMoveSpeed = DeltaSeconds > 0.0f ? Moved / DeltaSeconds : 0.0f;
 
-	// Wedged against geometry: treat the spot as reached instead of
-	// grinding on a wall forever. The search sweep will wander it free.
+	// 지오메트리에 끼었다. 벽에 영원히 부비지 않게 그 자리에 도착한 것으로 친다.
+	// 수색 훑기이 헤매다 보면 빠져나온다.
 	if (Moved < Speed * DeltaSeconds * 0.15f)
 	{
 		StuckSeconds += DeltaSeconds;
@@ -2850,9 +2846,9 @@ void AIGListenerEntity::AdvancePatrolIndex()
 		return;
 	}
 
-	// The route order is the baseline and the heatmap is a bias on top: the next
-	// stop keeps a head start so patrols still read as a round, and a stop only
-	// jumps the queue when the player has genuinely been loud near it.
+	// 경로 순서가 기본이고 히트맵은 그 위의 가중치다. 다음 정지 지점에 우선권을 줘서
+	// 순찰이 한 바퀴로 읽히게 하고, 플레이어가 그 근처에서 정말 시끄러웠을 때만
+	// 순서를 앞지른다.
 	int32 BestIndex = NextIndex;
 	float BestScore = 1.0f;
 	for (int32 Offset = 0; Offset < NodeCount; ++Offset)
@@ -2860,11 +2856,11 @@ void AIGListenerEntity::AdvancePatrolIndex()
 		const int32 Candidate = (PatrolIndex + 1 + Offset) % NodeCount;
 		if (Candidate == PatrolIndex)
 		{
-			// Standing still is not a patrol.
+			// 서 있는 건 순찰이 아니다.
 			continue;
 		}
 		const float Heat = Noise->GetHeatAt(PatrolPoints[Candidate]);
-		// The in-order stop starts at 1.0; anything else has to out-argue it.
+		// 순서대로인 지점이 1.0에서 시작하고 나머지는 그걸 이겨야 한다.
 		const float Score = (Candidate == NextIndex ? 1.0f : 0.0f)
 			+ Heat * Tuning.HeatmapWeight * 2.0f;
 		if (Score > BestScore)
@@ -2891,15 +2887,15 @@ bool AIGListenerEntity::TryBeginAmbush()
 	float Heat = 0.0f;
 	if (!Noise->GetHottestZone(Hottest, Heat) || Heat < 0.5f)
 	{
-		// Without a habit there is nothing to lie in wait for, and guessing
-		// would make the ambush feel arbitrary instead of earned.
+		// 습관이 없으면 숨어서 기다릴 곳이 없다. 짐작으로 고르면
+		// 매복이 노력해서 얻은 게 아니라 제멋대로로 느껴진다.
 		return false;
 	}
 
-	// Keep his own floor: the hottest zone is a statistic, and dragging himself
-	// through a slab to reach it is not something the state machine can do.
+	// 자기 층에 머문다. 가장 뜨거운 구역은 통계일 뿐이고, 상태 머신이 그리 가려고
+	// 슬래브를 뚫을 수는 없다.
 	// 습관이 위층에 있으면(밤3의 5층 퍼즐) 그 아래 자기 층 자리는 슬래브 너머라
-	// 엉뚱한 벽에 가 붙는다. 위층 소리에 늘 가는 자리, 그녀가 내려올 계단 아래에
+	// 엉뚱한 벽에 가 붙는다. 위층 소리에 늘 가는 자리, 유담이 내려올 계단 아래에
 	// 엎드린다. 아래층의 습관은 갈 길이 없으니 매복하지 않는다.
 	const float Rise = Hottest.Z - GetActorLocation().Z;
 	const bool bHabitAbove = Rise > FloorHeightThreshold;
@@ -2945,7 +2941,7 @@ void AIGListenerEntity::FaceDirection(
 namespace
 {
 	/**
-	 * 목표 자리 밑의 바닥. 소리 자리는 그녀의 몸 가운데 높이이고 순찰 점은 그의 몸
+	 * 목표 자리 밑의 바닥. 소리 자리는 유담의 몸 가운데 높이이고 순찰 점은 위층 사람의 몸
 	 * 가운데 높이라, 그대로는 어느 층인지 가를 수 없다. 내려 그어 바닥을 찾는다.
 	 */
 	FVector ResolveFloorBelow(
@@ -3284,7 +3280,7 @@ void AIGListenerEntity::ArriveAtClosedDoor()
 	KnockDoor = Cast<AIGSwingDoor>(BlockingDoor.Get());
 	if (const AIGSwingDoor* Door = KnockDoor.Get())
 	{
-		// 엎드린 그가 손을 뻗는 높이에서 문짝을 친다. 소리는 그의 몸이 아니라 그 문에서 난다.
+		// 엎드린 위층 사람이 손을 뻗는 높이에서 문짝을 친다. 소리는 위층 사람의 몸이 아니라 그 문에서 난다.
 		DoorKnockPoint = Door->GetKnockPoint(GetActorLocation() + FVector(0.0f, 0.0f, 40.0f));
 		bAtClosedDoor = true;
 	}
@@ -4350,7 +4346,7 @@ bool AIGListenerEntity::PlanTurnaround(const FVector& Target)
 	const FVector Lift = GetActorLocation() - Feet;
 	const float FromYaw = GetActorRotation().Yaw;
 	const float LineYaw = FVector(Target.X - Feet.X, Target.Y - Feet.Y, 0.0f).Rotation().Yaw;
-	// 가까운 바퀴부터 본다. 한 바퀴 안에서는 그녀 쪽으로 가는 줄에서 덜 벗어나고 덜 도는 자리를 고른다. 돌 자리가 줄에서
+	// 가까운 바퀴부터 본다. 한 바퀴 안에서는 유담 쪽으로 가는 줄에서 덜 벗어나고 덜 도는 자리를 고른다. 돌 자리가 줄에서
 	// 벗어날수록 문으로 비스듬히 든다.
 	for (int32 Ring = 0; Ring <= IGListener::TurnaroundRings; ++Ring)
 	{
@@ -4621,7 +4617,7 @@ bool AIGListenerEntity::StepTurnaround(const FVector& Target, const float DeltaS
 	const float Yaw = GetActorRotation().Yaw;
 	const float Delta =
 		FMath::FindDeltaAngleDegrees(Yaw, FVector(Target.X - Feet.X, Target.Y - Feet.Y, 0.0f).Rotation().Yaw);
-	// 고른 쪽으로 남은 각. 그녀가 옮겨 가 잰 범위보다 더 돌아야 하면 그만두고 다시 고른다.
+	// 고른 쪽으로 남은 각. 유담이 옮겨 가 잰 범위보다 더 돌아야 하면 그만두고 다시 고른다.
 	const float Remaining = TurnaroundSign * Delta >= 0.0f ? FMath::Abs(Delta) : 360.0f - FMath::Abs(Delta);
 	if (FMath::Abs(Delta) < 12.0f || Remaining > TurnaroundSweep - TurnaroundTurned + 30.0f)
 	{
@@ -4866,7 +4862,7 @@ void AIGListenerEntity::UpdateStairPitch(const float DeltaSeconds)
 	// 짚은 자리 밑 바닥에 맞춘다. 계단에서 캡슐은 디딤판 가운데를 잇는 선을 따라가서 단 모서리보다 8 cm 낮고,
 	// 단 끝에서는 걸음 방향의 기울기가 몸 길이(190 cm)를 따라가지 못한다. 그대로 두면 무릎과 정강이가 단 모서리를
 	// 파고든다. 캡슐은 높이를 따라 오르지 않아서, 계단탑 밖에서도 403호 현관 신발 단(8 cm) 같은 곳에서는 손과 팔이
-	// 바닥에 묻힌다. 밖에서는 위아래 15 cm 안의 바닥만 본다. 그보다 높은 것은 가구 윗면이라 짚지 않는다.
+	// 바닥에 묻힌다. 밖에서는 위아래 15 cm 안의 바닥만 본다. 위층 사람보다 높은 것은 가구 윗면이라 짚지 않는다.
 	TArray<FVector2D> Supports;
 	if (!bDormant && !IsHidden())
 	{
@@ -5027,7 +5023,7 @@ void AIGListenerEntity::BuildSearchPlan()
 	};
 	TArray<FCandidate> Candidates;
 
-	// 숨을 만한 가구. 놓친 자리 가까이, 그녀의 마지막 소리 가까이일수록 먼저 들른다.
+	// 숨을 만한 가구. 놓친 자리 가까이, 유담의 마지막 소리 가까이일수록 먼저 들른다.
 	for (TActorIterator<AIGHidingSpot> It(World); It; ++It)
 	{
 		const AIGHidingSpot* Spot = *It;
@@ -5114,7 +5110,7 @@ void AIGListenerEntity::BuildSearchPlan()
 		}
 	}
 
-	// 순서: 그녀가 가던 쪽을 먼저, 나머지는 가까운 것부터 이어서.
+	// 순서: 유담이 가던 쪽을 먼저, 나머지는 가까운 것부터 이어서.
 	FVector From = GetActorLocation();
 	FVector Heading = FVector::ZeroVector;
 	if (PredictPlayerHeading(Heading))
@@ -5479,7 +5475,7 @@ void AIGListenerEntity::UpdateSkeletalPose(
 	case EIGListenerState::CaptureHold:
 	{
 		// 쓰러진 눈을 향해 기어 올라온다. 멀리서는 빠르고 가까워질수록 느려져, 끊기기
-		// 조금 전 눈앞에서 멈춘다. 멈춘 뒤에는 꼼짝 않고 듣는다. 그녀의 숨소리를 듣는
+		// 조금 전 눈앞에서 멈춘다. 멈춘 뒤에는 꼼짝 않고 듣는다. 유담의 숨소리를 듣는
 		// 것이다. 물러났다 달려들거나 프레임을 끊어 튀는 동작은 쓰지 않는다. 바닥을
 		// 두드리는 노크 하나에 화면이 끊긴다.
 		const AIGPlayerCharacter* Victim = CaptureVictim.Get();
@@ -5560,10 +5556,9 @@ void AIGListenerEntity::BuildGreyboxBody()
 	{
 		return;
 	}
-	// The release path is one authored static crawl pose built from the
-	// ImageGen anatomy sheet. It keeps contact shadow, flashlight parallax and
-	// a continuous human silhouette; the primitive assembly below is a safe
-	// editor/source-only fallback while generated assets are unavailable.
+	// 출시판 경로는 ImageGen 해부 시트로 만든 정적인 기는 자세 하나다.
+	// 접촉 그림자, 손전등 시차, 끊기지 않는 사람 실루엣이 유지된다.
+	// 아래 프리미티브 조립은 생성한 에셋이 없을 때 쓰는 에디터/소스 전용 안전 폴백이다.
 	if (UStaticMesh* ListenerMesh = LoadObject<UStaticMesh>(
 			nullptr,
 			TEXT("/Game/Meshes/SM_ListenerEntityCrawl.SM_ListenerEntityCrawl")))
@@ -5605,11 +5600,10 @@ void AIGListenerEntity::BuildGreyboxBody()
 		ListenerShell = Component;
 		BodyBlocks.Add(Component);
 
-		// The chase is staged head-on in a long, narrow corridor. Preserve the
-		// human anatomy from the approved ImageGen front view with one lit,
-		// masked PBR layer at that authored angle. The continuous 3D shell stays
-		// hidden-but-shadow-casting underneath, so the card never creates a flat
-		// rectangular shadow and the floor contact remains physically grounded.
+		// 추격은 길고 좁은 복도에서 정면으로 연출한다. 승인된 ImageGen 정면 컷의 사람 해부를
+		// 정해 둔 각도에서 조명 받는 마스크 PBR 레이어 하나로 살린다. 이어지는 3D 셸은
+		// 안 보이지만 그림자는 드리운 채 밑에 둬서, 카드가 납작한 직사각형 그림자를 만들지 않고
+		// 바닥 접촉도 물리적으로 붙어 있게 한다.
 		UStaticMesh* PlaneMesh = LoadObject<UStaticMesh>(
 			nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
 		UMaterialInterface* FrontMaterial = LoadObject<UMaterialInterface>(
@@ -5636,8 +5630,8 @@ void AIGListenerEntity::BuildGreyboxBody()
 		}
 		if (ListenerPhaseMaterials.Num() != UE_ARRAY_COUNT(PhaseMaterialPaths))
 		{
-			// Never advance a partial sequence: one absent phase would make the
-			// identity and lighting flash. The approved still is a safe fallback.
+			// 일부만 있는 시퀀스는 진행하지 않는다. 한 단계가 빠지면
+			// 정체와 조명이 번쩍인다. 승인된 스틸이 안전한 폴백이다.
 			ListenerPhaseMaterials.Reset();
 		}
 		UMaterialInterface* CardMaterial =
@@ -5653,11 +5647,10 @@ void AIGListenerEntity::BuildGreyboxBody()
 				Body, FAttachmentTransformRules::KeepRelativeTransform);
 			FrontCard->SetStaticMesh(PlaneMesh);
 			FrontCard->SetMaterial(0, CardMaterial);
-			// Roll makes texture V vertical; +90 yaw makes the plane normal
-			// follow the pawn's +X forward axis. At 85 cm card height the crop's
-			// lower 9% margin resolves to the floor at this exact center height.
-			// A 128 cm width stays inside the 4F corridor instead of clipping
-			// through a dwelling wall when the patrol line hugs one side.
+			// Roll로 텍스처 V를 세로로 세우고, +90 yaw로 평면 법선이 폰의 +X 전방 축을 따르게 한다.
+			// 카드 높이 85 cm에서 크롭 아래쪽 9% 여백이 이 중심 높이에서 정확히 바닥에 닿는다.
+			// 폭 128 cm는 순찰선이 한쪽 벽에 붙어도 4층 복도 안에 머물러서
+			// 집 벽을 뚫고 나가지 않는다.
 			FrontCard->SetRelativeLocation(FVector(38.0f, 0.0f, -23.0f));
 			FrontCard->SetRelativeRotation(FRotator(0.0f, 90.0f, 90.0f));
 			FrontCard->SetRelativeScale3D(FVector(1.28f, 0.85f, 1.0f));
@@ -5688,9 +5681,9 @@ void AIGListenerEntity::BuildGreyboxBody()
 		FVector Scale = FVector::OneVector;
 	};
 
-	// Upper body raised on its elbows, faceless head, legs trailing flat.
-	// Proportions matter more than detail: the silhouette must read as a
-	// person the moment a flashlight edge clips it.
+	// 팔꿈치로 상체를 들고, 얼굴 없는 머리, 다리는 납작하게 끌린다.
+	// 디테일보다 비율이 중요하다. 손전등 가장자리가 스치는 순간
+	// 실루엣이 사람으로 읽혀야 한다.
 	const FBlock Blocks[] =
 	{
 		{Cube, FVector(6.0f, 0.0f, -8.0f), FRotator(-16.0f, 0.0f, 0.0f), FVector(0.52f, 0.40f, 0.30f)},
@@ -5717,7 +5710,7 @@ void AIGListenerEntity::BuildGreyboxBody()
 		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Component->SetCanEverAffectNavigation(false);
 
-		// Source-only fallback: bone-grey and fully rough under a flashlight.
+		// 소스 전용 폴백: 손전등 아래에서 뼈처럼 회색이고 완전히 거칠다.
 		if (UMaterialInterface* BaseMaterial = Component->GetMaterial(0))
 		{
 			UMaterialInstanceDynamic* Mid =
@@ -5757,10 +5750,9 @@ void AIGListenerEntity::UpdatePresentationLayer()
 			? FVector::DotProduct(GetActorForwardVector(), ToPlayer / Distance)
 			: 1.0f;
 
-		// Hysteresis prevents one-frame popping at either threshold. The PBR
-		// layer remains over the grounded 3D shadow shell through the narrow
-		// head-on chase, then yields before the 110 cm capture boundary or as
-		// soon as the player gets a readable side angle.
+		// 히스테리시스로 두 임계값 어디서나 한 프레임 깜빡임을 막는다. PBR 레이어는
+		// 좁은 정면 추격 내내 바닥에 붙은 3D 그림자 셸 위에 남았다가,
+		// 110 cm 포획 경계 앞에서, 또는 플레이어가 읽을 만한 옆 각도를 얻자마자 물러난다.
 		if (bFrontCardActive)
 		{
 			bUseFrontCard = Distance > 125.0f && Facing > 0.35f;
@@ -5791,8 +5783,8 @@ void AIGListenerEntity::UpdatePresentationPose(
 		return;
 	}
 
-	// Smooth speed before it controls cadence. A single blocked sweep must not
-	// snap a crawling shoulder from full extension straight into an idle pose.
+	// 속도를 부드럽게 한 뒤에 케이던스를 조절한다. 막힌 훑기 한 번 때문에
+	// 기던 어깨가 완전히 뻗은 자세에서 곧장 대기 자세로 튀면 안 된다.
 	PresentationSpeed = State == EIGListenerState::Waiting
 		? 0.0f
 		: FMath::FInterpTo(
@@ -5831,7 +5823,7 @@ void AIGListenerEntity::UpdatePresentationPose(
 				2200.0f,
 				EIGAudioBus::Entity);
 			// 계단 철판을 짚는 손바닥과 무릎. 사람 발소리보다 낮고 둔하게, 계단실을 타고
-			// 위아래 층까지 울린다. 문 너머로 들리는 이 소리가 그가 계단에 있다는 신호다.
+			// 위아래 층까지 울린다. 문 너머로 들리는 이 소리가 위층 사람이 계단에 있다는 신호다.
 			if (bDragSurfaceIsMetalStair)
 			{
 				IGAudio::SpawnExpendableOneShotAt(
@@ -5922,8 +5914,8 @@ void AIGListenerEntity::UpdatePresentationPose(
 			TEXT("TremorAmplitude"), ShellTremorAmplitude);
 	}
 
-	// The source poses supply elbow/leg changes. These sub-centimetre motions
-	// blend their weight across frames without lifting the crop from the floor.
+	// 원본 자세가 팔꿈치/다리 변화를 준다. 이 1 cm 미만의 움직임은
+	// 크롭을 바닥에서 들지 않으면서 프레임에 걸쳐 가중치를 섞는다.
 	// 카드의 숨 바운스도 같은 진폭을 따른다: 셸이 멎는데 카드만 계속
 	// 오르내리면 1.6m 경계에서 정지의 의미가 새어 버린다.
 	const float TimeSeconds = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
@@ -5973,8 +5965,8 @@ void AIGListenerEntity::PlayKnockTriple()
 		300.0f,
 		3600.0f,
 		EIGAudioBus::Entity);
-	// §5.5. 밤2의 대본 노크만 테이프에 구멍을 내고 있었다. 그가 순찰 중에
-	// 두드리는 것도 같은 소리다 — 어느 밤에 켜 둔 폰이든 그의 자리는 빈다.
+	// §5.5. 밤2의 대본 노크만 테이프에 구멍을 내고 있었다. 위층 사람이 순찰 중에
+	// 두드리는 것도 같은 소리다 — 어느 밤에 켜 둔 폰이든 위층 사람의 자리는 빈다.
 	UWorld* World = GetWorld();
 	if (World)
 	{
@@ -5984,7 +5976,7 @@ void AIGListenerEntity::PlayKnockTriple()
 			Recording->RecordEntitySound(GetActorLocation(), 0.55f, this);
 		}
 	}
-	// §19.8. 「그가 두드리는 동안 움직여라」는 이 소리로 배우는 규칙이다. 듣기
+	// §19.8. 「위층 사람이 두드리는 동안 움직여라」는 이 소리로 배우는 규칙이다. 듣기
 	// 어려운 손에게도 두드리는 창이 닿아야 한다. 자막은 12초에 한 번만.
 	EmitPresentationCue(KnockAt, 1.0f, 3900.0f);
 	OnKnocked.Broadcast(KnockAt);
@@ -6027,7 +6019,7 @@ void AIGListenerEntity::PlayCeilingKnock()
 			Recording->RecordEntitySound(KnockPoint, 0.55f, this);
 		}
 	}
-	// §19.8. 위층의 그녀에게 방위 딱지가 「아래」를 붙인다. 천장 노크는 이미
+	// §19.8. 위층의 유담에게 방위 딱지가 「아래」를 붙인다. 천장 노크는 이미
 	// 12초에 한 번이라 자막 간격을 따로 두지 않는다.
 	EmitPresentationCue(KnockPoint, 0.8f, 3900.0f);
 	OnKnocked.Broadcast(KnockPoint);
@@ -6053,7 +6045,7 @@ void AIGListenerEntity::PlayHomeDoorKnock(const bool bSingle)
 		}
 		return;
 	}
-	// 복도 쪽 문짝 겉면, 엎드린 그가 손을 뻗는 높이.
+	// 복도 쪽 문짝 겉면, 엎드린 위층 사람이 손을 뻗는 높이.
 	const FVector KnockPoint =
 		FVector(DoorCenter.X, DoorCenter.Y, GetActorLocation().Z + 40.0f)
 		+ Outward * IGListener::HomeDoorKnockOffset;
@@ -6088,7 +6080,7 @@ void AIGListenerEntity::PlayHomeDoorKnock(const bool bSingle)
 			DoorSteelHitsPlayed = IGListener::DoorSteelHitCount;
 		}
 	}
-	// 대답해 두고 403호를 빠져나간 그녀에게도 기다림이 끝나면 이 노크가 난다. 방위
+	// 대답해 두고 403호를 빠져나간 유담에게도 기다림이 끝나면 이 노크가 난다. 방위
 	// 자막은 다른 노크처럼 가까이에서만 붙인다.
 	if (IsNearForCaption(KnockPoint))
 	{
@@ -6272,7 +6264,7 @@ void AIGListenerEntity::PlayAlertVocal()
 			EIGAudioBus::Entity),
 		1.0f,
 		0.25f);
-	// §19.8. 그가 무언가를 들었다는 것이 소리로만 오면 듣기 어려운 손은 모른다.
+	// §19.8. 위층 사람이 무언가를 들었다는 것이 소리로만 오면 듣기 어려운 손은 모른다.
 	EmitPresentationCue(BreathAt, 0.5f, 2620.0f);
 	if (IsNearForCaption(BreathAt))
 	{
@@ -6300,7 +6292,7 @@ bool AIGListenerEntity::EmitPresentationCue(
 	{
 		return false;
 	}
-	// 그녀 자리에 닿는 만큼. 소리의 감쇠 거리를 넘으면 들리지 않은 것이다.
+	// 유담 자리에 닿는 만큼. 소리의 감쇠 거리를 넘으면 들리지 않은 것이다.
 	const float Distance = FVector::Dist(Listener->GetActorLocation(), At);
 	const float Heard = Loudness
 		* FMath::Clamp(1.0f - Distance / FMath::Max(AudibleRange, 1.0f), 0.0f, 1.0f);
@@ -6328,8 +6320,8 @@ void AIGListenerEntity::UpdateDragLoop(const float CurrentSpeed)
 	{
 		return;
 	}
-	// Louder and faster the harder it pulls itself. At rest: true silence,
-	// which is the scariest volume it has.
+	// 힘껏 몸을 끌수록 더 크고 빠르다. 멈춰 있을 때는 완전한 침묵이고,
+	// 그게 이 소리가 가진 가장 무서운 볼륨이다.
 	// 밤4에 목한수를 따라가는 느린 걸음은 추격 속도에 대면 끌림이 묻힌다.
 	// 그 걸음의 기준은 정해 준 속도다.
 	const float ReferenceSpeed =
@@ -6380,10 +6372,9 @@ void AIGListenerEntity::RefreshDragSurface()
 	}
 	bDragSurfaceIsVinyl = bVinyl;
 
-	// Swapping the wave mid-loop restarts the crawl cycle, which is the right
-	// seam: the palm plant that lands on the new floor is the one that sounds
-	// different. Volume is left to UpdateDragLoop so a stopped entity stays
-	// silent through the change.
+	// 루프 도중에 웨이브를 바꾸면 기는 주기가 다시 시작한다. 그게 맞는 이음매다.
+	// 새 바닥에 닿는 손바닥 소리가 달라지는 것이기 때문이다. 볼륨은 UpdateDragLoop에 맡겨서
+	// 멈춘 존재는 전환 중에도 조용하다.
 	DragLoopComponent->SetSound(
 		UIGToneSequenceSoundWave::CreateEntityDragLoop(this, bVinyl));
 	DragLoopComponent->Play();
@@ -6391,8 +6382,8 @@ void AIGListenerEntity::RefreshDragSurface()
 
 void AIGListenerEntity::ReportDustTrail()
 {
-	// Asleep in the day, and still while he knocks or listens: dust rises from
-	// the drag, so a stationary body raises none.
+	// 낮에는 잠들어 있고, 노크하거나 귀를 기울이는 동안에도 가만히 있다.
+	// 분진은 끌림에서 일어나서 정지한 몸은 일으키지 않는다.
 	if (bDormant || LastMoveSpeed <= 1.0f)
 	{
 		return;
@@ -6412,8 +6403,8 @@ void AIGListenerEntity::ReportDustTrail()
 		}
 	}
 
-	// He crawls, so the plaster comes off low. 40 cm above the floor is where a
-	// torch held at chest height cuts through it.
+	// 기어 다니니 석고가 낮게 떨어진다. 가슴 높이로 든 손전등이 지나가는 높이가
+	// 바닥에서 40 cm다.
 	const FVector DragHeight = GetActorLocation() - FVector(0.0f, 0.0f, 18.0f);
 	const float MovedCentimeters = bDustTrailSeeded
 		? static_cast<float>(FVector::Dist(LastDustReportLocation, DragHeight))
@@ -6423,30 +6414,29 @@ void AIGListenerEntity::ReportDustTrail()
 		return;
 	}
 
-	// A burst scrapes more wall than a patrol crawl does, so a chase leaves the
-	// brightest lane — the one the player most needs to read afterwards.
+	// 돌진은 순찰 때 기는 것보다 벽을 더 긁는다. 그래서 추격이 가장 밝은 길을 남기고,
+	// 플레이어가 나중에 가장 읽어야 하는 길이 그것이다.
 	const float DragStrength = FMath::Clamp(LastMoveSpeed / 160.0f, 0.45f, 1.0f);
 	DustSubsystem->ReportDisturbance(DragHeight, DragStrength);
-	// §11 V2: the same pass also presses the settled dust. His mark is a smear
-	// across the direction of travel, not a footprint — and it is the one thing
-	// on the fifth floor that says something came through here on its elbows.
+	// §11 V2: 같은 패스가 쌓인 분진도 눌러 놓는다. 위층 사람의 흔적은 발자국이 아니라
+	// 이동 방향을 가로지르는 번짐이다. 5층에서 팔꿈치로 지나갔다는 걸 말해 주는 유일한 것이다.
 	DustSubsystem->ReportSettledPrint(
 		FVector(DragHeight.X, DragHeight.Y, DragHeight.Z),
 		GetActorRotation().Yaw,
 		EIGDustPrintKind::Drag);
 
-	// One audible sift every few meters, never every sample: a continuous hiss
-	// would sit on top of the crawl bed and stop being information. The cue is
-	// the invitation — you hear powder fall somewhere, you raise the torch, and
-	// the lane tells you which way he went.
+	// 몇 미터마다 한 번씩만 들리는 가루 소리고, 샘플마다 나지 않는다. 계속 쉬익 소리가 나면
+	// 기는 소리 베드 위에 얹혀서 정보가 되지 못한다. 이 큐는 초대다.
+	// 어딘가에서 가루가 떨어지는 소리가 들리고, 손전등을 들면
+	// 그 길이 위층 사람이 어느 쪽으로 갔는지 알려 준다.
 	DustSiftCentimeters += MovedCentimeters;
 	if (DustSiftCentimeters >= IGListener::DustSiftIntervalCentimeters)
 	{
 		DustSiftCentimeters = 0.0f;
 		const UIGMissingFloorAudioSubsystem* AudioDirector =
 			World->GetSubsystem<UIGMissingFloorAudioSubsystem>();
-		// The two authored silences are holes in the mix, not quiet passages.
-		// Nothing crawls into them, and he is holding still through both anyway.
+		// 정해 둔 침묵 둘은 믹스의 구멍이지 조용한 구간이 아니다.
+		// 아무것도 거기로 기어들지 않고, 위층 사람도 두 구간 내내 가만히 있다.
 		if (!AudioDirector || !AudioDirector->IsAuthoredSilence())
 		{
 			IGAudio::SpawnOneShotAt(
@@ -6504,7 +6494,7 @@ void AIGListenerEntity::UpdateThreatPressure()
 		break;
 	case EIGListenerState::Listening:
 	case EIGListenerState::Banging:
-		// 순찰 중이라도 6m 안에서 두드리고 듣는 그는 압박이다. 예전엔 코앞에서
+		// 순찰 중이라도 6m 안에서 두드리고 듣는 위층 사람은 압박이다. 예전엔 코앞에서
 		// 노크 3연을 쳐도 심장이 잠잠했다.
 		Pressure = 0.35f * FMath::Clamp(1.0f - Distance / 600.0f, 0.0f, 1.0f);
 		break;
@@ -6513,7 +6503,7 @@ void AIGListenerEntity::UpdateThreatPressure()
 	}
 	if (Pressure > 0.0f)
 	{
-		// The component decays pressure on its own; only pushes are sent.
+		// 압박은 컴포넌트가 스스로 줄인다. 보내는 건 올리는 쪽뿐이다.
 		Stress->SetThreatPressure(Pressure);
 	}
 	UpdateBreathLoop(Distance);
@@ -6532,7 +6522,7 @@ void AIGListenerEntity::UpdateBreathLoop(const float Distance)
 		switch (State)
 		{
 		case EIGListenerState::Chasing: Target = 0.85f; break;
-		// 들은 것 없이 다가와 엎드린 그는 숨을 죽인다. 남는 경고는 심장과 압박 층,
+		// 들은 것 없이 다가와 엎드린 위층 사람은 숨을 죽인다. 남는 경고는 심장과 압박 층,
 		// 그리고 이 가라앉은 숨이다.
 		case EIGListenerState::Investigating: Target = bSilentApproach ? 0.10f : 0.45f; break;
 		case EIGListenerState::Holding: Target = bSilentApproach ? 0.10f : 0.34f; break;
@@ -6574,7 +6564,7 @@ void AIGListenerEntity::UpdateBreathLoop(const float Distance)
 
 void AIGListenerEntity::TryCloseCallStinger(const AIGPlayerCharacter* Player, const float Distance)
 {
-	// 코앞에서 마주쳤다: 3.2m 안, 시야 안, 그가 깨어서 움직이거나 두드리는 중. 25초에
+	// 코앞에서 마주쳤다: 3.2m 안, 시야 안, 위층 사람이 깨어서 움직이거나 두드리는 중. 25초에
 	// 한 번. 「이미 본 형상의 위치 변화」(STORY_DIRECTION §7)를 소리로 찍는다.
 	UWorld* World = GetWorld();
 	if (!World || !Player || bDormant || IsHidden() || Distance > 320.0f)
@@ -6585,7 +6575,7 @@ void AIGListenerEntity::TryCloseCallStinger(const AIGPlayerCharacter* Player, co
 		|| State == EIGListenerState::Chasing
 		|| State == EIGListenerState::FinaleLured
 		|| State == EIGListenerState::Waiting
-		// 그가 듣는 창은 조용해야 한다. 여기서 터지는 타격은 세계가 숨을 참는 믹스를
+		// 위층 사람이 듣는 창은 조용해야 한다. 여기서 터지는 타격은 세계가 숨을 참는 믹스를
 		// 깨고, 심박을 소음으로 밀어 올려 판정까지 만든다.
 		|| State == EIGListenerState::Listening
 		|| State == EIGListenerState::Holding)

@@ -104,8 +104,8 @@ namespace IGHorrorHUD
 	constexpr double CaptureEmbraceDurationSeconds = 1.2;
 
 	/**
-	 * The noise ripple (§5.1). One slot, deliberately short, with a minimum
-	 * gap so a running player gets a pulse per few steps rather than a strobe.
+	 * 소음 물결이다(§5.1). 슬롯은 하나이고 일부러 짧게 하며, 최소 간격을 둬서 뛰는 플레이어가 번쩍이는 게 아니라
+	 * 몇 걸음에 한 번씩 맥박을 받게 한다.
 	 */
 	// §19.7 저장 표시. 점 하나 0.8초다. §23이 금지한 것은 「상시 표시」이지
 	// 저장됐다는 사실 자체가 아니다 — 수동 슬롯이 없는 게임에서 아무 표시도
@@ -114,7 +114,7 @@ namespace IGHorrorHUD
 	constexpr float SaveIndicatorRadius = 3.0f;
 	constexpr double NoiseRippleDurationSeconds = 0.85;
 	constexpr double NoiseRippleRetriggerSeconds = 0.34;
-	/** Arc geometry: segment count, sweep at full carry, and stroke weight. */
+	/** 호 지오메트리다. 세그먼트 수, 최대 전달 때의 부채꼴 각도, 선 굵기. */
 	constexpr int32 NoiseRippleSegmentCount = 14;
 	// 내 소리는 노크(§5.1 표 0.3) 이상일 때만 링을 그린다. 걷기(0.15)까지 그리면
 	// 걷는 내내 화면 위쪽에 원호가 깜빡여, 처음 하는 사람에게는 화면 결함으로 보였다.
@@ -123,9 +123,8 @@ namespace IGHorrorHUD
 	constexpr float NoiseRippleMinimumSweepDegrees = 16.0f;
 	constexpr float NoiseRippleMaximumThickness = 2.6f;
 
-	// Native font sizes per text role. Presentation scale is applied once for the
-	// current resolution and accessibility setting, then reused for measurement
-	// and drawing so Korean wrapping stays pixel-consistent.
+	// 텍스트 역할별 네이티브 폰트 크기다. 표시 배율은 현재 해상도와 접근성 설정에 맞춰 한 번만 적용하고,
+	// 측정과 그리기에 같은 값을 써서 한글 줄바꿈이 픽셀 단위로 일치하게 한다.
 	constexpr int32 LargeFontSize = 24;
 	constexpr int32 FrontendTitleFontSize = 64;
 	constexpr int32 MediumFontSize = 20;
@@ -193,9 +192,8 @@ namespace IGHorrorHUD
 	};
 
 	/**
-	 * This table presents observation, never interpretation. Confirmation lines
-	 * are derived later from the narrative snapshot, so UI copy cannot award a
-	 * truth or silently become a second puzzle router.
+	 * 이 표는 관찰만 보여 주고 해석은 보여 주지 않는다. 확정 문구는 나중에 내러티브 스냅샷에서 구하므로
+	 * UI 문구가 진실을 주거나 슬그머니 두 번째 퍼즐 라우터가 될 수 없다.
 	 */
 	static const TArray<FJournalEntryDefinition>& JournalEntries()
 	{
@@ -328,8 +326,7 @@ void AIGHorrorHUD::BeginPlay()
 		bControlsIntroRecorded = true;
 	}
 
-	// Optional: absent until Scripts/Prepare-AIArt.ps1 has produced it, in
-	// which case the reading panel falls back to a flat fill.
+	// 선택 사항이다. Scripts/Prepare-AIArt.ps1이 만들기 전에는 없고, 그때는 읽기 패널이 단색 채움으로 돌아간다.
 	NotePaperTexture = LoadObject<UTexture2D>(
 		nullptr, TEXT("/Game/Prototype/Textures/T_PaperClean_V2_D.T_PaperClean_V2_D"));
 	InitializeDialogueSurfaceTextures();
@@ -360,15 +357,14 @@ void AIGHorrorHUD::BeginPlay()
 
 	if (UWorld* World = GetWorld())
 	{
-		// The noise bus is a world subsystem, not a game-instance one: every
-		// other subsystem lookup in this file goes through the game instance
-		// and would silently return null here.
+		// 소음 버스는 게임 인스턴스가 아니라 월드 서브시스템이다. 이 파일의 다른 서브시스템 조회는 전부
+		// 게임 인스턴스를 거치니, 여기서는 조용히 null이 나온다.
 		if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())
 		{
 			NoiseSubsystem = Noise;
 			NoiseReportedHandle = Noise->OnNoiseReported.AddUObject(
 				this, &AIGHorrorHUD::HandleNoiseReported);
-			// 그의 노크·대답·추격·다가오는 걸음은 소음 버스에 없다. 대체 채널용
+			// 위층 사람의 노크·대답·추격·다가오는 걸음은 소음 버스에 없다. 대체 채널용
 			// 신호로 따로 오고, 링은 켠 사람에게만 가늘게 그린다.
 			PresentationCueHandle = Noise->OnPresentationCue.AddUObject(
 				this, &AIGHorrorHUD::HandleNoiseReported);
@@ -399,7 +395,7 @@ void AIGHorrorHUD::EndPlay(const EEndPlayReason::Type EndPlayReason)
 void AIGHorrorHUD::HandleNoiseReported(const FIGNoiseEvent& Event)
 {
 	// Only the player's own sounds get a ring. 존재의 소리는 소음 버스가 아니라
-	// OnPresentationCue로 따로 오고, 버스에는 연출용 미끼 소리도 실린다. 그녀가
+	// OnPresentationCue로 따로 오고, 버스에는 연출용 미끼 소리도 실린다. 유담이
 	// 내지 않은 소리에 「네가 냈다」는 링을 그리면 틀린 규칙을 가르친다.
 	//
 	// §19.8 두드리는 소리를 화면에 표시를 켜면 그 규칙이 뒤집힌다. 소리를 못 듣는 손에게
@@ -442,8 +438,7 @@ void AIGHorrorHUD::HandleNoiseReported(const FIGNoiseEvent& Event)
 	{
 		const bool bRetriggerBlocked =
 			Now - RippleStartTime < IGHorrorHUD::NoiseRippleRetriggerSeconds;
-		// A quieter sound never interrupts a louder ring, and nothing
-		// interrupts a ring that only just started.
+		// 더 조용한 소리는 더 큰 고리를 끊지 못하고, 막 시작한 고리를 끊는 것도 없다.
 		if (bRetriggerBlocked || Event.Loudness <= RippleLoudness)
 		{
 			return;
@@ -701,9 +696,8 @@ UFontFace* AIGHorrorHUD::LoadBundledFontFace(
 		RelativePath);
 	if (!FPaths::FileExists(FontPath))
 	{
-		// Editor targets keep authored binaries beside the module instead of
-		// copying them into the project root. Shipping stages the same files
-		// next to the executable through RuntimeDependencies.
+		// 에디터 타깃은 만든 바이너리를 프로젝트 루트로 복사하지 않고 모듈 옆에 둔다. 쉬핑은 RuntimeDependencies로
+		// 같은 파일을 실행 파일 옆에 스테이징한다.
 		FontPath = FPaths::Combine(
 			FPaths::ProjectDir(),
 			TEXT("Source/IndieGame/UI/Fonts"),
@@ -906,9 +900,8 @@ void AIGHorrorHUD::InitializeKoreanFont()
 		return;
 	}
 
-	// Development fallback only. A packaged build stages the bundled faces via
-	// RuntimeDependencies, while this path keeps the HUD usable in a partial
-	// source checkout and reports the missing asset in the log.
+	// 개발용 폴백일 뿐이다. 패키지 빌드는 RuntimeDependencies로 번들 서체를 스테이징하고, 이 경로는
+	// 소스 체크아웃이 일부만 있어도 HUD를 쓸 수 있게 하면서 빠진 에셋을 로그에 남긴다.
 	FString FontsDirectory = FPlatformMisc::GetEnvironmentVariable(TEXT("WINDIR"));
 	FontsDirectory = FontsDirectory.IsEmpty()
 		? TEXT("C:/Windows/Fonts")
@@ -2672,8 +2665,7 @@ void AIGHorrorHUD::AdvanceAudioCaptionQueue(const double CurrentTime)
 		{
 			continue;
 		}
-		// A caption that would be badly detached from its sound is safer to drop
-		// than to present as a false current event. 자막을 오래 두는 설정이면 앞
+		// 소리와 크게 떨어진 자막은 거짓 현재 이벤트로 보여 주느니 버리는 편이 안전하다. 자막을 오래 두는 설정이면 앞
 		// 자막도 그만큼 오래 머무니, 기다릴 수 있는 시간도 같이 늘린다. 그대로 두면
 		// 200%에서 줄 선 자막이 한 번도 뜨지 못하고 버려졌다.
 		// 나눈 다음 쪽은 앞쪽이 떠 있던 만큼 기다린 것이라 나이를 세지 않는다. 세면 3초 넘게
@@ -2893,7 +2885,7 @@ void AIGHorrorHUD::SetSystemMenuState(
 		Presentation.DisplaySelectedRow,
 		0,
 		IGSettingsMenuLayout::DisplayRowCount - 1);
-	// 소리와 밝기는 일곱 줄이다. 3으로 잘려서 「화면 밝기」부터 아래 줄을 고르면
+	// 소리와 밝기는 여덟 줄이다. 3으로 잘려서 「화면 밝기」부터 아래 줄을 고르면
 	// 강조가 「출력 장치」에 남아 있었다.
 	AudioCalibrationSelectedRow = FMath::Clamp(
 		Presentation.AudioCalibrationSelectedRow,
@@ -3796,9 +3788,8 @@ void AIGHorrorHUD::DrawHUD()
 	ResumeDialoguePresentation(CurrentTime);
 	if (bSensoryInterludePresentation)
 	{
-		// Camera fade supplies the black image. The HUD contributes only the
-		// optional directional sound caption; no crosshair or objective can
-		// make the scene read as ordinary gameplay with a missing render.
+		// 검은 화면은 카메라 페이드가 만든다. HUD는 방향을 알려 주는 소리 자막만 선택적으로 더하고, 조준점이나 목표가
+		// 있으면 장면이 렌더가 빠진 평범한 게임플레이로 보인다.
 		SuspendDialoguePresentation(CurrentTime);
 		DrawSensoryInterludeSkip();
 		DrawAudioCaption(CurrentTime, Canvas->ClipY - 24.0f);
@@ -5479,9 +5470,8 @@ bool AIGHorrorHUD::DrawAudioCaption(
 		}
 	}
 	FString DisplayCaption = CurrentAudioCaption.ToString().TrimStartAndEnd();
-	// Authored captions keep square brackets in data for transcripts and
-	// fallback surfaces. This lane already has its own sound glyph, so repeating
-	// the same semantic marker on screen adds noise without adding meaning.
+	// 저작한 자막은 대본과 폴백 화면을 위해 데이터에 대괄호를 그대로 둔다. 이 줄에는 이미 소리 글리프가 있어서
+	// 같은 의미 표시를 화면에 또 쓰면 뜻은 늘지 않고 노이즈만 는다.
 	// 자막 전체가 괄호 한 쌍으로 싸여 있을 때만 벗긴다. 「[문 너머] …」처럼 문구에
 	// 자리를 적어 둔 자막까지 벗기면 괄호가 엇갈린다. 일본어와 중국어
 	// 번역이 쓰는 전각 괄호도 같은 규칙이다.
@@ -5824,8 +5814,8 @@ void AIGHorrorHUD::DrawFirstPersonKnock(const double CurrentTime)
 
 	if (!bActionActive)
 	{
-		// The player sees their raised hand before committing the noisy verb.
-		// A very small 0<->1 blend keeps it alive without becoming a weapon idle.
+		// 시끄러운 동작을 확정하기 전에 플레이어는 들어 올린 손을 본다. 0과 1 사이를 아주 작게 오가는 블렌드로
+		// 손이 살아 있게 하되 무기 대기 자세처럼 보이지 않게 한다.
 		const float ReadyBlend = bReducedMotion
 			? 0.0f
 			: 0.07f + 0.05f * (
@@ -5849,13 +5839,12 @@ void AIGHorrorHUD::DrawFirstPersonKnock(const double CurrentTime)
 			(NormalizedAge - 0.68f) / 0.32f));
 	if (bReducedMotion)
 	{
-		// Keep the tactile replacement cue but remove apparent arm travel.
+		// 촉각 대체 신호는 두고 팔이 움직이는 것처럼 보이는 이동량만 뺀다.
 		DrawFrame(2, Visibility);
 		return;
 	}
 
-	// Audio and noise are emitted on the input frame, so the contact pose is
-	// frame zero here. The authored recoil then blends back to the ready hand.
+	// 소리와 소음은 입력 프레임에 나가므로 접촉 자세가 0번 프레임이다. 저작한 반동이 그다음에 준비된 손으로 돌아온다.
 	if (NormalizedAge < 0.42f)
 	{
 		const float Blend = IGHorrorHUD::SmoothStep01(NormalizedAge / 0.42f);
@@ -6309,17 +6298,15 @@ void AIGHorrorHUD::DrawNoiseRipple(const double CurrentTime)
 		return;
 	}
 
-	// Which way the sound went out. Deliberately duplicated from
-	// DrawFearDirection rather than shared: the accessibility contract pins
-	// that function's exact expressions.
+	// 소리가 어느 방향으로 나갔는지다. DrawFearDirection과 공유하지 않고 일부러 복제했다. 접근성 계약이
+	// 그 함수의 식을 그대로 고정하고 있다.
 	FVector ViewLocation;
 	FRotator ViewRotation;
 	PlayerController->GetPlayerViewPoint(ViewLocation, ViewRotation);
 	FVector Direction = (RippleWorldLocation - ViewLocation).GetSafeNormal();
 	if (Direction.IsNearlyZero())
 	{
-		// A sound made exactly at the camera — a footstep, usually — still
-		// deserves a ring; put it straight ahead.
+		// 카메라 위치에서 난 소리, 대개 발소리도 고리는 그려야 한다. 정면에 놓는다.
 		Direction = ViewRotation.Vector();
 	}
 
@@ -6331,9 +6318,8 @@ void AIGHorrorHUD::DrawNoiseRipple(const double CurrentTime)
 	const FVector2D EdgeNormal(FMath::Sin(RippleAngle), -FMath::Cos(RippleAngle));
 	const FVector2D ScreenCenter(Canvas->ClipX * 0.5f, Canvas->ClipY * 0.5f);
 
-	// How far the sound carries, normalized: a footstep is a short scratch of
-	// an arc, a hammer blow is a wide bow. Radius is post-masking, so a sound
-	// swallowed by a fridge hum never reaches this function at all.
+	// 소리가 얼마나 멀리 가는지를 정규화한 값이다. 발소리는 짧게 긁은 호이고, 망치질은 넓게 휜 활이다.
+	// 반경은 마스킹 뒤 값이라서 냉장고 험에 묻힌 소리는 이 함수에 아예 오지 않는다.
 	const float CarryRatio = FMath::Clamp(
 		RippleRadiusCentimeters / UIGNoiseSubsystem::CarryPerLoudness,
 		0.0f,
@@ -6367,9 +6353,8 @@ void AIGHorrorHUD::DrawNoiseRipple(const double CurrentTime)
 	const bool bReducedMotion =
 		Accessibility && Accessibility->IsReducedCameraMotionEnabled();
 
-	// The expansion is the ring's whole grammar, so reduced motion pins it at
-	// its final radius and keeps the fade instead of dropping the element:
-	// suppressing it would remove the only channel that carries loudness.
+	// 퍼지는 모양이 고리의 문법 전부이니, 움직임 감소 모드에서는 최종 반경에 고정하고 페이드는 유지한다.
+	// 요소를 빼 버리면 소리 크기를 전하는 유일한 채널이 사라진다.
 	const float Expansion = bReducedMotion ? 1.0f : FMath::Sqrt(Life);
 	const float RadiusX = Canvas->ClipX * FMath::Lerp(0.30f, 0.455f, Expansion);
 	const float RadiusY = Canvas->ClipY * FMath::Lerp(0.28f, 0.425f, Expansion);
@@ -6393,8 +6378,7 @@ void AIGHorrorHUD::DrawNoiseRipple(const double CurrentTime)
 			-FMath::Cos(Angle) * RadiusY);
 		if (Index > 0)
 		{
-			// Thin toward the ends so the arc reads as a wave rather than a
-			// gauge with hard stops.
+			// 양끝으로 갈수록 가늘게 해서 호가 끝이 딱딱하게 잘린 게이지가 아니라 물결로 읽히게 한다.
 			const float EndTaper = FMath::Sin(T * UE_PI);
 			FCanvasLineItem Line(Previous, Point);
 			Line.SetColor(RippleColor);
@@ -6410,9 +6394,8 @@ void AIGHorrorHUD::DrawNoiseRipple(const double CurrentTime)
 		Previous = Point;
 	}
 
-	// Never recorded for layout validation: a screen-edge arc is outside the
-	// caption-safe rect by design, and recording it would widen the bounds the
-	// packaged frontend probe asserts.
+	// 레이아웃 검증에는 기록하지 않는다. 화면 가장자리 호는 설계상 자막 안전 영역 밖이고, 기록하면 패키지된
+	// 프런트엔드 프로브가 검사하는 범위가 넓어진다.
 }
 
 void AIGHorrorHUD::DrawSettingsShell(
@@ -6437,8 +6420,7 @@ void AIGHorrorHUD::DrawSettingsShell(
 		Metrics.PanelSize,
 		Metrics.CornerRadius,
 		IGHorrorHUD::SettingsPanel);
-	// The rail tint belongs to the body only. Extending it behind the header
-	// and footer creates a false clipping boundary through otherwise valid copy.
+	// 레일 틴트는 본문에만 입힌다. 머리글과 바닥글 뒤까지 늘리면 멀쩡한 문구 가운데로 가짜 잘림 경계가 생긴다.
 	FCanvasTileItem RailFill(
 		FVector2D(Metrics.PanelPosition.X, Metrics.HeaderBottom),
 		FVector2D(
@@ -7310,8 +7292,8 @@ void AIGHorrorHUD::DrawMissingFloorJournalPanel()
 			PaperSize.X,
 			PaperSize.Y);
 	}
-	// The texture carries tactile variation; this wash makes the runtime text
-	// pass contrast at 720p without bleaching that grain into a generic panel.
+	// 텍스처가 촉각적인 변화를 싣고 있다. 이 워시는 런타임 글자가 720p에서 대비를 통과하게 하되,
+	// 그 결을 날려서 평범한 패널로 만들지는 않는다.
 	DrawRect(
 		FLinearColor(0.08f, 0.075f, 0.06f, 0.10f),
 		PaperOrigin.X,
@@ -7699,9 +7681,8 @@ void AIGHorrorHUD::DrawMissingFloorJournalPanel()
 		}
 	}
 
-	// A faint pencil stroke is the only deduction visualization. It appears
-	// only after the router confirms a truth and only when both source cards
-	// are on this page; no line itself reveals a missing record.
+	// 희미한 연필 선이 추리를 보여 주는 유일한 시각화다. 라우터가 진실을 확정한 뒤에만, 그리고 두 출처 카드가
+	// 모두 이 페이지에 있을 때만 나온다. 선 자체가 빠진 기록을 드러내는 일은 없다.
 	if (Narrative)
 	{
 		for (const FIGMissingFloorTruthRecord& Record :
@@ -8702,8 +8683,7 @@ void AIGHorrorHUD::DrawSystemMenuPanel()
 	}
 	if (bSystemMenuIsAudioCalibration || bSystemMenuIsDisplaySettings)
 	{
-		// These two tools own their complete visual hierarchy and deliberately
-		// avoid inheriting the title screen's floor-datum ornament.
+		// 이 두 도구는 시각 위계를 통째로 직접 쥐고, 타이틀 화면의 바닥 기준선 장식은 일부러 물려받지 않는다.
 		FCanvasTileItem ToolScrim(
 			FVector2D::ZeroVector,
 			FVector2D(Canvas->ClipX, Canvas->ClipY),
@@ -8741,8 +8721,8 @@ void AIGHorrorHUD::DrawSystemMenuPanel()
 		return Color;
 	};
 
-	// The title uses one text-free environmental still. Other menu modes retain
-	// the frozen playfield so pausing never destroys the player's spatial memory.
+	// 타이틀은 글자가 없는 환경 스틸 한 장을 쓴다. 다른 메뉴 모드는 멈춘 플레이 화면을 남겨서
+	// 일시정지가 플레이어의 공간 기억을 지우지 않게 한다.
 	if (bSystemMenuUseTitleBackdrop)
 	{
 		FCanvasTileItem Base(
@@ -8799,8 +8779,7 @@ void AIGHorrorHUD::DrawSystemMenuPanel()
 		Canvas->DrawItem(PauseScrim);
 	}
 
-	// A single bilinear alpha ramp protects legibility without the visible bands
-	// produced by overlapping rectangles or the cost of a blur/retainer pass.
+	// 쌍선형 알파 램프 하나로 가독성을 지킨다. 사각형을 겹치면 띠가 보이고, 블러나 리테이너 패스는 비싸다.
 	if (FrontendShadeTexture && FrontendShadeTexture->GetResource())
 	{
 		FCanvasTileItem LeftShade(
@@ -9379,8 +9358,7 @@ void AIGHorrorHUD::DrawCenteredText(
 		RecordTextAudit(Text.ToString(), TextMin, TextMax);
 	}
 
-	// A one-pixel outline keeps small Hangul legible on bright surfaces;
-	// larger text reads better with a soft drop shadow instead.
+	// 1픽셀 외곽선은 밝은 면 위에서 작은 한글이 읽히게 한다. 큰 글자는 부드러운 드롭 섀도가 더 낫다.
 	FLinearColor EffectColor = IGHorrorHUD::Shadow;
 	EffectColor.A *= Color.A;
 	if (TextRole == EIGHudTextRole::Hint || TextRole == EIGHudTextRole::Prompt)

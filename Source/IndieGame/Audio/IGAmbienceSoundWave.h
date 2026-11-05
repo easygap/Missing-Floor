@@ -4,15 +4,15 @@
 #include "Sound/SoundWaveProcedural.h"
 #include "IGAmbienceSoundWave.generated.h"
 
-/** Which looping ambience layer this wave instance renders. */
+/** 이 웨이브 인스턴스가 렌더하는 루핑 앰비언스 레이어. */
 UENUM()
 enum class EIGAmbienceMode : uint8
 {
-	/** Quiet interior room tone with a refrigerator/appliance mains hum. */
+	/** 조용한 실내 룸톤에 냉장고 등 가전의 교류 험이 섞여 있다. */
 	RoomTone,
-	/** Pre-dawn alley wind with slow gusts and a faint distant rumble. */
+	/** 새벽 골목 바람이다. 느린 돌풍과 희미한 먼 울림이 있다. */
 	StreetWind,
-	/** Convenience-store fluorescent ballast buzz with a thin high whine. */
+	/** 편의점 형광등 안정기 소리다. 얇고 높게 앵 하는 소리가 섞인다. */
 	StoreBuzz,
 	/** 밤의 4층 복도. 안정기 120Hz, 벽 사이의 공기, 멀리 도로, 가끔 창틀 휘파람. */
 	CorridorNight,
@@ -23,11 +23,10 @@ enum class EIGAmbienceMode : uint8
 };
 
 /**
- * Allocation-stable procedural PCM source for looping environmental beds.
+ * 루핑 환경음 베드를 만드는 절차적 PCM 소스다. 재생 중 할당이 늘지 않는다.
  *
- * Configure() must be called on the game thread before the wave is handed to
- * an audio component. Afterwards the noise/integrator state is owned
- * exclusively by the audio render thread through OnGeneratePCMAudio.
+ * 웨이브를 오디오 컴포넌트에 넘기기 전에 게임 스레드에서 Configure()를 불러야 한다. 그 뒤로는 노이즈와
+ * 적분기 상태를 OnGeneratePCMAudio를 통해 오디오 렌더 스레드가 독점한다.
  */
 UCLASS()
 class INDIEGAME_API UIGAmbienceSoundWave final : public USoundWaveProcedural
@@ -37,7 +36,7 @@ class INDIEGAME_API UIGAmbienceSoundWave final : public USoundWaveProcedural
 public:
 	explicit UIGAmbienceSoundWave(const FObjectInitializer& ObjectInitializer);
 
-	/** One-time setup before playback; the seed decorrelates simultaneous instances. */
+	/** 재생 전에 한 번 하는 설정이다. 시드가 동시에 도는 인스턴스끼리 상관이 생기지 않게 한다. */
 	void Configure(EIGAmbienceMode InMode, uint32 InNoiseSeed = 0x1F123BB5u);
 
 	virtual int32 OnGeneratePCMAudio(TArray<uint8>& OutAudio, int32 NumSamples) override;
@@ -48,7 +47,7 @@ private:
 	UPROPERTY()
 	EIGAmbienceMode Mode = EIGAmbienceMode::RoomTone;
 
-	// Render-thread-owned generator state.
+	// 렌더 스레드가 소유하는 생성기 상태.
 	uint64 GeneratedSampleCount = 0;
 	uint32 NoiseState = 0x1F123BB5u;
 	float BrownAccumulator = 0.0f;

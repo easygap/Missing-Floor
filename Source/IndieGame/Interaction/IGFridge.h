@@ -18,9 +18,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	AIGFridge*, Fridge);
 
 /**
- * Small studio refrigerator with an animated door and an interior reveal.
- * The first time the door finishes opening it reports the "no water left"
- * inspection exactly once and records the configured story state.
+ * 작은 원룸용 냉장고. 문이 애니메이션으로 열리고 안쪽이 드러난다.
+ * 문이 처음 다 열리면 '물이 없다'는 살펴보기 독백을 정확히 한 번 내고,
+ * 정해 둔 스토리 상태를 기록한다.
  */
 UCLASS(Blueprintable)
 class INDIEGAME_API AIGFridge : public AIGInteractableActor
@@ -31,7 +31,7 @@ public:
 	AIGFridge();
 	virtual void Tick(float DeltaSeconds) override;
 
-	/** Authored props placed inside the fridge (see Scripts/generate_meshes.py). */
+	/** 냉장고 안에 놓는 직접 만든 소품(Scripts/generate_meshes.py 참고). */
 	struct FIGFridgeContentMeshes
 	{
 		UStaticMesh* KimchiTub = nullptr;
@@ -39,13 +39,13 @@ public:
 		UStaticMesh* SojuBottle = nullptr;
 	};
 
-	/** Supplies the lathed interior props; call before ConfigurePrototypeVisuals. */
+	/** 안에 넣을 회전체 소품을 받는다. ConfigurePrototypeVisuals보다 먼저 호출한다. */
 	void SetContentMeshes(const FIGFridgeContentMeshes& InContentMeshes)
 	{
 		ContentMeshes = InContentMeshes;
 	}
 
-	/** Builds the greybox shell; safe to call once before or during BeginPlay. */
+	/** 그레이박스 껍데기를 만든다. BeginPlay 전이나 도중에 한 번 호출해도 안전하다. */
 	void ConfigurePrototypeVisuals(
 		UStaticMesh* CubeMesh,
 		UStaticMesh* CylinderMesh,
@@ -113,14 +113,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Fridge|Components")
 	TObjectPtr<UAudioComponent> HumAudioComponent;
 
-	/** Yaw applied to the door pivot when fully open (positive swings toward local -X/+Y). */
+	/** 완전히 열렸을 때 문 피벗에 주는 yaw (양수면 로컬 -X/+Y 쪽으로 열린다). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fridge", meta = (ClampMin = "-179.0", ClampMax = "179.0"))
 	float OpenYaw = 118.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fridge", meta = (ClampMin = "0.05", Units = "s"))
 	float DoorAnimDuration = 0.85f;
 
-	/** Delay between the door finishing opening and the empty-shelf realization. */
+	/** 문이 다 열리고 나서 빈 선반을 깨닫기까지의 지연. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fridge", meta = (ClampMin = "0.0", Units = "s"))
 	float InspectionDelay = 0.9f;
 

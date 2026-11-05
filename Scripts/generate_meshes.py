@@ -25,12 +25,11 @@ MESH_ROOT = "/Game/Meshes"
 
 
 # ---------------------------------------------------------------------------
-# Small helpers around the Geometry Script bindings
+# Geometry Script 바인딩 주변의 작은 헬퍼들
 # ---------------------------------------------------------------------------
 
 def log(message):
-    # LogPython Display is filtered from captured stdout in this project's
-    # headless runs, so progress is reported at warning level.
+    # LogPython Display는 이 프로젝트의 헤드리스 실행에서 캡처된 stdout에서 걸러지므로, 진행 상황은 warning 레벨로 보고한다.
     unreal.log_warning(f"[MESHGEN] {message}")
 
 
@@ -57,8 +56,8 @@ QUERIES = find_library("quer")
 SIMPLIFY = find_library("simplif")
 DEFORM = getattr(unreal, "GeometryScript_MeshDeformers", None)
 BAKE = getattr(unreal, "GeometryScript_Bake", None)
-# MeshBasicEditFunctions is exported to Python under its ScriptName,
-# ``GeometryScript_MeshEdits`` (the C++ class name is not reflected verbatim).
+# MeshBasicEditFunctions는 Python에 ScriptName인 ``GeometryScript_MeshEdits``로 노출된다(C++ 클래스
+# 이름이 그대로 반영되지 않는다).
 EDITS = getattr(unreal, "GeometryScript_MeshEdits", None)
 
 
@@ -112,8 +111,7 @@ def revolve(mesh, profile, steps=64, smooth=True, transform=None, scale_to_fill=
         except Exception:  # noqa: BLE001
             pass
     points = [unreal.Vector2D(radius, height) for radius, height in profile]
-    # Radius here is an extra offset of the whole profile from the axis; the
-    # profile already carries real radii, so it must stay at zero.
+    # 여기서 Radius는 프로파일 전체를 축에서 띄우는 추가 오프셋이다. 프로파일에 이미 실제 반지름이 들어 있으니 0이어야 한다.
     return PRIM.append_revolve_polygon(
         mesh, prim_options(scale_to_fill), transform or xf(), points, options, 0.0, steps)
 
@@ -157,8 +155,7 @@ def append_indexed_surface(mesh, positions, normals, uvs, triangles):
         "uv0", [unreal.Vector2D(*uv) for uv in uvs])
     buffers.set_editor_property(
         "triangles", [unreal.IntVector(*triangle) for triangle in triangles])
-    # Python omits the C++ output reference (NewTriangleIndicesList) from the
-    # call signature and returns it in a tuple, so MaterialID is argument 3.
+    # Python은 C++ 출력 참조(NewTriangleIndicesList)를 시그니처에서 빼고 튜플로 돌려주므로 MaterialID는 세 번째 인자다.
     EDITS.append_buffers_to_mesh(mesh, buffers, 0, False)
     return mesh
 
@@ -435,9 +432,8 @@ def bake_vertex_occlusion(mesh, asset_name, occlusion_rays=64):
     return True
 
 
-# The budgets, the reduction curve and the class of every mesh live in
-# mesh_lod_contract so the release validator checks the same numbers the bake
-# applied. HERO_MESHES is re-exported because callers already import it here.
+# 예산, 감소 곡선, 메시별 분류는 mesh_lod_contract에 있다. 릴리스 검증기가 굽기에 적용한 것과 같은 숫자를 보게 하려는 것이다. 호출부가 이미
+# 여기서 import하고 있어서 HERO_MESHES는 다시 내보낸다.
 HERO_MESHES = mesh_lod_contract.HERO_MESHES
 
 
@@ -588,7 +584,7 @@ def apply_lod_contract(static_mesh, asset_name):
         except Exception as error:  # noqa: BLE001
             log(f"  {asset_name} LOD chain failed: {error}")
     else:
-        # Fall back to the engine group rather than shipping a single LOD.
+        # LOD 하나로 내보내지 말고 엔진 그룹으로 폴백한다.
         group = "LargeProp" if mesh_class is mesh_lod_contract.LARGE else "SmallProp"
         try:
             subsystem.set_lod_group(static_mesh, group, True)
@@ -596,8 +592,7 @@ def apply_lod_contract(static_mesh, asset_name):
         except Exception as error:  # noqa: BLE001
             log(f"  LOD group skipped for {asset_name}: {error}")
 
-    # Static props in a Lumen scene still bake a lightmap channel; without one
-    # the packer falls back to UV0 and the printed artwork bleeds into it.
+    # Lumen 씬의 스태틱 소품도 라이트맵 채널을 굽는다. 없으면 패커가 UV0으로 폴백해서 인쇄 아트가 거기로 번진다.
     build_settings = getattr(unreal, "MeshBuildSettings", None)
     if build_settings is not None:
         settings = build_settings()
@@ -690,8 +685,7 @@ def build_water_bottle():
         (3.25, 1.80), (3.06, 2.15), (3.25, 2.55),
         (3.06, 3.35), (3.25, 3.75), (3.06, 4.55), (3.25, 4.95),
         (3.08, 5.75), (3.25, 6.20),
-        # Commercial wrap labels sit on a straight band rather than bridging
-        # deep grip grooves, so the film can contact the PET all the way round.
+        # 시판 랩 라벨은 깊은 그립 홈을 넘나들지 않고 곧은 띠에 붙는다. 그래야 필름이 PET 둘레 전체에 닿는다.
         (3.25, 7.15), (3.25, 12.85), (3.22, 14.10),
         (2.78, 15.25), (2.02, 16.65), (1.5, 17.9),
         (1.42, 18.4), (1.6, 18.7), (1.42, 19.0), (1.6, 19.3),
@@ -823,8 +817,7 @@ def build_sticky_note_76mm():
     for row in range(rows + 1):
         v = row / rows
         release = max(0.0, (v - 0.72) / 0.28)
-        # Only the unglued lower 21 mm lifts, peaking at 1.8 mm. This remains
-        # a memo sheet, not the thick card that the old cube implied.
+        # 접착되지 않은 아래 21 mm만 들리고 최대 1.8 mm까지 올라간다. 예전 큐브가 암시한 두꺼운 카드가 아니라 메모지로 남는다.
         outward_x = -0.18 * release * release
         for column in range(columns + 1):
             u = column / columns
@@ -903,15 +896,14 @@ def build_alley_cat_run():
     """
     mesh = new_mesh()
 
-    # Torso, chest, neck and head preserve the lean Korean-alley-cat profile.
+    # 몸통, 가슴, 목, 머리가 마른 한국 골목 고양이 윤곽을 유지한다.
     ellipsoid(mesh, (49.0, 16.0, 18.0), location=(-2.0, 0.0, 25.0))
     ellipsoid(mesh, (23.0, 17.0, 24.0), location=(17.0, 0.0, 28.0))
     ellipsoid(mesh, (12.0, 13.0, 13.0), location=(22.0, 0.0, 36.0))
     ellipsoid(mesh, (17.0, 14.5, 15.5), location=(29.0, 0.0, 40.5))
     ellipsoid(mesh, (8.5, 12.0, 7.0), location=(36.0, 0.0, 37.5))
 
-    # Side-readable triangular ears. A shallow extrusion gives them enough
-    # thickness for oblique alley views without turning them into cones.
+    # 옆에서 읽히는 삼각 귀. 얕게 압출하면 비스듬한 골목 시점에서도 충분한 두께가 생기고 원뿔이 되지 않는다.
     ear_polygon = [
         unreal.Vector2D(-3.2, 0.0),
         unreal.Vector2D(3.2, 0.0),
@@ -989,8 +981,7 @@ def build_listener_entity_crawl():
     """
     mesh = new_mesh()
 
-    # Ribcage, abdomen and pelvis overlap just enough to stay human while
-    # retaining shallow waist/shoulder notches under grazing light.
+    # 흉곽, 배, 골반이 사람처럼 보일 만큼만 겹치게 해서, 스치는 빛에서 얕은 허리·어깨 파임이 남게 한다.
     ellipsoid(mesh, (58.0, 38.0, 27.0), location=(13.0, 0.0, 1.0),
               rotation=(0.0, 0.0, -8.0), steps=36)
     ellipsoid(mesh, (38.0, 32.0, 23.0), location=(-21.0, 0.0, -8.0),
@@ -998,8 +989,7 @@ def build_listener_entity_crawl():
     ellipsoid(mesh, (48.0, 17.0, 14.0), location=(24.0, 0.0, 9.0),
               rotation=(0.0, 0.0, -7.0), steps=28)
 
-    # A real neck bridge prevents the old floating ball-head read.  The face
-    # is one smooth plaster ellipsoid: no eye, mouth, nose or separate hair.
+    # 진짜 목 연결부가 예전의 둥둥 뜬 공 머리 느낌을 막는다. 얼굴은 눈·입·코·머리카락 없이 매끈한 석고 타원체 하나다.
     _append_round_path(
         mesh, 7.0,
         [(36.0, 0.0, 12.0), (46.0, 0.0, 22.0)], sides=16)
@@ -1008,8 +998,7 @@ def build_listener_entity_crawl():
     ellipsoid(mesh, (5.0, 18.5, 21.0), location=(68.2, 0.0, 25.5),
               rotation=(0.0, 0.0, -8.0), steps=28)
 
-    # Both arms carry weight from shoulder through elbow to the floor.  Each
-    # radius narrows at the anatomical joint instead of ending in a cube.
+    # 두 팔이 어깨에서 팔꿈치를 지나 바닥까지 무게를 싣는다. 반지름은 상자로 끝나지 않고 해부학적 관절에서 좁아진다.
     arm_paths = (
         (7.2, [(28.0, -17.0, 6.0), (43.0, -25.0, -10.0)]),
         (5.8, [(43.0, -25.0, -10.0), (66.0, -25.0, -20.0)]),
@@ -1019,8 +1008,7 @@ def build_listener_entity_crawl():
     for radius, path in arm_paths:
         _append_round_path(mesh, radius, path, sides=16)
 
-    # Broken legs trail with different, restrained bends. They remain clothed
-    # and continuous from pelvis to foot; no gore or dislocated fantasy pose.
+    # 부러진 다리는 서로 다르게, 절제된 각도로 구부러져 끌린다. 옷을 입은 채 골반에서 발까지 이어지고, 고어나 탈구된 판타지 자세는 없다.
     leg_paths = (
         (9.2, [(-28.0, -10.0, -9.0), (-57.0, -18.0, -18.0)]),
         (6.8, [(-57.0, -18.0, -18.0), (-98.0, -22.0, -27.0)]),
@@ -1054,8 +1042,7 @@ def build_listener_entity_crawl():
         hand_y = side * 25.0
         ellipsoid(mesh, (18.0, 11.0, 5.0), location=(74.0, hand_y, -21.0),
                   rotation=(0.0, 0.0, 0.0), steps=24)
-        # Long tuner fingers remain closed plaster geometry. Their unequal
-        # lengths keep the hand from reading as a mitten at capture distance.
+        # 긴 조율사 손가락은 닫힌 석고 지오메트리로 남는다. 길이가 서로 달라서 촬영 거리에서 벙어리장갑처럼 보이지 않는다.
         for finger_index, (finger_y, finger_length) in enumerate((
                 (-3.6, 10.5), (-1.2, 12.0), (1.2, 11.4), (3.6, 9.4))):
             y = hand_y + side * finger_y
@@ -1091,8 +1078,7 @@ def build_final_cavity_clothing_shell():
     """
     mesh = new_mesh()
 
-    # Split jacket panels leave a narrow, irregular opening for the rib insert.
-    # Their overlap at shoulder and waist keeps the body volume continuous.
+    # 갈라진 재킷 판이 갈비 삽입물이 들어갈 좁고 불규칙한 틈을 남긴다. 어깨와 허리에서 겹쳐 몸 부피가 끊기지 않는다.
     for side in (-1.0, 1.0):
         ellipsoid(
             mesh, (30.0, 38.0, 72.0),
@@ -1103,7 +1089,7 @@ def build_final_cavity_clothing_shell():
     ellipsoid(mesh, (31.0, 63.0, 39.0), location=(4.0, 0.0, 72.0),
               rotation=(0.0, 0.0, 2.0), steps=28)
 
-    # Sleeves settle across the abdomen instead of hanging as detached rods.
+    # 소매가 떨어진 막대처럼 걸리지 않고 배 위로 가라앉는다.
     arm_paths = (
         [(1.0, -30.0, 128.0), (-5.0, -35.0, 98.0),
          (-12.0, -10.0, 77.0)],
@@ -1115,8 +1101,7 @@ def build_final_cavity_clothing_shell():
         wrist = path[-1]
         ellipsoid(mesh, (15.0, 12.0, 9.0), location=wrist, steps=18)
 
-    # Both legs fold tightly under the pelvis.  Continuous swept trouser legs
-    # and compressed knees preserve the pelvis->knee->ankle read in silhouette.
+    # 두 다리 모두 골반 아래로 단단히 접힌다. 이어진 바짓단과 눌린 무릎이 실루엣에서 골반->무릎->발목이 읽히게 한다.
     leg_paths = (
         [(5.0, -18.0, 73.0), (-2.0, -34.0, 49.0),
          (-8.0, -43.0, 18.0)],
@@ -1132,7 +1117,7 @@ def build_final_cavity_clothing_shell():
                   location=(ankle[0] - 7.0, ankle[1], 9.0),
                   rotation=(0.0, -4.0, 0.0), steps=22)
 
-    # Compression folds are geometry so grazing flashlight light remains live.
+    # 압축 주름은 지오메트리라서 스치는 손전등 빛이 계속 살아 있다.
     for location, yaw, length in (
             ((-14.0, -20.0, 118.0), 18.0, 20.0),
             ((-14.0, 20.0, 113.0), -20.0, 19.0),
@@ -1147,8 +1132,7 @@ def build_final_cavity_bone_insert():
     """Restrained skull-and-rib insert, dry and non-graphic by construction."""
     mesh = new_mesh()
 
-    # A proportioned skull with shallow eye cavities. No skin, hair, teeth fan,
-    # wet surface or gore is authored into this release prop.
+    # 눈 구멍이 얕게 파인 균형 잡힌 두개골. 이 릴리스 소품에는 피부, 머리카락, 이빨, 젖은 표면, 고어가 없다.
     ellipsoid(mesh, (23.0, 20.0, 27.0), location=(-4.0, 0.0, 161.0),
               rotation=(0.0, 0.0, -8.0), steps=36)
     for eye_y in (-5.2, 5.2):
@@ -1159,9 +1143,7 @@ def build_final_cavity_bone_insert():
     ellipsoid(mesh, (12.0, 14.0, 8.0), location=(-7.0, 0.0, 148.0),
               rotation=(0.0, 0.0, -5.0), steps=20)
 
-    # Five paired ribs curve from the sternum into the clothing opening. The
-    # jacket hides their endpoints, avoiding the assembled classroom-skeleton
-    # read while retaining real chest proportions.
+    # 갈비뼈 다섯 쌍이 흉골에서 옷 트임으로 휘어진다. 재킷이 끝점을 가려서 조립된 교실 해골 모형처럼 보이는 것을 피하고 실제 가슴 비례는 유지한다.
     _append_round_path(mesh, 1.35,
                        [(-15.0, 0.0, 137.0), (-15.0, 0.0, 101.0)], sides=12)
     for rib_index in range(5):
@@ -1215,8 +1197,7 @@ def build_final_cavity_broken_caster():
 def build_mok_hansoo_workwear():
     """Close-range 3D maintenance-worker silhouette for Mok Han-su."""
     mesh = new_mesh()
-    # Shoes and slightly uneven legs establish a tired, non-confrontational
-    # stance. All joints overlap under workwear; no mannequin gaps remain.
+    # 신발과 약간 어긋난 다리가 지친, 대립하지 않는 자세를 만든다. 관절은 작업복 아래에서 모두 겹쳐서 마네킹 틈이 없다.
     for side, lean in ((-1.0, -2.0), (1.0, 2.0)):
         _append_round_path(
             mesh, 9.0,
@@ -1231,7 +1212,7 @@ def build_mok_hansoo_workwear():
     ellipsoid(mesh, (32.0, 66.0, 19.0), location=(1.0, 0.0, 151.0),
               rotation=(0.0, 0.0, -2.0), steps=28)
 
-    # Both arms genuinely support the gypsum panel at waist/chest height.
+    # 두 팔이 허리~가슴 높이에서 석고보드 판을 실제로 받친다.
     for side in (-1.0, 1.0):
         _append_round_path(
             mesh, 7.7,
@@ -1260,7 +1241,7 @@ def build_mok_hansoo_gypsum_board():
     """Broken-edged 95 x 43 cm board held by Mok, with real thickness."""
     mesh = new_mesh()
     box(mesh, (3.0, 95.0, 43.0), location=(-23.0, 0.0, 112.0))
-    # Small missing bites stop the silhouette reading as a perfect UI rectangle.
+    # 작게 베어 먹은 자국이 있어야 실루엣이 완벽한 UI 사각형처럼 보이지 않는다.
     for location, size, roll in (
             ((-23.0, -42.0, 132.0), (7.0, 13.0, 9.0), 16.0),
             ((-23.0, 44.0, 96.0), (7.0, 11.0, 10.0), -13.0),
@@ -1281,14 +1262,12 @@ def build_tuning_hammer():
     """
     mesh = new_mesh()
 
-    # Rounded 17 cm grip with a subtle heel and ferrule.  The whole prop is
-    # modelled in centimetres so the runtime can use unit scale.
+    # 17 cm 둥근 손잡이에 가벼운 뒤꿈치와 페룰. 소품 전체를 센티미터로 모델링해서 런타임에 단위 스케일을 쓸 수 있다.
     cylinder(mesh, 1.35, 17.0, location=(0.0, 0.0, 0.0), steps=24)
     cylinder(mesh, 1.52, 0.9, location=(0.0, 0.0, 0.0), steps=24)
     cylinder(mesh, 0.92, 1.2, location=(0.0, 0.0, 17.0), steps=24)
 
-    # Steel neck and the characteristic right-angle head.  A short angled
-    # transition keeps the union from reading as two intersecting primitives.
+    # 강철 목과 특징적인 직각 헤드. 짧게 비스듬한 전환부가 합친 부분이 교차하는 도형 두 개로 보이지 않게 한다.
     _append_round_path(
         mesh,
         0.48,
@@ -1300,7 +1279,7 @@ def build_tuning_hammer():
         [(1.6, 0.0, 25.8), (5.1, 0.0, 25.8)],
         sides=14)
 
-    # Replaceable star-tip socket, kept as a restrained square tool head.
+    # 교체 가능한 별 모양 팁 소켓. 절제된 사각 공구 헤드로 둔다.
     socket = new_mesh()
     box(socket, (2.2, 1.65, 1.65), location=(5.65, 0.0, 25.8))
     bevel_all(socket, distance=0.18)
@@ -1312,9 +1291,7 @@ def build_tuner_tool_cart():
     """45 x 34 x 78 cm two-tier cart from the ImageGen hero-prop sheet."""
     mesh = new_mesh()
 
-    # Two shallow trays, four narrow posts and a rear push handle.  Parts stay
-    # restrained enough to read as a working piano technician's cart, not a
-    # hospital trolley or a solid programmer-art block.
+    # 얕은 트레이 둘, 가는 기둥 넷, 뒤쪽 밀이 손잡이. 일하는 피아노 조율사의 카트로 읽히도록 절제했고, 병원 카트나 프로그래머 아트 덩어리처럼 보이지 않는다.
     for tray_z in (17.0, 55.0):
         tray = new_mesh()
         box(tray, (45.0, 34.0, 2.0), location=(0.0, 0.0, tray_z))
@@ -1334,7 +1311,7 @@ def build_tuner_tool_cart():
                 mesh, 3.8, 2.0, location=(x, y, 3.8),
                 rotation=(0.0, 90.0, 0.0), steps=20)
 
-    # Handle rises from the rear posts and returns across the cart width.
+    # 손잡이가 뒤 기둥에서 올라와 카트 폭을 가로질러 돌아온다.
     _append_round_path(
         mesh, 0.95,
         [(-20.5, 14.5, 55.0), (-20.5, 14.5, 75.0),
@@ -1366,7 +1343,7 @@ def build_calendar_journal():
     box(backing, (20.0, 1.0, 27.0), location=(0.0, 0.0, 0.0))
     bevel_all(backing, distance=0.24)
     union(mesh, backing)
-    # The binding is physical; Korean handwriting remains runtime text.
+    # 제본은 물리적으로 있다. 한글 손글씨는 런타임 텍스트로 남는다.
     for x in (-6.0, -2.0, 2.0, 6.0):
         cylinder(
             mesh, 0.42, 1.8, location=(x, -0.1, 13.6),

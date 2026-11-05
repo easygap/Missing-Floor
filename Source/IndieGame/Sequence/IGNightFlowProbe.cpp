@@ -81,7 +81,7 @@ void AIGNightFlowProbe::Configure(AIGPlayerCharacter* InPlayer)
 	{
 		Listener = *It;
 	}
-	// 손님과 어둑시니는 이 검사의 대상이 아니다. 위층 사람은 둔다(천장 대답이 그를 부른다).
+	// 손님과 어둑시니는 이 검사의 대상이 아니다. 위층 사람은 둔다(천장 대답이 위층 사람을 부른다).
 	for (TActorIterator<AIGNightThreatDirector> It(World); It; ++It)
 	{
 		It->SetActorTickEnabled(false);
@@ -268,7 +268,7 @@ void AIGNightFlowProbe::Tick(const float DeltaSeconds)
 		if (bShots)
 		{
 			// 침대를 본 화면(쉬기 안내와 시계 아래 줄)과 천장 밑 화면을 찍고 나서 귀를 기울인다. 밤 제목
-			// 카드는 바로 걷는다. 카드가 끝나기를 기다리면 그사이 그가 세 번 두드리는 창에 들어서서 천장
+			// 카드는 바로 걷는다. 카드가 끝나기를 기다리면 그사이 위층 사람이 세 번 두드리는 창에 들어서서 천장
 			// 노크가 묻힌다(찍지 않는 실행과 같은 시각에 귀를 기울여야 같은 결과다).
 			if (APlayerController* Controller = GetWorld()->GetFirstPlayerController())
 			{
@@ -285,7 +285,7 @@ void AIGNightFlowProbe::Tick(const float DeltaSeconds)
 		Check(Use(Ceiling), TEXT("night_one_ceiling_listened"));
 		Check(Narrative->HasBeatPlayed(IGNightFlowProbe::AboveConfirmed), TEXT("night_one_above_confirmed"));
 		Check(Ceiling && !Ceiling->IsInteractionEnabled(), TEXT("night_one_ceiling_listen_once"));
-		// 귀를 뗀 뒤 403호로 들어간다. 그는 그녀가 아니라 천장 밑 소리 자리로 와야 한다.
+		// 귀를 뗀 뒤 403호로 들어간다. 위층 사람은 유담이 아니라 천장 밑 소리 자리로 와야 한다.
 		Stand(IGNightFlowProbe::BedSideFeet, IGNightFlowProbe::BedLookAt);
 		Next(2);
 		return;
@@ -313,7 +313,7 @@ void AIGNightFlowProbe::Tick(const float DeltaSeconds)
 		{
 			return;
 		}
-		// 제목 카드를 기다리는 사이 그가 세 번 두드리는 중일 수 있다. 그동안은 제 소리에 묻혀 천장 노크를
+		// 제목 카드를 기다리는 사이 위층 사람이 세 번 두드리는 중일 수 있다. 그동안은 제 소리에 묻혀 천장 노크를
 		// 듣지 못하니(가려지는 창), 두드리기가 끝난 뒤에 귀를 기울인다.
 		if (Listener.IsValid() && Listener->GetListenerState() == EIGListenerState::Banging && PhaseSeconds < 15.0f)
 		{
@@ -337,7 +337,7 @@ void AIGNightFlowProbe::Tick(const float DeltaSeconds)
 		Next(2);
 		return;
 	case 2:
-		// 2.6초 뒤 천장에서 한 번 울리고, 그는 4층 복도의 그 소리로 온다.
+		// 2.6초 뒤 천장에서 한 번 울리고, 위층 사람은 4층 복도의 그 소리로 온다.
 		if (bShots && !bKnockShot && PhaseSeconds > 1.6f)
 		{
 			bKnockShot = true;
@@ -356,7 +356,7 @@ void AIGNightFlowProbe::Tick(const float DeltaSeconds)
 					|| State == EIGListenerState::Searching || State == EIGListenerState::Listening
 					|| State == EIGListenerState::Chasing),
 				TEXT("ceiling_answer_draws_listener"));
-			// 이제 그를 재운다. 문밖이 조용해진 뒤에 눕는 경우만 본다.
+			// 이제 위층 사람을 재운다. 문밖이 조용해진 뒤에 눕는 경우만 본다.
 			Entity->SetDormant(true);
 		}
 		Stand(IGNightFlowProbe::BedSideFeet, IGNightFlowProbe::BedLookAt);

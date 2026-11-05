@@ -36,7 +36,7 @@ namespace IGStairNeighbor
 	/** 계단에서는 초당 한 걸음 반. 보폭이 짧아 동작을 조금 늦춘다. */
 	constexpr float StairAnimRate = 1.5f * HalfCycleSeconds;
 
-	// 마주침. 그녀가 보이는 거리 안에서 서로 가린 것이 없으면 멈춰 선다.
+	// 마주침. 유담이 보이는 거리 안에서 서로 가린 것이 없으면 멈춰 선다.
 	constexpr float MeetDistance = 430.0f;
 	constexpr float MeetMaxHeight = 260.0f;
 	constexpr double SightCheckSeconds = 0.15;
@@ -45,12 +45,12 @@ namespace IGStairNeighbor
 
 	/** 계단 목에서 이만큼 서 있다가 그냥 내려간다. */
 	constexpr double WaitSeconds = 90.0;
-	/** 다 내려간 뒤 그녀 눈에 아직 보이면 이만큼 더 걷는다. */
+	/** 다 내려간 뒤 유담 눈에 아직 보이면 이만큼 더 걷는다. */
 	constexpr float ExitWalkMaxSeconds = 3.0f;
 	/** 디렉터가 떠나라는 말을 잊어도 이만큼 서 있으면 내려간다. */
 	constexpr double TalkLimitSeconds = 30.0;
 
-	/** 길 앞 이 거리 안에 그녀가 서 있으면 비켜 줄 때까지 선다. */
+	/** 길 앞 이 거리 안에 유담이 서 있으면 비켜 줄 때까지 선다. */
 	constexpr float YieldLookAhead = 55.0f;
 	constexpr float YieldRadius = 60.0f;
 
@@ -430,7 +430,7 @@ void AIGStairNeighbor::TickStage(const float DeltaSeconds)
 		Walk(DeltaSeconds);
 		if (Travelled >= GetRouteLength())
 		{
-			// 그녀가 아직 보고 있으면 조금 더 걸어 연결통로로 빠진다.
+			// 유담이 아직 보고 있으면 조금 더 걸어 연결통로로 빠진다.
 			if (IGOnScreen::WasRecentlySeen(Body, 0.25f) && ExitWalkSeconds < IGStairNeighbor::ExitWalkMaxSeconds)
 			{
 				ExitWalkSeconds += DeltaSeconds;

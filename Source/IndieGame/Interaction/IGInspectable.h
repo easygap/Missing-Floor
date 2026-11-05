@@ -9,8 +9,8 @@ class UStaticMesh;
 class UStaticMeshComponent;
 
 /**
- * Re-readable flavor object: interacting pushes a single inner-voice line.
- * Used for the bathroom door, the window and similar dressing.
+ * 몇 번이고 다시 읽을 수 있는 분위기용 오브젝트. 상호작용하면 속말 대사 한 줄을 띄운다.
+ * 욕실 문, 창문 같은 장식에 쓴다.
  */
 UCLASS(Blueprintable)
 class INDIEGAME_API AIGInspectable : public AIGInteractableActor

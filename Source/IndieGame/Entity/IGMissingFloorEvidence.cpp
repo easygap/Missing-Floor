@@ -20,9 +20,9 @@
 namespace IGMissingFloorEvidenceAudio
 {
 	/**
-	 * The rub swells as the letters come up, but never loudly: §5.1 already
-	 * charges 0.25 to the noise bus for this, and the cue's job is to let the
-	 * player feel that charge, not to add a second one.
+	 * 글자가 올라오는 만큼 문지르는 소리도 커지지만 크게 들리지는 않는다. §5.1에서 이미 이 행동에
+	 * 소음 버스 0.25를 매겨 놓았으니, 이 소리는 그 값을 플레이어가 느끼게 해 주는 용도이고
+	 * 소음을 한 번 더 얹는 게 아니다.
 	 */
 	constexpr float RubStartVolume = 0.42f;
 	constexpr float RubEndVolume = 0.78f;
@@ -36,15 +36,14 @@ AIGMissingFloorEvidence::AIGMissingFloorEvidence()
 	PresentationMesh = CreateDefaultSubobject<UStaticMeshComponent>(
 		TEXT("Presentation"));
 	SetRootComponent(PresentationMesh);
-	// Small clues must not catch the player's capsule: block the visibility
-	// trace the interaction uses and ignore the pawn entirely.
+	// 작은 단서가 플레이어 캡슐에 걸리면 안 된다. 상호작용이 쓰는 가시성 트레이스만 막고 폰은 완전히 무시한다.
 	PresentationMesh->SetCollisionProfileName(
 		UCollisionProfile::BlockAllDynamic_ProfileName);
 	PresentationMesh->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	PresentationMesh->SetCanEverAffectNavigation(false);
-	// Runtime-spawned evidence is configured after component registration.
-	// Keep it movable only while assigning the mesh; SetStaticMesh on a Static
-	// component emits a PIE warning and can leave render state stale.
+	// 런타임에 스폰한 단서는 컴포넌트 등록이 끝난 뒤에 설정한다.
+	// 메시를 지정하는 동안만 Movable로 둔다. Static 컴포넌트에 SetStaticMesh를 부르면 PIE 경고가 뜨고
+	// 렌더 상태가 낡은 채로 남을 수 있다.
 	PresentationMesh->SetMobility(EComponentMobility::Movable);
 }
 
@@ -243,9 +242,8 @@ void AIGMissingFloorEvidence::UpdateInteraction_Implementation(
 	ReportRubNoise(Context);
 	if (RubCueComponent)
 	{
-		// The stroke presses harder as the date surfaces. §21.3 asks for 입력
-		// 속도 연동; the shipped interaction is a hold, so its own progress is
-		// the only speed there is to follow.
+		// 날짜가 떠오를수록 힘을 더 준다. §21.3은 입력 속도 연동을 요구하지만 실제 상호작용은 누르고 있기라서,
+		// 따라갈 속도 값이 홀드 진행도뿐이다.
 		RubCueComponent->SetVolumeMultiplier(FMath::Lerp(
 			IGMissingFloorEvidenceAudio::RubStartVolume,
 			IGMissingFloorEvidenceAudio::RubEndVolume,
@@ -258,9 +256,8 @@ void AIGMissingFloorEvidence::EndInteraction_Implementation(
 	const EIGInteractionEndReason EndReason)
 {
 	Super::EndInteraction_Implementation(Context, EndReason);
-	// Letting go stops the pencil. Releasing early is a real choice — the noise
-	// already happened, and the sound stopping is how the player knows the
-	// remaining cost is theirs to avoid.
+	// 손을 떼면 연필 소리도 멈춘다. 일찍 떼는 것도 하나의 선택이다. 소음은 이미 났고,
+	// 소리가 멈춰야 남은 대가는 피할 수 있다는 걸 플레이어가 안다.
 	StopRubCue();
 }
 
@@ -289,8 +286,8 @@ void AIGMissingFloorEvidence::StartRubCue()
 	RubCueComponent->SetWorldLocation(GetActorLocation());
 	RubCueComponent->SetSound(Rub);
 	RubCueComponent->bAutoDestroy = true;
-	// The player's own hand: PLAYER bus, so §10.4 rings the room the ledger is
-	// in rather than pretending the rubbing arrived through the building.
+	// 유담 자신의 손이라 PLAYER 버스를 쓴다. 그래야 §10.4가 대장이 있는 방을 울리고,
+	// 문지르는 소리가 건물을 타고 온 것처럼 들리지 않는다.
 	RubCueComponent->AttenuationSettings = IGAudio::MakeAttenuation(
 		this,
 		IGMissingFloorEvidenceAudio::RubInnerRadius,
@@ -313,8 +310,7 @@ void AIGMissingFloorEvidence::StopRubCue()
 	{
 		return;
 	}
-	// A short fade, not a cut: graphite lifting off paper has a tail, and a hard
-	// stop on a loop clicks.
+	// 뚝 끊지 않고 짧게 페이드한다. 흑연이 종이에서 떨어질 때도 여운이 있고, 루프를 그냥 끊으면 딸깍 소리가 난다.
 	RubCueComponent->FadeOut(IGMissingFloorEvidenceAudio::RubFadeSeconds, 0.0f);
 	RubCueComponent = nullptr;
 }
@@ -328,9 +324,8 @@ void AIGMissingFloorEvidence::CompleteInteraction_Implementation(
 		: GetActorLocation();
 	const bool bRereadingReveal = RevealMaterial && bExamined;
 
-	// Interim stages: work done, noise made, nothing filed yet. The sound
-	// costs the same whether or not this pass finished the rubbing — that
-	// is the risk the design charges for evidence (§7).
+	// 중간 단계다. 작업은 했고 소음도 냈지만 아직 기록으로 올리지는 않았다.
+	// 이번에 문지르기가 끝났든 아니든 소리 비용은 같다. 단서에 매기는 위험이 바로 그것이다(§7).
 	if (CompletedStages < StageThoughts.Num())
 	{
 		const FText& InterimThought = StageThoughts[CompletedStages];
@@ -379,8 +374,7 @@ void AIGMissingFloorEvidence::CompleteInteraction_Implementation(
 			if (UIGMissingFloorNarrativeSubsystem* Narrative =
 				GameInstance->GetSubsystem<UIGMissingFloorNarrativeSubsystem>())
 			{
-				// Repeat examinations are harmless: AddUnique means a record is
-				// filed once, and confirmation is recomputed from the records.
+				// 같은 단서를 다시 살펴봐도 문제없다. AddUnique라 기록은 한 번만 올라가고, 확정 여부는 기록에서 다시 계산한다.
 				Narrative->RegisterTruthSource(EvidenceTruth, EvidenceSource);
 			}
 		}

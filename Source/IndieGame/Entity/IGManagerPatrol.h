@@ -22,7 +22,7 @@ class UIGMissingFloorNarrativeSubsystem;
 class UIGNoiseSubsystem;
 struct FIGNoiseEvent;
 
-/** 밤2 손수레 심부름을 마쳤다. bCaught면 그녀를 붙잡아 집에 데려다 놓고 끝났다. */
+/** 밤2 손수레 심부름을 마쳤다. bCaught면 유담을 붙잡아 집에 데려다 놓고 끝났다. */
 DECLARE_MULTICAST_DELEGATE_OneParam(FIGManagerErrandFinished, bool /*bCaught*/);
 
 UENUM()
@@ -34,7 +34,7 @@ enum class EIGManagerPatrolState : uint8
 	Patrolling,
 	/** 들은 자리, 언뜻 본 자리로 간다. */
 	Investigating,
-	/** 그녀를 봤다. */
+	/** 유담을 봤다. */
 	Chasing,
 	/** 놓친 자리에서 둘러본다. */
 	Searching,
@@ -57,7 +57,7 @@ enum class EIGManagerPatrolState : uint8
  * 잡히면 손목을 잡히고 손전등이 얼굴에 들이대진 채 방에서 깬다. 추격 없음
  * 난이도에서는 비추기만 하고 돌아간다.
  *
- * 말은 하지 않는다. 밤4 전까지 그는 유담에게 한 마디도 하지 않는다. 자막은
+ * 말은 하지 않는다. 밤4 전까지 관리인은 유담에게 한 마디도 하지 않는다. 자막은
  * 슬리퍼와 열쇠 꾸러미 같은 소리뿐이다.
  *
  * 위층 사람이 두드리면 그 자리에서 굳고, 관리실로 서둘러 돌아간다. 벽 안의
@@ -97,7 +97,7 @@ public:
 	bool IsOnKeyHunt() const { return bKeyHunt; }
 	/** 검사 전용. 열쇠가 없어진 걸 안 것처럼 곧바로 찾으러 나선다. */
 	void StartKeyHuntForTesting();
-	/** 검사 전용. 그녀 앞 80cm에 서서 곧바로 손목을 잡는다. */
+	/** 검사 전용. 유담 앞 80cm에 서서 곧바로 손목을 잡는다. */
 	void BeginCatchForProbe();
 	/** 쫓거나 잡는 중. 그동안 다른 괴이는 끼어들지 않는다. */
 	bool IsPursuing() const;
@@ -124,7 +124,7 @@ public:
 	bool IsOnErrand() const { return bErrand; }
 	/**
 	 * 밤3, 302호에 정우가 갇혀 있는 동안은 3층(302호와 복도 끝)을 돌지 않고 3층 소리도 보러 가지
-	 * 않는다. 그가 302호 문간에서 정우를 보는 장면을 만들지 않는다. 2층과 4층, 열쇠 찾기는 평소대로다.
+	 * 않는다. 관리인이 302호 문간에서 정우를 보는 장면을 만들지 않는다. 2층과 4층, 열쇠 찾기는 평소대로다.
 	 * 3층을 돌던 중이면 안쪽 방으로 돌아간다. 쫓는 중이면 그 일을 마친 뒤다.
 	 */
 	void SetAvoidingStorage(bool bAvoid);
@@ -237,7 +237,7 @@ private:
 	void FinishCatch();
 	/**
 	 * 포획 화면이 다 덮였다(밤 루프 감독). 누가 잡았든 안쪽 방으로 돌아가 있고,
-	 * 그가 잡았으면 그녀를 403호 현관에 두고 계단 열쇠를 거둬 간다.
+	 * 관리인이 잡았으면 유담을 403호 현관에 두고 계단 열쇠를 거둬 간다.
 	 */
 	void HandleCaptureSettled(EIGCaptureKind Kind, const FVector& CaptureSpot);
 	/** 403호 문밖에서 열쇠 꾸러미, 도어락, 멀어지는 슬리퍼. 데려다 놓고 가는 소리다. */
@@ -270,7 +270,7 @@ private:
 	/** 계단실 방화문 셋을 처음 한 번 모은다. */
 	void ResolveFireDoors() const;
 	/**
-	 * 이 걸음이 지나는 2·3층 방화문 가운데 닫혀 있거나 아직 도는 문. 그는 그 문을 열고
+	 * 이 걸음이 지나는 2·3층 방화문 가운데 닫혀 있거나 아직 도는 문. 관리인은 그 문을 열고
 	 * 다 열릴 때까지 문 앞에 선다. 4층 문은 열지 않는다(GetFourthFloorStandNode).
 	 */
 	AIGSwingDoor* FindFireDoorAhead(const FVector& From, const FVector& To) const;
@@ -278,7 +278,7 @@ private:
 	int32 GetFourthFloorStandNode() const;
 	/** 놓친 자리 둘레에서 들러 볼 점들. 같은 층의 방과 복도 끝이다. */
 	void QueueSearchStops(const FVector& Around);
-	/** 숨은 그녀를 꺼내러 갈 자리. 숨은 가구 앞 바닥이다. */
+	/** 숨은 유담을 꺼내러 갈 자리. 숨은 가구 앞 바닥이다. */
 	FVector GetHideApproachFeet() const;
 	void PlayStep();
 	void PlayKeys(bool bForceCaption);
@@ -295,7 +295,7 @@ private:
 	float GetWalkableDistance(const FVector& FromFeet, const FVector& ToFeet) const;
 	FVector GetFeet() const { return GetActorLocation(); }
 	FVector GetPlayerFeet() const;
-	/** 4층 복도(목 기둥 동쪽)는 그가 들어가지 않는 곳이다. */
+	/** 4층 복도(목 기둥 동쪽)는 관리인이 들어가지 않는 곳이다. */
 	static bool IsForbiddenFourthFloor(const FVector& Feet);
 	bool IsPlayerWatching(const FVector& Where) const;
 	bool IsCaptureAllowed() const;

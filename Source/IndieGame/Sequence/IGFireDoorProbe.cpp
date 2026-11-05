@@ -39,7 +39,7 @@ namespace IGFireDoorProbe
 	/** 고임목을 내려다보는 자리와 고임목. 층 높이를 더해 쓴다. */
 	const FVector WedgeViewFeet(-150.0f, -322.0f, 0.0f);
 	const FVector WedgeLook(-212.0f, -351.0f, 3.0f);
-	/** 그녀를 세워 두는 자리. 4층 복도 동쪽 끝이라 아래층 일에 끼지 않는다. */
+	/** 유담을 세워 두는 자리. 4층 복도 동쪽 끝이라 아래층 일에 끼지 않는다. */
 	const FVector PlayerParked(520.0f, -305.0f, 900.0f);
 	/** 2층 계단 참. 닫힌 2층 문 너머다. */
 	const FVector LandingNoiseAt(-470.0f, -300.0f, 300.0f);
@@ -65,7 +65,7 @@ namespace IGFireDoorProbe
 
 AIGFireDoorProbe::AIGFireDoorProbe()
 {
-	// 검사기는 매 프레임 그녀와 위층 사람, 관리인을 잰다. -IGFireDoorProbe로만 선다.
+	// 검사기는 매 프레임 유담과 위층 사람, 관리인을 잰다. -IGFireDoorProbe로만 선다.
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PostPhysics;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
@@ -489,7 +489,7 @@ void AIGFireDoorProbe::Tick(const float DeltaSeconds)
 			Check(bListenerKnocked, TEXT("listener_knocks_at_closed_door"));
 			Check(bListenerKnocked && FVector::Dist2D(ListenerKnockAt, FVector(-305.0f, -305.0f, 300.0f)) < 160.0f,
 				TEXT("listener_knocks_in_front_of_door"));
-			// §3.1 노크는 그의 몸 자리가 아니라 그 철문 문짝에서 난다.
+			// §3.1 노크는 위층 사람의 몸 자리가 아니라 그 철문 문짝에서 난다.
 			Check(bKnockSoundHeard && SecondDoor
 				&& SecondDoor->GetKnockSurface() == EIGDoorKnockSurface::Steel
 				&& FVector::Dist(KnockSoundAt, SecondDoor->GetKnockPoint(KnockSoundAt)) < 3.0f,

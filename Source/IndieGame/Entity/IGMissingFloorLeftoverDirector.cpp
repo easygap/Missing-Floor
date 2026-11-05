@@ -715,7 +715,7 @@ void AIGMissingFloorLeftoverDirector::RefreshHomePouch()
 	const FName TargetKey(TEXT("Home.PouchLook"));
 	if (bHome && !Props.Contains(PropKey))
 	{
-		// 계약서 옆, 책상 위. 지퍼 쪽이 그녀를 본다.
+		// 계약서 옆, 책상 위. 지퍼 쪽이 유담을 본다.
 		const FVector Spot(-58.0f, -172.0f, Scene->GetDeskSurfaceWorldZ() + 0.2f);
 		SpawnProp(PropKey, IGLeftover::Mesh(TEXT("SM_ToolPouch")), FTransform(FRotator(0.0f, 200.0f, 0.0f), Spot), true);
 		if (AIGLeftoverTarget* Look = SpawnTarget(TargetKey, Spot + FVector(0.0f, 0.0f, 5.0f), FRotator(0.0f, 200.0f, 0.0f),
@@ -968,7 +968,7 @@ void AIGMissingFloorLeftoverDirector::HandleCaptureSettled(const EIGCaptureKind 
 			Lining->ReleaseGrip();
 		}
 	}
-	// 밤2 심부름 중 관리인에게 잡혔으면 그가 집에 데려다 놓았다(HandleErrandFinished가 맡는다).
+	// 밤2 심부름 중 관리인에게 잡혔으면 집에 데려다 놓았다(HandleErrandFinished가 맡는다).
 }
 
 void AIGMissingFloorLeftoverDirector::HandleLiningSealed(AIGLiningEntity* Entity, const FName GapId)
@@ -1028,7 +1028,7 @@ void AIGMissingFloorLeftoverDirector::HandleHatchOpened(AIGAccessHatch* Hatch)
 	{
 		Lining->NotifyGapsChanged();
 	}
-	// 처음 연 점검구에서 바람이 빨려 든다. 낮게 우는 바람 소리와 안으로 끌려가는 먼지로만 알리고, 그녀는
+	// 처음 연 점검구에서 바람이 빨려 든다. 낮게 우는 바람 소리와 안으로 끌려가는 먼지로만 알리고, 유담은
 	// 아무 말도 하지 않는다. 소리 설명을 켠 사람에게는 그 소리를 글로 띄운다.
 	if (Id == IGLeftover::GapInnerSmall || Id == IGLeftover::GapInnerLarge)
 	{
@@ -1218,7 +1218,7 @@ void AIGMissingFloorLeftoverDirector::BuildInnerRoom()
 		Heap->OnCompleted.AddUObject(this, &AIGMissingFloorLeftoverDirector::HandleInnerTarget);
 	}
 
-	// 필로티 뒷벽에 손잡이를 접어 세우고 사슬로 묶어 둔 평대차. 밤2에 그가 가지러 나가 펴서 끌고 온다.
+	// 필로티 뒷벽에 손잡이를 접어 세우고 사슬로 묶어 둔 평대차. 밤2에 관리인이 가지러 나가 펴서 끌고 온다.
 	Parameters.Name = TEXT("MissingFloorHandCart");
 	Cart = World->SpawnActor<AActor>(AActor::StaticClass(), FTransform(FRotator(0.0f, IGLeftover::CartFoldedYaw, 0.0f), IGLeftover::CartHome), Parameters);
 	if (Cart)
@@ -1319,7 +1319,7 @@ void AIGMissingFloorLeftoverDirector::RefreshInnerRoom()
 	const UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 	const int32 Night = GetNightIndex();
 	const bool bLegacy = IsLegacyRun();
-	// 문은 밤2 심부름 동안과 밤4(그는 옥상에 있다)에만 열린다.
+	// 문은 밤2 심부름 동안과 밤4(관리인은 옥상에 있다)에만 열린다.
 	const bool bErrandOpen = NightTwoStage == ENightTwo::Errand || NightTwoStage == ENightTwo::Waking;
 	const bool bNightFourOpen = bHourActive && Night == 4 && !bLegacy;
 	const bool bOpenable = (bErrandOpen && NightTwoStage == ENightTwo::Errand) || bNightFourOpen;
@@ -1419,7 +1419,7 @@ void AIGMissingFloorLeftoverDirector::HandleInnerTarget(AIGLeftoverTarget* Targe
 	else if (Key == IGLeftover::Gloves)
 	{
 		Take(IGLeftover::Gloves);
-		// 이름표에는 「202 정우」뿐이다. 그가 공동현관 옆 오토바이 기사라는 건 낮에 소개받은 회차만 안다.
+		// 이름표에는 「202 정우」뿐이다. 정우가 공동현관 옆 오토바이 기사라는 건 낮에 소개받은 회차만 안다.
 		ThinkAboutItem(HasBeat(IGLeftover::JeongwooIntroBeat)
 			? NSLOCTEXT("IGMissingFloor", "LeftoverGlovesThought", "낮에 정우 씨한테 보여 주자.")
 			: NSLOCTEXT("IGMissingFloor", "LeftoverGlovesThought202", "낮에 202호에 가져다주자."), 3.0f);
@@ -1556,7 +1556,7 @@ void AIGMissingFloorLeftoverDirector::HandleErrandFinished(const bool bCaught)
 	UE_LOG(LogTemp, Display, TEXT("LEFTOVER_N2 errand done caught=%d"), bCaught ? 1 : 0);
 	if (bCaught)
 	{
-		// 그가 집 문 앞까지 데려다 놓았다. 그 밤은 집에 돌아온 것으로 끝난다.
+		// 관리인이 집 문 앞까지 데려다 놓았다. 그 밤은 집에 돌아온 것으로 끝난다.
 		PlayBeat(IGLeftover::BeatNightTwoMissed);
 		if (NightTwoBeats)
 		{
@@ -1607,8 +1607,8 @@ void AIGMissingFloorLeftoverDirector::PollNightTwo()
 	{
 		return;
 	}
-	// 그가 나가 있는 동안 1층을 떠났다(계단이나 엘리베이터로 올라갔다). 귀가 길(귀환 추격)은
-	// 그때부터다. 1층 연결통로나 로비에 숨어 그가 지나가기를 기다리는 것은 아직 나선 게 아니다.
+	// 관리인이 나가 있는 동안 1층을 떠났다(계단이나 엘리베이터로 올라갔다). 귀가 길(귀환 추격)은
+	// 그때부터다. 1층 연결통로나 로비에 숨어 관리인이 지나가기를 기다리는 것은 아직 나선 게 아니다.
 	if (GetPlayerFeet().Z > 150.0f && !bReturnArmed)
 	{
 		ArmNightTwoReturn(false);
@@ -1713,7 +1713,7 @@ void AIGMissingFloorLeftoverDirector::RefreshDay()
 	RefreshLoadingArea();
 	if (!bHourActive && Night == 1 && !bLegacy && !HasBeat(IGLeftover::BeatDayOneBoxes) && DayOneStage == EDayOne::Idle)
 	{
-		// 낮1 정우는 그녀가 계단에 들어서면 나온다(PollDayOneBoxes).
+		// 낮1 정우는 유담이 계단에 들어서면 나온다(PollDayOneBoxes).
 	}
 	if (bHourActive && DayOneStage != EDayOne::Idle && DayOneStage != EDayOne::Done)
 	{
@@ -1739,7 +1739,7 @@ void AIGMissingFloorLeftoverDirector::RefreshDay()
 						return;
 					}
 					// 같이 나왔는데 오빠 상자는 그 밤에 못 뺐다. 정우가 아침에 짐을 빼면서 그 상자를 403호
-					// 문 앞에 두었다. 문자가 오기 전에 그녀가 벌써 들고 들어왔으면 상자 얘기는 하지 않는다.
+					// 문 앞에 두었다. 문자가 오기 전에 유담이 벌써 들고 들어왔으면 상자 얘기는 하지 않는다.
 					const bool bBoxAtDoor = State == IGLeftover::JeongwooLeftTogether && !HasTaken(IGLeftover::DohaBox);
 					PhoneBuzz();
 					const bool bKnown = HasBeat(IGLeftover::JeongwooIntroBeat);
@@ -1760,7 +1760,7 @@ void AIGMissingFloorLeftoverDirector::RefreshDay()
 void AIGMissingFloorLeftoverDirector::RefreshLoadingArea()
 {
 	const int32 Night = GetNightIndex();
-	// 낮2(밤2 다음)에만 필로티 뒷벽 앞에 쌓여 있다. 밤2에는 아직 없다. 그가 빈 손수레를 가지러 나가는 밤이고, 짐은
+	// 낮2(밤2 다음)에만 필로티 뒷벽 앞에 쌓여 있다. 밤2에는 아직 없다. 관리인이 빈 손수레를 가지러 나가는 밤이고, 짐은
 	// 그 손수레로 낮에 내다 쌓는다. 셋째 밤에는 새벽 수거를 앞두고 내놓아 필로티에 없고, 새벽에 수거차가 가져간다.
 	// 짐이 뒷벽에서 34~60 cm를 차지하면 밤 셔터까지 50~76 cm만 남는데, 셋째 밤에는 관리인이 순찰로 오가고 위층 사람이
 	// 내려오는 길이라 관리인은 마대와 판재를 뚫고 지나갔고 위층 사람은 상자에 걸려 섰다. 밤 번호는 밤이 시작할 때
@@ -1893,7 +1893,7 @@ void AIGMissingFloorLeftoverDirector::HandleJeongwooArrived()
 	switch (StorageStage)
 	{
 	case EStorage::Freed:
-		// 걸어 나와 선 자리에서 그녀를 본다. 판을 밀어 내고 숨 고를 자리에 왔을 때는 바닥의 폰 쪽으로
+		// 걸어 나와 선 자리에서 유담을 본다. 판을 밀어 내고 숨 고를 자리에 왔을 때는 바닥의 폰 쪽으로
 		// 돌아서서 쪼그린 그대로 둔다(일어나기 전이다).
 		if (bJeongwooUp)
 		{

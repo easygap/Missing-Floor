@@ -16,7 +16,7 @@ struct FIGStoryStateMutation
 	bool bAdd = false;
 };
 
-/** Persistent, map-independent story facts owned by the game instance. */
+/** 맵과 무관한 지속 스토리 사실. 게임 인스턴스가 소유한다. */
 UCLASS()
 class INDIEGAME_API UIGStoryStateSubsystem : public UGameInstanceSubsystem
 {
@@ -38,7 +38,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Story|State")
 	void ClearStates(bool bBroadcastChanges = true);
 
-	/** Replaces all state, normally after a save is loaded. */
+	/** 상태를 통째로 바꾼다. 보통 세이브를 불러온 뒤에 쓴다. */
 	UFUNCTION(BlueprintCallable, Category = "Story|State")
 	void RestoreStateSnapshot(const FGameplayTagContainer& Snapshot, bool bBroadcastChanges = true);
 

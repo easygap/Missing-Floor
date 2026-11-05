@@ -44,7 +44,7 @@ public:
 		Arriving,
 		/** 4층 계단 목에서 403호 쪽을 보고 서 있다. */
 		Waiting,
-		/** 멈춰 서서 그녀를 보고 말한다. */
+		/** 멈춰 서서 유담을 보고 말한다. */
 		Talking,
 		/** 계단으로 내려가 건물을 나간다. */
 		Leaving,
@@ -72,7 +72,7 @@ public:
 	/** 검사용. 걸으며 낸 발소리 수. */
 	int32 GetStepCount() const { return StepCount; }
 
-	/** 그녀와 마주쳐 멈춰 섰다. 디렉터가 말을 띄운다. */
+	/** 유담과 마주쳐 멈춰 섰다. 디렉터가 말을 띄운다. */
 	FIGStairNeighborEvent OnMet;
 	/** 계단 목에서 기다리다 못 보고 내려가기 시작했다. */
 	FIGStairNeighborEvent OnGaveUp;
@@ -83,7 +83,7 @@ public:
 	static FVector GetStartFeet();
 	/** 4층 계단 목에서 403호 쪽을 보고 서는 발자리. */
 	static FVector GetWaitingFeet();
-	/** 그녀가 이 자리에 있으면 303호 문 앞이 보일 수 있다. 그동안은 나오지 않는다. */
+	/** 유담이 이 자리에 있으면 303호 문 앞이 보일 수 있다. 그동안은 나오지 않는다. */
 	static bool CanWatchThirdFloorDoor(const FVector& PlayerFeet);
 
 protected:
@@ -132,7 +132,7 @@ private:
 	/** 올라온 길. 도중에 멈췄다 내려갈 때 거꾸로 걷는다. */
 	FIGWalkerRoute ArrivalPath;
 	float ArrivalTravelled = 0.0f;
-	/** 다 내려간 뒤 그녀 눈에 아직 보이면 조금 더 걷는다. */
+	/** 다 내려간 뒤 유담 눈에 아직 보이면 조금 더 걷는다. */
 	float ExitWalkSeconds = 0.0f;
 	float StepPhase = 0.0f;
 	uint32 StepSeed = 303u;

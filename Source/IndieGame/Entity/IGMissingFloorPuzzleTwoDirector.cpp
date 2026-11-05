@@ -27,18 +27,16 @@
 
 namespace IGPuzzleTwo
 {
-	// Booth-interior coordinates, ground floor (Z 0). Matched to the booth
-	// BuildLobby erects behind the connector's north wall; duplicated by the
-	// same rule every night director follows, because the scene's coordinate
-	// namespace is .cpp-local.
+	// 관리실 안 좌표이고 1층(Z 0) 기준이다. BuildLobby가 연결통로 북쪽 벽 뒤에 세우는 관리실과 맞춘다.
+	// 모든 밤 디렉터가 따르는 규칙대로 여기 한 번 더 적었다. 씬의 좌표 네임스페이스가 .cpp 안에서만 쓰이기 때문이다.
 	// 관리실 문은 폭 120 cm 연결통로로 열린다. 문짝(106 cm)이 통로 쪽으로 90도쯤 서 있으면 통로가 24 cm만
 	// 남아, 사람도 위층 사람도 문짝을 지나가게 된다. 그래서 경첩 축을 문틀 앞면(Y -246.5) 바로 앞에 두고 문을
 	// 통로 벽에 붙도록 거의 다 젖혀 연다. 닫힌 문짝은 문틀 앞면에 맞춰 선다.
 	const FVector BoothDoorHinge(112.0f, -250.0f, 0.0f);
 	// 다 젖힌 문짝의 레버가 벽에 닿지 않게 10도를 남긴다.
 	constexpr float BoothDoorOpenYaw = -170.0f;
-	// Desk top is Z=76.  The 2.8 cm ledger rests at Z=77.5, never at the old
-	// upright-paper centre that made it intersect and appear to float.
+	// 책상 상판은 Z=76이다. 두께 2.8 cm 대장은 Z=77.5에 놓는다. 예전 세운 종이 중심 위치에 두면
+	// 상판을 파고들어 떠 보였다.
 	const FVector FairCopyLocation(93.0f, -103.0f, 77.5f);
 	// 접수철의 얇은 받침이 상판(Z=76)에 닿는다.
 	const FVector CarbonLocation(152.0f, -103.0f, 76.35f);
@@ -97,13 +95,13 @@ namespace IGPuzzleTwo
 	 */
 	const FVector BoothNoticeLocation(62.0f, -245.12f, 150.0f);
 
-	/** §5.1: frottage is a sustained 0.25 — three times, on purpose. */
+	/** §5.1: 프로타주는 0.25를 계속 내는 소리다. 세 번 하게 되어 있고, 일부러 그렇게 했다. */
 	constexpr float FrottageLoudness = 0.25f;
 	constexpr float FrottageHoldSeconds = 1.2f;
 
 	/**
 	 * §5.5. 비트 2-1에서 유담이 폰 녹음을 켜고 403호 현관문에 대어 둔다. 문
-	 * 안쪽 바닥이므로 복도의 그가 아니라 그녀가 종일 지나는 자리다.
+	 * 안쪽 바닥이므로 복도의 위층 사람이 아니라 유담이 종일 지나는 자리다.
 	 *
 	 * 4층 세계 좌표다. 관리실 프롭들은 1층이라 Z가 작지만 이 폰만은 403호
 	 * 안이므로 슬래브 높이를 더해야 한다 — 처음 넣을 때 그 900을 빠뜨려서
@@ -183,7 +181,7 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 		nullptr, TEXT("/Game/Prototype/Materials/M_PlasticDark.M_PlasticDark"));
 	UMaterialInterface* MetalMaterial = LoadObject<UMaterialInterface>(
 		nullptr, TEXT("/Game/Prototype/Materials/M_MetalFrame.M_MetalFrame"));
-	// Her own phone, the cracked one CH03 already models.
+	// 유담의 폰이다. CH03에서 이미 모델링한 액정이 깨진 그 폰이다.
 	UStaticMesh* PhoneMesh = LoadObject<UStaticMesh>(
 		nullptr, TEXT("/Game/Meshes/SM_CrackedPhone.SM_CrackedPhone"));
 
@@ -191,9 +189,8 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 	SpawnParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-	// The booth door: same hinge grammar as the unit doors, panel spanning
-	// the doorway BuildLobby left in the north wall. Starts day-locked;
-	// SetHourActive is the only key it ever has.
+	// 관리실 문이다. 경첩 방식은 각 호실 문과 같고, 패널이 BuildLobby가 북쪽 벽에 비워 둔 출입구를 덮는다.
+	// 낮에는 잠겨 있는 상태로 시작한다. 열 수 있는 열쇠는 SetHourActive뿐이다.
 	SpawnParameters.Name = TEXT("MissingFloorBoothDoor");
 	BoothDoor = World->SpawnActor<AIGSwingDoor>(
 		AIGSwingDoor::StaticClass(),
@@ -221,7 +218,7 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 	BoothDoor->SetSwingDuration(1.5f);
 	SetHourActive(false);
 
-	// The fair copy: what the building admits happened.
+	// 정서본이다. 건물이 인정하는, 실제로 있었던 일이 적혀 있다.
 	SpawnParameters.Name = TEXT("MissingFloorFairCopyLedger");
 	FairCopyLedger = World->SpawnActor<AIGReadableNote>(
 		AIGReadableNote::StaticClass(),
@@ -283,9 +280,8 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 		EIGMissingFloorSource::CarbonLedgerOriginal,
 		IGPuzzleTwo::FrottageHoldSeconds,
 		IGPuzzleTwo::FrottageLoudness);
-	// §21.3 프로타주: the only sustained interaction in the game gets the only
-	// sustained cue. Until now the player rubbed for 1.2 s in silence while the
-	// noise bus reported 0.25 — the cost was real and inaudible.
+	// §21.3 프로타주. 게임에서 유일하게 지속되는 상호작용이니 지속되는 소리도 이것 하나만 갖는다.
+	// 지금까지는 1.2초 동안 소리 없이 문질렀고 소음 버스에는 0.25가 올라갔다. 값은 진짜인데 들리지 않았다.
 	CarbonLedger->SetSustainedRubCue(true);
 	CarbonLedger->SetProgressiveStages({
 		NSLOCTEXT(
@@ -317,7 +313,7 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 	CarbonLedger->OnExamined.AddUObject(
 		this, &AIGMissingFloorPuzzleTwoDirector::HandleCarbonRestored);
 
-	// The agent's message: when the building says he left.
+	// 관리인의 전언이다. 건물이 관리인이 나갔다고 알려 주는 때를 말한다.
 	SpawnParameters.Name = TEXT("MissingFloorAgentNote");
 	AgentMessageNote = World->SpawnActor<AIGReadableNote>(
 		AIGReadableNote::StaticClass(),
@@ -345,7 +341,7 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 	AgentMessageNote->OnReadStateChanged.AddDynamic(
 		this, &AIGMissingFloorPuzzleTwoDirector::HandleAgentNoteRead);
 
-	// The monitor's channel selector: a four-way split and a fifth button.
+	// 모니터 채널 선택기다. 4분할 화면에 다섯째 버튼이 붙는다.
 	SpawnParameters.Name = TEXT("MissingFloorCctvSelector");
 	CctvSelector = World->SpawnActor<AIGMissingFloorEvidence>(
 		AIGMissingFloorEvidence::StaticClass(),
@@ -368,9 +364,8 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 	CctvSelector->OnExamined.AddUObject(
 		this, &AIGMissingFloorPuzzleTwoDirector::HandleCctvExamined);
 
-	// §14 CCTV 채널 5. Spawned with the booth so the monitor material and the AUX
-	// label are resident before the press; the capture and its render target are
-	// not created until the button is actually pushed (상시 렌더 금지).
+	// §14 CCTV 채널 5. 관리실과 함께 스폰해서 버튼을 누르기 전에 모니터 머티리얼과 AUX 라벨이 올라와 있게 한다.
+	// 캡처와 렌더 타깃은 버튼을 실제로 누를 때까지 만들지 않는다(상시 렌더 금지).
 	SpawnParameters.Name = TEXT("MissingFloorCctvChannelFive");
 	CctvChannelFive = World->SpawnActor<AIGCctvChannelFive>(
 		AIGCctvChannelFive::StaticClass(),
@@ -378,8 +373,8 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 		SpawnParameters);
 	if (!CctvChannelFive || !CctvChannelFive->Configure(InScene))
 	{
-		// The beat degrades to its narration rather than failing the whole booth:
-		// a missing baked material must not cost the player P2 and T7.
+		// 구워 둔 머티리얼이 없으면 연출은 내레이션만 남기고 넘어간다. 관리실 전체를 실패시키지 않는다.
+		// 머티리얼 하나가 빠졌다고 P2와 T7을 못 얻게 되면 안 된다.
 		if (CctvChannelFive)
 		{
 			CctvChannelFive->Destroy();
@@ -387,7 +382,7 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 		}
 	}
 
-	// The inner room's door gap: the foam reveal.
+	// 안쪽 방 문틈이고 방음재가 드러나는 자리다.
 	SpawnParameters.Name = TEXT("MissingFloorFoamGap");
 	FoamGap = World->SpawnActor<AIGMissingFloorEvidence>(
 		AIGMissingFloorEvidence::StaticClass(),
@@ -439,7 +434,7 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 		this, &AIGMissingFloorPuzzleTwoDirector::HandleBoothValveOpened);
 
 	// T5의 첫 번째 출처(§12). 목한수의 이중 서류 습관은 밤2 관리실에서
-	// 심고 밤4·엔딩에서 그를 잡는 증거가 된다(§13).
+	// 심고 밤4·엔딩에서 목한수를 잡는 증거가 된다(§13).
 	SpawnParameters.Name = TEXT("MissingFloorBoardReceipts");
 	BoardReceipts = World->SpawnActor<AIGReadableNote>(
 		AIGReadableNote::StaticClass(),
@@ -609,7 +604,7 @@ bool AIGMissingFloorPuzzleTwoDirector::Configure(AIGPrologueWorldScene* InScene)
 	RefreshPhonePrompt();
 
 	// §13 3행. 목한수는 낮에 문을 열어 주지 않는다. 대신 문 옆에 붙여 둔 종이가
-	// 그가 유담에게 하는 첫 말이다. 글은 합쇼체이고, 밤4에 입으로 하는 말은
+	// 관리인이 유담에게 하는 첫 말이다. 글은 합쇼체이고, 밤4에 입으로 하는 말은
 	// 해요체다. 여기 적힌 바람이 대치의 「바람이 둘, 쉬고, 하나로 불어요?」가
 	// 되받는 말이고, 옥탑은 배송 라벨에 적힌 오빠의 주소다.
 	SpawnParameters.Name = TEXT("MissingFloorBoothNotice");
@@ -676,7 +671,7 @@ bool AIGMissingFloorPuzzleTwoDirector::IsManagerAsleepInside() const
 			return It->IsManagerAsleepInInnerRoom();
 		}
 	}
-	// 짐 감독이 없는 판(확장 전 구성)은 둘째 밤 내내 그가 그 방에 있다.
+	// 짐 감독이 없는 판(확장 전 구성)은 둘째 밤 내내 관리인이 그 방에 있다.
 	const UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 	return bHourActiveCached && Narrative && Narrative->GetNightIndex() == 2;
 }
@@ -706,8 +701,8 @@ void AIGMissingFloorPuzzleTwoDirector::SetHourActive(const bool bHourActive)
 		GetWorldTimerManager().ClearTimer(PhoneReturnTimer);
 		GetWorldTimerManager().ClearTimer(PhoneBuzzTimer);
 	}
-	// §5.5: dawn closes the take. She left it running all night and now there is
-	// something to play — which is the only reason beat 2-6 can exist.
+	// §5.5: 새벽이 되면 녹음이 끝난다. 유담이 밤새 녹음기를 켜 뒀고 이제 재생할 게 생겼다.
+	// 비트 2-6이 존재할 수 있는 이유가 이것 하나뿐이다.
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGRecordingSubsystem* Recording =
@@ -735,7 +730,7 @@ void AIGMissingFloorPuzzleTwoDirector::SetHourActive(const bool bHourActive)
 	RefreshPhonePrompt();
 	if (!bHourActive)
 	{
-		// 낮에 그가 도로 잠근다.
+		// 낮에 관리인이 도로 잠근다.
 		CloseBoothValve();
 		// 새벽 암전 아래로 문 너머의 뒤척임이 새지 않게.
 		GetWorldTimerManager().ClearTimer(InnerRoomCreakTimer);
@@ -749,15 +744,14 @@ void AIGMissingFloorPuzzleTwoDirector::SetHourActive(const bool bHourActive)
 	}
 	if (bHourActive)
 	{
-		// He is hiding in the soundproofed room; the booth stands open.
+		// 위층 사람은 방음한 안쪽 방에 숨어 있고, 관리실 문은 열려 있다.
 		TArray<FIGDoorRequirement> NoRequirements;
 		BoothDoor->SetRequirements(MoveTemp(NoRequirements));
 	}
 	else
 	{
-		// Daytime post. The requirement tag is a registered sentinel that is
-		// never granted — the door opens by clearing requirements, never by
-		// a tag, so no lock state can leak into a save.
+		// 낮에는 근무 자리다. 요구 태그는 등록만 해 두고 절대 지급하지 않는 센티널이다.
+		// 문은 요구 조건을 비워서 여는 것이지 태그로 여는 게 아니라서, 잠금 상태가 세이브에 새어 나갈 일이 없다.
 		BoothDoor->ForceOpenState(false);
 		TArray<FIGDoorRequirement> DayLock;
 		FIGDoorRequirement& Lock = DayLock.AddDefaulted_GetRef();
@@ -907,7 +901,7 @@ void AIGMissingFloorPuzzleTwoDirector::CloseBoothValve()
 void AIGMissingFloorPuzzleTwoDirector::RefreshAgentNoteAvailability()
 {
 	// 밑장과 문자 사본은 밤2부터 손에 든다. 첫째 밤에도 관리실은 열려 있어서 둘을 먼저 읽을 수 있었는데,
-	// 그러면 장부가 맞춰졌다는 신호가 밤 번호에서 걸러져 밤2 안쪽 방 장면(그가 깨고, 덧댄 것과 처음
+	// 그러면 장부가 맞춰졌다는 신호가 밤 번호에서 걸러져 밤2 안쪽 방 장면(관리인이 깨고, 덧댄 것과 처음
 	// 마주치는 일)이 통째로 빠졌다.
 	const UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 	const bool bPresent = Narrative != nullptr && Narrative->GetNightIndex() >= 2;
@@ -1050,7 +1044,7 @@ void AIGMissingFloorPuzzleTwoDirector::PlayMorningPhoneBuzz()
 	{
 		return;
 	}
-	// 바닥에 놓인 물건의 소리라 WORLD다. 그녀의 몸에서 나는 소리가 아니다.
+	// 바닥에 놓인 물건의 소리라 WORLD다. 유담의 몸에서 나는 소리가 아니다.
 	UAudioComponent* Buzz = IGAudio::SpawnOneShotAt(
 		this,
 		IGAudio::SampleOr(
@@ -1148,7 +1142,7 @@ void AIGMissingFloorPuzzleTwoDirector::HandlePhoneRecorder(
 		bPhoneInHand = true;
 		RefreshPhonePrompt();
 		// 거부된 자리가 있으면 그 공백이 대사다. 거부된 게 없는 테이프는 둘로
-		// 갈린다 — 규칙이 풀린 뒤라면 담긴 것이고, 아니면 그가 다녀간 뒤에
+		// 갈린다 — 규칙이 풀린 뒤라면 담긴 것이고, 아니면 위층 사람이 다녀간 뒤에
 		// 켠 것이다. 후자에 「담겼다」를 주면 규칙이 거짓말이 된다.
 		const bool bAnythingRefused = Recording->GetSuppressedCount() > 0;
 		const bool bRuleLifted = Recording->IsRuleLifted();
@@ -1248,17 +1242,15 @@ void AIGMissingFloorPuzzleTwoDirector::HandleCctvExamined(
 	{
 		return;
 	}
-	// One press, one look, and the channel dies back to the four-way split.
-	// The fifth floor exists on a monitor before it exists underfoot — and
-	// the low shape crossing the frame is why the player climbs in night 3.
+	// 한 번 누르면 한 번 보이고, 채널은 다시 4분할 화면으로 돌아간다. 5층은 발밑에 생기기 전에 모니터에
+	// 먼저 나타난다. 프레임을 가로지르는 낮은 형체 때문에 플레이어는 밤3에 올라가게 된다.
 	IGAudio::SpawnOneShotAt(
 		this,
 		UIGToneSequenceSoundWave::CreateRelayClick(this),
 		Evidence ? Evidence->GetActorLocation() : GetActorLocation(),
 		0.7f);
-	// The picture comes up on the monitor itself. When the channel cannot be
-	// built the thought still lands, because losing the reveal must never leave
-	// the player without the reason to climb in 밤3.
+	// 화면은 모니터 자체에 뜬다. 채널을 못 만드는 경우에도 생각 대사는 나간다. 연출 하나를 잃었다고
+	// 플레이어가 밤3에 올라가야 할 이유까지 잃으면 안 된다.
 	const bool bChannelLive = CctvChannelFive && CctvChannelFive->Play();
 	AIGHorrorHUD::PushAudioCaption(
 		this,
@@ -1295,10 +1287,8 @@ void AIGMissingFloorPuzzleTwoDirector::HandleCctvExamined(
 					"P2CctvThought1",
 					"어디지? 이 건물에 이런 복도가 있었나?"),
 				4.4f);
-			// §5.5. The picture is on screen and already unrecoverable: nothing
-			// about channel 5 reaches the recorder, and the label on the case
-			// says so. This is the line that keeps 위험 8 — 화면과 규칙의 모순 —
-			// from being possible.
+			// §5.5. 화면은 떠 있지만 이미 되돌릴 수 없다. 채널 5에서 기록기로 넘어가는 건 아무것도 없고,
+			// 케이스의 라벨이 그렇게 적혀 있다. 이 대사 덕분에 위험 8, 화면과 규칙이 모순되는 일이 생길 수 없다.
 			AIGHorrorHUD::PushThought(
 				this,
 				NSLOCTEXT(
@@ -1380,7 +1370,7 @@ void AIGMissingFloorPuzzleTwoDirector::HandleInnerRoomListenExamined(
 		IGPuzzleTwo::InnerRoomCreakSeconds);
 	// 기계만 도는 방이 아니다. 간이침대의 나무가 한 번 삐걱이고, 몸을 뒤척이는
 	// 천 소리가 난다. 목소리도 기침도 숨도 넣지 않는다 — 산 사람의 목소리는
-	// 글로만 온다(§4.6). 그가 그 방에서 자는 둘째 밤에만이다. 깨어 나섰거나 다른
+	// 글로만 온다(§4.6). 관리인이 그 방에서 자는 둘째 밤에만이다. 깨어 나섰거나 다른
 	// 밤이면 문 너머에는 기계만 돈다.
 	if (!IsManagerAsleepInside())
 	{
@@ -1435,7 +1425,7 @@ void AIGMissingFloorPuzzleTwoDirector::HandleInnerRoomListenExamined(
 		IGPuzzleTwo::InnerRoomClothSeconds,
 		false);
 	// 들은 뒤에 말한다. 소리와 같은 프레임에 결론이 뜨면 증거보다 말이 먼저다. 그 밤에 한 번만
-	// 말하고, 그 사이 그가 깨기 시작했거나 붙잡혔으면 접는다.
+	// 말하고, 그 사이 관리인이 깨기 시작했거나 붙잡혔으면 접는다.
 	if (bInnerRoomThoughtSaid)
 	{
 		return;

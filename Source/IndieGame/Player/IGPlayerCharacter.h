@@ -23,14 +23,14 @@ struct FInputActionValue;
 namespace IGLightTags
 {
 	/**
-	 * 남이 들고 온 손전등. 어둠 판정이 방의 불빛으로 치지 않는다(그녀의 손전등도 방의 불빛이 아니다).
+	 * 남이 들고 온 손전등. 어둠 판정이 방의 불빛으로 치지 않는다(유담의 손전등도 방의 불빛이 아니다).
 	 * 셋째 밤 302호에 엎어 둔 정우의 폰이 그렇다.
 	 */
 	inline const FName PortableTorch(TEXT("IG.PortableTorch"));
 }
 
 /**
- * 그녀를 잡은 괴이. 괴이마다 잡히는 시점과 깨어나는 자리, 치르는 값이 다르다
+ * 유담을 잡은 괴이. 괴이마다 잡히는 시점과 깨어나는 자리, 치르는 값이 다르다
  * (STORY_BIBLE_MISSING_FLOOR.md §5.4). 침대로 돌아가는 일은 없다.
  */
 UENUM()
@@ -48,7 +48,7 @@ enum class EIGCaptureKind : uint8
 	Lining
 };
 
-/** First-person player pawn with asset-driven Enhanced Input bindings. */
+/** Enhanced Input 바인딩을 에셋으로 구동하는 1인칭 플레이어 폰. */
 UCLASS()
 class INDIEGAME_API AIGPlayerCharacter : public ACharacter
 {
@@ -87,8 +87,8 @@ public:
 	bool OfferAnswerKnock(const FVector& Where);
 
 	/**
-	 * Enables the procedural head-bob/breath sway and footstep cadence.
-	 * Kept off while a director owns the camera (lying in bed, getting up).
+	 * 절차적인 머리 흔들림/숨결 흔들림과 발소리 주기를 켠다.
+	 * 디렉터가 카메라를 잡고 있는 동안(침대에 누워 있을 때, 일어날 때)은 꺼 둔다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Player|Camera")
 	void SetCameraMotionEnabled(bool bEnabled);
@@ -118,7 +118,7 @@ public:
 	 */
 	void PlayComeTo(float Seconds);
 	/**
-	 * 지나온 자리(0.5초마다, 최근 2분). 잡힌 뒤 깨어날 자리를 여기서 고른다. 그녀가
+	 * 지나온 자리(0.5초마다, 최근 2분). 잡힌 뒤 깨어날 자리를 여기서 고른다. 유담이
 	 * 실제로 서 있던 곳이라 벽이나 가구 속으로 들어가지 않는다.
 	 * From에서 MinDistance 넘게 떨어진 가장 최근 자리를 찾는다.
 	 */
@@ -148,18 +148,18 @@ public:
 	void SetCaptureThreat(class AIGListenerEntity* Threat);
 	bool HasPhysicalCaptureView() const;
 
-	/** Parents an item to the camera at the given relative pose (held item). */
+	/** 아이템을 주어진 상대 자세로 카메라에 붙인다(들고 있는 아이템). */
 	UFUNCTION(BlueprintCallable, Category = "Player|Carry")
 	bool CarryActor(AActor* Item, const FVector& RelativeOffset, const FRotator& RelativeRotation);
 
-	/** Clears the hand only when it still owns ExpectedItem. */
+	/** 손이 ExpectedItem을 아직 쥐고 있을 때만 비운다. */
 	UFUNCTION(BlueprintCallable, Category = "Player|Carry")
 	bool ReleaseCarriedActor(AActor* ExpectedItem);
 
 	UFUNCTION(BlueprintPure, Category = "Player|Carry")
 	AActor* GetCarriedActor() const { return CarriedActor.Get(); }
 
-	/** Applies the persisted/command-line microphone mode immediately. */
+	/** 저장해 둔 값이나 명령줄의 마이크 모드를 바로 적용한다. */
 	void RefreshMicrophoneCaptureMode();
 
 	/**
@@ -237,9 +237,9 @@ public:
 	float GetLastFootstepNoiseLoudness() const { return LastFootstepNoiseLoudness; }
 
 	/**
-	 * Harness hook for §24's 즉시 차단 19. F9 must not restore inside a sealed
-	 * hour; the probe asks for the restore and then reads which refusal the
-	 * game gave, because silence is also what a broken binding looks like.
+	 * 테스트 하네스용: §24의 즉시 차단 19. 봉쇄된 시간대 안에서는 F9로 복원되면 안 된다.
+	 * 프로브가 복원을 요청한 뒤 게임이 어떤 거부를 했는지 읽는다.
+	 * 조용한 것은 바인딩이 깨졌을 때도 마찬가지이기 때문이다.
 	 */
 	void LoadLatestAutosaveForTesting() { LoadLatestAutosave(); }
 
@@ -315,11 +315,11 @@ private:
 	void UpdateChaseHaptic(float DeltaSeconds);
 	void PlayHapticFeedback(float Intensity, float DurationSeconds) const;
 	/**
-	 * Samples how dark it is where the player stands, for the stress model.
+	 * 플레이어가 서 있는 자리가 얼마나 어두운지 잰다. 스트레스 모델에 쓴다.
 	 * bCountFlashlight가 false면 손전등을 빼고 방의 불빛만 잰다(어둑시니가 쓴다).
 	 */
 	float SampleAmbientDarkness(bool bCountFlashlight = true) const;
-	/** Footstep cadence and its noise report; runs whether or not the camera bobs. */
+	/** 발소리 주기와 소음 보고. 카메라가 흔들리든 말든 돈다. */
 	void UpdateFootsteps(float DeltaSeconds);
 	void UpdateCaptureFeedback(float DeltaSeconds);
 	void UpdateCameraMotion(float DeltaSeconds);
@@ -464,7 +464,7 @@ private:
 	bool bHeavyBagInteractionProxyActive = false;
 	FVector HeavyBagRestLocation = FVector::ZeroVector;
 
-	/** Direct capture path: samples are reduced to an envelope, never retained. */
+	/** 직접 캡처 경로. 샘플은 엔벨로프로 줄이고 보관하지 않는다. */
 	Audio::FAudioCaptureSynth* MicrophoneCaptureSynth = nullptr;
 	TArray<float> MicrophoneScratchSamples;
 	float MicrophonePollAccumulator = 0.0f;
@@ -476,14 +476,14 @@ private:
 	bool bMicrophoneCaptureRunning = false;
 	bool bMicrophoneOpenAttempted = false;
 
-	/** Decaying kick applied when an interaction is pressed. */
+	/** 상호작용을 눌렀을 때 주는 반동. 점점 줄어든다. */
 	float InteractPunch = 0.0f;
-	/** Throttles the darkness probe: it traces, so it does not run per frame. */
+	/** 어둠 프로브를 조절한다. 트레이스를 하므로 프레임마다 돌리지 않는다. */
 	float DarknessSampleTimer = 0.0f;
 	float CachedDarkness = 0.0f;
 	/** 손전등을 뺀 어둠. 방에 불이 켜져 있는지만 본다. */
 	float CachedRoomDarkness = 0.0f;
-	/** Held-item inertia: lag offset and the previous view rotation driving it. */
+	/** 들고 있는 물건의 관성: 지연 오프셋과 그것을 구동하는 이전 시야 회전. */
 	FRotator CarrySwayOffset = FRotator::ZeroRotator;
 	FRotator PreviousControlRotation = FRotator::ZeroRotator;
 	FRotator CarriedBaseRotation = FRotator::ZeroRotator;

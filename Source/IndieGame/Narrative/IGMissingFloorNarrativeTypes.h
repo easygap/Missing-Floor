@@ -5,90 +5,90 @@
 #include "IGMissingFloorNarrativeTypes.generated.h"
 
 /**
- * The ten truths of 없는 층 (STORY_BIBLE_MISSING_FLOOR.md §12).
+ * 없는 층의 진실 열 가지 (STORY_BIBLE_MISSING_FLOOR.md §12).
  *
- * Values are numbered explicitly and must never be renumbered: they are not
- * serialized themselves, but they index the rule table whose source names are.
+ * 값에는 명시적으로 번호를 매겼고 절대 다시 매기면 안 된다. 값 자체를 직렬화하지는 않지만,
+ * 이름이 직렬화되는 소스의 규칙 표를 이 값으로 인덱싱한다.
  */
 UENUM(BlueprintType)
 enum class EIGMissingFloorTruth : uint8
 {
 	None = 0,
-	/** T1 — the fifth floor was lived in. */
+	/** T1 — 5층에는 사람이 살았다. */
 	LivedUpstairs = 1,
-	/** T2 — the tenant was Baek Doha. */
+	/** T2 — 세입자는 백도하다. */
 	TenantIdentity = 2,
-	/** T3 — the pre-dawn noise was him coming home. */
+	/** T3 — 새벽 소음은 도하가 집에 돌아오는 소리였다. */
 	NoiseWasHomecoming = 3,
-	/** T4 — there was a struggle on the landing that morning. */
+	/** T4 — 그날 아침 계단참에서 몸싸움이 있었다. */
 	LandingStruggle = 4,
-	/** T5 — Mok Hansu finished the wall that day. */
+	/** T5 — 목한수가 그날 벽을 마감했다. */
 	WallSealedThatDay = 5,
-	/** T6 — there is a person between the studs. */
+	/** T6 — 스터드 사이에 사람이 있다. */
 	SomeoneInTheWall = 6,
-	/** T7 — whatever was in the wall was still alive. */
+	/** T7 — 벽 안에 있던 사람은 아직 살아 있었다. */
 	WasStillAlive = 7,
-	/** T8 — he knocked for five nights and died of thirst. */
+	/** T8 — 도하는 닷새 밤을 두드리다 갈증으로 죽었다. */
 	FiveNightsOfThirst = 8,
-	/** T9 — he is waiting for an answer. */
+	/** T9 — 도하는 대답을 기다리고 있다. */
 	WaitingForAnAnswer = 9,
-	/** T10 — Mok Hansu is still covering it up. */
+	/** T10 — 목한수는 지금도 이 일을 덮고 있다. */
 	StillCoveringIt = 10
 };
 
 /**
- * Independent evidence records. Names, not values, are serialized, so entries
- * may be appended freely; an unknown name in an old save simply matches no
- * category. Grouped by the truth whose categories they feed.
+ * 서로 독립된 증거 기록. 값이 아니라 이름을 직렬화하므로 항목은 뒤에 자유롭게 추가해도 된다.
+ * 옛 세이브에 있는 알 수 없는 이름은 어느 범주와도 맞지 않을 뿐이다.
+ * 먹이는 진실별로 묶었다.
  */
 UENUM(BlueprintType)
 enum class EIGMissingFloorSource : uint8
 {
 	None = 0,
 
-	// T1 — meter cabinet and the reading sheet.
+	// T1 — 계량기함과 검침표.
 	MeterFifthDial = 1,
 	MeterReadingSheet = 2,
 
-	// T2 — shipping labels and the notebook left on five.
+	// T2 — 택배 송장과 5층에 남은 노트.
 	ShippingLabels = 3,
 	TunerNotebookName = 4,
 
-	// T3 — the noise forum and his work hours.
+	// T3 — 소음 포럼과 도하의 작업 시간.
 	NoiseForumPosts = 5,
 	TunerWorkSchedule = 6,
 
-	// T4 — the last post and the mark on the landing.
+	// T4 — 마지막 글과 계단참의 자국.
 	ForumFinalPost = 7,
 	LandingImpactMark = 8,
 
-	// T5 — the board delivery receipt and the age of the plaster.
+	// T5 — 판 납품 영수증과 석고의 연식.
 	BoardDeliveryReceipt = 9,
 	FreshPlasterDating = 10,
 
-	// T6 — the criterion, then the location (patiently by water, or by fist).
+	// T6 — 기준을 알고 나서 위치를 찾는다(물로 차분히, 혹은 주먹으로).
 	PipeAuditionCriterion = 11,
 	PipeWaterComparison = 12,
 	WallEchoByHand = 13,
 
-	// T7 — the carbon-copy original and the agent's move-out message.
+	// T7 — 먹지 원본과 중개인의 퇴거 메시지.
 	CarbonLedgerOriginal = 14,
 	AgentMoveOutMessage = 15,
 
-	// T8 — the tally that thins out, and two tonnes of water next door.
+	// T8 — 점점 드물어지는 집계와 옆방의 물 2톤.
 	KnockTallyJournal = 16,
 	TankWaterAudition = 17,
 
-	// T9 — knowing the rhythm, and being answered.
+	// T9 — 리듬을 아는 것, 그리고 대답을 받는 것.
 	AnswerRhythmMaterials = 18,
 	AnswerReturned = 19,
 
-	// T10 — the eviction notice and the hand on the breaker.
+	// T10 — 퇴거 통보서와 차단기에 얹은 손.
 	EvictionWarning = 20,
 	BreakerCutIntervention = 21,
 
-	// P4 clue provenance. Two of these derive AnswerRhythmMaterials; keeping
-	// them separate makes the design's two-source promise auditable in saves.
+	// P4 단서 출처. 이 중 둘이 AnswerRhythmMaterials를 만든다.
+	// 따로 두어야 설계가 약속한 두 소스 조건을 세이브에서 감사할 수 있다.
 	AnswerRhythmVoicemail = 22,
 	AnswerRhythmNotebook = 23,
 	AnswerRhythmJournal = 24
@@ -157,7 +157,7 @@ enum class EIGPurchaseProfile : uint8
 	ProfileC2LX2 = 3
 };
 
-/** One truth and the provenance behind it. Confirmation is always derived. */
+/** 진실 하나와 그 출처. 확정은 늘 계산해서 얻는다. */
 USTRUCT(BlueprintType)
 struct INDIEGAME_API FIGMissingFloorTruthRecord
 {
@@ -170,46 +170,46 @@ struct INDIEGAME_API FIGMissingFloorTruthRecord
 	TArray<FName> SourceIds;
 
 	/**
-	 * Recomputed from SourceIds on every write and on restore. Never set
-	 * directly: a truth must not be able to survive without its sources.
+	 * 쓸 때마다, 복원할 때마다 SourceIds에서 다시 계산한다. 직접 설정하지 않는다.
+	 * 진실이 소스 없이 살아남아서는 안 된다.
 	 */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	bool bConfirmed = false;
 };
 
 /**
- * The hour's runtime facts that must survive a quit (§5.4). The M1 entity and
- * night-loop director keep these in plain actor members, which silently reset
- * the pursuer to tier 0 on resume; this is where they belong instead.
+ * 종료해도 유지돼야 하는 그 시간의 런타임 사실(§5.4). M1 엔티티와 밤 루프 디렉터는
+ * 이걸 일반 액터 멤버로 들고 있어서, 이어 하기를 하면 추격자가 조용히 0단계로 돌아갔다.
+ * 있어야 할 곳은 여기다.
  */
 USTRUCT(BlueprintType)
 struct INDIEGAME_API FIGMissingFloorNightState
 {
 	GENERATED_BODY()
 
-	/** 0 = prologue evening, 1..4 = the four nights. */
+	/** 0은 프롤로그 저녁, 1..4는 네 밤. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	int32 NightIndex = 0;
 
-	/** The one upstairs grows impatient with every capture; 0..3. */
+	/** 위층 사람은 잡을 때마다 조급해진다. 0..3. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	int32 AggressionTier = 0;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	int32 CaptureCount = 0;
 
-	/** True while 04:30–05:30 holds the building shut. */
+	/** 04:30–05:30 동안 건물이 닫혀 있으면 true. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	bool bTheHourSealed = false;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	float NightElapsedSeconds = 0.0f;
 
-	/** Scripted beats already played once (§8), by author-facing name. */
+	/** 이미 한 번 재생한 스크립트 비트(§8). 작성자가 부르는 이름으로 저장한다. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	TArray<FName> CompletedBeats;
 
-	/** P1..P5 solved, by author-facing name. */
+	/** 풀린 P1..P5. 작성자가 부르는 이름으로 저장한다. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	TArray<FName> SolvedPuzzles;
 
@@ -227,7 +227,7 @@ struct INDIEGAME_API FIGMissingFloorNightState
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	bool bNightFourWallOpened = false;
 
-	/** First report after night 3 and second report after discovery are separate. */
+	/** 밤3 뒤의 첫 신고와 발견 뒤의 두 번째 신고는 별개다. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	bool bFirstReportMade = false;
 
@@ -237,7 +237,7 @@ struct INDIEGAME_API FIGMissingFloorNightState
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	bool bFifthDawnInterludeCompleted = false;
 
-	/** None, Ending.A, Ending.B or Ending.C. */
+	/** None, Ending.A, Ending.B, Ending.C 중 하나. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, SaveGame, Category = "Narrative")
 	FName EndingChoice;
 

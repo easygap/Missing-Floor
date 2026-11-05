@@ -35,9 +35,9 @@ const FName AIGStairwellPresence::DayPrintsBeat(TEXT("Day.StairWetPrints"));
 
 namespace IGStairwell
 {
-	/** 그녀보다 이만큼 뒤에서 걷는다. 반 층 계단 하나와 꺾이는 참 하나다(cm, 길을 따라). */
+	/** 유담보다 이만큼 뒤에서 걷는다. 반 층 계단 하나와 꺾이는 참 하나다(cm, 길을 따라). */
 	constexpr float FollowLag = 330.0f;
-	/** 그녀가 이만큼 걸을 때마다 한 걸음. 철판 계단의 보폭이다. */
+	/** 유담이 이만큼 걸을 때마다 한 걸음. 철판 계단의 보폭이다. */
 	constexpr float StrideLength = 75.0f;
 	constexpr float StepLatency = 0.38f;
 	/** 멈춘 뒤 이만큼 지나 한 발이 더 난다. */
@@ -497,7 +497,7 @@ void AIGStairwellPresence::PlaceFigure()
 	{
 		Feet.Z = Top.Z;
 	}
-	// 그녀가 간 쪽을 보고 선다. 저작 메시는 앞이 -Y라 90도를 더한다.
+	// 유담이 간 쪽을 보고 선다. 저작 메시는 앞이 -Y라 90도를 더한다.
 	const FVector Facing = Forward * FollowSign;
 	Figure->SetWorldLocationAndRotation(Feet, FRotator(0.0f, Facing.Rotation().Yaw + 90.0f, 0.0f));
 }
@@ -662,7 +662,7 @@ void AIGStairwellPresence::Tick(const float DeltaSeconds)
 			StepDelay = -1.0f;
 			break;
 		}
-		// 보이지 않는 동안 반 층 뒤로 따라붙는다. 그녀가 돌아서 오면 그만큼 물러선다.
+		// 보이지 않는 동안 반 층 뒤로 따라붙는다. 유담이 돌아서 오면 그만큼 물러선다.
 		const float Target = FMath::Clamp(PlayerRouteDistance - FollowSign * FollowLag, 0.0f, RouteDistance.Last());
 		if (!bVisible)
 		{

@@ -26,7 +26,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FIGSiteCheckEvent, AIGSiteCheckVisit*);
  * 들린다. 결과는 문자로 온다.
  *
  * 말을 마치면 경찰관은 벽 사진을 몇 장 더 찍고, 유담이 옥상을 떠나면 둘은 사라진다.
- * 오래 같이 있으면 계단으로 걸어 내려간다. 관리인이 연 문은 그녀가 보지 않을 때 닫는다.
+ * 오래 같이 있으면 계단으로 걸어 내려간다. 관리인이 연 문은 유담이 보지 않을 때 닫는다.
  *
  * 몸은 리깅한 SK_PolicePatrol과 SK_MokHansooPatrol이다. 충돌은 플레이어 몸만 막는다.
  * 틱은 나와 있는 동안에만 켠다. 비트와 문자는 디렉터가 쥐고, 벽 앞의 말은 이 액터가 띄운다.
@@ -43,7 +43,7 @@ public:
 		Hidden,
 		/** 옥상 계단을 올라 5층으로 간다. */
 		Climbing,
-		/** 제자리에 서서 그녀를 기다린다. */
+		/** 제자리에 서서 유담을 기다린다. */
 		Waiting,
 		/** 벽을 두드리고 귀를 댄다. */
 		Knocking,
@@ -63,7 +63,7 @@ public:
 	bool LoadBodies();
 	/** 관리인이 열고 닫을 옥상 철문과 5층 철문. */
 	void SetGates(AIGSwingDoor* InStairGate, AIGSwingDoor* InAnnexGate);
-	/** 4층 옥상 계단 밑에서 나와 올라가기 시작한다. 그녀가 그 자리를 보고 있으면 false다. */
+	/** 4층 옥상 계단 밑에서 나와 올라가기 시작한다. 유담이 그 자리를 보고 있으면 false다. */
 	bool TryBegin();
 	/** 그녀를 기다리지 않는다. 아직 오는 중이고 아무도 안 보면 제자리로 옮겨 바로 두드린다. */
 	void Hurry();
@@ -82,7 +82,7 @@ public:
 	int32 GetStepCount() const { return StepCount; }
 	int32 GetSpokenLineCount() const { return LineIndex; }
 
-	/** 벽에 귀를 대고 난 뒤. bWitnessed면 그녀가 옆에서 봤다. 디렉터가 비트를 남긴다. */
+	/** 벽에 귀를 대고 난 뒤. bWitnessed면 유담이 옆에서 봤다. 디렉터가 비트를 남긴다. */
 	FIGSiteCheckChecked OnChecked;
 	/** 둘 다 사라졌다. */
 	FIGSiteCheckEvent OnGone;
@@ -91,7 +91,7 @@ public:
 	static FVector GetOfficerSpotFeet();
 	/** 관리인이 서는 자리. 첫 칸 앞에서 문 쪽을 본다. */
 	static FVector GetManagerSpotFeet();
-	/** 5층 철문 안이나 그 앞에서 그녀가 두 사람을 볼 수 있는가. */
+	/** 5층 철문 안이나 그 앞에서 유담이 두 사람을 볼 수 있는가. */
 	static bool IsInAnnex(const FVector& Feet);
 
 protected:
@@ -119,7 +119,7 @@ private:
 		bool bWalking = false;
 		bool bShown = false;
 		double LastSeenAt = 0.0;
-		/** 그녀가 비켜 주기를 기다린 시간과, 지나가자고 말했는지. */
+		/** 유담이 비켜 주기를 기다린 시간과, 지나가자고 말했는지. */
 		float YieldSeconds = 0.0f;
 		bool bAskedToPass = false;
 		/** 계단에서는 걷는 애니메이션의 다리 대신 한 단씩 디딘다. */
@@ -169,13 +169,13 @@ private:
 	bool HasCoverToShow() const;
 	/** 두 사람을 거두고 연 문을 닫으러 간다. */
 	void Withdraw();
-	/** 관리인이 연 문을 그녀가 안 볼 때 닫는다. 다 닫았으면 true. */
+	/** 관리인이 연 문을 유담이 안 볼 때 닫는다. 다 닫았으면 true. */
 	bool RestoreGates();
 
 	bool GetPlayerFeet(FVector& OutFeet) const;
 	bool GetPlayerEyes(FVector& OutEyes) const;
 	bool CanPlayerSee(const FVector& Location, float MaxDistance) const;
-	/** 그녀가 두 사람 곁에 있다. 5층 안이거나, 문간에서 경찰관이 보인다. */
+	/** 유담이 두 사람 곁에 있다. 5층 안이거나, 문간에서 경찰관이 보인다. */
 	bool IsPlayerWithThem() const;
 	bool IsPlayerOnRoof() const;
 	bool IsDialogueLaneIdle() const;
@@ -218,9 +218,9 @@ private:
 
 	EStage Stage = EStage::Hidden;
 	double StageStartedAt = 0.0;
-	/** 그녀가 곁에 있기 시작한 때. 음수면 없다. */
+	/** 유담이 곁에 있기 시작한 때. 음수면 없다. */
 	double WithHerSince = -1.0;
-	/** 그녀가 옥상에 없던 시간을 더한다. 오래 안 오면 둘이서 확인한다. */
+	/** 유담이 옥상에 없던 시간을 더한다. 오래 안 오면 둘이서 확인한다. */
 	float WaitedAlone = 0.0f;
 	bool bHurry = false;
 	bool bWitnessed = false;

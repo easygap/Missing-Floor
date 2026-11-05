@@ -28,9 +28,8 @@ import mesh_lod_contract  # noqa: E402
 
 PHOTO_PROP_ROOT = "/Game/Photo/Props"
 
-# Furniture and building fixtures keep detail farther from the camera than
-# handheld or shelf-size clutter. Screen-size thresholds still come from the
-# LOD chain in mesh_lod_contract; these names only choose which chain.
+# 가구와 건물 설비는 손에 드는 소품이나 선반 잡동사니보다 카메라에서 멀리까지 디테일을 유지한다. 화면 크기 임계값은 여전히 mesh_lod_contract의
+# LOD 체인에서 오고, 이 이름들은 어느 체인을 쓸지만 고른다.
 LARGE_PROP_IDS = {
     "metal_office_desk",
     "old_bed_frame",
@@ -161,8 +160,7 @@ def _build_chain(mesh_subsystem, asset, mesh_class, over_budget_ratio) -> bool:
         return False
 
     settings = []
-    # LOD0 first: a scan over budget is reduced in place, so everything below
-    # it is a percentage of geometry the project actually chose.
+    # LOD0부터 한다. 예산을 넘는 스캔은 제자리에서 줄이므로, 그 아래 전부는 프로젝트가 실제로 고른 지오메트리의 퍼센트다.
     lod0 = reduction_settings()
     _set_properties(lod0, (
         ("percent_triangles", min(1.0, over_budget_ratio)),
@@ -230,9 +228,8 @@ def apply_photo_prop_lod_contract() -> dict[str, int]:
         if mesh_class is mesh_lod_contract.LARGE:
             large_props += 1
 
-        # High vertex count is only a review signal. Material compatibility,
-        # fallback cost and an A/B GPU trace decide Nanite; this script never
-        # changes that production choice on its own.
+        # 버텍스 수가 높은 것은 검토 신호일 뿐이다. Nanite 여부는 머티리얼 호환성, 폴백 비용, A/B GPU 트레이스가 정한다. 이 스크립트는 그 프로덕션
+        # 결정을 스스로 바꾸지 않는다.
         if int(item["vertex_count"]) >= 50_000:
             nanite_review_candidates += 1
 

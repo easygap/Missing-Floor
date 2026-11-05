@@ -3,11 +3,11 @@
 #include "CoreMinimal.h"
 
 /**
- * Shared geometry contract for drawing and hit-testing settings screens.
+ * 설정 화면을 그리고 히트 테스트할 때 같이 쓰는 지오메트리 계약.
  *
- * Keeping these numbers outside the HUD prevents rendered rows and pointer
- * targets from drifting apart as resolution or UI scale changes. This file
- * stores geometry only; it does not own presentation or gameplay state.
+ * 이 수치들을 HUD 밖에 두면 해상도나 UI 스케일이 바뀌어도
+ * 그려진 행과 포인터 타깃이 어긋나지 않는다.
+ * 이 파일에는 지오메트리만 있고, 연출이나 게임플레이 상태는 갖지 않는다.
  */
 namespace IGSettingsMenuLayout
 {
@@ -292,9 +292,8 @@ namespace IGSettingsMenuLayout
 	}
 
 	/**
-	 * Hit-tests both the category rail and the visible option rows. Category
-	 * hits are reported separately because they move focus without activating
-	 * the first option.
+	 * 카테고리 레일과 보이는 옵션 행을 둘 다 히트 테스트한다.
+	 * 카테고리는 첫 옵션을 활성화하지 않고 포커스만 옮기므로 따로 보고한다.
 	 */
 	template <typename RangeGetter>
 	inline bool HitTestSettingsRow(

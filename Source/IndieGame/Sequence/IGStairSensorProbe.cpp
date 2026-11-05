@@ -35,7 +35,7 @@ namespace IGStairSensorProbe
 
 AIGStairSensorProbe::AIGStairSensorProbe()
 {
-	// 검사기는 매 프레임 그녀를 걷게 하고 등과 몸을 잰다. -IGStairSensorProbe로만 선다.
+	// 검사기는 매 프레임 유담을 걷게 하고 등과 몸을 잰다. -IGStairSensorProbe로만 선다.
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PostPhysics;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
@@ -204,7 +204,7 @@ void AIGStairSensorProbe::Tick(const float DeltaSeconds)
 			Check(bNoticePosted, TEXT("lights_out_notice_posted"));
 		}
 		Check(Narrative && Narrative->GetNightIndex() == 1, TEXT("night_one"));
-		// 위층 사람은 4층에서 재운다. 그가 계단 소리를 듣고 내려오면 3층 참의 소개가
+		// 위층 사람은 4층에서 재운다. 계단 소리를 듣고 내려오면 3층 참의 소개가
 		// 긴장 예산에 막힌다. 그건 맞는 동작이지만 이 검사가 볼 것은 아니다.
 		if (AIGListenerEntity* Upstairs = Listener.Get())
 		{

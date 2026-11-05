@@ -34,8 +34,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILDER_SOURCE = os.path.join(
     PROJECT_ROOT, "Scripts", "create_textured_materials.py")
 
-# The builder that consults the atlas. The other two never do: the surface
-# table samples per-axis world UVs and the masked builder has no atlas path.
+# 아틀라스를 참조하는 빌더. 나머지 둘은 하지 않는다. 표면 표는 축마다 월드 UV를 샘플링하고 마스크 빌더에는 아틀라스 경로가 없다.
 ATLAS_AWARE_BUILDER = "create_flat_texture_materials"
 BUILDERS = frozenset({
     ATLAS_AWARE_BUILDER,
@@ -43,7 +42,7 @@ BUILDERS = frozenset({
     "create_masked_texture_materials",
 })
 
-# Material tables, by the name the source gives them.
+# 소스가 부르는 이름으로 된 머티리얼 표.
 SPEC_TABLES = (
     "DECAL_MATERIALS",
     "SIGN_MATERIALS",
@@ -83,8 +82,7 @@ class MaterialPass:
 
 
 def _read_source(path: str = BUILDER_SOURCE) -> ast.Module:
-    # The builder carries a UTF-8 BOM; ast.parse rejects one as a
-    # non-printable character, so it has to be stripped on the way in.
+    # 빌더에는 UTF-8 BOM이 있다. ast.parse는 BOM을 출력할 수 없는 문자로 거부하므로 읽을 때 떼어야 한다.
     with open(path, "r", encoding="utf-8-sig") as handle:
         return ast.parse(handle.read())
 
@@ -245,7 +243,7 @@ def material_passes(path: str = BUILDER_SOURCE) -> list[MaterialPass]:
         for call in _builder_calls(statement.body):
             gated.add(id(call))
             if len(call.args) < 3:
-                # create_textured_materials(assets, tools) -- the whole table.
+                # create_textured_materials(assets, tools) -- 표 전체.
                 table, materials = "TEXTURED_MATERIALS", sorted(
                     tables.get("TEXTURED_MATERIALS", {}))
             else:
@@ -254,8 +252,7 @@ def material_passes(path: str = BUILDER_SOURCE) -> list[MaterialPass]:
                 env, call.func.id, _in_place(call), table, materials,
                 call.lineno))
 
-    # Whatever is left is the full pass: the tail of run() that executes when
-    # no IG_*_ONLY is set.
+    # 나머지는 전체 패스다. IG_*_ONLY가 설정되지 않았을 때 run()의 끝에서 실행되는 부분.
     for call in _builder_calls(run.body):
         if id(call) in gated:
             continue

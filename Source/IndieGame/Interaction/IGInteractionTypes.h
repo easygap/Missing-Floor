@@ -8,7 +8,7 @@
 class AActor;
 class UActorComponent;
 
-/** Why an interaction ended. Completed is the only successful terminal state. */
+/** 상호작용이 끝난 이유. 성공으로 끝나는 건 Completed뿐이다. */
 UENUM(BlueprintType)
 enum class EIGInteractionEndReason : uint8
 {
@@ -20,39 +20,39 @@ enum class EIGInteractionEndReason : uint8
 };
 
 /**
- * Stable payload passed to interaction callbacks.
- * Add contextual data here instead of widening every interface function.
+ * 상호작용 콜백에 넘기는 안정된 페이로드.
+ * 문맥 데이터가 더 필요하면 인터페이스 함수마다 인자를 늘리지 말고 여기에 추가한다.
  */
 USTRUCT(BlueprintType)
 struct INDIEGAME_API FIGInteractionContext
 {
 	GENERATED_BODY()
 
-	/** Actor initiating the interaction (normally the owning pawn). */
+	/** 상호작용을 시작한 액터(보통 소유 폰). */
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	TObjectPtr<AActor> Interactor = nullptr;
 
-	/** Component coordinating the interaction. */
+	/** 상호작용을 조율하는 컴포넌트. */
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	TObjectPtr<UActorComponent> SourceComponent = nullptr;
 
-	/** Actor receiving the interaction. */
+	/** 상호작용을 받는 액터. */
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	TObjectPtr<AActor> TargetActor = nullptr;
 
-	/** Trace result captured when the interaction started. */
+	/** 상호작용이 시작될 때 잡아 둔 트레이스 결과. */
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	FHitResult HitResult;
 
-	/** Semantic identifier supplied by the target. May be invalid. */
+	/** 대상이 정해 주는 의미 식별자. 유효하지 않을 수 있다. */
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	FGameplayTag InteractionTag;
 
-	/** Game-time seconds for which the input has been held. */
+	/** 입력을 누르고 있던 게임 시간(초). */
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	float HeldDuration = 0.0f;
 
-	/** Normalized hold progress in the [0, 1] range. */
+	/** 0~1로 정규화한 홀드 진행도. */
 	UPROPERTY(BlueprintReadOnly, Category = "Interaction")
 	float HoldProgress = 0.0f;
 };

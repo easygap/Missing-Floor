@@ -75,7 +75,7 @@ namespace IGFullPlaythrough
 	constexpr int32 MaxBlockedWaits = 30;
 	/** 피할 자리로 물러나 기다릴 때는 순찰이 한 바퀴 돌 만큼 더 기다린다. */
 	constexpr int32 MaxRefugeWaits = 80;
-	/** 그가 막은 길을 물러났다 다시 가 보는 횟수(처음 포함). */
+	/** 위층 사람이 막은 길을 물러났다 다시 가 보는 횟수(처음 포함). */
 	constexpr int32 MaxPassAttempts = 6;
 	/** 넷째 밤 벽을 뜯는 차례(쓸 데가 없어 1초씩 기다리는 차례 포함)의 상한. */
 	constexpr int32 MaxWallRounds = 180;
@@ -85,7 +85,7 @@ namespace IGFullPlaythrough
 	// 뒤의 둘은 물건 바로 앞이 막혔을 때 한 걸음 물러서서 뻗는 자리다(손 닿는 거리 안일 때만 쓴다).
 	constexpr float StandRadii[] = {85.0f, 105.0f, 125.0f, 65.0f, 145.0f, 165.0f, 185.0f};
 	constexpr int32 StandDirections = 24;
-	/** 설 자리는 지금 서 있는 바닥에서 이만큼 안이어야 한다. 그보다 높은 데는 Stand로 준다. */
+	/** 설 자리는 지금 서 있는 바닥에서 이만큼 안이어야 한다. 위층 사람보다 높은 데는 Stand로 준다. */
 	constexpr float StandFloorRange = 40.0f;
 	/** 이만큼 말이 없으면 다 들은 것으로 본다. */
 	constexpr float QuietSeconds = 1.5f;
@@ -626,7 +626,7 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeFollow(TArray<FVector> Points, fl
 			Retry = MakeFollow(Points, Tolerance, Name, Attempt + 1);
 		}
 		// 다시 할 때는 다음 점까지 곧게 가지 않고 길을 찾아 간다. 곧은 길을 막은 몸을 비켜 가고, 점 자체가 막혀 있으면
-		// 그 점을 건너 다음 점으로 간다. 첫째 밤 3.5층 참에 엎드린 위층 사람이 참 가운데로 기어 나오면 참의 꺾는 점이 그의
+		// 그 점을 건너 다음 점으로 간다. 첫째 밤 3.5층 참에 엎드린 위층 사람이 참 가운데로 기어 나오면 참의 꺾는 점이 위층 사람의
 		// 몸 안에 들어가는데, 참 남쪽 가장자리로 아래 계단 첫 단까지는 갈 수 있다. 길이 없으면 곧게 간다.
 		if (Attempt > 0)
 		{
@@ -675,8 +675,8 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeFollowPast(TArray<FVector> Points
 		{
 			Retry = MakeFollowPast(Points, Tolerance, Name, Clear, Attempt + 1);
 		}
-		// 막혔으면 지나온 점을 거슬러 첫 점까지 물러나서 그가 떠나기를 기다린다. 그 곁에 서 있으면 내 숨과 심장
-		// 소리에 그도 그 자리를 뜨지 않는다.
+		// 막혔으면 지나온 점을 거슬러 첫 점까지 물러나서 위층 사람이 떠나기를 기다린다. 그 곁에 서 있으면 내 숨과 심장
+		// 소리에 위층 사람도 그 자리를 뜨지 않는다.
 		if (Attempt > 0)
 		{
 			const FVector Feet = Player->GetActorLocation() - FVector(0.0f, 0.0f, BodyHalfHeight);
@@ -692,7 +692,7 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeFollowPast(TArray<FVector> Points
 				}
 			}
 			UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_BACK_OFF %s attempt=%d from=%d"), *Name, Attempt, Nearest);
-			// 가장 가까운 점은 막힌 앞쪽일 수 있다(계단 밑에서 막히면 그 점에 그가 서 있다). 한 점 뒤부터 거스른다.
+			// 가장 가까운 점은 막힌 앞쪽일 수 있다(계단 밑에서 막히면 그 점에 위층 사람이 서 있다). 한 점 뒤부터 거스른다.
 			for (int32 Index = FMath::Max(Nearest - 1, 0); Index >= 0; --Index)
 			{
 				Route.Walk(Points[Index], Tolerance, TEXT("walk:") + Name + TEXT("_back"));
@@ -1399,7 +1399,7 @@ bool AIGFullPlaythroughProbe::ShouldWaitAtHome(const FVector& Goal) const
 	const AIGPrologueWorldScene* Scene = FindFirst<AIGPrologueWorldScene>();
 	if (!Scene || !Scene->GetHomeDoor() || !Scene->GetHomeDoor()->IsFullyClosed()) { return false; }
 	const FVector At = Listener->GetActorLocation();
-	// 복도가 잠깐 비었다고 다가오는 그와 마주 걸어가지 않는다. 나갈 쪽 반대편으로 발소리가 지난 뒤 문을 연다.
+	// 복도가 잠깐 비었다고 다가오는 위층 사람과 마주 걸어가지 않는다. 나갈 쪽 반대편으로 발소리가 지난 뒤 문을 연다.
 	const float OtherSide = Goal.X <= DoorX ? 1.0f : -1.0f;
 	return FMath::Abs(At.Z - Here.Z) < 140.0f && FMath::Abs(At.Y - DoorY) < 220.0f
 		&& (At.X - DoorX) * OtherSide < 135.0f;
@@ -1675,7 +1675,7 @@ void AIGFullPlaythroughProbe::BuildNightOne()
 	const FVector HomeEntry(131.0f, -160.0f, FourthZ);
 	Crouch(TEXT("night1_sneak"));
 	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(3), 28.0f, TEXT("night1_to_stairs"), HomeEntry);
-	// 3.5층 참에 그가 엎드려 있다(첫 목격). 소리를 내지 않으면 그는 모른다는 것이 이 장면이 가르치는 규칙이라, 그
+	// 3.5층 참에 위층 사람이 엎드려 있다(첫 목격). 소리를 내지 않으면 위층 사람은 모른다는 것이 이 장면이 가르치는 규칙이라, 그
 	// 곁은 쪼그리고 내려간다. 걸어 내려가면 발소리에 기어 나와 참 가운데를 막았다.
 	TakeStairs(3, 2);
 	StandUp(TEXT("night1_sneak"));
@@ -1783,7 +1783,7 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 	};
 	const float FourthZ = AIGPrologueWorldScene::GetStoreyFloorZ(3);
 
-	// 둘째 밤. 현관문 노크에 문구멍으로 내다보고 바닥의 폰으로 녹음을 건다. 그가 물러가면 1층 관리실에서
+	// 둘째 밤. 현관문 노크에 문구멍으로 내다보고 바닥의 폰으로 녹음을 건다. 위층 사람이 물러가면 1층 관리실에서
 	// 먹지를 문질러 원래 접수 기록을 살리고 부동산 문자 사본을 읽는다. 안쪽 방에서 관리인이 깨면 책상 밑에
 	// 숨었다가, 심부름에서 돌아와 다시 누우면 나와서 403호로 돌아간다.
 	Stage(TEXT("night2_awake"));
@@ -2147,7 +2147,7 @@ void AIGFullPlaythroughProbe::BuildDayThree()
 		TEXT("day3_roof_passage"));
 	SetDoor(TEXT("day3_annex_gate"), TEXT("MissingFloorAnnexGate"), FVector(130.0f, 390.0f, RoofZ), true);
 	// 별관 안, 관리인(198, 540)과 경찰관(207, 696)이 서는 자리와 경찰관이 걸어오는 길을 비켜 그 뒤에 선다.
-	// 서쪽(X 60 밑)은 가구가 막는다. (110, 690)에 멈추면 걸어오는 경찰관 길에서 62 cm쯤이라 그가 비켜 주길 기다렸다.
+	// 서쪽(X 60 밑)은 가구가 막는다. (110, 690)에 멈추면 걸어오는 경찰관 길에서 62 cm쯤이라 위층 사람이 비켜 주길 기다렸다.
 	Follow({FVector(130.0f, 520.0f, RoofZ), FVector(95.0f, 700.0f, RoofZ)}, 22.0f, TEXT("day3_annex_inside"));
 	WaitUntil(Beat(TEXT("Night3.SiteCheck")), 240.0f, TEXT("day3_site_check"));
 	Listen(TEXT("day3_officer"), 40.0f);
@@ -2282,9 +2282,9 @@ void AIGFullPlaythroughProbe::BuildNightFour()
 	Listen(TEXT("night4_valves"), 15.0f);
 
 	Stage(TEXT("night4_pump"));
-	// 옥상 계단은 4층 복도 서쪽 끝으로 내려간다. 그는 옥상으로 올라오지 않아서, 위에서 소리가 나면 계단 밑까지
-	// 와 두드리고 듣기를 되풀이한다. 그가 계단 밑에 있으면 그 곁을 지나갈 수 없다. 내려오는 발소리를 듣고 온
-	// 그와 계단에서 마주 서서 둘 다 움직이지 못했다. 사람이 하듯 옥상에서 그가 복도 안쪽으로 떠나기를
+	// 옥상 계단은 4층 복도 서쪽 끝으로 내려간다. 위층 사람은 옥상으로 올라오지 않아서, 위에서 소리가 나면 계단 밑까지
+	// 와 두드리고 듣기를 되풀이한다. 위층 사람이 계단 밑에 있으면 그 곁을 지나갈 수 없다. 내려오는 발소리를 듣고 온
+	// 위층 사람과 계단에서 마주 서서 둘 다 움직이지 못했다. 사람이 하듯 옥상에서 위층 사람이 복도 안쪽으로 떠나기를
 	// 기다렸다가 내려가고, 내려가다 마주치면 옥상으로 물러났다가 다시 간다.
 	const auto StairFootClear = [WeakThis, FourthZ]()
 	{
@@ -2294,7 +2294,7 @@ void AIGFullPlaythroughProbe::BuildNightFour()
 			return true;
 		}
 		const FVector At = Entity->GetActorLocation();
-		// 그는 넷째 밤 내내 4층 복도 서쪽 절반을 돈다. 계단 밑만 비어 있으면 된다.
+		// 위층 사람은 넷째 밤 내내 4층 복도 서쪽 절반을 돈다. 계단 밑만 비어 있으면 된다.
 		return FMath::Abs(At.Z - FourthZ) > 150.0f || FVector::Dist2D(At, FVector(-262.0f, -292.0f, FourthZ)) > 250.0f;
 	};
 	TArray<FVector> RoofDown = RoofIn;
@@ -2767,7 +2767,7 @@ void AIGFullPlaythroughProbe::Tick(const float DeltaSeconds)
 			Upstairs = FString::Printf(TEXT("%s state=%d home_door=%d dormant=%d"),
 				*Entity->GetActorLocation().ToCompactString(), static_cast<int32>(Entity->GetListenerState()),
 				Entity->IsAtHomeDoor() ? 1 : 0, Entity->IsDormant() ? 1 : 0);
-			// 곁에 있으면 그의 손이 닿는지(몸 가운데끼리의 눈길)도 적는다. 닿으면 듣기만 하는 밤에는 물러난다.
+			// 곁에 있으면 위층 사람의 손이 닿는지(몸 가운데끼리의 눈길)도 적는다. 닿으면 듣기만 하는 밤에는 물러난다.
 			const float Apart = static_cast<float>(FVector::Dist(Entity->GetActorLocation(), Character->GetActorLocation()));
 			if (Apart <= 200.0f)
 			{

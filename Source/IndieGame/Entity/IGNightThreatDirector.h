@@ -65,7 +65,7 @@ enum class EIGGuestDoor : uint8
  * 걸쇠를 걸었으면 문이 한 뼘에서 걸리고, 아니면 들어와 찾는다. 오빠의 노크
  * (둘-쉬고-하나)로 대답하면 두 번만 두드리고 간다. 밤3에는 403호에 오기 전에
  * 401호와 402호 문을 먼저 두드린다. 그사이 403호 문을 열면 그리로 온다. 밤4에는
- * 그녀가 5층에 오래 있으면 5층 철문으로 와서 도어락 대신 열쇠를 꽂는다. 안쪽
+ * 유담이 5층에 오래 있으면 5층 철문으로 와서 도어락 대신 열쇠를 꽂는다. 안쪽
  * 빗장을 걸었으면 걸리고, 문이 열려 있으면 문간에 서서 들어가도 되느냐고 묻는다.
  *
  * 긴장 예산(§7): 위층 사람이 쫓는 동안, 잡혔다 깬 뒤 40초 동안은 둘 다 오지
@@ -148,7 +148,7 @@ public:
 	 */
 	/**
 	 * 큰 발견 바로 뒤에는 다른 괴이(손님·어둑시니 등)가 끼어들지 않게 Seconds 동안 조용한 때를 닫는다.
-	 * 위층 사람과 관리인의 실제 추격은 막지 않는다(그건 그녀가 낸 소리의 결과다).
+	 * 위층 사람과 관리인의 실제 추격은 막지 않는다(그건 유담이 낸 소리의 결과다).
 	 */
 	static void HoldQuietAfterDiscovery(const UObject* WorldContext, float Seconds);
 
@@ -198,7 +198,7 @@ private:
 	bool FindManifestSpot(FVector& OutLocation) const;
 	bool IsValidManifestSpot(const FVector& Candidate, FVector& OutFloor) const;
 	void DismissEoduksini(bool bSilently);
-	/** 다 자란 어둑시니가 그녀를 덮는다. 잡지 않는 난이도면 숙여 오다 흩어진다. */
+	/** 다 자란 어둑시니가 유담을 덮는다. 잡지 않는 난이도면 숙여 오다 흩어진다. */
 	void BeginEoduksiniCapture(AIGPlayerCharacter& Player, AIGShadowFigure& Figure);
 	float GetDarknessThresholdSeconds() const;
 	/** 자리를 받아 어둑시니를 세운다. 들숨과 자막, 처음 볼 때의 속말이 같이 온다. */
@@ -207,10 +207,10 @@ private:
 	// 계단 센서등
 	/** 켜진 등의 불빛 안에 선 어둑시니는 사라진다. 첫째 밤 3층 참의 등이 꺼지면 처음 선다. */
 	void HandleSensorLamp(int32 LampIndex, bool bOn);
-	/** 첫째 밤, 그녀가 3층 참에 서 있으면 그 등이 멈춘 지 몇 초 만에 꺼지게 걸어 둔다. */
+	/** 첫째 밤, 유담이 3층 참에 서 있으면 그 등이 멈춘 지 몇 초 만에 꺼지게 걸어 둔다. */
 	void UpdateSensorIntro();
 	bool CanRunSensorIntro() const;
-	/** 3층 참의 등이 꺼진 뒤, 그녀가 계단 아래를 보지 않는 틈에 아래 어둠에 세운다. */
+	/** 3층 참의 등이 꺼진 뒤, 유담이 계단 아래를 보지 않는 틈에 아래 어둠에 세운다. */
 	bool TryManifestSensorIntro();
 	bool IsNightOneSightingRunning() const;
 
@@ -239,7 +239,7 @@ private:
 	void BeginGuestCapture();
 	void SpeakGuestBehind();
 	void SlamGuestDoor();
-	/** 그녀가 깨어날 자리. 손님이 온 문의 안쪽 현관 바닥이다. */
+	/** 유담이 깨어날 자리. 손님이 온 문의 안쪽 현관 바닥이다. */
 	FTransform GetGuestWakeTransform() const;
 	/** 문에 달린 걸쇠(403호)나 빗장(5층). */
 	AIGDoorLatch* FindLatchFor(const AIGSwingDoor* Door) const;
@@ -252,7 +252,7 @@ private:
 	void HandleHourActiveChanged(bool bActive);
 	void EndGuest(bool bCloseDoor);
 	/**
-	 * 그녀가 욕실 안이다. 손님은 욕실 문을 거쳐서만 간다. 잠그지 않은 문은 열고, 잠긴 문은
+	 * 유담이 욕실 안이다. 손님은 욕실 문을 거쳐서만 간다. 잠그지 않은 문은 열고, 잠긴 문은
 	 * 손잡이만 돌려 보고 돌아간다. 이번 틱을 맡았으면 참이다.
 	 */
 	bool UpdateGuestAtRoomDoor(const AIGBathroomRefuge& Room, AIGShadowFigure& Body, const FVector& BodyLocation);
@@ -267,9 +267,9 @@ private:
 	/** 문 밑 전단과 떨어진 종이를 거둔다. 새벽과 새 방문 때 부른다. */
 	void HideGuestPapers();
 	bool IsPlayerInHome() const;
-	/** 그녀가 5층 증축부 안에 있다. */
+	/** 유담이 5층 증축부 안에 있다. */
 	bool IsPlayerInAnnex() const;
-	/** 밤4, 5층 철문으로 갈 수 있다. 벽을 치기 전이고 그녀가 거기 오래 있었다. */
+	/** 밤4, 5층 철문으로 갈 수 있다. 벽을 치기 전이고 유담이 거기 오래 있었다. */
 	bool CanVisitAnnex() const;
 	/** 지금 손님이 찾아온 문. */
 	AIGSwingDoor* GetGuestDoorActor() const;
@@ -332,7 +332,7 @@ private:
 	float DarknessSeconds = 0.0f;
 	float EoduksiniGrowth = 0.0f;
 	float EoduksiniUnseenSeconds = 0.0f;
-	/** 이번에 나타난 동안 그녀가 한 번이라도 쳐다봤는가. 못 봤으면 사라진 것도 모른다. */
+	/** 이번에 나타난 동안 유담이 한 번이라도 쳐다봤는가. 못 봤으면 사라진 것도 모른다. */
 	bool bEoduksiniSeenThisTime = false;
 	double EoduksiniCooldownUntil = 0.0;
 	double EoduksiniCaptureSeconds = -1.0;

@@ -154,7 +154,7 @@ void AIGStairwellPresenceProbe::Tick(const float DeltaSeconds)
 	const FVector Feet = Character->GetActorLocation() - FVector(0.0f, 0.0f, HalfHeight);
 	if (Follower->IsFigureShown() && Follower->GetFigureFeet().Z < Feet.Z - 60.0f && Phase <= 2)
 	{
-		// 내려가는 그녀보다 아래에 서면 앞질러 건너온 것이다.
+		// 내려가는 유담보다 아래에 서면 앞질러 건너온 것이다.
 		bCrossed = true;
 	}
 	switch (Phase)
@@ -199,7 +199,7 @@ void AIGStairwellPresenceProbe::Tick(const float DeltaSeconds)
 		break;
 	case 3:
 	{
-		// 돌아서서 그를 보며 계단을 거슬러 오른다.
+		// 돌아서서 위층 사람을 보며 계단을 거슬러 오른다.
 		const FVector Chest = Follower->GetFigureFeet() + FVector(0.0f, 0.0f, 90.0f);
 		PC->SetControlRotation((Chest - Eye()).Rotation());
 		// 눈에 들어오면 그 자리에 서서 본다. 찍을 때는 다가가지 않는다.
@@ -254,7 +254,7 @@ void AIGStairwellPresenceProbe::Tick(const float DeltaSeconds)
 				Finish();
 				break;
 			}
-			// 돌아서서 그가 섰던 자리를 내려다본다.
+			// 돌아서서 위층 사람이 섰던 자리를 내려다본다.
 			PC->SetControlRotation((Follower->GetFigureFeet() - Eye()).Rotation());
 			Next(5);
 		}

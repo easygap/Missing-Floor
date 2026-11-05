@@ -15,11 +15,11 @@ class UIGRecordingSubsystem;
 
 DECLARE_MULTICAST_DELEGATE(FIGNightTwoReturnedSignature);
 
-/** Where beat 2-5 has got to. Independent of 2-1; they only share the night. */
+/** 비트 2-5의 진행 단계. 2-1과는 별개이고 같은 밤만 공유한다. */
 UENUM()
 enum class EIGNightTwoReturnStage : uint8
 {
-	/** T7 is not confirmed yet, or this is not night two. */
+	/** T7이 아직 확정되지 않았거나 밤2가 아니다. */
 	Idle,
 	/**
 	 * 밑장은 이미 읽었는데 둘째 밤의 목표가 남았다. 첫째 밤에 관리실을 먼저
@@ -27,29 +27,29 @@ enum class EIGNightTwoReturnStage : uint8
 	 * 귀환이 걸린다.
 	 */
 	AwaitingBooth,
-	/** T7 is in. The collapse is waiting for her to step out of the booth. */
+	/** T7이 들어왔다. 붕괴는 유담이 부스에서 나오기를 기다린다. */
 	AwaitingExit,
 	/** 낙하물 dropped, the building heard it twice, and she has to get home. */
 	Chased,
-	/** Back inside 403. The night's goal is done — this is what ends it. */
+	/** 403호 안으로 돌아왔다. 이 밤의 목표는 끝났고, 이걸로 밤이 끝난다. */
 	Home
 };
 
-/** Where beat 2-1 has got to. */
+/** 비트 2-1의 진행 단계. */
 UENUM()
 enum class EIGNightTwoBeatStage : uint8
 {
-	/** Not night two, or the beat is already spent. */
+	/** 밤2가 아니거나 이미 소진된 비트. */
 	Idle,
-	/** 04:30 has passed and the first knock is on its way. */
+	/** 04:30이 지났고 첫 노크가 곧 온다. */
 	Opening,
-	/** One knock has landed. She has a peephole and a reason to use it. */
+	/** 노크가 한 번 들렸다. 유담에게는 문구멍이 있고, 그걸 쓸 이유도 있다. */
 	AwaitingPeephole,
-	/** She has seen him. The phone on the floor is now the pointed verb. */
+	/** 유담이 위층 사람을 봤다. 이제 안내되는 동작은 바닥에 둔 폰이다. */
 	AwaitingPhone,
 	/** 노크 3연, 기다림, 끌려가는 소리 — and the tape is running. */
 	Answering,
-	/** Played. Never again this run. */
+	/** 재생을 마쳤다. 이번 회차에서는 다시 나오지 않는다. */
 	Spent
 };
 
@@ -57,29 +57,28 @@ enum class EIGNightTwoBeatStage : uint8
  * 밤2 비트 2-1 「문 하나를 사이에 둔 첫 대면」
  * (STORY_BIBLE_MISSING_FLOOR.md §8 밤2, 【S】0.7).
  *
- * 04:30. 이번엔 노크가 403호 현관문에서 난다. 문구멍 — 복도에 그가 있다.
+ * 04:30. 이번엔 노크가 403호 현관문에서 난다. 문구멍 — 복도에 위층 사람이 있다.
  * 유담이 폰 녹음을 켜고 문에 대어 둔다. 문 너머 노크 3연, 기다림,
  * 끌려가는 소리.
  *
- * Night one taught the rule from a distance: a thing in the stairwell, a
- * corridor away. This beat removes the distance and leaves one steel door, and
- * it is the first time the player is looked for rather than merely near.
+ * 밤1은 거리를 두고 규칙을 가르쳤다. 계단실에 있는 무언가가 복도 하나 떨어져 있었다.
+ * 이 비트는 그 거리를 없애고 강철 문 하나만 남긴다. 플레이어가 근처에 있는 정도를 넘어
+ * 누군가에게 찾아지는 것은 이것이 처음이다.
  *
- * It is also §5.5's trigger. The recording rule needs something on the tape
- * worth refusing, and the design's original arming moment is this: she hears
- * him at her own door and decides to make evidence. Before this director the
- * phone was a prop the player had to think of unprompted, so the morning
- * playback could easily contain nothing but her own footsteps — the shape of
- * the beat without its content.
+ * §5.5의 트리거이기도 하다. 녹음 규칙에는 테이프에 담겨서 거부할 만한 무언가가 있어야 하고,
+ * 원래 설계가 걸어 두는 시점이 바로 여기다. 유담은 자기 집 문 앞에서 그 소리를 듣고
+ * 증거를 만들기로 한다. 이 디렉터가 생기기 전에는 폰이 플레이어가 알아서 떠올려야 하는
+ * 소품이어서, 아침 재생에 유담의 발소리만 담기는 일이 쉽게 생겼다.
+ * 비트의 형식만 있고 내용이 없었다.
  *
- * Every step is patient rather than gated. A player who never looks through the
- * peephole, or never sets the phone down, still gets the three knocks and the
- * dragging; they simply do not get them on tape. §20.3's rule that the world
- * must keep moving applies to beats as well as to puzzles.
+ * 모든 단계는 조건으로 막지 않고 기다려 준다. 문구멍을 끝내 들여다보지 않거나
+ * 폰을 내려놓지 않는 플레이어도 노크 세 번과 끌려가는 소리는 듣는다.
+ * 다만 테이프에는 남지 않는다. 월드가 계속 움직여야 한다는 §20.3의 규칙은
+ * 퍼즐뿐 아니라 비트에도 적용된다.
  *
- * The figure outside the door is the real entity, teleported and given a
- * two-point route, exactly as 1-4 stages the stairwell sighting. Opening the
- * door during the beat therefore shows him standing there, because he is.
+ * 문 밖의 인물은 진짜 엔티티를 텔레포트해 두 지점 경로를 준 것이고,
+ * 1-4가 계단실 목격을 연출하는 방식과 같다.
+ * 그래서 비트 중에 문을 열면 위층 사람이 실제로 거기 서 있다.
  */
 UCLASS(NotBlueprintable, Transient)
 class INDIEGAME_API AIGMissingFloorNightTwoBeatDirector : public AActor
@@ -89,29 +88,27 @@ class INDIEGAME_API AIGMissingFloorNightTwoBeatDirector : public AActor
 public:
 	AIGMissingFloorNightTwoBeatDirector();
 
-	/** Spawns the peephole against an already-built 403 and takes the route. */
+	/** 이미 지어진 403호에 문구멍을 만들고 경로를 받는다. */
 	bool Configure(
 		AIGPrologueWorldScene* InScene,
 		AIGListenerEntity* InEntity,
 		AIGPlayerCharacter* InPlayer,
 		const TArray<FVector>& InCorridorPatrolPoints);
 
-	/** The hour boundary. Night two arms the beat; anything else disarms it. */
+	/** 시간대 경계. 밤2는 비트를 걸어 두고 다른 밤은 해제한다. */
 	void SetHourActive(bool bHourActive);
 
 	/**
-	 * 비트 2-5 「귀환 추격」을 무장한다 — T7이 확정된 순간에 불린다.
+	 * 비트 2-5 「귀환 추격」을 걸어 둔다 — T7이 확정된 순간에 불린다.
 	 *
-	 * §8's night two does not end where the paper contradicts itself. It ends at
-	 * 403's door, and the way home is the night's loudest minute: leaving the
-	 * booth drops a stack of stored material, the building hears it twice, and
-	 * two sounds are a someone — so the real AI commits to CHASE with no bespoke
-	 * chase code, exactly as 1-5 earns INVESTIGATE. 【S】0.95, and §10's chase cue
-	 * gets its first use of the game.
+	 * §8의 밤2는 종이가 스스로 모순되는 지점에서 끝나지 않는다. 끝은 403호 문 앞이고,
+	 * 집으로 가는 길이 밤에서 가장 시끄러운 1분이다. 부스를 나서면 쌓아 둔 짐이 무너지고,
+	 * 건물이 그 소리를 두 번 듣고, 소리 둘이면 누군가가 있는 것이다.
+	 * 그래서 별도의 추격 코드 없이 진짜 AI가 CHASE에 들어가고,
+	 * 1-5가 INVESTIGATE를 얻는 방식과 같다. 【S】0.95이고, §10의 추격 큐가 게임에서 처음 쓰인다.
 	 *
-	 * Before this existed the night was completed the instant T7 confirmed and the
-	 * player was released straight to dawn from inside the management booth, which
-	 * skipped the whole beat.
+	 * 이것이 생기기 전에는 T7이 확정되는 순간 밤이 완료 처리됐고,
+	 * 플레이어는 관리실 안에서 곧장 새벽으로 풀려나 비트 전체가 건너뛰어졌다.
 	 */
 	/**
 	 * bWithConclusion이면 장부를 맞춘 결론과 「403호까지」 두 줄을 먼저 띄운다. 관리실 안쪽 방
@@ -128,32 +125,32 @@ public:
 	 */
 	void NotifyCaptureReset();
 
-	/** Fired once, when she is back inside 403. This is what ends night two. */
+	/** 한 번만 발생한다. 유담이 403호 안으로 돌아온 순간이며, 이것이 밤2를 끝낸다. */
 	FIGNightTwoReturnedSignature OnReturnedHome;
 
-	// -- receipts for the probe and the contracts ---------------------------
+	// -- 프로브와 계약 검사용 기록 ---------------------------
 	EIGNightTwoBeatStage GetStage() const { return Stage; }
 	bool HasPlayed() const { return bPlayed; }
-	/** True while the figure is standing in the corridor outside 403. */
+	/** 403호 밖 복도에 위층 사람이 서 있는 동안 true. */
 	bool IsFigureAtDoor() const { return bFigureStaged; }
-	/** 밤 촬영(-IGNightCapture) 전용. 노크를 기다리지 않고 그를 문 옆 벽에 엎드리게 하고, 끝나면 거둔다. */
+	/** 밤 촬영(-IGNightCapture) 전용. 노크를 기다리지 않고 위층 사람을 문 옆 벽에 엎드리게 하고, 끝나면 거둔다. */
 	void StageFigureForCapture() { StageFigure(); }
 	void ReleaseFigureForCapture() { ReleaseFigure(); }
 	AIGMissingFloorEvidence* GetPeephole() const { return Peephole; }
 	int32 GetKnockCount() const { return KnockCount; }
-	/** True when the phone was running when the three knocks landed. */
+	/** 노크 세 번이 닿았을 때 폰이 녹음 중이었으면 true. */
 	bool WasRecordingDuringAnswer() const { return bRecordedAnswer; }
 
 	EIGNightTwoReturnStage GetReturnStage() const { return ReturnStage; }
-	/** True once the collapse has dropped and the building has heard it twice. */
+	/** 붕괴가 떨어지고 건물이 그 소리를 두 번 들었으면 true. */
 	bool HasReturnChaseFired() const { return bReturnChaseFired; }
-	/** True while a capture reset is still owed a trip out of 403 and back. */
+	/** 포획 리셋 뒤 403호 밖으로 나갔다 돌아오는 일이 아직 남았으면 true. */
 	bool IsReturnOwedAnotherTrip() const { return bMustLeaveHomeAgain; }
 
-	/** Harness hook: runs the beat without waiting out its patience timers. */
+	/** 테스트 하네스용. 인내 타이머를 기다리지 않고 비트를 진행한다. */
 	void AdvanceForTesting();
 
-	/** 【S】 for each beat, straight from the §8 table. */
+	/** 비트별 【S】 값. §8 표에서 그대로 가져왔다. */
 	static constexpr float ScareAmount = 0.7f;
 	static constexpr float ChaseScareAmount = 0.95f;
 
@@ -169,7 +166,7 @@ private:
 	bool IsPlayerOutsideBooth() const;
 	bool IsPlayerInsideBooth() const;
 	/**
-	 * 되풀이 밤의 귀환 재무장. P2 신호는 세션에 한 번만 나가서, 그 신호를 이미
+	 * 되풀이 밤의 귀환 다시 걸기. P2 신호는 세션에 한 번만 나가서, 그 신호를 이미
 	 * 써 버린 밤2는 끝낼 길이 없었다. 밤3의 RearmReturnPassForRepeatedNight와 같은
 	 * 자리에서 저장된 사실로 다시 건다.
 	 */
@@ -187,8 +184,8 @@ private:
 	void ReleaseFigure();
 	void HandlePeepholeExamined(AIGMissingFloorEvidence* Evidence);
 	/**
-	 * 문구멍 뒤 1.4초. 복도는 캄캄한데 그는 선 사람의 눈높이에 없다 — 문 바로
-	 * 아래에서 석고가 갈라진다. 그가 실제로 거기 있을 때만 난다. 그다음에
+	 * 문구멍 뒤 1.4초. 복도는 캄캄한데 위층 사람은 선 사람의 눈높이에 없다 — 문 바로
+	 * 아래에서 석고가 갈라진다. 위층 사람이 실제로 거기 있을 때만 난다. 그다음에
 	 * 폰을 가리키는 말이 온다.
 	 */
 	void PlayPeepholeAftermath();

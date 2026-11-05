@@ -85,12 +85,10 @@ if (-not $PSCmdlet.ShouldProcess('Unreal editor', 'import the atlas and rebuild 
 }
 
 # --- editor ---------------------------------------------------------------
-# Same resolution the art build uses: PowerShell 7 when it is there, because
-# 5.1 writes the engine path back in the system code page.
-# Looked up without the .exe so the name resolves on both platforms:
-# Get-Command finds pwsh.exe from 'pwsh' on Windows via PATHEXT, and asking
-# for 'pwsh.exe' on Linux finds nothing at all -- which produced a script
-# running under PowerShell announcing that PowerShell was not found.
+# 아트 빌드와 같은 방식으로 찾는다. PowerShell 7이 있으면 그걸 쓴다. 5.1은 엔진 경로를 시스템 코드 페이지로 다시 써 버리기 때문이다.
+# 이름은 .exe 없이 조회해서 두 플랫폼에서 모두 풀리게 한다. Windows에서는 PATHEXT 덕에 'pwsh'로 pwsh.exe가 잡히지만,
+# Linux에서 'pwsh.exe'를 찾으면 아무것도 없다. 그러면 PowerShell에서 도는 스크립트가 PowerShell을 못 찾았다고 알리는 일이
+# 생겼다.
 $powerShellCore = Get-Command 'pwsh' -CommandType Application -ErrorAction SilentlyContinue |
 	Select-Object -First 1
 if ($powerShellCore) {
@@ -112,8 +110,7 @@ $editorOutput = & $resolverShell -NoProfile -ExecutionPolicy Bypass -File $resol
 if ($LASTEXITCODE -ne 0 -or -not $editorOutput) {
 	throw 'Could not resolve the Unreal editor for this project.'
 }
-# Wrap before indexing: a resolver that printed a single line would give a
-# character, not the path, if this indexed the string directly.
+# 인덱싱 전에 배열로 감싼다. 리졸버가 한 줄만 출력하면 문자열을 바로 인덱싱했을 때 경로가 아니라 글자 하나가 나온다.
 $editorCommand = ([string](@($editorOutput)[-1])).Trim()
 
 $logRoot = Join-Path $projectRoot 'Saved\Logs'
@@ -176,8 +173,7 @@ foreach ($stage in $stages) {
 	}
 }
 
-# The import stage reports a page count of zero when it found no manifest,
-# which is a pass for the art build but never what this script was run for.
+# 매니페스트를 못 찾으면 임포트 단계는 페이지 수 0을 보고한다. 아트 빌드에서는 통과지만 이 스크립트를 돌린 목적에는 맞지 않는다.
 $importLog = Get-ChildItem -LiteralPath $logRoot -Filter 'PrintAtlas_import_texture_atlas_*.log' |
 	Sort-Object LastWriteTime | Select-Object -Last 1
 if ($importLog) {
@@ -188,10 +184,8 @@ if ($importLog) {
 	}
 }
 
-# The point of the atlas is not that the pages exist, it is that the textures
-# they replaced stop being cooked. Until the rebuilt materials are on disk
-# every one of them still ships and the atlas is pure cost, so prove it here
-# rather than believing the material stage's own log line.
+# 아틀라스의 목적은 페이지가 있다는 게 아니라, 대체된 텍스처가 더 이상 쿠크되지 않는 것이다. 다시 만든 머티리얼이 디스크에 반영되기 전에는 그 텍스처가 전부
+# 그대로 배포되니 아틀라스는 비용만 든다. 머티리얼 단계의 로그 한 줄을 믿지 말고 여기서 직접 확인한다.
 Write-Host 'PRINT_ATLAS verifying the atlassed textures left the cook'
 Invoke-AtlasPython `
 	-Script 'check_cook_references.py' `

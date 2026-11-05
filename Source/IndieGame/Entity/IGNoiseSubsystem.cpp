@@ -13,7 +13,7 @@ FIGNoiseEvent UIGNoiseSubsystem::ReportNoise(
 
 	const UWorld* World = GetWorld();
 	// 게임 시간이다. 실시간으로 찍으면 일시정지 메뉴를 8초 열었다 닫는 것만으로
-	// 추격이 끝나고 10초 반응 기억이 지워졌다 — 그의 Tick은 멈춰 있는데 시계만 흘렀다.
+	// 추격이 끝나고 10초 반응 기억이 지워졌다 — 위층 사람의 Tick은 멈춰 있는데 시계만 흘렀다.
 	Event.TimeSeconds = World ? World->GetTimeSeconds() : 0.0;
 
 	// 숨은 자리 안에서 낸 소리는 문짝과 이불에 먹혀 덜 나간다.
@@ -22,16 +22,14 @@ FIGNoiseEvent UIGNoiseSubsystem::ReportNoise(
 		- GetMaskingAt(Location);
 	if (Effective <= 0.0f)
 	{
-		// Swallowed by a hum or the entity's own knocking. Nothing sounded,
-		// as far as the building is concerned.
+		// 험이나 위층 사람 자신의 노크에 묻혔다. 건물 입장에서는 아무 소리도 나지 않았다.
 		return Event;
 	}
 
 	Event.Loudness = Effective;
 	Event.Radius = Effective * CarryPerLoudness;
-	// §5.6: what got through is what he can remember. A sound a hum swallowed
-	// never happened, so it never warms the zone either — which is why hiding
-	// beside the fridge stays genuinely safe over a whole night, not just once.
+	// §5.6: 새어 나온 소리만 위층 사람이 기억한다. 험에 묻힌 소리는 없던 일이니 구역도 데우지 않는다.
+	// 그래서 냉장고 옆에 숨는 게 한 번만이 아니라 밤 내내 안전하다.
 	AccumulateHeat(Location, Effective);
 	OnNoiseReported.Broadcast(Event);
 	return Event;
@@ -77,7 +75,7 @@ FIGNoiseEvent UIGNoiseSubsystem::ReportNoiseUnmasked(
 	}
 	Event.Loudness = Clamped;
 	Event.Radius = Clamped * CarryPerLoudness;
-	// 열지도는 건드리지 않는다. 건물이 무너뜨린 것은 그녀가 자주 소리 내는
+	// 열지도는 건드리지 않는다. 건물이 무너뜨린 것은 유담이 자주 소리 내는
 	// 자리가 아니다.
 	OnNoiseReported.Broadcast(Event);
 	return Event;
@@ -94,7 +92,7 @@ void UIGNoiseSubsystem::BroadcastPresentationCue(
 		return;
 	}
 	// 소음 버스와 같은 모양이라 파문과 진동이 받는 쪽 코드를 그대로 쓴다. 다만
-	// 그의 귀, 녹음, 히트맵으로 가는 길은 없다.
+	// 위층 사람의 귀, 녹음, 히트맵으로 가는 길은 없다.
 	FIGNoiseEvent Event;
 	Event.Location = Location;
 	Event.Loudness = Clamped;
@@ -168,8 +166,7 @@ bool UIGNoiseSubsystem::GetHottestZone(
 		{
 			continue;
 		}
-		// Strictly greater, so the zone that warmed first keeps a tie. Two
-		// identical playthroughs must produce the same ambush.
+		// 초과일 때만 바꾼다. 같으면 먼저 달아오른 구역이 남는다. 같은 플레이를 두 번 하면 매복도 같아야 한다.
 		if (!Best || Zone.Heat > Best->Heat)
 		{
 			Best = &Zone;
@@ -190,8 +187,7 @@ void UIGNoiseSubsystem::DecayHeatmapForNewNight()
 	{
 		Zone.Heat *= HeatNightDecay;
 	}
-	// Anything below a tenth of a walk step is noise in the statistics, not a
-	// habit. Dropping it keeps the array from growing over four nights.
+	// 걸음 한 번의 10분의 1도 안 되는 값은 습관이 아니라 통계의 잡음이다. 버리지 않으면 4일 밤 동안 배열이 계속 커진다.
 	HeatZones.RemoveAll([](const FIGHeatZone& Zone)
 	{
 		return Zone.Heat < 0.015f;
@@ -233,9 +229,8 @@ void UIGNoiseSubsystem::SetGlobalMasking(const float Masking)
 
 float UIGNoiseSubsystem::GetMaskingAt(const FVector& Location) const
 {
-	// Hums do not stack: standing between two machines is as covered as the
-	// stronger one alone. The global window stacks on top — moving on the
-	// entity's beat while beside the fridge really is the safest thing.
+	// 험은 겹치지 않는다. 기계 두 대 사이에 서 있어도 센 쪽 하나만 있을 때와 똑같이 가려진다.
+	// 전역 구간은 그 위에 겹친다. 냉장고 옆에서 위층 사람의 박자에 맞춰 움직이는 게 실제로 가장 안전하다.
 	float BestHum = 0.0f;
 	for (const FIGHumSource& Source : HumSources)
 	{
@@ -248,7 +243,7 @@ float UIGNoiseSubsystem::GetMaskingAt(const FVector& Location) const
 		{
 			continue;
 		}
-		// Full masking at the machine, fading linearly to zero at the edge.
+		// 기계 바로 옆에서는 완전히 가려지고, 가장자리에서 0이 될 때까지 선형으로 줄어든다.
 		const float Falloff = 1.0f - Distance / Source.Radius;
 		BestHum = FMath::Max(BestHum, Source.Masking * Falloff);
 	}

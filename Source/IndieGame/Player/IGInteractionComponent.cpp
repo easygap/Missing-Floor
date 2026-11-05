@@ -15,7 +15,7 @@ namespace IGInteraction
 	// 늦게 켜지고 늦게 꺼진다. 30Hz면 한 프레임 반이다.
 	constexpr float MinUpdateInterval = 1.0f / 60.0f;
 	constexpr float MaxUpdateInterval = 1.0f / 10.0f;
-	// 스윕 후보 점수. 시선에서 벗어난 거리에 앞뒤 거리를 8:1로 더한다 — 멀리 있는
+	// 훑기 후보 점수. 시선에서 벗어난 거리에 앞뒤 거리를 8:1로 더한다 — 멀리 있는
 	// 정중앙 소품이 코앞의 살짝 빗나간 소품을 이기지 않게. 지금 초점인 것은 조금
 	// 봐준다. 둘이 엇비슷할 때 프레임마다 번갈아 잡히면 브래킷이 떤다.
 	constexpr float SweepDistanceWeight = 0.125f;
@@ -106,8 +106,7 @@ void UIGInteractionComponent::PressInteraction()
 	}
 	if (bInteractionActive && bToggleHoldLatched)
 	{
-		// The same input that latched a hold also gives the player an immediate,
-		// predictable way to cancel it before completion.
+		// 홀드를 건 입력이 완료 전에 즉시, 예측 가능하게 취소하는 방법도 된다.
 		++InteractionGeneration;
 		bInteractionPressed = false;
 		FinishActiveInteraction(EIGInteractionEndReason::Cancelled, false);
@@ -229,7 +228,7 @@ bool UIGInteractionComponent::TryStartFocusedInteraction()
 
 	OnInteractionStarted.Broadcast(Target);
 
-	// The callback is allowed to cancel or destroy its target.
+	// 콜백이 대상을 취소하거나 파괴할 수도 있다.
 	if (bInteractionActive
 		&& ActiveActor.Get() == Target
 		&& ActiveHoldDuration <= KINDA_SMALL_NUMBER)
@@ -297,7 +296,7 @@ void UIGInteractionComponent::RefreshFocus()
 {
 	if (bFocusScanInProgress)
 	{
-		// The regular 10-15 Hz timer satisfies this deferred request without recursion.
+		// 보류된 요청은 평소 10~15 Hz 타이머가 재귀 없이 처리해 준다.
 		return;
 	}
 
@@ -368,15 +367,14 @@ void UIGInteractionComponent::RefreshFocus()
 	AActor* Candidate = bBlockingHit ? ResolveInteractable(HitResult, OwnerActor) : nullptr;
 	FHitResult CandidateHit = HitResult;
 
-	// Blueprint CanInteract may cancel input, destroy the actor, or trigger a nested scan.
+	// 블루프린트 CanInteract가 입력을 취소하거나 액터를 파괴하거나 중첩 스캔을 일으킬 수 있다.
 	if (!bInteractionInputEnabled || !IsActive() || InteractionGeneration != ScanGeneration)
 	{
 		return;
 	}
 
-	// Forgiving pass: the centre ray alone makes small props (a bottle on a
-	// wire shelf, a wallet on a desk) feel impossible to hit while moving.
-	// Sweep a small sphere and take the interactable closest to the view ray.
+	// 봐주는 패스다. 중앙 레이 하나만 쓰면 작은 물건(철망 선반 위 병, 책상 위 지갑)은 움직이면서 맞히기
+	// 거의 불가능하다. 작은 구를 훑기해서 시선 레이에 가장 가까운 상호작용 대상을 고른다.
 	if (!Candidate && FocusSweepRadius > 0.0f)
 	{
 		TArray<FHitResult> SweepHits;
@@ -420,8 +418,7 @@ void UIGInteractionComponent::RefreshFocus()
 				continue;
 			}
 
-			// Perpendicular distance from the aim ray: the nearer the centre
-			// of the screen, the stronger the claim on focus. 앞뒤 거리도 조금
+			// 조준 레이에서 수직으로 잰 거리다. 화면 중앙에 가까울수록 초점을 더 세게 주장한다. 앞뒤 거리도 조금
 			// 더하고, 지금 초점인 것은 조금 봐준다.
 			const FVector ToHit = SweepHit.ImpactPoint - TraceStart;
 			const float AlongRay = FVector::DotProduct(ToHit, ViewDirection);
@@ -623,9 +620,8 @@ void UIGInteractionComponent::TryConsumeBufferedPress()
 		return;
 	}
 
-	// A released buffered tap must behave exactly like a fresh press/release.
-	// Instant targets already completed synchronously; hold targets receive the
-	// ordinary early-release path (for example, a loud rather than quiet door).
+	// 버퍼된 탭을 놓았을 때는 새로 누르고 뗀 것과 똑같이 동작해야 한다. 즉시 대상은 이미 동기로 완료됐고,
+	// 홀드 대상은 평소의 일찍 놓기 경로를 탄다(예를 들어 조용한 문이 아니라 시끄러운 문이 된다).
 	if (!bWasPhysicallyPressed)
 	{
 		bInteractionPressed = false;
@@ -765,7 +761,7 @@ void UIGInteractionComponent::FinishActiveInteraction(
 		HeldDuration,
 		HoldProgress);
 
-	// Clear first so callbacks cannot complete or end the same interaction twice.
+	// 먼저 지운다. 콜백이 같은 상호작용을 두 번 완료하거나 끝낼 수 없게 하기 위해서다.
 	ResetActiveState();
 	SetComponentTickEnabled(false);
 	if (!bCompleted

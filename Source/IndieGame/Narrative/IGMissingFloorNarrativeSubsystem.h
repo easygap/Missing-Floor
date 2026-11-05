@@ -8,16 +8,14 @@
 DECLARE_MULTICAST_DELEGATE_OneParam(FIGMissingFloorTruthSignature, EIGMissingFloorTruth);
 
 /**
- * The truth router for 없는 층 (STORY_BIBLE_MISSING_FLOOR.md §12).
+ * 없는 층의 진실 라우터 (STORY_BIBLE_MISSING_FLOOR.md §12).
  *
- * Every truth is confirmed the same way: by crossing **two independent
- * categories** of evidence. That uniformity is the whole reason this is a
- * table rather than a chain of bespoke predicates — see the rule table in the
- * .cpp, which is the single place the design's crossing rules live.
+ * 모든 진실은 같은 방식으로 확정된다. 서로 독립된 **두 범주**의 증거를 교차시키는 것이다.
+ * 이 일관성이 곧 이걸 맞춤 판정 사슬이 아니라 표로 만든 이유다. 설계의 교차 규칙이
+ * 들어 있는 유일한 자리는 .cpp의 규칙 표다.
  *
- * Confirmation is always derived from the recorded sources, never latched, so
- * restoring a save (or hand-editing one) cannot produce a truth whose evidence
- * is missing. The final choice is gated on T6 + T7 + T9 and nothing else.
+ * 확정은 항상 기록된 소스에서 새로 계산하고 래치하지 않는다. 세이브를 복원하거나
+ * 손으로 고쳐도 증거 없는 진실이 생길 수 없다. 마지막 선택은 T6 + T7 + T9로만 열린다.
  */
 UCLASS()
 class INDIEGAME_API UIGMissingFloorNarrativeSubsystem : public UGameInstanceSubsystem
@@ -27,17 +25,17 @@ class INDIEGAME_API UIGMissingFloorNarrativeSubsystem : public UGameInstanceSubs
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	/** The registered tag for a truth, or an invalid tag if unregistered. */
+	/** 진실에 등록된 태그. 등록되지 않았으면 유효하지 않은 태그. */
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	static FGameplayTag GetTruthTag(EIGMissingFloorTruth Truth);
 
-	/** The serialized name for an evidence record. */
+	/** 증거 기록의 직렬화 이름. */
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	static FName GetSourceId(EIGMissingFloorSource Source);
 
 	/**
-	 * Records one piece of evidence and re-derives the truth it feeds.
-	 * Returns true when this record was the one that completed the crossing.
+	 * 증거 하나를 기록하고, 그것이 먹이는 진실을 다시 계산한다.
+	 * 이 기록이 교차를 완성했으면 true를 반환한다.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
 	bool RegisterTruthSource(EIGMissingFloorTruth Truth, EIGMissingFloorSource Source);
@@ -45,7 +43,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	bool HasTruth(EIGMissingFloorTruth Truth) const;
 
-	/** True once this exact record has been observed. */
+	/** 바로 이 기록을 한 번이라도 확인했으면 true. */
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	bool HasSource(EIGMissingFloorTruth Truth, EIGMissingFloorSource Source) const;
 
@@ -53,23 +51,22 @@ public:
 	int32 GetConfirmedTruthCount() const;
 
 	/**
-	 * Every distinct source filed against every truth, added up.
+	 * 모든 진실에 접수된 서로 다른 소스를 전부 합한 수.
 	 *
-	 * §20.3's two automatic safety nets both key off "no new source": progress in
-	 * this game is not distance covered or doors opened, it is having found one
-	 * more thing that says something. A player who has learned nothing new in
-	 * ninety seconds is stuck no matter how much walking they did.
+	 * §20.3의 자동 안전망 둘은 모두 '새 소스 없음'을 기준으로 한다. 이 게임의 진행은
+	 * 걸은 거리나 연 문이 아니라 뭔가 말해 주는 것을 하나 더 찾았다는 것이다.
+	 * 90초 동안 새로 배운 게 없는 플레이어는 아무리 걸었어도 막힌 것이다.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Missing Floor|Narrative")
 	int32 GetTotalSourceCount() const;
 
-	/** T6 + T7 + T9 — the wall, the life inside it, and the waiting. */
+	/** T6 + T7 + T9. 벽, 그 안의 생명, 그리고 기다림. */
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	bool IsFinalChoiceUnlocked() const;
 
 	// -- 선택적 목격 (§22.3) -----------------------------------------------
 
-	/** The serialized name for one optional sighting. */
+	/** 선택 목격 하나의 직렬화 이름. */
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	static FName GetWitnessId(EIGMissingFloorWitness Witness);
 
@@ -101,7 +98,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
 	void SetStorePurchaseProfile(EIGPurchaseProfile Profile);
 
-	// -- the hour's persistent runtime facts (§5.4) ------------------------
+	// -- 시간대의 지속 런타임 사실 (§5.4) ------------------------
 
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
 	void SetNightIndex(int32 NightIndex);
@@ -121,7 +118,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	float GetNightElapsedSeconds() const { return Snapshot.Night.NightElapsedSeconds; }
 
-	/** Counts the capture and returns the resulting aggression tier (0..3). */
+	/** 포획을 센 뒤 그 결과인 공격 단계(0..3)를 반환한다. */
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
 	int32 RecordCapture(bool bRaiseTier = true);
 
@@ -134,7 +131,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	int32 GetCaptureCount() const { return Snapshot.Night.CaptureCount; }
 
-	/** Returns false when the beat had already been played. */
+	/** 비트를 이미 재생했으면 false를 반환한다. */
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
 	bool MarkBeatPlayed(FName BeatId);
 
@@ -147,9 +144,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	bool IsPuzzleSolved(FName PuzzleId) const;
 
-	// -- night 4: hydraulic mask, wall and endings -------------------------
+	// -- 밤4: 수압 마스크, 벽, 결말 -------------------------
 
-	/** Records a P5 control once, preserving the first-activation order. */
+	/** P5 조작을 한 번만 기록하고, 처음 작동한 순서를 보존한다. */
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
 	bool ActivateNightFourControl(FName ControlId);
 
@@ -210,7 +207,7 @@ public:
 		return Snapshot.Night.bFifthDawnInterludeCompleted;
 	}
 
-	/** Accepts only Ending.A/B/C and never overwrites an existing choice. */
+	/** Ending.A/B/C만 받고, 이미 정한 선택은 덮어쓰지 않는다. */
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
 	bool SelectEnding(FName EndingId);
 
@@ -249,11 +246,11 @@ public:
 	void RestoreSnapshot(const FIGMissingFloorNarrativeSnapshot& InSnapshot);
 	void ResetNarrative();
 
-	/** Fires once, when a truth first crosses. */
+	/** 진실이 처음 교차할 때 한 번 발생한다. */
 	FIGMissingFloorTruthSignature OnTruthConfirmed;
 
 	/**
-	 * Current snapshot schema. Bumped only with a matching migration.
+	 * 현재 스냅샷 스키마 버전. 대응하는 마이그레이션이 있을 때만 올린다.
 	 *
 	 * 3 — §22.3 선택적 목격이 밤 상태에 덧붙었다. 마이그레이션이 따로 없는
 	 * 것이 마이그레이션이다: v2 저장은 아무것도 못 본 회차로 읽히고, 그게
@@ -264,9 +261,9 @@ public:
 	static constexpr int32 SnapshotSchemaVersion = 4;
 
 private:
-	/** Rebuilds bConfirmed on every record from its sources alone. */
+	/** 소스만 보고 모든 기록의 bConfirmed를 다시 만든다. */
 	void RecomputeConfirmations(bool bBroadcastNewlyConfirmed);
-	/** Drops unknown tags and duplicate records left by an older build. */
+	/** 예전 빌드가 남긴 알 수 없는 태그와 중복 기록을 버린다. */
 	void NormalizeSnapshot();
 	FIGMissingFloorTruthRecord* FindRecord(const FGameplayTag& TruthTag);
 	TArray<FName>* LeftoverList(EIGLeftoverList List);

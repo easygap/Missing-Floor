@@ -4,7 +4,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "IGAccessibilitySubsystem.generated.h"
 
-/** Settings that alter presentation and input without changing story truth. */
+/** 이야기의 진실은 건드리지 않고 연출과 입력만 바꾸는 설정이다. */
 USTRUCT(BlueprintType)
 struct INDIEGAME_API FIGAccessibilitySettings
 {
@@ -97,7 +97,7 @@ struct INDIEGAME_API FIGAccessibilitySettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Accessibility")
 	bool bBackgroundSoundCaptions = false;
 
-	/** Shared dialogue/caption scale; 2.0 preserves the 200% accessibility path. */
+	/** 대사와 자막이 같이 쓰는 배율이다. 2.0이 200% 접근성 경로를 유지한다. */
 	UPROPERTY(
 		EditAnywhere,
 		BlueprintReadWrite,
@@ -105,7 +105,7 @@ struct INDIEGAME_API FIGAccessibilitySettings
 		meta = (ClampMin = "0.85", ClampMax = "2.00"))
 	float CaptionSizeScale = 1.0f;
 
-	/** Opacity of the high-contrast lower-third backing surface. */
+	/** 고대비 하단 자막 배경의 불투명도. */
 	UPROPERTY(
 		EditAnywhere,
 		BlueprintReadWrite,
@@ -124,7 +124,7 @@ struct INDIEGAME_API FIGAccessibilitySettings
 		meta = (ClampMin = "0.75", ClampMax = "2.00"))
 	float CaptionDurationScale = 1.0f;
 
-	/** Width/height fraction reserved as the caption-safe display rectangle. */
+	/** 자막 안전 표시 영역으로 비워 두는 가로/세로 비율. */
 	UPROPERTY(
 		EditAnywhere,
 		BlueprintReadWrite,
@@ -135,17 +135,17 @@ struct INDIEGAME_API FIGAccessibilitySettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Accessibility")
 	bool bToggleHoldInteractions = false;
 
-	/** Crouch is a tap toggle by default; disable for press-to-crouch. */
+	/** 웅크리기는 기본이 탭 토글이다. 누르고 있는 동안 웅크리게 하려면 끈다. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Accessibility")
 	bool bToggleCrouch = true;
 
-	/** Master gate for controller vibration, including audio replacement cues. */
+	/** 컨트롤러 진동 전체를 켜고 끄는 스위치다. 오디오 대체 신호도 여기에 걸린다. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Accessibility")
 	bool bHapticsEnabled = true;
 
 	/**
-	 * Optional real microphone-to-noise bridge. OFF is the balance baseline;
-	 * enabling it never records, stores or transmits captured samples.
+	 * 실제 마이크를 소음에 연결하는 선택 기능이다. OFF가 밸런스 기준선이다. 켜도 캡처한 샘플을
+	 * 녹음하거나 저장하거나 전송하지 않는다.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Accessibility")
 	bool bMicrophoneNoiseEnabled = false;
@@ -171,7 +171,7 @@ struct INDIEGAME_API FIGAccessibilitySettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Accessibility")
 	bool bHintsEnabled = true;
 
-	/** Multiplier applied only to non-zero hold interactions. */
+	/** 0이 아닌 홀드 상호작용에만 곱하는 배율. */
 	UPROPERTY(
 		EditAnywhere,
 		BlueprintReadWrite,
@@ -181,10 +181,9 @@ struct INDIEGAME_API FIGAccessibilitySettings
 };
 
 /**
- * Process-wide accessibility state backed by GameUserSettings.ini.
+ * GameUserSettings.ini가 뒷받침하는 프로세스 전체 접근성 상태다.
  *
- * Command-line overrides are deliberately effective-session only so QA runs
- * cannot silently change the player's persisted preferences.
+ * 커맨드라인 덮어쓰기는 일부러 그 세션에만 적용한다. QA 실행이 플레이어가 저장한 설정을 조용히 바꾸면 안 된다.
  */
 UCLASS()
 class INDIEGAME_API UIGAccessibilitySubsystem final

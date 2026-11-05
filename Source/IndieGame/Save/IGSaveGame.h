@@ -40,7 +40,7 @@ struct INDIEGAME_API FIGProgressSnapshot
 	FIGMissingFloorNarrativeSnapshot MissingFloorNarrative;
 };
 
-/** Versioned story progress. User settings belong in a separate save object. */
+/** 버전이 붙은 스토리 진행. 사용자 설정은 별도의 세이브 오브젝트에 둔다. */
 UCLASS()
 class INDIEGAME_API UIGSaveGame : public USaveGame
 {

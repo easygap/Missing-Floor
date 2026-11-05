@@ -48,9 +48,8 @@ void AIGReadableNote::ConfigurePrototypeVisuals(
 	PaperMesh->SetStaticMesh(CubeMesh);
 	PaperMesh->SetMaterial(0, PaperMaterial);
 	PaperMesh->SetRelativeScale3D(PaperSize / 100.0f);
-	// Loose wall paper stays shadowless to avoid acne; bound desk objects are
-	// thick enough that their contact shadow is the cue preventing them from
-	// reading as a card floating above the furniture.
+	// 벽에 붙은 낱장 종이는 그림자를 끈다. 아크네가 생기기 때문이다. 책상에 묶인 물건은 두께가 있어서
+	// 접촉 그림자가 있어야 가구 위에 카드가 떠 있는 것처럼 보이지 않는다.
 	PaperMesh->SetCastShadow(bCastPresentationShadow);
 }
 
@@ -91,7 +90,7 @@ void AIGReadableNote::CompleteInteraction_Implementation(const FIGInteractionCon
 		return;
 	}
 
-	// Opening a second note closes the first: the panel is singular.
+	// 두 번째 쪽지를 열면 첫 번째를 닫는다. 패널은 하나뿐이다.
 	if (AIGReadableNote* Previous = OpenNote.Get())
 	{
 		if (Previous != this)
@@ -106,8 +105,8 @@ void AIGReadableNote::CompleteInteraction_Implementation(const FIGInteractionCon
 	OpenNote = this;
 	OnReadStateChanged.Broadcast(this, true);
 
-	// Paper handled in a silent stairwell is barely a sound, but it is one.
-	// Reported on open only; closing the panel moves nothing.
+	// 조용한 계단실에서 종이를 만지는 소리는 거의 안 들리지만 소리는 소리다.
+	// 열 때만 보고한다. 패널을 닫아도 움직이는 건 없다.
 	if (UWorld* World = GetWorld())
 	{
 		if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())
@@ -115,7 +114,7 @@ void AIGReadableNote::CompleteInteraction_Implementation(const FIGInteractionCon
 			Noise->ReportNoise(GetActorLocation(), IGReadableNote::PageLoudness, Context.Interactor);
 		}
 	}
-	// 그가 듣는 그 종이 소리를 플레이어도 같은 자리에서 듣는다.
+	// 위층 사람이 듣는 그 종이 소리를 플레이어도 같은 자리에서 듣는다.
 	PlayHandlingSound(true);
 }
 

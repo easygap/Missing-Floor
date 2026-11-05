@@ -529,9 +529,8 @@ bool UIGSaveSubsystem::RequestSave(
 
 bool UIGSaveSubsystem::ClearRotatingAutosaves()
 {
-	// An explicit R/M reset supersedes any coalesced checkpoint that belonged
-	// to the old run. If an async write is already in flight, erase it from
-	// its completion callback so it cannot win the race and resurrect an end.
+	// 명시적인 R/M 리셋은 이전 플레이에 속한 합쳐진 체크포인트를 모두 대체한다. 비동기 쓰기가 이미 진행 중이면
+	// 완료 콜백에서 지워서, 그 쓰기가 경쟁에서 이겨 끝난 상태를 되살리지 못하게 한다.
 	QueuedAutosave = nullptr;
 	LastLoadedSave = nullptr;
 	bLastLoadedProgressApplied = false;
@@ -654,8 +653,8 @@ bool UIGSaveSubsystem::RequestAutosave(
 		|| MapPackageName.IsNone()
 		|| !CheckpointTag.IsValid())
 	{
-		// The front end only offers navigable checkpoints. Reject malformed
-		// writes here as well so a bad caller cannot poison both rotating slots.
+		// 프런트엔드는 이동할 수 있는 체크포인트만 내놓는다. 잘못된 쓰기는 여기서도 거절해서,
+		// 나쁜 호출자가 순환하는 두 슬롯을 다 망가뜨리지 못하게 한다.
 		UE_LOG(
 			LogIndieGame,
 			Error,
@@ -669,8 +668,7 @@ bool UIGSaveSubsystem::RequestAutosave(
 	}
 	if (bLoadInProgress || bApplyingLoadedProgress)
 	{
-		// Never mix a pre-load checkpoint with state that is being replaced by
-		// a load, including synchronous tag callbacks during snapshot restore.
+		// 불러오기 전 체크포인트를 불러오기로 교체되는 상태와 섞지 않는다. 스냅샷 복원 중의 동기 태그 콜백도 마찬가지다.
 		return false;
 	}
 	// 결말 A나 B를 고른 뒤에는 어떤 자동 저장도 쓰지 않는다. 에필로그가 끝나면 게임도 끝났다.
@@ -691,7 +689,7 @@ bool UIGSaveSubsystem::RequestAutosave(
 
 	if (bSaveInProgress || QueuedAutosave)
 	{
-		// Coalesce to a complete immutable snapshot captured at request time.
+		// 요청 시점에 찍은 완전한 불변 스냅샷 하나로 합친다.
 		QueuedAutosave = CreateSaveSnapshot(ChapterId, MapPackageName, CheckpointTag);
 		if (!QueuedAutosave)
 		{

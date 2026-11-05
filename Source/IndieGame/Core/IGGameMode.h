@@ -4,7 +4,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "IGGameMode.generated.h"
 
-/** Base game mode shared by story levels. */
+/** 스토리 레벨들이 함께 쓰는 기본 게임 모드. */
 UCLASS()
 class INDIEGAME_API AIGGameMode : public AGameModeBase
 {

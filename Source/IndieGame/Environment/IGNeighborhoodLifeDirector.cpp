@@ -97,8 +97,8 @@ namespace IGNeighborhoodLife
 
 AIGNeighborhoodLifeDirector::AIGNeighborhoodLifeDirector()
 {
-	// Per-frame work exists only while a pooled pass, gust, leaf or cat trace
-	// is active. Vehicles therefore stay smooth without an always-on tick.
+	// 프레임마다 도는 일은 풀링한 지나가기, 돌풍, 나뭇잎, 고양이 흔적이 활성일 때만 있다.
+	// 그래서 상시 틱 없이도 차량이 매끄럽게 움직인다.
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 
@@ -150,9 +150,8 @@ void AIGNeighborhoodLifeDirector::ConfigureNeighborhood(
 
 void AIGNeighborhoodLifeDirector::PrimeOutdoorSequence()
 {
-	// The street-level trigger may overlap again while the pawn is still
-	// crossing its boundary.  Re-arming here would restart the cat/wind/
-	// scooter sequence and turn ordinary neighbourhood sound into a loop.
+	// 폰이 경계를 지나가는 도중에 길거리 트리거가 다시 겹칠 수 있다. 여기서 다시 걸어 두면
+	// 고양이, 바람, 스쿠터 순서가 처음부터 다시 돌아서 평범한 동네 소리가 루프가 된다.
 	if (!GetWorld() || bOutdoorSequencePrimed)
 	{
 		return;
@@ -178,7 +177,7 @@ void AIGNeighborhoodLifeDirector::PrimeOutdoorSequence()
 	{
 		return;
 	}
-	// 오토바이는 시간으로 띄우지 않는다. 그녀가 골목을 어디까지 걸어왔는지를 보고
+	// 오토바이는 시간으로 띄우지 않는다. 유담이 골목을 어디까지 걸어왔는지를 보고
 	// 띄워야 샛길에서 튀어나오는 순간이 늘 몇 걸음 앞이다.
 	bNearMissArmed = true;
 	NearMissArmedSeconds = GetWorld()->GetTimeSeconds();
@@ -325,8 +324,7 @@ void AIGNeighborhoodLifeDirector::InitializePools()
 	{
 		UStaticMeshComponent* Leaf = NewObject<UStaticMeshComponent>(
 			this, *FString::Printf(TEXT("WindLeaf_%d"), LeafIndex));
-		// A paper-thin cube renders from both sides; Engine/BasicShapes/Plane
-		// disappears whenever a one-sided material flips away from the camera.
+		// 종이처럼 얇은 큐브는 양면이 렌더된다. Engine/BasicShapes/Plane은 단면 머티리얼이 카메라 반대로 뒤집히면 사라진다.
 		ConfigureVisual(Leaf, SceneRoot, CubeMesh, LeafMaterial);
 		Leaf->SetCastShadow(false);
 		Leaf->SetRelativeScale3D(FVector(0.055f, 0.025f, 0.003f));
@@ -361,10 +359,8 @@ void AIGNeighborhoodLifeDirector::InitializePools()
 		CatSilhouetteParts.Add(Part);
 	};
 
-	// One coherent static pose is enough for the brief peripheral pass. It
-	// carries the story bible's mackerel-tabby identity without adding a
-	// skeletal animation pipeline. Engine primitives remain a playable fallback
-	// until the generated mesh has been baked in UE.
+	// 잠깐 스쳐 지나가는 용도라 일관된 정지 자세 하나면 충분하다. 스켈레탈 애니메이션 파이프라인을 더하지 않고도
+	// 스토리 바이블의 고등어 태비 모습을 담는다. 생성한 메시를 UE에서 굽기 전까지는 엔진 기본 도형이 플레이 가능한 폴백이다.
 	if (AlleyCatMesh)
 	{
 		AddCatPart(
@@ -496,8 +492,7 @@ UIGToneSequenceSoundWave* AIGNeighborhoodLifeDirector::CreateCatCall(UObject* Ou
 	TArray<FIGToneNote> Notes;
 
 	const float Amplitude = 0.105f;
-	// Stepped glide is softened by overlapping sine partials. It reads as a
-	// distant cat call without presenting an animal directly.
+	// 계단식으로 미끄러지는 음높이를 겹친 사인 배음으로 누그러뜨린다. 동물을 직접 보여 주지 않고도 멀리서 고양이가 우는 소리로 들린다.
 	const float Frequencies[] = {690.0f, 760.0f, 825.0f, 790.0f, 710.0f, 625.0f};
 	for (int32 NoteIndex = 0; NoteIndex < static_cast<int32>(UE_ARRAY_COUNT(Frequencies)); ++NoteIndex)
 	{
@@ -866,7 +861,7 @@ int32 AIGNeighborhoodLifeDirector::ActivateScooter(
 		return INDEX_NONE;
 	}
 
-	// 출발점이 그녀 코앞이면 띄우지 않는다. 오토바이가 몸 안에서 생겨나는 일은 없어야 한다.
+	// 출발점이 유담 코앞이면 띄우지 않는다. 오토바이가 몸 안에서 생겨나는 일은 없어야 한다.
 	FVector Player;
 	if (TryGetListenerLocation(Player)
 		&& FVector::Dist2D(Player, Path[0].Location) < 650.0f
@@ -954,7 +949,7 @@ void AIGNeighborhoodLifeDirector::PollNearMissTrigger()
 		return;
 	}
 	// 공동현관(X 643)을 나와 동쪽으로 몇 걸음. 동쪽 샛길 입구(X 1640)까지 아직
-	// 8 m 남은 자리에서 띄우면, 오토바이가 샛길을 빠져나올 때 그녀는 그 3~4 m 앞이다.
+	// 8 m 남은 자리에서 띄우면, 오토바이가 샛길을 빠져나올 때 유담은 그 3~4 m 앞이다.
 	const bool bInAlley = Player.Y < -400.0f && Player.Y > -680.0f && Player.Z < 260.0f;
 	if (!bInAlley || Player.X < 820.0f)
 	{
@@ -1023,7 +1018,7 @@ bool AIGNeighborhoodLifeDirector::LaunchAlleyNearMiss()
 	using namespace IGNeighborhoodLife;
 	const float Z = RoadStart.Z;
 	// 동쪽 샛길 깊은 곳에서 출발한다. 상가 벽에 가려 골목에서는 보이지 않는 자리다.
-	// 샛길을 북쪽으로 달려 나와 골목에서 서쪽으로 꺾고, 그녀 옆을 지난 뒤 공동현관
+	// 샛길을 북쪽으로 달려 나와 골목에서 서쪽으로 꺾고, 유담 옆을 지난 뒤 공동현관
 	// 서쪽 연석에 붙여 선다. 필로티 기둥 사이는 61 cm라 스쿠터가 들어가지 못한다.
 	// 모서리 반지름 170 cm는 샛길 서쪽 벽 모서리(1640, -700)가 회전 원 안쪽에 남는 값이다.
 	TArray<FVector> Corners = {
@@ -1197,7 +1192,7 @@ void AIGNeighborhoodLifeDirector::UpdateScooters(
 		FScooterRuntime& Runtime = ScooterRuntime[SlotIndex];
 		if (Runtime.bParked && !Runtime.bEngineCut)
 		{
-			// 시동을 끄고 내린다. 라이더는 그녀가 오토바이를 보지 않는 사이에 사라진다.
+			// 시동을 끄고 내린다. 라이더는 유담이 오토바이를 보지 않는 사이에 사라진다.
 			Runtime.ParkedSeconds += DeltaSeconds;
 			if (Runtime.ParkedSeconds > 0.9f)
 			{
@@ -1248,7 +1243,7 @@ void AIGNeighborhoodLifeDirector::AdvanceScooter(
 	const bool bSqueezing = Runtime.bSqueezePass;
 	const float MinClearance = ScooterHalfWidth + PlayerRadius + (bSqueezing ? 1.0f : PassMargin);
 
-	// 1. 그녀가 길 위 어디에 있나. 같은 바닥 높이에 있을 때만 본다.
+	// 1. 유담이 길 위 어디에 있나. 같은 바닥 높이에 있을 때만 본다.
 	bool bPlayerOnPath = false;
 	float PlayerAlong = 0.0f;
 	float PlayerSide = 0.0f;
@@ -1440,7 +1435,7 @@ void AIGNeighborhoodLifeDirector::AdvanceScooter(
 	if (bBlocked && Runtime.Speed < 12.0f && Runtime.bParkAtEnd
 		&& PathLength - Runtime.Distance < 350.0f && Runtime.BlockedSeconds > 1.0f)
 	{
-		// 세울 자리에 그녀가 서 있다. 라이더는 그 자리에 그냥 세운다.
+		// 세울 자리에 유담이 서 있다. 라이더는 그 자리에 그냥 세운다.
 		ParkScooter(SlotIndex);
 		return;
 	}
@@ -1482,7 +1477,7 @@ void AIGNeighborhoodLifeDirector::AdvanceScooter(
 		PlayScooterHorn(SlotIndex, Runtime.bNearMissPass);
 	}
 
-	// 그녀 옆을 지나간 순간. 바람이 얼굴을 치고 숨이 걸린다.
+	// 유담 옆을 지나간 순간. 바람이 얼굴을 치고 숨이 걸린다.
 	const bool bAheadNow = bPlayerOnPath && Gap > 0.0f;
 	if (Runtime.bWasAheadOfPlayer && !bAheadNow && !Runtime.bPassedPlayer
 		&& DistanceToPlayer < 220.0f)
@@ -1716,7 +1711,7 @@ void AIGNeighborhoodLifeDirector::RefreshParkedScooterPresence()
 			[](const FScooterRuntime& Runtime) { return !Runtime.bActive; });
 		if (ParkedSlot != INDEX_NONE)
 		{
-			// 콜을 기다리며 앉아 있는 날은 공동현관 쪽(동쪽)을 보고 세운다. 현관을 나서는 그녀와
+			// 콜을 기다리며 앉아 있는 날은 공동현관 쪽(동쪽)을 보고 세운다. 현관을 나서는 유담과
 			// 얼굴이 마주친다. 다른 날은 첫 저녁에 골목에서 들어와 선 그대로 서쪽을 본다.
 			const float ApproachX = bParkedRiderPresent ? -90.0f : 90.0f;
 			TArray<FVector> Corners = {
@@ -2078,8 +2073,7 @@ void AIGNeighborhoodLifeDirector::UpdateCatTrace(const float DeltaSeconds)
 	CatRuntime.Elapsed += DeltaSeconds;
 	const float Alpha = FMath::Clamp(
 		CatRuntime.Elapsed / FMath::Max(0.01f, CatRuntime.Duration), 0.0f, 1.0f);
-	// Ease in/out keeps the trace peripheral; a linear grey blob reads like
-	// an unfinished enemy pawn.
+	// 이즈인아웃으로 흔적이 주변부에 머물게 한다. 선형으로 변하는 회색 덩어리는 만들다 만 적 폰처럼 보인다.
 	const float SmoothedAlpha = Alpha * Alpha * (3.0f - 2.0f * Alpha);
 	CatTraceRoot->SetWorldLocation(FMath::Lerp(CatRuntime.Start, CatRuntime.End, SmoothedAlpha));
 	const float FleetingScale = FMath::Sin(Alpha * UE_PI);

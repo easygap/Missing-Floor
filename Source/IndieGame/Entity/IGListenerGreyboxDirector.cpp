@@ -114,7 +114,7 @@ namespace IGListenerGreybox
 	/** 정우와 나눈 낮 대화. 저장에 남는다. 이름은 첫째 낮에 알게 된다. */
 	const FName JeongwooIntroBeat(TEXT("Day.Jeongwoo.Intro"));
 	const FName JeongwooGuestBeat(TEXT("Day.Jeongwoo.Guest"));
-	/** 정우가 오토바이에 앉았는지 다시 보는 간격. 오토바이는 그녀가 안 볼 때 바뀐다. */
+	/** 정우가 오토바이에 앉았는지 다시 보는 간격. 오토바이는 유담이 안 볼 때 바뀐다. */
 	constexpr float JeongwooPollSeconds = 1.0f;
 	/** 셋째 낮의 303호. 마지막 신고 속말 뒤 이만큼 지나 303호 문을 나선다. */
 	constexpr float StairNeighborDelaySeconds = 8.0f;
@@ -202,7 +202,7 @@ namespace IGListenerGreybox
 
 	/**
 	 * 밤2~4를 여는 소리(§8 2-1·3-1·4-1). 밤2는 NightTwoBeats가 6초에 현관문을
-	 * 두드린다. 그가 문 앞에 세워지기 전까지 복도 첫 칸에 붙들어 두는 한도.
+	 * 두드린다. 위층 사람이 문 앞에 세워지기 전까지 복도 첫 칸에 붙들어 두는 한도.
 	 */
 	constexpr float NightTwoDoorHoldSeconds = 6.75f;
 	/** 밤3·밤4와 문 비트를 다 쓴 되풀이 밤2를 여는 소리. 카드(4.2초)가 걷힌 뒤다. */
@@ -391,8 +391,8 @@ void AIGListenerGreyboxDirector::BeginPlay()
 		}
 	}
 
-	// The procedural villa and the player pawn appear over the first frames;
-	// poll briefly instead of assuming a build order.
+	// 절차적 빌라와 플레이어 폰은 처음 몇 프레임에 걸쳐 나타난다.
+	// 생성 순서를 가정하지 말고 잠깐 폴링한다.
 	GetWorldTimerManager().SetTimer(
 		SetupTimer,
 		this,
@@ -471,7 +471,7 @@ void AIGListenerGreyboxDirector::TrySetupStage()
 			return;
 		}
 		// 위층 사람이 층을 오가며 쫓고 뒤지는지 재는 검사. 다른 괴이와 관리인은 세워
-		// 두어 그의 걸음만 남긴다.
+		// 두어 위층 사람의 걸음만 남긴다.
 		if (FParse::Param(FCommandLine::Get(), TEXT("IGListenerPursuitProbe")))
 		{
 			if (NightThreats) { NightThreats->SetActorTickEnabled(false); }
@@ -684,8 +684,8 @@ void AIGListenerGreyboxDirector::TrySetupStage()
 			}
 			return;
 		}
-		// The capture tour, the V5 sweep and the probe are mutually exclusive
-		// drivers of the same stage. The two that need real pixels win.
+		// 캡처 투어, V5 훑기, 프로브는 같은 무대를 쓰는 서로 배타적인 구동 방식이다.
+		// 실제 픽셀이 필요한 둘이 이긴다.
 		if (bNightCaptureRequested)
 		{
 			float WarmupSeconds = 0.0f;
@@ -891,8 +891,8 @@ void AIGListenerGreyboxDirector::PlaySettleEvent()
 	AIGPlayerCharacter* PlayerCharacter = Player.Get();
 	UIGMissingFloorAudioSubsystem* AudioDirector =
 		World ? World->GetSubsystem<UIGMissingFloorAudioSubsystem>() : nullptr;
-	// 그가 귀를 세우고 있거나 대답에 멈춰 있거나 붙잡은 동안은 3초씩 미룬다. 그 창에
-	// 건물이 울면 그가 들을 소리와 섞여 규칙이 흐려지고, 붙잡힌 순간의 노크 둘이 묻힌다.
+	// 위층 사람이 귀를 세우고 있거나 대답에 멈춰 있거나 붙잡은 동안은 3초씩 미룬다. 그 창에
+	// 건물이 울면 위층 사람이 들을 소리와 섞여 규칙이 흐려지고, 붙잡힌 순간의 노크 둘이 묻힌다.
 	if (Entity && !Entity->IsDormant())
 	{
 		const EIGListenerState ListenerState = Entity->GetListenerState();
@@ -909,7 +909,7 @@ void AIGListenerGreyboxDirector::PlaySettleEvent()
 		}
 	}
 	ScheduleNextSettle();
-	// 밤에만. 낮에 그는 자고 건물도 잔다.
+	// 밤에만. 낮에 위층 사람은 자고 건물도 잔다.
 	if (!World || !PlayerCharacter || !Entity || Entity->IsDormant())
 	{
 		return;
@@ -1028,7 +1028,7 @@ void AIGListenerGreyboxDirector::PlaySettleEvent()
 			FMath::FRandRange(0.93f, 1.07f) * Depth, 180.0f, 1700.0f, EIGAudioBus::World);
 	}
 	// 건물이 저절로 내는 소리다. 진행에 쓰이지 않으므로 「중요한 소리」에서는 띄우지 않고
-	// 「모든 소리」를 고른 사람에게만 띄운다. 그의 소리와 헷갈리게 하는 장치라도 그 판단은 소리로 한다.
+	// 「모든 소리」를 고른 사람에게만 띄운다. 위층 사람의 소리와 헷갈리게 하는 장치라도 그 판단은 소리로 한다.
 	AIGHorrorHUD::PushBackgroundAudioCaptionAt(this, Caption, 2.0f, Location);
 }
 
@@ -1245,8 +1245,8 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		return false;
 	}
 
-	// Patrol stops ride the corridor light fixtures, west to east: the
-	// authored corridor is the route, no coordinates duplicated here.
+	// 순찰 정지 지점은 복도 조명 기구를 따라 서쪽에서 동쪽으로 간다.
+	// 만들어 둔 복도가 곧 경로이고, 좌표를 여기서 중복해서 적지 않는다.
 	const float WalkZ =
 		IGListenerGreybox::FourthFloorZ + IGListenerGreybox::EntityHalfHeight + 2.0f;
 	TArray<FVector> PatrolPoints;
@@ -1270,7 +1270,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 	}
 	Entity->SetPatrolPoints(PatrolPoints);
 	// §4.5 닫힌 403호 앞에서 두드리고, 기다렸다가, 떠난다. 집 안의 Y 하한은 문면
-	// 안쪽이라 문 바로 앞 복도에 선 그녀는 집 안으로 치지 않는다. 동쪽은 현관 옆
+	// 안쪽이라 문 바로 앞 복도에 선 유담은 집 안으로 치지 않는다. 동쪽은 현관 옆
 	// 욕실(X 410까지)을 품는다.
 	Entity->SetHomeDoor(
 		Scene->GetHomeDoor(),
@@ -1278,7 +1278,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 			FVector(-190.0f, AIGPrologueWorldScene::HomeDoorY + 10.0f,
 				AIGPrologueWorldScene::FourthFloorZ - 20.0f),
 			FVector(410.0f, 235.0f, AIGPrologueWorldScene::FourthFloorZ + 230.0f)));
-	// 5층으로 오르는 계단 입구 바로 앞 복도. 그는 층을 오르지 못해 위층 소리에는
+	// 5층으로 오르는 계단 입구 바로 앞 복도. 위층 사람은 층을 오르지 못해 위층 소리에는
 	// 여기까지 와서 위를 향해 두드린다(§8 3-3, 3-4).
 	Entity->SetStairFoot(FVector(-277.5f, -290.0f, WalkZ));
 
@@ -1295,7 +1295,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		return false;
 	}
 	NightLoop->RegisterEntity(Entity);
-	// The half-past-four bed is wherever the player actually woke.
+	// 4시 반의 침대는 플레이어가 실제로 깨어난 자리다.
 	NightLoop->SetWakeTransform(PlayerCharacter->GetActorTransform());
 	if (bMercyNoteProbeRequested)
 	{
@@ -1334,15 +1334,14 @@ bool AIGListenerGreyboxDirector::SetupStage()
 	SpawnNightAmbienceBeds();
 	ScheduleNextSettle();
 
-	// A resumed session hands the pursuer back at the impatience it had earned.
+	// 이어 하는 세션은 추격자를 그동안 쌓은 초조함 그대로 돌려준다.
 	if (const UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative())
 	{
 		Entity->SetAggressionTier(Narrative->GetAggressionTier());
 	}
 
-	// The hour itself. Capture and demo tours must stay finite walks, so they
-	// never get sealed in — the same exemption SpawnReturnBoundary already
-	// makes for the CH01 return boundary.
+	// 그 한 시간. 캡처와 데모 투어는 끝이 있는 걸음이어야 해서
+	// 봉쇄하지 않는다. SpawnReturnBoundary가 CH01 복귀 경계에 이미 두는 예외와 같다.
 	const bool bCaptureTour =
 		FParse::Param(FCommandLine::Get(), TEXT("IGCapture"))
 		|| FParse::Param(FCommandLine::Get(), TEXT("IGDemo"))
@@ -1362,8 +1361,8 @@ bool AIGListenerGreyboxDirector::SetupStage()
 			return false;
 		}
 		NightPhase->Configure(const_cast<AIGPrologueWorldScene*>(Scene), PlayerCharacter);
-		// Bind the hour boundary BEFORE the first seal so the initial
-		// broadcast reaches every listener this director wires up.
+		// 시간 경계는 첫 봉쇄 전에 바인딩한다.
+		// 그래야 첫 브로드캐스트가 이 디렉터가 연결한 모든 리스너에 닿는다.
 		NightPhase->OnHourActiveChanged.AddUObject(
 			this, &AIGListenerGreyboxDirector::HandleHourActiveChanged);
 		NightPhase->OnNightGoalRecorded.AddUObject(
@@ -1378,7 +1377,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		}
 	}
 
-	// P1 lives in the lobby, which the scene has finished building by now.
+	// P1은 로비에 있고, 씬이 지금쯤 그 로비를 다 만들어 놨다.
 	FActorSpawnParameters PuzzleParameters;
 	PuzzleParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1393,9 +1392,9 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		return false;
 	}
 
-	// 밤1 scripted beats: the stair-landing sighting and the extinguisher
-	// tutorial. Handed the corridor route so the cameo can put the entity
-	// back exactly where the night stage runs it.
+	// 밤1 정해 둔 비트: 계단참 목격과 소화기 튜토리얼.
+	// 카메오가 밤 무대가 돌리는 경로 위 그 자리로 존재를 되돌려 놓을 수 있게
+	// 복도 경로를 넘겨 준다.
 	FActorSpawnParameters BeatParameters;
 	BeatParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1414,9 +1413,9 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		return false;
 	}
 
-	// 밤2 비트 2-1: the knock at 403's own front door. Handed the same corridor
-	// route, because the figure at the peephole is the real entity on loan and
-	// has to go back to its patrol when the beat lets go of it.
+	// 밤2 비트 2-1: 403호 현관문의 노크. 같은 복도 경로를 넘겨 준다.
+	// 도어스코프 너머의 형체는 빌려 온 진짜 존재라서
+	// 비트가 놓아주면 순찰로 돌아가야 한다.
 	FActorSpawnParameters NightTwoBeatParameters;
 	NightTwoBeatParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1435,9 +1434,8 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		return false;
 	}
 
-	// 밤2: the management booth and P2. Spawned for every night so free
-	// exploration is never fenced off; the narrative, not the walls, decides
-	// which night the evidence matters.
+	// 밤2: 관리실과 P2. 밤마다 스폰해서 자유 탐험이 막히지 않게 한다.
+	// 증거가 어느 밤에 중요한지는 벽이 아니라 이야기가 정한다.
 	FActorSpawnParameters PuzzleTwoParameters;
 	PuzzleTwoParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1471,8 +1469,8 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		return false;
 	}
 
-	// §20.3's two automatic safety nets. Spawned after night three so it can be
-	// handed the one puzzle whose key wall the entity can be seen listening at.
+	// §20.3의 자동 안전망 둘. 밤3 뒤에 스폰해서, 존재가 귀를 대고 있는 모습이 보이는
+	// 핵심 벽 퍼즐 하나를 넘겨 줄 수 있게 한다.
 	FActorSpawnParameters MercyParameters;
 	MercyParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1515,8 +1513,8 @@ bool AIGListenerGreyboxDirector::SetupStage()
 	Epilogue->OnCompleted.AddUObject(
 		this, &AIGListenerGreyboxDirector::HandleEpilogueCompleted);
 
-	// Night 4: the persisted three-control cleaning circuit, five physical
-	// wall strikes and the two spatial mourning choices.
+	// 밤4: 저장되는 세 가지 조절 청소 회로, 물리적인 벽 타격 다섯 번,
+	// 공간으로 고르는 두 가지 애도 선택.
 	FActorSpawnParameters NightFourParameters;
 	NightFourParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1598,8 +1596,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		Leftover = nullptr;
 	}
 
-	// Night goals: each puzzle announces itself once; the hour decides
-	// whether that ends the night.
+	// 밤 목표: 퍼즐마다 한 번씩 알린다. 그게 밤을 끝내는지는 시간대가 정한다.
 	PuzzleOne->OnSolved.AddUObject(
 		this, &AIGListenerGreyboxDirector::HandleNightOneSolved);
 	PuzzleTwo->OnSolved.AddUObject(
@@ -1624,7 +1621,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 			this, &AIGListenerGreyboxDirector::HandleEvictionNoticeRead);
 	}
 
-	// Day verbs. The bed advances the cycle; 401's door answers it.
+	// 낮 동사. 침대가 주기를 넘기고, 401호 문이 거기에 답한다.
 	UStaticMesh* CubeMesh =
 		LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	if (CubeMesh)
@@ -1750,7 +1747,7 @@ bool AIGListenerGreyboxDirector::SetupStage()
 				});
 			UsedListingNote->OnReadStateChanged.AddDynamic(
 				this, &AIGListenerGreyboxDirector::HandleUsedListingRead);
-			// 그녀의 폰은 한 대다. 밤2에 녹음하러 현관 바닥에 내려놓았거나 아침에
+			// 유담의 폰은 한 대다. 밤2에 녹음하러 현관 바닥에 내려놓았거나 아침에
 			// 들고 재생하는 동안은 탁자에 없다. 다 들으면 탁자로 돌아온다. 그 시간
 			// 동안은 시간 경계(HandleHourActiveChanged)가 다시 본다.
 			if (PuzzleTwo)
@@ -1770,9 +1767,8 @@ bool AIGListenerGreyboxDirector::SetupStage()
 		SpawnJeongwooTalk(CubeMesh);
 	}
 
-	// The initial hour state fired before these actors existed; apply it to
-	// them now that they do. Without a night phase (capture tours) everything
-	// keeps its natural default and nothing is put to sleep.
+	// 처음 시간대 상태는 이 액터들이 생기기 전에 발화했으니, 이제 생겼으니 적용한다.
+	// 밤 단계가 없으면(캡처 투어) 모든 게 기본값 그대로 두고 아무것도 재우지 않는다.
 	if (NightPhase)
 	{
 		UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
@@ -3090,7 +3086,7 @@ bool AIGListenerGreyboxDirector::TalkAtStoreCounter()
 	if (bReceiptQuestion)
 	{
 		// 나린이 포스를 뒤져 수령 기록을 찾고 한 장 뽑아 준다. 「찾아볼게요」를 다 말하면 단말기를 누르고,
-		// 찾은 날짜를 말한 뒤 「뽑아 드릴게요」가 끝나면 출력 소리와 함께 영수증이 놓인다. 그녀가 대화 중에
+		// 찾은 날짜를 말한 뒤 「뽑아 드릴게요」가 끝나면 출력 소리와 함께 영수증이 놓인다. 유담이 대화 중에
 		// 가게를 나가면 나린의 남은 말은 거두고, 영수증은 혼자 뽑아 계산대에 둔다.
 		Narrative->MarkBeatPlayed(IGListenerGreybox::NarinReceiptBeat);
 		RequestArrivalAutosave();
@@ -3502,7 +3498,7 @@ void AIGListenerGreyboxDirector::HandleStoreReceiptRead(AIGReadableNote* Note, c
 		}
 		return;
 	}
-	// 다 읽고 접으면 그녀가 챙긴 것이다. 계산대에서 치운다.
+	// 다 읽고 접으면 유담이 챙긴 것이다. 계산대에서 치운다.
 	AIGHorrorHUD::PushThought(this, NSLOCTEXT("IGMissingFloor", "StoreReceiptThought", "8월 2일이면 오빠가 없어진 뒤잖아."), 2.8f);
 	RefreshStoreReceipt();
 }
@@ -3545,7 +3541,7 @@ void AIGListenerGreyboxDirector::ContinueStoreReceipt(const bool bTalkCompleted)
 	AIGStoreClerk* Clerk = FindStoreClerk();
 	if (!bTalkCompleted || !IsPlayerNearStoreCounter() || !Clerk)
 	{
-		// 그녀가 가게를 나갔다. 나린은 혼자 찾아 뽑아 두고, 돌아오면 계산대에 영수증이 있다.
+		// 유담이 가게를 나갔다. 나린은 혼자 찾아 뽑아 두고, 돌아오면 계산대에 영수증이 있다.
 		PlaceStoreReceiptQuietly();
 		return;
 	}
@@ -4205,8 +4201,8 @@ void AIGListenerGreyboxDirector::HandleHourActiveChanged(const bool bActive)
 	FadeUnit401Prayer(
 		bActive ? 0.0f : IGListenerGreybox::Unit401PrayerDayLevel,
 		bActive ? 1.5f : 3.0f);
-	// One boundary, every consequence, in one place: the entity sleeps by
-	// day, the booth locks by day, and the day verbs vanish by night.
+	// 경계 하나에 모든 결과를 한곳에 모은다: 낮에는 존재가 자고,
+	// 낮에는 관리실이 잠기고, 밤에는 낮 동사가 사라진다.
 	if (Entity)
 	{
 		Entity->SetDormant(!bActive);
@@ -4361,15 +4357,15 @@ void AIGListenerGreyboxDirector::HandleNightTwoSolved()
 	{
 		return;
 	}
-	// 0.10.0: 장부가 맞춰지면 안쪽 방에서 그가 깬다. 그가 손수레를 가지러 나간 사이 안쪽
+	// 0.10.0: 장부가 맞춰지면 안쪽 방에서 관리인이 깬다. 손수레를 가지러 나간 사이 안쪽
 	// 방을 보고, 관리실을 나서는 순간 귀환 추격이 시작된다(짐 줄기 감독이 건다).
 	if (Leftover && Leftover->BeginNightTwoInnerRoom())
 	{
 		return;
 	}
-	// §8 밤2 does not end where the paper contradicts itself; it ends at 403's
-	// door. T7 arms 비트 2-5 instead of releasing her to dawn from inside the
-	// booth, and the walk home decides the night.
+	// §8 밤2는 종이가 스스로 모순되는 데서 끝나지 않는다. 403호 문에서 끝난다.
+	// T7은 유담을 관리실 안에서 새벽으로 풀어 주는 대신 비트 2-5를 걸어 두고,
+	// 집으로 걸어가는 길이 그 밤을 정한다.
 	if (NightTwoBeats)
 	{
 		NightTwoBeats->ArmReturnChase();
@@ -4399,9 +4395,9 @@ void AIGListenerGreyboxDirector::HandleNightThreeSolved()
 	{
 		return;
 	}
-	// §8 밤3 does not end at the wall. T9 arms 비트 3-7 and he is standing in
-	// the corridor between the stair core and her door; the walk past him is the
-	// rest of the night.
+	// §8 밤3은 벽에서 끝나지 않는다. T9가 비트 3-7을 걸어 두면 위층 사람은
+	// 계단실과 유담의 문 사이 복도에 서 있고, 곁을 지나쳐 가는 길이
+	// 그 밤의 나머지다.
 	if (NightThree)
 	{
 		NightThree->ArmReturnPass();
@@ -4467,7 +4463,7 @@ void AIGListenerGreyboxDirector::PlayNightOneAboveAnswer()
 	{
 		return;
 	}
-	// 그녀가 귀를 댄 바로 위에서 한 번. 그는 그 소리가 난 4층 복도로 내려온다. 같은 규칙이다 —
+	// 유담이 귀를 댄 바로 위에서 한 번. 위층 사람은 그 소리가 난 4층 복도로 내려온다. 같은 규칙이다 —
 	// 소리를 낸 자리로 온다. 숨거나, 움직이지 않고 지나가게 두면 된다.
 	const FVector Above(300.0f, -305.0f, 1185.0f);
 	IGAudio::SpawnOneShotAt(
@@ -4558,7 +4554,7 @@ namespace IGListenerGreybox
 	constexpr float SiteCheckGapSeconds = 12.0f;
 	/** 출동 문자를 보낸 회차. 목표 줄이 「옥상에서 경찰 만나기」로 바뀐다. */
 	const FName SiteCheckDispatchBeat(TEXT("Night3.SiteCheckDispatched"));
-	/** 출동 문자 뒤 두 사람이 옥상 계단 밑에 나타나기까지. 그녀가 먼저 올라갈 만큼. */
+	/** 출동 문자 뒤 두 사람이 옥상 계단 밑에 나타나기까지. 유담이 먼저 올라갈 만큼. */
 	constexpr float SiteCheckArriveSeconds = 35.0f;
 	/** 다시 불러온 게임은 문자 없이 조금 뒤에 온다. */
 	constexpr float SiteCheckResumeSeconds = 8.0f;
@@ -4672,7 +4668,7 @@ namespace IGListenerGreybox
 void AIGListenerGreyboxDirector::MakeNightThreeFirstReport()
 {
 	// 신고는 신호가 돌아오는 05:30의 일이라 귀가에 묶지 않고 새벽에 묶는다.
-	// 대답을 들었으면 그를 지나쳐 돌아왔든 시간이 다 됐든 신고한다. 대답을
+	// 대답을 들었으면 위층 사람을 지나쳐 돌아왔든 시간이 다 됐든 신고한다. 대답을
 	// 못 들은 밤3에는 신고할 것이 없다. 그 밤은 다음 저녁에 되풀이되고,
 	// 대답을 들은 새벽이 신고를 맡는다. 밤4는 현장 보존 고지를 어길 수는
 	// 있어도 주인공이 신고를 잊어서 생기는 밤이어서는 안 된다.
@@ -4786,7 +4782,7 @@ void AIGListenerGreyboxDirector::AdvanceFirstReportTexts()
 		ReportPendingGapSeconds = IGListenerGreybox::EvictionPostGapSeconds;
 		break;
 	case EFirstReportText::EvictionPosted:
-		// 요구서는 그녀가 403호 안에 있을 때 붙는다. 문 너머로 종이 소리를 듣고
+		// 요구서는 유담이 403호 안에 있을 때 붙는다. 문 너머로 종이 소리를 듣고
 		// 나가 보게 된다. 밖에 나가 있으면 돌아올 때까지 기다린다. 모르는 새
 		// 붙어 있으면 그대로 지나치기 쉽다.
 		if (Player.IsValid()
@@ -5068,7 +5064,7 @@ void AIGListenerGreyboxDirector::HandleSiteCheckChecked(AIGSiteCheckVisit* Visit
 		PlayFirstReportSiteCheck();
 	}
 	UE_LOG(LogTemp, Display, TEXT("SITECHECK beat witnessed=%d"), bWitnessed ? 1 : 0);
-	// 요구서는 관리인이 옥상에서 내려와 4층 엘리베이터 공지 옆에 붙인다. 그녀가 방에 있을 때다.
+	// 요구서는 관리인이 옥상에서 내려와 4층 엘리베이터 공지 옆에 붙인다. 유담이 방에 있을 때다.
 	if (!bProbeRequested)
 	{
 		ScheduleFirstReportTexts(IGListenerGreybox::SiteCheckAfterSeconds);
@@ -5329,7 +5325,7 @@ void AIGListenerGreyboxDirector::HandleSleepRequested(
 		|| Narrative->HasBeatPlayed(AIGNightPhaseDirector::GoalBeatId(CurrentNight));
 	if (!bGoalMet)
 	{
-		// 못 채운 밤은 다음 저녁에 같은 밤이 온다. 그 밤에 한 일은 그대로 남고 그도 더
+		// 못 채운 밤은 다음 저녁에 같은 밤이 온다. 그 밤에 한 일은 그대로 남고 위층 사람도 더
 		// 급해지지 않는다. 벌로 밤을 통째로 다시 시키는 것이 아니라, 못 끝낸 일을
 		// 이어서 하게 하는 것이다(§5.4). 밤4의 05:30은 여기 오지 않는다. 벽이 닫힌
 		// 새벽은 엔딩 C가 갖는다.
@@ -5476,7 +5472,7 @@ void AIGListenerGreyboxDirector::WakeIntoNight()
 	if (PendingNightIndex == 1)
 	{
 		// 첫 밤은 프롤로그 0-5 그대로다: 카드가 걷히고 나서 천장에서 쿵, 쿵, 쿵.
-		// 드르륵. 그리고 「…4층이 꼭대기인데.」 그는 깨는 순간 복도 첫 칸에 서지만
+		// 드르륵. 그리고 「…4층이 꼭대기인데.」 위층 사람은 깨는 순간 복도 첫 칸에 서지만
 		// 거기서는 두드리지 않는다 — 첫 노크는 천장이 낸다. 천장이 끌리기
 		// 시작할 때까지는 첫 칸에 붙들어 두어서, 복도의 노크가 천장 소리와
 		// 겹치지 않고 그 뒤에 온다.
@@ -5808,7 +5804,7 @@ void AIGListenerGreyboxDirector::PlayNightOpeningSettle()
 		return;
 	}
 	// 밤3은 옥상 철문이, 밤4는 5층 벽의 드릴이 연다. 대답을 받은 뒤의 되풀이
-	// 밤3은 복도에 선 그가 열고, 벽이 열린 밤4는 공동 앞의 침묵이 연다.
+	// 밤3은 복도에 선 위층 사람이 열고, 벽이 열린 밤4는 공동 앞의 침묵이 연다.
 	const UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 	const int32 NightIndex = Narrative ? Narrative->GetNightIndex() : 0;
 	if (NightIndex == 3)
@@ -5852,7 +5848,7 @@ void AIGListenerGreyboxDirector::PlayNightOpeningSettle()
 void AIGListenerGreyboxDirector::PlayNightThreeRoofGate()
 {
 	// 밤3의 목적지를 소리가 먼저 가리킨다. 계단 끝의 옥상 철문. 바람이 부풀고
-	// 문짝이 틀 안에서 덜컹인다. 그의 소리가 아니라 바람이라 박자가 없다 —
+	// 문짝이 틀 안에서 덜컹인다. 위층 사람의 소리가 아니라 바람이라 박자가 없다 —
 	// P4를 앞둔 귀가 노크로 세지 않는다. 겁주는 자리가 아니라 몸은 건드리지 않는다.
 	const FVector Gate = IGListenerGreybox::NightThreeRoofGate;
 	IGAudio::SpawnOneShotAt(
@@ -5915,7 +5911,7 @@ void AIGListenerGreyboxDirector::PlayNightFourMokDrill()
 	}
 	// 04:30, 건물이 잠기자마자 목한수가 먼저 벽을 덮는다(§1). 밤1 옥상에서 다섯 번
 	// 돌다 멈추던 그 드릴이 이번엔 5층 벽에서 돈다. 자막도 밤1과 글자까지 같아서
-	// 같은 소리라는 걸 귀와 눈이 함께 알아본다. 그를 5층으로 끌어올리면 안 되니
+	// 같은 소리라는 걸 귀와 눈이 함께 알아본다. 위층 사람을 5층으로 끌어올리면 안 되니
 	// 소음으로는 알리지 않는다. 밤1 드릴과 같다.
 	const FVector Wall = AIGMissingFloorNightFourDirector::GetWallBreakLocation();
 	IGAudio::SpawnOneShotAt(
@@ -6283,7 +6279,7 @@ FText AIGListenerGreyboxDirector::GetHwangDoorLine() const
 	}
 	if (bInWall && !bAnswered)
 	{
-		// 7월 29일, 그녀가 벽에 대답한 날(§2). 일지의 같은 날과 같은 이야기다.
+		// 7월 29일, 유담이 벽에 대답한 날(§2). 일지의 같은 날과 같은 이야기다.
 		return NSLOCTEXT(
 			"IGMissingFloor",
 			"Hwang401HintP4",
@@ -6333,7 +6329,7 @@ FText AIGListenerGreyboxDirector::GetHwangDoorLine() const
 void AIGListenerGreyboxDirector::HandleUnit401Knocked(
 	AIGMissingFloorEvidence* Evidence)
 {
-	// 401호 철문을 손등으로 가볍게 두 번. 그녀는 문 너머로 답한다 — 퍼즐이
+	// 401호 철문을 손등으로 가볍게 두 번. 유담은 문 너머로 답한다 — 퍼즐이
 	// 기대는 낮의 힌트 창구다(§7 난이도 보정). 석고벽의 「대답 둘」(0.42초)은
 	// 벽 속의 서명음이라 여기서 쓰지 않는다. 문에서 먼저 배우면 닳는다.
 	const FVector DoorAt = Evidence ? Evidence->GetActorLocation() : GetActorLocation();
@@ -6478,7 +6474,7 @@ void AIGListenerGreyboxDirector::HandleUnit401Knocked(
 				NSLOCTEXT("IGMissingFloor", "Hwang401DontOpen", "문 두드린다고 다 열어 주는 거 아니에요."));
 		}
 		IGListenerGreybox::SayThroughUnit401Door(this, Speaker, GetHwangDoorLine());
-		// 첫째 밤 옥상 드릴의 까닭(§3.3). 403호에 새 사람이 들면 그는 첫 새벽에 올라가
+		// 첫째 밤 옥상 드릴의 까닭(§3.3). 403호에 새 사람이 들면 관리인은 첫 새벽에 올라가
 		// 이음매를 한 번 더 조인다. 30년 산 401호는 그걸 안다. 둘째 낮, 드릴을 들은 판에 한 번.
 		if (Narrative && Narrative->GetNightIndex() == 1
 			&& Narrative->HasBeatPlayed(FName(TEXT("Night1.RoofDriver")))
@@ -6583,7 +6579,7 @@ void AIGListenerGreyboxDirector::RefreshTablePhone()
 	{
 		return;
 	}
-	// 그녀의 폰은 한 대다. 밤2의 현관 바닥이나 재생하는 손에 있을 때, 그 시간
+	// 유담의 폰은 한 대다. 밤2의 현관 바닥이나 재생하는 손에 있을 때, 그 시간
 	// 내내(머리맡의 알람, 공동현관에서 꺼내 드는 폰), 밤4 벽 앞에서 녹음을 켜
 	// 둔 동안에는 탁자에 없다. 녹음은 그 시간 안에서만 켜지고 꺼지므로 시간
 	// 경계에서 다시 보면 된다.
@@ -6638,11 +6634,10 @@ void AIGListenerGreyboxDirector::PollNightFourWallCover()
 void AIGListenerGreyboxDirector::MeasureCctvFeed(
 	const AIGCctvChannelFive* Channel)
 {
-	// Read the channel's own render target rather than a screenshot of the
-	// monitor. It proves the thing that can actually fail — that the scene
-	// capture rendered the annex — without depending on where the probe's camera
-	// happens to be pointing, and it is the only reading available for a beat
-	// that plays once.
+	// 모니터를 찍은 스크린샷이 아니라 채널의 렌더 타깃을 직접 읽는다.
+	// 실제로 틀어질 수 있는 부분을 확인한다: 씬 캡처가 별관을 렌더했는지.
+	// 프로브 카메라가 어디를 향하든 상관없고, 한 번만 재생되는 비트에서 쓸 수 있는
+	// 유일한 측정이다.
 	UTextureRenderTarget2D* Target = Channel
 		? Channel->GetFeedForTesting()
 		: nullptr;
@@ -6657,9 +6652,9 @@ void AIGListenerGreyboxDirector::MeasureCctvFeed(
 		return;
 	}
 
-	// Rec. 709 luma, and "lit" is any pixel above a twentieth — the annex has one
-	// bulb, so most of this frame is legitimately dark and an average would hide
-	// a black capture behind a correctly dark one.
+	// Rec. 709 휘도로 재고, 「켜진」 픽셀은 20분의 1을 넘는 것 전부다.
+	// 별관에는 전구가 하나뿐이라 프레임 대부분이 정상적으로 어둡고,
+	// 평균을 쓰면 새까만 캡처가 제대로 어두운 캡처 뒤에 숨는다.
 	int32 LitPixels = 0;
 	float Brightest = 0.0f;
 	for (const FColor& Sample : Samples)
@@ -6675,9 +6670,9 @@ void AIGListenerGreyboxDirector::MeasureCctvFeed(
 		static_cast<float>(LitPixels) / static_cast<float>(Samples.Num());
 	bCctvFeedMeasured = true;
 
-	// Numbers say the frame is not black; they cannot say whether the shot reads.
-	// The frame is written out so the composition can be judged by eye later
-	// without re-running an engine for a beat that plays once.
+	// 숫자는 프레임이 검지 않다는 것만 알려 줄 뿐 샷이 읽히는지는 알려 주지 못한다.
+	// 프레임을 파일로 내보내서, 한 번만 재생되는 비트 때문에 엔진을 다시 돌리지 않고도
+	// 나중에 눈으로 구도를 판단할 수 있게 한다.
 	UKismetRenderingLibrary::ExportRenderTarget(
 		this,
 		Target,
@@ -6771,9 +6766,9 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::DifficultyContract:
 	{
-		// §20.2 is a table of authored numbers, so the only honest test is to
-		// resolve it and compare. A static text assertion can read the literals
-		// but cannot prove the three axes multiply in the right order.
+		// §20.2는 직접 정한 숫자 표라서, 해석해서 비교하는 것만이 정직한 테스트다.
+		// 정적 텍스트 단언은 리터럴을 읽을 수는 있어도
+		// 세 축이 맞는 순서로 곱해지는지는 증명하지 못한다.
 		const float ExpectedSensitivity[] = {1.0f, 1100.0f / 900.0f, 1100.0f / 900.0f, 1300.0f / 900.0f};
 		const float ExpectedListen[] = {8.0f, 8.0f, 7.0f, 6.0f};
 		const int32 ExpectedNodes[] = {6, 11, 14, 18};
@@ -6807,8 +6802,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			}
 		}
 
-		// The tier is a separate axis that multiplies the night value, not a
-		// replacement for it: night 3 at tier 3 is 7 × 0.5, not 4.
+		// 단계는 밤 값을 대체하지 않고 곱해지는 별도 축이다.
+		// 3단계 밤3은 4가 아니라 7 × 0.5다.
 		const FIGListenerTuning Night3Tier3 = IGListenerTuning::Resolve(
 			3,
 			EIGNightDifficulty::Standard,
@@ -6850,8 +6845,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// §5.6 is pure statistics, so it has to be reproducible: same reports in,
-		// same hottest zone out, halved by a night, gone on reset.
+		// §5.6은 순수한 통계라서 재현 가능해야 한다. 같은 보고를 넣으면 같은 가장 뜨거운 구역이 나오고,
+		// 밤이 지나면 절반이 되고, 리셋하면 사라진다.
 		UIGNoiseSubsystem* Noise = NoiseSubsystem;
 		if (!Noise)
 		{
@@ -6866,9 +6861,9 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		const FVector HotSpot =
 			ProbeNoiseLocation + FVector(UIGNoiseSubsystem::HeatZoneSize * 3.0f, 0.0f, 0.0f);
 		Noise->ReportNoise(WarmSpot, 0.30f, nullptr);
-		// Deliberately past the saturation point: a zone the player has been loud
-		// in fifty times must not out-weigh one they were loud in fifteen times,
-		// or the ambush would chase an outlier instead of a habit.
+		// 일부러 포화 지점을 넘긴다. 플레이어가 쉰 번 시끄러웠던 구역이
+		// 열다섯 번 시끄러웠던 구역보다 무겁게 쳐지면 안 된다.
+		// 안 그러면 매복이 습관이 아니라 이상치를 쫓는다.
 		const int32 SaturatingReports = FMath::CeilToInt(
 			UIGNoiseSubsystem::HeatSaturation / 0.5f) + 2;
 		for (int32 Repeat = 0; Repeat < SaturatingReports; ++Repeat)
@@ -6882,8 +6877,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		float HottestHeat = 0.0f;
 		const bool bFoundHottest =
 			Noise->GetHottestZone(HottestCenter, HottestHeat);
-		// The hottest zone must be the one that was hammered, not the first one
-		// touched, or an ambush would sit where the player merely walked once.
+		// 가장 뜨거운 구역은 처음 건드린 곳이 아니라 망치질이 쏟아진 곳이어야 한다.
+		// 안 그러면 매복이 플레이어가 한 번 걸어간 자리에 앉는다.
 		const bool bHottestIsHot = bFoundHottest
 			&& FVector::Dist2D(HottestCenter, HotSpot)
 				< UIGNoiseSubsystem::HeatZoneSize;
@@ -6912,7 +6907,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// And the entity honours the mode it was given, not just the table.
+		// 존재도 표만이 아니라 받은 모드를 따른다.
 		AIGListenerEntity* EntityActor = Entity.Get();
 		if (!EntityActor)
 		{
@@ -6973,8 +6968,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// §10.4: only stair treads are the stairwell, only the roof slab is
-		// outside, and everything else in the building is corridor.
+		// §10.4: 계단 디딤판만 계단실이고, 옥상 슬래브만 바깥이며,
+		// 건물 안의 나머지는 전부 복도다.
 		const bool bSpaceMapMatches =
 			UIGMissingFloorAudioSubsystem::ClassifyAcousticSpace(
 				EIGFootstepSurface::MetalStair) == EIGAcousticSpace::Stairwell
@@ -7005,8 +7000,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// §11 V1: one stir doubles the air where it happened, changes nothing a
-		// room away, and merges rather than piling up along a slow crawl.
+		// §11 V1: 한 번 휘저으면 일어난 자리의 공기가 두 배가 되고,
+		// 방 하나 너머는 변하지 않으며, 천천히 기는 길에서도 쌓이지 않고 합쳐진다.
 		Dust->ClearDisturbances();
 		const FVector Stir = ProbeNoiseLocation;
 		const bool bStartsClean = Dust->GetLiveDisturbanceCount() == 0
@@ -7037,21 +7032,18 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// §7 P3 is decided by one audible fact: 속이 찬 벽은 짧게 죽고, 빈 벽은
-		// 길게 운다. Render both answers and compare the energy left in the last
-		// third of each. A thought bubble claiming the difference while the two
-		// walls sound alike would be the puzzle failing silently, and no static
-		// assertion can catch that — only the samples can.
-		// Both answers are measured over the same absolute window — half a second
-		// to one second after the ear lands. A ratio of the two would be
-		// meaningless here: the solid wall has stopped producing samples by then,
-		// so the denominator is zero and any ratio reads as a fake number. What
-		// matters is a fact in two parts. At half a second the cavity must still
-		// be plainly audible, and the solid wall must already be gone.
+		// §7 P3은 귀에 들리는 사실 하나로 정해진다: 속이 찬 벽은 짧게 죽고, 빈 벽은
+		// 길게 운다. 두 대답을 렌더해서 각각 마지막 3분의 1에 남은 에너지를 비교한다.
+		// 두 벽이 같은 소리인데 생각 말풍선이 차이를 말하면
+		// 퍼즐이 조용히 실패하는 건데, 정적 단언으로는 못 잡고 샘플만 잡는다.
+		// 두 대답은 같은 절대 구간으로 잰다. 귀가 닿은 뒤 0.5초부터 1초까지다.
+		// 둘의 비율은 여기서 의미가 없다. 속이 찬 벽은 그때쯤이면 샘플이 이미 없어서
+		// 분모가 0이고 어떤 비율도 가짜 숫자가 된다. 중요한 건 두 갈래의 사실이다.
+		// 0.5초에 공동은 또렷하게 들려야 하고, 속이 찬 벽은 이미 사라져 있어야 한다.
 		constexpr int32 SampleRateHz = 48000;
 		constexpr int32 WindowStartSample = SampleRateHz / 2;
 		constexpr int32 WindowEndSample = SampleRateHz;
-		// About -44 dBFS: quiet, but unmistakably a note rather than a floor.
+		// 약 -44 dBFS. 조용하지만 바닥 소음이 아니라 분명한 음이다.
 		constexpr float AudibleFloor = 200.0f;
 		float HollowLevel = 0.0f;
 		float SolidLevel = 0.0f;
@@ -7081,8 +7073,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				WindowSum += FMath::Abs(static_cast<double>(Samples[Index]));
 				++WindowSamples;
 			}
-			// A wave that ended before the window contributes no samples, which
-			// is itself the answer: it is silent there.
+			// 구간 전에 끝난 웨이브는 샘플을 기여하지 않는다. 그게 곧 답이다. 거기서는 조용하다.
 			const float Level = WindowSamples > 0
 				? static_cast<float>(WindowSum / WindowSamples)
 				: 0.0f;
@@ -7123,7 +7114,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		ProbeHollowRingSeconds = HollowLength;
 		ProbeSolidRingSeconds = SolidLength;
 
-		// Arm the beam over a fresh lane and let it tick once before asserting.
+		// 새 길 위에 빔을 걸어 두고 단언하기 전에 한 틱 돌린다.
 		const UCameraComponent* Camera = PlayerCharacter->GetFirstPersonCamera();
 		const FVector CameraLocation = Camera
 			? Camera->GetComponentLocation()
@@ -7161,8 +7152,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// Ordinary air already carries a cloud; his lane carries twice as much,
-		// and the extra motes are anchored to the lane rather than sprinkled.
+		// 보통 공기에도 이미 입자 구름이 있다. 위층 사람의 길에는 두 배가 있고,
+		// 늘어난 입자는 흩뿌려진 게 아니라 길에 붙어 있다.
 		const int32 LitMotes = BeamDust->GetActiveMoteCount();
 		const float LaneDensity = BeamDust->GetBeamDensityMultiplier();
 		if (LitMotes < UIGBeamDustComponent::BaseMoteCount)
@@ -7420,14 +7411,13 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("T1 did not confirm after crossing both records"));
 			return;
 		}
-		// The final choice must not open on an unrelated truth.
+		// 마지막 선택이 관계없는 진실로 열리면 안 된다.
 		if (Narrative->IsFinalChoiceUnlocked())
 		{
 			FailProbe(TEXT("final choice unlocked without T6/T7/T9"));
 			return;
 		}
-		// Confirmation is derived, never latched: dropping the records must
-		// drop the truth with them.
+		// 확인은 래치하지 않고 매번 파생한다. 기록을 지우면 진실도 함께 사라져야 한다.
 		FIGMissingFloorNarrativeSnapshot Stripped = Narrative->GetSnapshot();
 		for (FIGMissingFloorTruthRecord& Record : Stripped.Truths)
 		{
@@ -7452,9 +7442,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("night phase did not arm with the stage"));
 			return;
 		}
-		// The hour must be holding, the shutter must exist, and the release
-		// tag must actually be registered — an unregistered tag would leave
-		// the sealed entrance silently openable.
+		// 시간이 유지되고 있어야 하고, 셔터가 있어야 하고, 해제 태그가 실제로 등록되어 있어야 한다.
+		// 등록되지 않은 태그는 봉쇄한 입구가 조용히 열리게 둔다.
 		if (!NightPhase->IsHourActive() || !SealedScene->IsTheHourSealed())
 		{
 			FailProbe(TEXT("the hour did not seal the building"));
@@ -7471,7 +7460,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("night release tag is not registered in DefaultGameplayTags"));
 			return;
 		}
-		// Morning has to be the same exit whichever way it arrives.
+		// 아침은 어떤 길로 오든 같은 출구여야 한다.
 		NightPhase->CompleteNightGoal();
 		NightPhase->ConcludeNight();
 		if (NightPhase->IsHourActive() || SealedScene->IsTheHourSealed())
@@ -7479,8 +7468,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("completing the night goal did not release the seal"));
 			return;
 		}
-		// Re-seal for the hunting steps: the entity's rules are what the rest
-		// of this probe measures.
+		// 사냥 단계를 위해 다시 봉쇄한다. 이 프로브의 나머지가 재는 건 존재의 규칙이다.
 		NightPhase->BeginTheHour(1);
 		if (!SealedScene->IsTheHourSealed())
 		{
@@ -7494,9 +7482,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::MaskingContract:
 	{
-		// Synchronous contract: global masking swallows a quiet sound whole,
-		// the fridge pocket masks its surroundings, and an unmasked report
-		// carries loudness into radius.
+		// 동기 계약: 전역 마스킹은 작은 소리를 통째로 삼키고, 냉장고 포켓은 주변을 가리고,
+		// 가려지지 않은 보고는 음량을 반경으로 옮긴다.
 		NoiseSubsystem->SetGlobalMasking(0.4f);
 		const FIGNoiseEvent Masked = NoiseSubsystem->ReportNoise(
 			Entity->GetActorLocation() + FVector(120.0f, 0.0f, 0.0f), 0.3f);
@@ -7517,7 +7504,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// First bait: a single modest sound a short crawl from the entity.
+		// 첫 미끼: 존재에서 조금 기어가면 닿는 거리의 적당한 소리 하나.
 		ProbeNoiseLocation =
 			Entity->GetActorLocation() + FVector(0.0f, -40.0f, 0.0f)
 			+ FVector(260.0f, 0.0f, 0.0f);
@@ -7563,7 +7550,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				FailProbe(TEXT("M6 score did not follow chase state"));
 				return;
 			}
-			// Touch: hand the player to the pursuer.
+			// 접촉: 플레이어를 추격자에게 넘긴다.
 			if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 			{
 				PlayerCharacter->TeleportTo(
@@ -7668,10 +7655,9 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::MercyNetContract:
 	{
-		// §20.3's two automatic nets. The properties worth proving are the ones
-		// that make them mercy rather than noise: they key off learning, not
-		// walking; they stand down the moment something is learned; they never
-		// repeat the same nudge twice running; and they never say the answer.
+		// §20.3의 자동 안전망 둘. 증명해야 할 성질은 이것들이 소음이 아니라 자비가 되게 하는 것들이다.
+		// 걷기가 아니라 배움에 반응하고, 뭔가를 배우는 순간 물러나고,
+		// 같은 넛지를 연속으로 두 번 하지 않으며, 답을 말해 주지 않는다.
 		AIGMissingFloorMercyDirector* MercyActor = Mercy.Get();
 		UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 		if (!MercyActor || !Narrative)
@@ -7689,9 +7675,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// The paper takes about a second to come out from under the door, so the
-		// separation question can only be asked once it has settled. Measuring
-		// mid-slide compares two notes that are both still at the threshold.
+		// 종이가 문 밑에서 나오는 데 1초쯤 걸리니, 분리 판정은 다 자리 잡은 뒤에야 물을 수 있다.
+		// 미끄러지는 중에 재면 둘 다 아직 문턱에 있는 두 쪽지를 비교하는 셈이다.
 		if (bMercyNetsFired)
 		{
 			if (MercyActor->IsNoteSliding())
@@ -7702,8 +7687,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				}
 				break;
 			}
-			// Both notes at rest: the five-capture note's authored resting spot
-			// is the one the M6.5 contract pins, so compare against that.
+			// 두 쪽지 모두 멈춘 상태다. 다섯 번 포획 쪽지가 정해진 자리에 놓이는 걸 M6.5 계약이 고정하니
+			// 그것과 비교한다.
 			const float SettledSeparation = FVector::Dist2D(
 				MercyActor->GetNoteLocation(),
 				AIGNightLoopDirector::GetMercyNoteRestLocation());
@@ -7735,8 +7720,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			break;
 		}
 
-		// The reset that got us here was the first; §20.3-1 wants two in a row
-		// with nothing learned in between, so exactly one more must fire it.
+		// 여기까지 오게 한 리셋이 첫 번째였다. §20.3-1은 그 사이 배운 게 없는 연속 두 번을 요구하니
+		// 딱 한 번 더 일어나야 작동한다.
 		const int32 HintsBefore = MercyActor->GetResetHintCount();
 		MercyActor->NotifyCaptureReset();
 		const int32 HintsAfter = MercyActor->GetResetHintCount();
@@ -7750,11 +7735,10 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// Alternation: the same nudge twice running would train the player to
-		// ignore it. Asking three times in a row must never repeat, and on a
-		// night where only some responses are available the rotation has to fall
-		// through rather than stall.
-		// 이 검사는 밤1에서 돈다. 벽에 귀를 대는 그는 밤3의 5층 벽이라 나오면 틀렸고,
+		// 번갈아 나오기: 같은 넛지가 연달아 두 번 나오면 플레이어가 무시하는 법을 배운다.
+		// 세 번 연속 요청해도 반복이 나오면 안 되고, 일부 반응만 가능한 밤에는
+		// 순환이 멈추지 않고 넘어가야 한다.
+		// 이 검사는 밤1에서 돈다. 벽에 귀를 대는 위층 사람은 밤3의 5층 벽이라 나오면 틀렸고,
 		// 메모를 쓴 밤1에는 배관만 남으므로 그때의 되풀이만 허용한다.
 		EIGMercyResponse PreviousKind = MercyActor->GetLastResponse();
 		for (int32 Attempt = 0; Attempt < 3; ++Attempt)
@@ -7786,16 +7770,16 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			PreviousKind = Kind;
 		}
 
-		// The note is once a night: asking again must not produce a second sheet.
+		// 쪽지는 밤에 한 번이다. 다시 요청해도 두 번째 용지가 나오면 안 된다.
 		if (!MercyActor->IsNoteDelivered())
 		{
 			FailProbe(TEXT("the note never came under the door"));
 			return;
 		}
 
-		// And the load-bearing property: learning one thing stands both nets
-		// down. Without this a player making progress would still be nudged,
-		// which reads as the game not watching them.
+		// 그리고 핵심 성질: 하나라도 배우면 두 안전망이 모두 물러난다.
+		// 이게 없으면 진전을 내고 있는 플레이어도 넛지를 받아서
+		// 게임이 자기를 지켜보지 않는 것처럼 느껴진다.
 		Narrative->RegisterTruthSource(
 			EIGMissingFloorTruth::LivedUpstairs,
 			EIGMissingFloorSource::MeterReadingSheet);
@@ -7808,8 +7792,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// Everything synchronous is proven. The paper is still moving, so the
-		// step re-enters until it settles and then measures the separation.
+		// 동기 검사는 전부 증명됐다. 종이는 아직 움직이고 있으니,
+		// 이 단계는 멈출 때까지 다시 들어와서 그다음에 분리를 잰다.
 		bMercyNetsFired = true;
 		StepDeadlineSeconds = 0.0f;
 		break;
@@ -7817,9 +7801,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::RecordingRuleContract:
 	{
-		// §5.5. The rule has one job and one exception, and both have to be true
-		// or the whole climax stops meaning anything: her own sounds survive, his
-		// do not, and the gap is exactly as long as what it replaced.
+		// §5.5. 이 규칙은 임무 하나와 예외 하나뿐이고, 둘 다 참이어야 절정 전체가 의미를 잃지 않는다:
+		// 유담이 낸 소리는 남고, 위층 사람의 소리는 남지 않으며, 빈 구간은 지운 소리와 정확히 같은 길이다.
 		UIGRecordingSubsystem* Recording =
 			GetWorld()->GetSubsystem<UIGRecordingSubsystem>();
 		UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
@@ -7834,15 +7817,15 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// Two of her sounds either side of one of his.
+		// 유담의 소리 둘이 위층 사람의 소리 하나를 사이에 둔다.
 		Recording->ClearTake();
 		Recording->RecordForTesting(0.5f, 0.15f, /*bFromEntity=*/false);
 		Recording->RecordForTesting(2.0f, 1.00f, /*bFromEntity=*/true);
 		Recording->RecordForTesting(4.0f, 0.15f, /*bFromEntity=*/false);
 		const bool bHerSoundsKept = Recording->GetSurvivingCount() == 2;
 		const bool bHisSoundRefused = Recording->GetSuppressedCount() == 1;
-		// 정확히 그 길이만큼의 무음: a full-loudness knock leaves the longest gap
-		// the table allows, and the tape must account for every second of it.
+		// 정확히 그 길이만큼의 무음: 최대 음량의 노크는 표가 허용하는 가장 긴 공백을 남기고,
+		// 테이프는 그 1초까지 전부 설명할 수 있어야 한다.
 		const float Gap = Recording->GetSuppressedSeconds();
 		const bool bGapIsExact = FMath::IsNearlyEqual(Gap, 2.10f, 0.01f);
 		const bool bPlaysBack =
@@ -7858,8 +7841,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// The one exception. Opening the wall in night four lifts the rule, and
-		// the first sound the machine keeps is what ending A reports.
+		// 유일한 예외. 밤4에 벽을 열면 규칙이 풀리고,
+		// 기계가 남기는 첫 소리가 엔딩 A가 보고하는 소리가 된다.
 		Narrative->SetNightIndex(4);
 		Narrative->SetNightFourWallOpened(true);
 		if (!Recording->IsRuleLifted())
@@ -7872,7 +7855,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		const bool bLiftedKeepsHim =
 			Recording->GetSuppressedCount() == 0
 			&& Recording->GetSurvivingCount() == 1;
-		// Put the night back the way the probe found it; later steps own it.
+		// 프로브가 발견한 상태 그대로 밤을 되돌려 놓는다. 뒤 단계가 그 밤을 이어받는다.
 		Narrative->ResetNightFourForRetry();
 		Narrative->SetNightIndex(1);
 		Recording->ClearTake();
@@ -7908,7 +7891,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				AIGNightOneBeatDirector::GetSightingStagePoint()) <= 250.0f;
 		if (bStaged && bOnLanding)
 		{
-			// 그를 지나 서쪽 계단으로 내려선다.
+			// 위층 사람을 지나 서쪽 계단으로 내려선다.
 			if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 			{
 				PlayerCharacter->TeleportTo(
@@ -7942,8 +7925,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		if (bCompleted && !bBackOnRoute && Player.IsValid()
 			&& FVector::DistSquared(Player->GetActorLocation(), AIGNightOneBeatDirector::GetSightingPassPoint()) < FMath::Square(90.0f))
 		{
-			// 두 단 아래에서 계속 서 있으면 그가 순찰로 돌아가는 대신 검사자의 숨소리를 따라온다.
-			// 지나간 것을 확인한 뒤 3층 복도로 내려간다. 그가 계단을 기어 올라가는 동안에는 건드리지 않는다.
+			// 두 단 아래에서 계속 서 있으면 위층 사람이 순찰로 돌아가는 대신 검사자의 숨소리를 따라온다.
+			// 지나간 것을 확인한 뒤 3층 복도로 내려간다. 위층 사람이 계단을 기어 올라가는 동안에는 건드리지 않는다.
 			Player->GetCharacterMovement()->StopMovementImmediately();
 			const float HalfHeight = Player->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 			const FVector Below = AIGPrologueWorldScene::GetStairDoorwayFeet(2) + FVector(150.0f, 0.0f, HalfHeight + 2.0f);
@@ -7962,7 +7945,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 					return;
 				}
 			}
-			// The forced tutorial: stand at the fire cabinet.
+			// 강제 튜토리얼: 소화기함 앞에 선다.
 			if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 			{
 				PlayerCharacter->TeleportTo(
@@ -7975,7 +7958,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			StepDeadlineSeconds = 0.0f;
 			break;
 		}
-		// 그녀가 지나간 순간 그가 참에서 막 듣기 시작했을 수 있다. 두드림(2.1초)과 듣기
+		// 유담이 지나간 순간 위층 사람이 참에서 막 듣기 시작했을 수 있다. 두드림(2.1초)과 듣기
 		// (티어 1에서 6초)를 다 마치고 계단을 기어 오르는 시간까지 기다린다.
 		if (StepDeadlineSeconds > 16.0f)
 		{
@@ -7998,8 +7981,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			SceneNow && SceneNow->IsCorridorExtinguisherDropped();
 		const bool bBeatFired =
 			NightOneBeats && NightOneBeats->HasExtinguisherBeatFired();
-		// CaptureHold also proves it heard the clatter — being caught while
-		// standing at the noise is the tutorial's other legitimate outcome.
+		// CaptureHold도 덜컹거림을 들었다는 증거다. 소음 옆에 서 있다가 잡히는 것도
+		// 튜토리얼이 인정하는 또 하나의 결과다.
 		const EIGListenerState State = Entity->GetListenerState();
 		const bool bReacted =
 			State == EIGListenerState::Investigating
@@ -8020,7 +8003,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				FailProbe(TEXT("night phase missing for the cycle contract"));
 				return;
 			}
-			// End night 1 through the goal exit and verify the day.
+			// 목표 출구로 밤1을 끝내고 낮을 확인한다.
 			NightPhase->CompleteNightGoal();
 			NightPhase->ConcludeNight();
 			ProbeStep = EProbeStep::DayNightCycle;
@@ -8046,8 +8029,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		const bool bEntityAsleep = Entity->IsDormant();
 		if (bDay && bUnsealed && bEntityAsleep)
 		{
-			// The day holds. Go to bed and expect night 2 to begin with the
-			// pursuer awake again.
+			// 낮은 유지된다. 잠자리에 들고, 밤2가 추격자가 다시 깨어난 채 시작하는지 확인한다.
 			if (!SleepTarget || !Unit401Door)
 			{
 				FailProbe(TEXT("sleep target missing"));
@@ -8100,9 +8082,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::NightTwoDoorBeatContract:
 	{
-		// §8 비트 2-1. The beat has to arm itself on night two without being
-		// asked, put a figure outside 403, and leave the three knocks on the
-		// tape as the refusal §5.5's morning playback is built on.
+		// §8 비트 2-1. 이 비트는 밤2에 요청 없이 스스로 걸어 두고, 403호 밖에 형체를 세우고,
+		// 노크 세 번을 테이프에 남겨야 한다. §5.5의 아침 재생이 그 거부를 근거로 만들어졌다.
 		UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 		UIGRecordingSubsystem* Recording =
 			GetWorld()->GetSubsystem<UIGRecordingSubsystem>();
@@ -8119,8 +8100,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// The phone is the player's verb, so the probe plays the player: arm the
-		// recording, then let the beat run without waiting out its patience.
+		// 폰은 플레이어의 동사라서 프로브가 플레이어 역을 한다:
+		// 녹음을 걸어 두고, 비트가 인내심을 기다리지 않고 돌게 한다.
 		Recording->ClearTake();
 		Recording->StartRecording();
 		NightTwoBeats->AdvanceForTesting();
@@ -8134,7 +8115,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				NightTwoBeats->GetKnockCount()));
 			return;
 		}
-		// One knock to bring her to the door, the triple through it, the drag.
+		// 노크 한 번으로 유담을 문까지 불러오고, 문 너머로 세 번, 그다음 끌리는 소리.
 		if (NightTwoBeats->GetKnockCount() != 3)
 		{
 			FailProbe(FString::Printf(
@@ -8147,16 +8128,15 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("the armed phone was not running for the answer"));
 			return;
 		}
-		// The figure was on loan. It must be back on its corridor route, or
-		// night 2's patrol runs a two-point shuffle outside one door all hour.
+		// 형체는 빌려 온 것이다. 복도 경로로 돌아와 있어야 한다.
+		// 안 그러면 밤2 순찰이 한 시간 내내 문 하나 밖에서 두 점을 왕복한다.
 		if (NightTwoBeats->IsFigureAtDoor())
 		{
 			FailProbe(TEXT("the figure stayed at the door after the beat"));
 			return;
 		}
-		// §5.5's payoff: his knocks are on the log and every one is refused.
-		// 2.10 s is what the loudness table gives a full-loudness triple, and
-		// the morning gap is exactly that long.
+		// §5.5의 보상: 위층 사람의 노크가 기록에 있고 하나도 빠짐없이 거부된다.
+		// 최대 음량의 3연타는 음량 표에서 2.10초이고, 아침의 공백이 정확히 그만큼이다.
 		const int32 Suppressed = Recording->GetSuppressedCount();
 		const float SuppressedSeconds = Recording->GetSuppressedSeconds();
 		if (Suppressed < 2 || Suppressed != Recording->GetRecordedCount())
@@ -8174,7 +8154,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				SuppressedSeconds));
 			return;
 		}
-		// Once per run. A capture reset must not replay it as a jump scare.
+		// 한 회차에 한 번. 캡처 리셋이 이걸 점프 스케어로 다시 틀면 안 된다.
 		if (!Narrative->HasBeatPlayed(FName(TEXT("Night2.DoorKnock"))))
 		{
 			FailProbe(TEXT("the door beat did not book itself"));
@@ -8191,7 +8171,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			Suppressed,
 			SuppressedSeconds);
 
-		// Into the booth, whose door the hour has opened.
+		// 시간대가 문을 열어 둔 관리실 안으로.
 		if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 		{
 			PlayerCharacter->TeleportTo(
@@ -8227,9 +8207,9 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		Context.Interactor = Player.Get();
 		Context.HoldProgress = 1.0f;
 
-		// The booth's own valve: water on the riser masks the desk, which is
-		// the verb night 3 and night 4 build on. Open it first, the way a
-		// careful player would, and prove the rub is swallowed where she sits.
+		// 관리실 자체 밸브: 라이저에 물이 흐르면 책상 소리가 가려진다.
+		// 밤3과 밤4가 이 동사 위에 쌓인다. 신중한 플레이어처럼 먼저 열고,
+		// 유담이 앉은 자리에서 문지르는 소리가 삼켜지는 걸 증명한다.
 		AIGMissingFloorEvidence* BoothValve = PuzzleTwo->GetBoothRiserValve();
 		if (!BoothValve || !BoothValve->IsInteractionEnabled())
 		{
@@ -8276,7 +8256,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("carbon original filed before the final pass"));
 			return;
 		}
-		// ...and the third files the original.
+		// ...그리고 세 번째가 원본을 철한다.
 		IIGInteractable::Execute_CompleteInteraction(Carbon, Context);
 		if (!FMath::IsNearlyEqual(Carbon->GetRevealFraction(), 1.f)
 			|| Carbon->GetInteractionHoldDuration_Implementation(Player.Get()) != 0.f)
@@ -8336,9 +8316,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("solving P2 did not wake the inner room"));
 			return;
 		}
-		// §8 밤2 ends at 403's door, not here. The restored original arms 비트
-		// 2-5 and the hour has to still be running, or the return chase never
-		// happens.
+		// §8 밤2는 여기서가 아니라 403호 문에서 끝난다. 복원한 원본이 비트 2-5를 걸어 두는데
+		// 시간이 아직 돌고 있어야 한다. 안 그러면 돌아가는 추격이 일어나지 않는다.
 		if (!NightPhase->IsHourActive())
 		{
 			FailProbe(TEXT("restoring the original released her to dawn from the booth"));
@@ -8356,9 +8335,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// §14 상시 렌더 금지. Before the press the channel must cost the frame
-		// nothing at all: no render target, no capture, no picture. Pressed while
-		// she is still at the desk, because that is where the monitor is.
+		// §14 상시 렌더 금지. 누르기 전에는 채널이 프레임에 아무 비용도 주지 않아야 한다:
+		// 렌더 타깃도, 캡처도, 화면도 없다. 유담이 아직 책상에 있을 때 누른다. 모니터가 거기 있기 때문이다.
 		AIGCctvChannelFive* Channel = PuzzleTwo->GetCctvChannelFive();
 		if (!Channel)
 		{
@@ -8380,7 +8358,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// The one-shot CCTV beat books itself exactly once.
+		// 한 번만 나오는 CCTV 비트는 정확히 한 번만 예약된다.
 		Context.TargetActor = Cctv;
 		IIGInteractable::Execute_CompleteInteraction(Cctv, Context);
 		if (!Narrative->HasBeatPlayed(FName(TEXT("Night2.CCTV"))))
@@ -8422,9 +8400,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::NightTwoReturnChaseContract:
 	{
-		// §8 비트 2-5. Leaving the booth has to drop the stack, the building has
-		// to hear it twice — which is what makes the real AI commit to CHASE —
-		// and only arriving back inside 403 may end the night.
+		// §8 비트 2-5. 관리실을 나서면 스택이 내려가야 하고, 건물이 소리를 두 번 들어야 한다.
+		// 그래야 진짜 AI가 CHASE로 들어선다. 그리고 403호 안에 도착해야만 밤이 끝날 수 있다.
 		if (!NightTwoBeats || !NightPhase)
 		{
 			FailProbe(TEXT("§8 비트 2-5 director disappeared"));
@@ -8445,8 +8422,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("night 2 ended while she was still out of 403"));
 			return;
 		}
-		// The chase is the real AI reacting to two sounds. Give it a moment to
-		// commit, then check it is hunting rather than still patrolling.
+		// 추격은 진짜 AI가 소리 둘에 반응한 것이다. 확정할 시간을 잠깐 주고
+		// 순찰 중이 아니라 사냥 중인지 확인한다.
 		if (StepDeadlineSeconds < 1.5f)
 		{
 			break;
@@ -8461,8 +8438,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// Home. Being teleported here by a capture reset would not have counted;
-		// that path owes the night another trip out and back.
+		// 집. 캡처 리셋으로 여기 텔레포트된 건 인정하지 않는다.
+		// 그 경로는 밤에게 나갔다 돌아오는 길을 다시 빚지고 있다.
 		if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 		{
 			PlayerCharacter->TeleportTo(
@@ -8521,17 +8498,16 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// 화면이 살아 있는 동안 복도가 한 번 운다 — latched, because the poll
-		// must not have to land on the frame it fired.
+		// 화면이 살아 있는 동안 복도가 한 번 운다 — 래치한다.
+		// 폴링이 발화한 그 프레임에 맞아떨어져야 할 필요가 없게.
 		bCctvLiveSoundHeard = bCctvLiveSoundHeard || Channel->HasLiveSoundPlayed();
 		if (Channel->GetState() == EIGCctvChannelState::Live)
 		{
 			CctvCapturesAtLive = Channel->GetCaptureCount();
-			// Read the target while there is still a picture in it. Once is
-			// enough, and the beat is not repeatable so there is no second chance.
-			// 2.80 s past the press is 0.44 through the live window: the bulb has
-			// settled and the first dropout is over, so the reading and the
-			// exported frame are the corridor as the player sees it.
+			// 그림이 아직 남아 있을 때 타깃을 읽는다. 한 번이면 충분하고,
+			// 비트는 반복되지 않으니 두 번째 기회는 없다.
+			// 누른 뒤 2.80초는 라이브 구간의 0.44 지점이다. 전구가 안정됐고
+			// 첫 끊김도 지나서, 측정과 내보낸 프레임이 플레이어가 보는 복도 그대로다.
 			if (bCctvFeedProbeRequested && !bCctvFeedMeasured
 				&& StepDeadlineSeconds >= 2.80f)
 			{
@@ -8545,7 +8521,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		}
 		if (!Channel->IsSpent())
 		{
-			// Acquire 0.32 + live 5.60 + collapse 0.86 = 6.78 s of channel.
+			// 신호 잡기 0.32 + 라이브 5.60 + 붕괴 0.86 = 채널 6.78초.
 			if (StepDeadlineSeconds > 12.0f)
 			{
 				FailProbe(FString::Printf(
@@ -8557,7 +8533,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			break;
 		}
 
-		// Spent. Everything the beat allocated has to be gone again (§14).
+		// 소진됐다. 비트가 할당한 건 모두 사라져야 한다(§14).
 		if (Channel->HasFeed() || Channel->IsOnScreen())
 		{
 			FailProbe(FString::Printf(
@@ -8572,9 +8548,9 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("the corridor never sounded while the picture was up"));
 			return;
 		}
-		// 12 fps over the 5.92 s the picture is up is about 71 renders. The band
-		// is wide enough for frame pacing and narrow enough to catch either
-		// failure that matters: a capture stuck off, or one running every frame.
+		// 12 fps로 그림이 떠 있는 5.92초 동안이면 렌더가 71번쯤이다. 범위는 프레임 페이싱을
+		// 받아 줄 만큼 넓고, 중요한 두 가지 실패를 잡을 만큼 좁다.
+		// 캡처가 꺼져 있거나 매 프레임 돌고 있는 경우다.
 		const int32 Captures = Channel->GetCaptureCount();
 		if (Captures < 40 || Captures > 110)
 		{
@@ -8609,9 +8585,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 		if (bCctvFeedProbeRequested)
 		{
-			// The picture itself. Reported separately because it needs a real RHI,
-			// and reported as FAIL rather than silence when the read comes back
-			// black — an all-black capture satisfies every structural check above.
+			// 그림 자체. 실제 RHI가 필요해서 따로 보고하고, 읽은 결과가 검정이면
+			// 조용히 넘어가지 않고 FAIL로 보고한다. 전부 검은 캡처는 위의 구조 검사를 전부 만족시킨다.
 			const bool bNullRhi =
 				FParse::Param(FCommandLine::Get(), TEXT("nullrhi"));
 			if (bNullRhi)
@@ -8653,9 +8628,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			}
 		}
 
-		// Step out of the booth into the connector. §8 비트 2-5's collapse fires
-		// on the player's own position, so this is the walk home starting, not a
-		// poke at the beat.
+		// 관리실에서 연결통로로 나선다. §8 비트 2-5의 붕괴는 플레이어 자신의 위치로 발화하니,
+		// 이건 비트를 찔러 보는 게 아니라 집으로 가는 걸음의 시작이다.
 		if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 		{
 			PlayerCharacter->TeleportTo(
@@ -8682,9 +8656,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		Context.Interactor = Player.Get();
 		Context.HoldProgress = 1.0f;
 
-		// The day papers feed the truth board: the labels alone name no one
-		// (T2 needs the notebook), the printout carries both the noise war
-		// and its last morning, and the journal is earned by T7 and daylight.
+		// 낮 문서가 진실 보드를 채운다. 라벨만으로는 아무도 지목되지 않는다(T2는 수첩이 필요).
+		// 출력물은 소음 전쟁과 그 마지막 아침을 둘 다 담고, 일지는 T7과 낮이 있어야 얻는다.
 		AIGReadableNote* Labels = NightThree->GetLabelsNote();
 		AIGReadableNote* Forum = NightThree->GetForumNote();
 		AIGReadableNote* Journal = NightThree->GetJournalNote();
@@ -8713,7 +8686,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// To bed: night 3 begins.
+		// 잠자리로: 밤3이 시작된다.
 		if (SleepTarget)
 		{
 			Context.TargetActor = SleepTarget;
@@ -8743,7 +8716,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		Context.Interactor = Player.Get();
 		Context.HoldProgress = 1.0f;
 
-		// The keyring in the open booth unlocks the gate as a saved fact.
+		// 열린 관리실의 열쇠 꾸러미가 저장되는 사실로서 문을 연다.
 		AIGMissingFloorEvidence* Key = NightThree->GetKeyring();
 		AIGSwingDoor* Gate = NightThree->GetStairGate();
 		AIGSwingDoor* AnnexGate = NightThree->GetAnnexGate();
@@ -8776,7 +8749,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 		UE_LOG(LogTemp, Display, TEXT("UTILITY_KEYRING PASS visibility_trace=1 picked_up=1 hidden=1 collision_off=1 gates_unlocked=2"));
-		// The realtor's message waits beside the keyring. Two reads: open, close.
+		// 부동산 메시지가 열쇠 꾸러미 옆에서 기다린다. 읽기는 두 번: 열고 닫는다.
 		AIGReadableNote* AgentNote =
 			PuzzleTwo ? PuzzleTwo->GetAgentMessageNote() : nullptr;
 		if (!AgentNote || AgentNote->IsHidden()
@@ -8794,9 +8767,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// The topology contract above owns the full walk. The probe jumps only
-		// after proving both leaves and the 640 cm collision receipt, so content
-		// interactions can remain deterministic and fast in headless CI.
+		// 위의 위상 계약이 전체 걸음을 맡는다. 프로브는 두 문짝과 640 cm 콜리전 영수증을 증명한 뒤에만
+		// 점프하므로, 콘텐츠 상호작용은 헤드리스 CI에서도 결정적이고 빠르다.
 		if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 		{
 			PlayerCharacter->TeleportTo(
@@ -8824,7 +8796,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// P3, the patient route: silence first, then water behind one bay.
+		// P3, 참을성 있는 경로: 먼저 침묵, 그다음 한 칸 뒤의 물소리.
 		AIGMissingFloorEvidence* CavityListen = NightThree->GetWallListen(1);
 		if (!NightThree->TryPlayerListen(CavityListen, Player.Get()))
 		{
@@ -8871,7 +8843,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// The answer surface arms only now.
+		// 대답 표면은 이제야 걸어 둔다.
 		AIGMissingFloorEvidence* Answer = NightThree->GetAnswerTarget();
 		if (!Answer || Answer->IsHidden() || !Answer->IsInteractionEnabled())
 		{
@@ -8890,20 +8862,18 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::AnswerReachContract:
 	{
-		// §8 비트 3-7. P4 teaches 둘-쉬고-하나 on an authored wall; the corridor
-		// asks her to use it with nothing under the cursor. Before this existed
-		// the entity's Waiting state and NotifyAnswerKnock had no caller at all,
-		// so the answer could not leave P4's surface.
+		// §8 비트 3-7. P4는 정해 둔 벽에서 둘-쉬고-하나를 가르치고, 복도는 커서 아래 아무것도 없이
+		// 유담에게 그걸 쓰라고 한다. 이게 생기기 전에는 존재의 Waiting 상태와 NotifyAnswerKnock을
+		// 부르는 곳이 아예 없어서 대답이 P4의 표면 밖으로 나갈 수 없었다.
 		AIGPlayerCharacter* PlayerCharacter = Player.Get();
 		if (!PlayerCharacter)
 		{
 			FailProbe(TEXT("no pawn to answer with"));
 			return;
 		}
-		// Stand him next to her so the taps are within a knock's earshot, and
-		// make sure he is awake and merely patrolling first. His dormancy is
-		// remembered rather than assumed: this check runs right after the sleep
-		// that begins night three, so "it is still day" is not true here.
+		// 두드림이 노크 귀에 닿을 거리가 되게 위층 사람을 유담 곁에 세우고,
+		// 먼저 깨어서 순찰만 하는 상태인지 확인한다. 휴면이었는지는 가정하지 않고 기억해 둔다.
+		// 이 검사는 밤3을 시작하는 잠 직후에 돌아서 「아직 낮이다」가 여기서 참이 아니다.
 		bAnswerReachWasDormant = Entity->IsDormant();
 		Entity->SetDormant(false);
 		if (Entity->GetListenerState() == EIGListenerState::Waiting)
@@ -8912,7 +8882,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 		// 바로 앞 단계가 밤2 귀환 추격이라 긴장이 0.85를 넘은 채 온다. 그 심박은
-		// 3m 안의 그에게 소리로 들려 두 번이면 추격이 된다(규칙 5). 이 검사는
+		// 3m 안의 위층 사람에게 소리로 들려 두 번이면 추격이 된다(규칙 5). 이 검사는
 		// 박자의 뜻만 보므로 탭이 끝날 때까지 심장을 재운다.
 		if (UIGStressComponent* Stress = PlayerCharacter->GetStress())
 		{
@@ -8924,8 +8894,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			PlayerCharacter->GetActorLocation() + FVector(180.0f, 0.0f, 0.0f),
 			Entity->GetActorRotation().Yaw);
 
-		// Out of earshot the cadence must do nothing at all. Two floors up is
-		// the case the guard exists for.
+		// 들리는 범위 밖이면 리듬은 아무 일도 하지 않아야 한다.
+		// 두 층 위가 이 가드가 있는 이유가 되는 경우다.
 		const FVector FarAway =
 			PlayerCharacter->GetActorLocation() + FVector(0.0f, 0.0f, 1800.0f);
 		if (PlayerCharacter->OfferAnswerKnock(FarAway))
@@ -8934,8 +8904,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// 둘 — 쉬고 — 하나, at the authored windows. The taps are offered
-		// through the same entry point the knock verb uses.
+		// 둘 — 쉬고 — 하나, 정해 둔 구간에서. 두드림은 노크 동사가 쓰는 것과 같은 진입점으로 넣는다.
 		const FVector Here = PlayerCharacter->GetActorLocation();
 		const bool bFirst = PlayerCharacter->OfferAnswerKnock(Here);
 		AnswerReachTapTwoAt =
@@ -8968,15 +8937,15 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		{
 			PlayerCharacter->OfferAnswerKnock(Here);
 			AnswerReachTapsSent = 1;
-			// The rest: longer than the pair, inside the authored window.
+			// 쉼: 쌍보다 길고 정해 둔 구간 안이다.
 			AnswerReachTapTwoAt = Now + AIGListenerEntity::AnswerRestMinSeconds
 				+ 0.10;
 			break;
 		}
 		PlayerCharacter->OfferAnswerKnock(Here);
-		// 밤3 잠자리 직후라 P4 전(T9 전)이다. 이때 박자가 그를 얼리면 밤1 복도에서
+		// 밤3 잠자리 직후라 P4 전(T9 전)이다. 이때 박자가 위층 사람을 얼리면 밤1 복도에서
 		// P4의 해금과 3-7의 반전이 먼저 새어 나간다. 귀를 세우는 데서 그쳐야 한다.
-		// 박자가 그를 세운다는 쪽은 T9 뒤의 NightThreePassContract가 본다.
+		// 박자가 위층 사람을 세운다는 쪽은 T9 뒤의 NightThreePassContract가 본다.
 		if (Entity->GetListenerState() == EIGListenerState::Waiting)
 		{
 			FailProbe(FString::Printf(
@@ -8999,9 +8968,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				"raised his ears without freezing him, and the same cadence from "
 				"two floors up did not reach him"));
 
-		// Put the day back exactly as it was: P4's own tap sequence runs later
-		// and its pair interval is 0.65 s at the outside, so nothing of this
-		// check may still be standing between his first and second knock.
+		// 낮을 원래대로 돌려 놓는다. P4의 두드림 시퀀스는 나중에 돌고 쌍 간격은 길어야 0.65초라서
+		// 이 검사의 어떤 흔적도 위층 사람의 첫 노크와 둘째 노크 사이에 남아 있으면 안 된다.
 		Entity->ResetToPatrolStart(/*bRaiseAggression=*/false);
 		Entity->SetDormant(bAnswerReachWasDormant);
 		AnswerReachTapsSent = 0;
@@ -9012,7 +8980,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::AnswerPairTap:
 	{
-		// Second beat at 0.42 s: inside the accepted 0.18..0.65 pair.
+		// 두 번째 박은 0.42초에: 허용되는 0.18..0.65 쌍 안이다.
 		if (StepDeadlineSeconds < 0.42f)
 		{
 			break;
@@ -9037,8 +9005,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::AnswerFinalTap:
 	{
-		// The 0.82 s rest is deliberately not the shortest accepted value, so
-		// timer jitter cannot accidentally collapse the family rhythm.
+		// 0.82초 쉼은 일부러 허용 최솟값이 아니다. 타이머 지터가 우연히
+		// 가족의 리듬을 무너뜨리지 않게 한다.
 		if (StepDeadlineSeconds < 0.82f)
 		{
 			break;
@@ -9069,14 +9037,14 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("stage lost while waiting on the wall"));
 			return;
 		}
-		// Eight seconds of nothing, then the reply, T9, and dawn. The final
-		// choice must stand unlocked afterwards: T6, T7 and T9 are all in.
+		// 8초의 아무것 없음, 그다음 대답, T9, 새벽. 그 뒤 마지막 선택이 열려 있어야 한다.
+		// T6, T7, T9가 모두 들어 있다.
 		const bool bAnswered =
 			Narrative->HasTruth(EIGMissingFloorTruth::WaitingForAnAnswer);
 		if (bAnswered)
 		{
-			// §8 밤3 does not end at the wall either. T9 arms 비트 3-7 and the
-			// hour has to still be running, with him standing in the corridor.
+			// §8 밤3도 벽에서 끝나지 않는다. T9가 비트 3-7을 걸어 두고
+			// 시간은 아직 돌고 있어야 하며, 위층 사람은 복도에 서 있다.
 			if (!NightPhase->IsHourActive())
 			{
 				FailProbe(TEXT("the answer released her to dawn from the annex"));
@@ -9105,8 +9073,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 				FailProbe(TEXT("P3 was not booked after the wall was identified"));
 				return;
 			}
-			// Walk her to the west side of him and hand off; the pass itself is
-			// the next step, because freezing him needs three taps in real time.
+			// 유담을 위층 사람의 서쪽으로 걸어가게 하고 넘긴다. 패스 자체는 다음 단계다.
+			// 멈추게 하려면 실시간으로 세 번 두드려야 하기 때문이다.
 			if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 			{
 				const FVector His = NightThree->GetReturnPassPoint();
@@ -9132,10 +9100,10 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 	case EProbeStep::NightThreePassContract:
 	{
-		// §8 비트 3-7. 「그가 멈춰 기다리는 옆을 걸어 지나가는」 — the answer she
-		// was taught minutes ago, used on a thing standing in her way, and then
-		// the walk past it. Nothing forces this; slipping by unheard was always
-		// allowed. It simply is not the beat.
+		// §8 비트 3-7. 「위층 사람이 멈춰 기다리는 옆을 걸어 지나가는」 — 유담이
+		// 몇 분 전에 배운 대답을 길을 막은 것에게 쓰고 그 옆을 지나간다.
+		// 아무것도 이걸 강제하지 않는다. 들키지 않고 스쳐 지나가는 건 언제나 허용됐다.
+		// 그저 그건 이 비트가 아니다.
 		AIGPlayerCharacter* PlayerCharacter = Player.Get();
 		if (!PlayerCharacter || !NightThree || !NightPhase)
 		{
@@ -9175,7 +9143,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			return;
 		}
 
-		// Past him, while he is still listening for the next knock.
+		// 위층 사람을 지나쳤고, 위층 사람은 아직 다음 노크를 기다리며 듣는다.
 		const FVector His = NightThree->GetReturnPassPoint();
 		PlayerCharacter->TeleportTo(
 			His + FVector(150.0f, 0.0f, 92.0f),
@@ -9210,7 +9178,7 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("비트 3-7 was not booked once"));
 			return;
 		}
-		// Only her own floor ends the night.
+		// 유담 자기 층만 밤을 끝낸다.
 		if (NightThree->GetReturnStage() != EIGNightThreeReturnStage::Home)
 		{
 			if (!NightPhase->IsHourActive())
@@ -9445,9 +9413,9 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 		FIGInteractionContext Context;
 		Context.Interactor = Player.Get();
 		Context.HoldProgress = 1.0f;
-		// The mechanically safe order must produce a continuous 0.40 mask and
-		// no pressure-alarm branch. Each control remains a separately persisted
-		// first activation rather than one three-stage scripted switch.
+		// 기계적으로 안전한 순서는 끊김 없는 0.40 마스크를 내야 하고
+		// 압력 경보 분기는 없어야 한다. 조절부마다 따로 저장되는 첫 활성화로 남고
+		// 세 단계 스크립트 스위치 하나가 되지 않는다.
 		// 결말 C 재도전으로 돌아온 두 번째 통과는 P5를 이미 풀었다. 조작부를 다시 돌리지
 		// 않고, 남아 있던 결과로 물길 소리가 다시 도는지만 본다.
 		for (AIGMissingFloorEvidence* Control : {
@@ -9634,11 +9602,9 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("five wall stages did not remove the real cavity panel"));
 			return;
 		}
-		// The final choices are intentionally held behind the six-second
-		// flashlight read, silence, Mok line and harmless entity pass. Waiting
-		// here proves the authored sequence can finish without camera automation;
-		// the ceiling also covers all three gaze fallbacks and the complete
-		// silence, dialogue, entity-pass and blackout tail. 28초였는데 2026-10-12부터
+		// 마지막 선택은 일부러 6초 손전등 읽기, 침묵, 목한수의 말, 해롭지 않은 존재의 지나감 뒤에 둔다.
+		// 여기서 기다리면 카메라 자동화 없이 정해 둔 시퀀스가 끝날 수 있다는 게 증명된다.
+		// 상한은 시선 폴백 셋과 침묵, 대사, 존재 지나감, 암전 꼬리까지 다 덮는다. 28초였는데 2026-10-12부터
 		// 목한수가 「내가 민 거 아니야」(31자, 3.85초)를 더 하고 존재는 그 줄이 끝난 뒤에
 		// 들어오므로 32초로 늘렸다(그때 30.0초). 2026-10-13에 「숨은 붙어 있었어…」(최소 3초)가
 		// 더해져 36초로 늘렸다. 걸린 시간을 남겨 다음에 줄을 더할 때 여유를 본다.
@@ -9694,9 +9660,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 			FailProbe(TEXT("ending resolution did not release the building at dawn"));
 			return;
 		}
-		// Exercise the exact v1 -> v2 normalization boundary in memory. This
-		// catches both new night-four fields and the old upper-bound bug that
-		// used to discard P4 voicemail/notebook/journal sources on restore.
+		// 메모리에서 v1 -> v2 정규화 경계를 정확히 돌린다. 새 밤4 필드와, 복원 때
+		// P4 음성메일/수첩/일지 출처를 버리던 예전 상한 버그를 둘 다 잡는다.
 		FIGMissingFloorNarrativeSnapshot RestoreReceipt = Narrative->GetSnapshot();
 		RestoreReceipt.SchemaVersion = 1;
 		Narrative->RestoreSnapshot(RestoreReceipt);
@@ -9851,9 +9816,8 @@ void AIGListenerGreyboxDirector::AdvanceProbe()
 
 void AIGListenerGreyboxDirector::EmitProbeNoise()
 {
-	// 0.5 so the bait still carries (0.2 -> ~5 m) even when it lands inside
-	// the entity's own knock-masking window; the probe must not depend on
-	// the bang cycle's phase.
+	// 0.5로 하면 미끼가 존재 자신의 노크 마스킹 구간에 떨어져도 여전히 닿는다(0.2 -> 약 5 m).
+	// 프로브가 노크 주기의 위상에 의존하면 안 된다.
 	NoiseSubsystem->ReportNoise(ProbeNoiseLocation, 0.5f, Player.Get());
 }
 
@@ -10248,7 +10212,7 @@ bool AIGListenerGreyboxDirector::AdvanceTrailerCapture()
 {
 	// 장면 표. Night가 0이면 입주 날 저녁, 그 밖에는 그 밤의 04:30이다. bCamera가
 	// 거짓이면 플레이어 시점이라 손전등이 같이 찍힌다. Entity는 0이면 잠들고, 1이면
-	// A에 세워 두고, 2면 A에서 B로 기어 오고, 3이면 계단참에 세우고, 4면 그는 잠들고
+	// A에 세워 두고, 2면 A에서 B로 기어 오고, 3이면 계단참에 세우고, 4면 위층 사람은 잠들고
 	// 어둑시니가 A에 선다.
 	// 카메라는 흔들지 않는다(2026-10-08). 손떨림 흉내, 걸음 흔들림, 숨 흔들림을 모두
 	// 뺐다. 흔드는 화면은 무섭지 않고 어지럽다. 붙잡히는 장면만 포획 시점이 움직인다.
@@ -10289,7 +10253,7 @@ bool AIGListenerGreyboxDirector::AdvanceTrailerCapture()
 		{TEXT("listener-approach"), 2, false, {430,-305,998}, {450,-305,998}, {-9,180,0}, {-11,180,0}, 90, 7.0f, true, 2, {-280,-305,960}, {120,-305,960}, 0},
 		// 순찰 끝이 플레이어에 닿아 실제로 잡힌다. 다가오는 몸과 포획, 끊기는 순간까지 한 번에 찍힌다.
 		// 순찰이 짧아야 기다림 없이 닿는다. 순찰 끝(400)이 플레이어(430) 바로 앞이다.
-		// 4층 참 난간에서 3.5층 참을 내려다본다. 그는 북쪽 벽에 귀를 대고 있다.
+		// 4층 참 난간에서 3.5층 참을 내려다본다. 위층 사람은 북쪽 벽에 귀를 대고 있다.
 		{TEXT("stair-landing"), 2, false, {-522,-272,997}, {-522,-268,997}, {-38,90,0}, {-34,92,0}, 90, 4.0f, true, 3, {}, {}, 90},
 		{TEXT("booth-cctv"), 2, false, {165,-190,98}, {165,-178,96}, {-35,90,0}, {-31,90,0}, 90, 4.0f, true, 0, {}, {}, 0},
 	};
@@ -10414,7 +10378,7 @@ bool AIGListenerGreyboxDirector::AdvanceTrailerCapture()
 		TrailerCamera = nullptr;
 		if (Shot.bCamera)
 		{
-			// 플레이어는 문 닫힌 방에 두어 그의 귀에 걸리지 않게 한다.
+			// 플레이어는 문 닫힌 방에 두어 위층 사람의 귀에 걸리지 않게 한다.
 			CaptureTeleportPlayer(FVector(40, -70, 998), -90, 0);
 			ACameraActor* Camera = World->SpawnActor<ACameraActor>(Shot.From, Shot.RotFrom);
 			if (!Camera)
@@ -10441,9 +10405,9 @@ bool AIGListenerGreyboxDirector::AdvanceTrailerCapture()
 
 	// 준비 프레임 동안에는 시작 자세로 두고 빛과 노출이 가라앉기를 기다린다.
 	const int32 RecordIndex = TrailerShotFrame - WarmupFrames;
-	// 그는 소리를 들어야 움직인다. 노크와 듣기 사이에 멈춰 있는 동안 촬영이 지나가면
+	// 위층 사람은 소리를 들어야 움직인다. 노크와 듣기 사이에 멈춰 있는 동안 촬영이 지나가면
 	// 장면마다 결과가 달라지므로, 녹화를 시작하는 순간 플레이어 자리에서 작은 소리를
-	// 낸다. 살피러 와서 발밑의 그녀에게 닿는다.
+	// 낸다. 살피러 와서 발밑의 유담에게 닿는다.
 	if (RecordIndex == 0 && NoiseSubsystem && Shot.EntityMode == 2)
 	{
 		if (Entity)
@@ -11092,7 +11056,7 @@ void AIGListenerGreyboxDirector::AdvanceArrivalCapture()
 	}
 }
 
-// -- README/night capture tour ---------------------------------------------
+// -- README/밤 캡처 투어 ---------------------------------------------
 //
 // README에서 설명하는 시스템을 실제로 찍는 18개 연출 구간이다.
 // 기존 데모 캡처와 똑같이 정지 화면은 Docs/Media/<name>.png에,
@@ -11119,7 +11083,7 @@ void AIGListenerGreyboxDirector::StartNightCapture()
 	{
 		GShaderCompilingManager->FinishAllCompilation();
 	}
-	// The dying west fixture must not strobe the stair still.
+	// 죽어 가는 서쪽 조명이 계단 정지 화면에서 깜빡이면 안 된다.
 	if (AIGPrologueWorldScene* SceneNow =
 		const_cast<AIGPrologueWorldScene*>(WorldScene.Get()))
 	{
@@ -11151,8 +11115,8 @@ void AIGListenerGreyboxDirector::StartNightCapture()
 	EnterCaptureStep(FMath::Clamp(StartStep, 0, 19));
 	if (StartStep > 0)
 	{
-		// A direct art-review stop still begins while the normal night card is
-		// fading. Keep timed actions behind that card instead of photographing it.
+		// 아트 검수용으로 바로 들어가도 일반 밤 카드가 페이드되는 중에 시작한다.
+		// 시간이 걸린 동작은 그 카드 뒤로 미뤄서 카드를 찍지 않게 한다.
 		CaptureStepSeconds = StartStep == 18 ? -8.0f : -4.0f;
 		if (APlayerController* PlayerController =
 			World->GetFirstPlayerController())
@@ -11176,30 +11140,29 @@ void AIGListenerGreyboxDirector::StartNightCapture()
 
 namespace IGNightHistogram
 {
-	/** How the point stages itself before the frame is measured. */
+	/** 프레임을 재기 전에 지점을 어떻게 세팅할지. */
 	enum class ESetup : uint8
 	{
-		/** Torch off, entity parked far away. The corridor as authored. */
+		/** 손전등 끔, 존재는 멀리 세워 둔다. 만든 그대로의 복도. */
 		DarkCorridor,
-		/** Torch on, looking down the beam. V1's dust motes live here. */
+		/** 손전등 켬, 빔을 따라 내려다본다. V1의 먼지 입자가 여기 산다. */
 		BeamDust,
-		/** Torch off, entity close and lit only by its rim. */
+		/** 손전등 끔, 존재가 가까이 있고 림 라이트만 받는다. */
 		EntityRim,
-		/** Torch on, against the fifth-floor cavity wall. */
+		/** 손전등 켬, 5층 공동 벽을 마주 본다. */
 		CavityWall,
-		/** Torch on, over the settled dust and drag residue on 5F. */
+		/** 손전등 켬, 5층의 쌓인 분진과 끌린 흔적 위. */
 		ResidueFifthFloor,
-		/** Torch on, over the corridor runner and the meter box rust. */
+		/** 손전등 켬, 복도 러너와 계량기함 녹 위. */
 		ResidueCorridor,
-		/** Chase post-process at full pressure. */
+		/** 추격 후처리를 최대 압력으로. */
 		ChasePost,
-		/** A loud noise report, so the ripple ring is on screen. */
+		/** 큰 소음 보고가 있어서 파문 링이 화면에 있다. */
 		RippleRing,
 		/**
-		 * Torch on and nothing else. The residue setups also push a dust
-		 * disturbance into the air, which is right when the point exists to
-		 * show dust and wrong when it exists to read a floor material: the
-		 * motes sit between the lens and the surface being judged.
+		 * 손전등 켬, 그 외에는 아무것도 없다. 분진 흔적 세팅은 공기에도 먼지 교란을 넣는데,
+		 * 지점이 먼지를 보여 주려고 있을 때는 맞지만 바닥 머티리얼을 읽으려고 있을 때는 틀리다.
+		 * 렌즈와 판정할 표면 사이에 입자가 끼기 때문이다.
 		 */
 		SurfaceReading
 	};
@@ -11211,17 +11174,15 @@ namespace IGNightHistogram
 		FVector PlayerLocation = FVector::ZeroVector;
 		float PlayerYaw = 0.0f;
 		float PlayerPitch = 0.0f;
-		/** Fraction of pixels below 5% luminance. */
+		/** 휘도 5% 미만 픽셀의 비율. */
 		float ShadowMinimum = 0.0f;
 		float ShadowMaximum = 1.0f;
-		/** Fraction of pixels above 98% luminance. */
+		/** 휘도 98% 초과 픽셀의 비율. */
 		float HighlightMaximum = 1.0f;
 		/**
-		 * The HUD is off for every point but one. §11 V4 draws the noise ripple
-		 * as a screen-edge arc, so it is a HUD element by design and measuring it
-		 * with the HUD hidden would measure an empty corridor instead. Everywhere
-		 * else a caption sitting in frame would count its own pixels into both
-		 * tails, so it stays off.
+		 * HUD는 한 지점만 빼고 모두 끈다. §11 V4는 소음 파문을 화면 가장자리 호로 그리므로
+		 * 설계상 HUD 요소이고, HUD를 숨기고 재면 빈 복도를 재는 셈이다.
+		 * 다른 곳에서는 프레임에 걸린 자막이 제 픽셀을 양쪽 꼬리에 세어 넣으므로 꺼 둔다.
 		 */
 		bool bShowHud = false;
 	};
@@ -11279,22 +11240,17 @@ namespace IGNightHistogram
 			0.157f, 0.237f, 0.010f
 		},
 		{
-			// The first stance faced +X/−Y from (60, 760) and put both floor
-			// residues *behind* the camera: the frame was the bay wall and the
-			// slab's own grain, so raising the drag-trail material moved
-			// 0.04/255 of it and the band was satisfied by pixels that had
-			// nothing to do with the residue. A point named for a thing it does
-			// not contain is the same defect as a brightness floor that black
-			// satisfies. From here the camera is 161 cm over the slab
-			// (pawn centre + 64) with a 78° lens, and this framing was checked by
-			// projecting both residue masks through this exact transform before
-			// it was committed: 100% of the drag trail and 99.9% of the dust
-			// joint land inside the frame, the trail right of centre as the
-			// subject and the joint running the north wall line behind it. X is
-			// 208 rather than 215 so the 34 cm capsule clears the bay stud face
-			// at 247: the teleport is bNoCheck, and a pawn that has to resolve
-			// penetration moves before the shot, which would make this frame
-			// unrepeatable for reasons that have nothing to do with lighting.
+			// 첫 자세는 (60, 760)에서 +X/−Y를 보고 있어서 바닥 흔적 둘이 카메라 뒤에 있었다.
+			// 프레임은 칸 벽과 슬래브 자체의 결이어서, 끌린 흔적 머티리얼을 올려도
+			// 0.04/255밖에 안 움직였고, 밴드는 흔적과 상관없는 픽셀이 채웠다.
+			// 담지 않은 것 이름을 단 지점은 검정이 채우는 밝기 하한과 똑같은 결함이다.
+			// 여기서는 카메라가 슬래브 위 161 cm(폰 중심 + 64)에 있고 렌즈는 78°다. 이 구도는
+			// 두 흔적 마스크를 이 트랜스폼으로 투영해서 확인한 뒤 확정했다.
+			// 끌린 흔적의 100%와 분진 이음매의 99.9%가 프레임에 들어오고,
+			// 흔적은 중심 오른쪽에 주제로, 이음매는 그 뒤 북쪽 벽 선을 따라 지난다.
+			// X를 215가 아니라 208로 둔 건 지름 34 cm 캡슐이 247의 칸 스터드 면에서 떨어지게 하기 위해서다.
+			// 텔레포트는 bNoCheck라서, 관통을 풀어야 하는 폰은 샷 전에 움직이고
+			// 조명과 상관없는 이유로 이 프레임을 재현할 수 없게 된다.
 			// 밴드는 별관 바닥이 제대로 매핑된 뒤에 다시 쟀다. 이전 0.30..0.52는
 			// M_ConcreteDark_X가 수평 슬래브에서 텍스처를 한 줄로 늘려 밝은
 			// 띠를 만들던 시절의 값이고, 바닥이 실제 콘크리트 분포를 되찾자
@@ -11324,9 +11280,8 @@ namespace IGNightHistogram
 			0.226f, 0.306f, 0.010f
 		},
 		{
-			// Down the corridor, not across it: at yaw 90 the player is 70 cm
-			// from the north wall and the frame is a close-up of plaster, which
-			// measured 91% black and told us nothing about the ripple.
+			// 복도를 가로질러서가 아니라 따라 내려다본다. yaw 90에서는 플레이어가 북쪽 벽에서 70 cm 떨어져
+			// 프레임이 석고 클로즈업이 되고, 91%가 검정으로 측정되어 파문에 대해 아무것도 알려 주지 못했다.
 			// 2026-09-29: 겨눈 것이 없으면 화면 가운데 괄호를 그리지 않게 되면서
 			// 밝은 픽셀이 조금 줄었다(0.9981). 링 자체는 그대로라 위쪽만 넓힌다.
 			// 창빛과 벽 도장을 바꾼 뒤 2026-10-19 실측 0.3095. 같은 폭으로 가운데에 둔다.
@@ -11391,17 +11346,16 @@ namespace IGNightHistogram
 	constexpr float HighlightThreshold = 0.98f;
 
 	/**
-	 * Lumen and TSR both need frames to converge, and a temporal history that
-	 * has not settled reads darker than the authored frame. Measuring early
-	 * would quietly pass every shadow floor for the wrong reason.
+	 * 루멘과 TSR은 둘 다 수렴할 프레임이 필요하다. 시간 히스토리가 자리 잡기 전에는
+	 * 만든 프레임보다 어둡게 읽힌다. 일찍 재면 모든 그림자 하한이
+	 * 엉뚱한 이유로 조용히 통과한다.
 	 */
 	constexpr float SettleSeconds = 4.0f;
 	constexpr float TickSeconds = 0.04f;
 
 	/**
-	 * How long a requested frame may take to arrive before the sweep gives up.
-	 * Without this a run that cannot render at all (a -nullrhi invocation, say)
-	 * hangs instead of saying why, and a hang is a worse answer than a failure.
+	 * 요청한 프레임이 도착하는 데 허용하는 시간. 이게 없으면 아예 렌더할 수 없는 실행
+	 * (예를 들어 -nullrhi)이 이유를 말하지 않고 멈춘다. 멈춤은 실패보다 나쁜 답이다.
 	 */
 	constexpr float ShotTimeoutSeconds = 20.0f;
 }
@@ -11422,13 +11376,12 @@ void AIGListenerGreyboxDirector::StartHistogramSweep()
 		PlayerController->ConsoleCommand(TEXT("DisableAllScreenMessages"), true);
 		if (AHUD* Hud = PlayerController->GetHUD())
 		{
-			// The HUD is not part of the lighting claim, and a caption sitting in
-			// frame would count its own pixels into both tails.
+			// HUD는 조명 주장에 포함되지 않는다. 프레임에 걸린 자막은
+			// 제 픽셀을 양쪽 꼬리에 세어 넣는다.
 			Hud->bShowHUD = false;
 		}
 	}
-	// A strobing fixture would make every measurement a coin toss on which
-	// frame it landed.
+	// 깜빡이는 조명은 어느 프레임에 걸렸느냐에 따라 모든 측정을 동전 던지기로 만든다.
 	if (AIGPrologueWorldScene* SceneNow =
 		const_cast<AIGPrologueWorldScene*>(WorldScene.Get()))
 	{
@@ -11438,8 +11391,8 @@ void AIGListenerGreyboxDirector::StartHistogramSweep()
 	HistogramFailures = 0;
 	HistogramMeasured = 0;
 	bHistogramShotPending = false;
-	// The screenshot pipeline hands over the frame it actually captured, which
-	// is the only frame that exists when no swap chain does.
+	// 스크린샷 파이프라인은 실제로 캡처한 프레임을 넘겨 준다.
+	// 스왑 체인이 없을 때 존재하는 프레임은 그것뿐이다.
 	HistogramScreenshotHandle =
 		UGameViewportClient::OnScreenshotCaptured().AddUObject(
 			this,
@@ -11483,7 +11436,7 @@ void AIGListenerGreyboxDirector::EnterHistogramPoint(const int32 PointIndex)
 		}
 	}
 
-	// Park the entity out of frame by default; only two points want it visible.
+	// 존재는 기본으로 프레임 밖에 세워 둔다. 보이게 하려는 지점은 둘뿐이다.
 	if (EntityActor)
 	{
 		EntityActor->SetDormant(true);
@@ -11528,8 +11481,8 @@ void AIGListenerGreyboxDirector::EnterHistogramPoint(const int32 PointIndex)
 		{
 			Torch->SetOn(true);
 		}
-		// The residue and beam points want his lane in the air, otherwise the
-		// two dust systems are measured without the thing they exist to show.
+		// 흔적과 빔 지점에는 위층 사람의 길이 공중에 있어야 한다.
+		// 안 그러면 두 분진 시스템이 보여 주려는 대상 없이 측정된다.
 		if (UIGDustSubsystem* Dust = World
 			? World->GetSubsystem<UIGDustSubsystem>()
 			: nullptr)
@@ -11556,7 +11509,7 @@ void AIGListenerGreyboxDirector::EnterHistogramPoint(const int32 PointIndex)
 		break;
 
 	case IGNightHistogram::ESetup::EntityRim:
-		// Close enough to fill frame, far enough not to trip the capture radius.
+		// 프레임을 채울 만큼 가깝되 포획 반경을 건드리지 않을 만큼 멀게.
 		CaptureParkEntity(
 			Point.PlayerLocation
 				+ FRotator(0.0f, Point.PlayerYaw, 0.0f).Vector() * 260.0f
@@ -11591,8 +11544,8 @@ void AIGListenerGreyboxDirector::EnterHistogramPoint(const int32 PointIndex)
 
 void AIGListenerGreyboxDirector::AdvanceHistogramSweep()
 {
-	// While a shot is in flight the delegate owns the sweep. Requesting another
-	// would measure one point against another point's frame.
+	// 샷이 날아가는 동안에는 델리게이트가 훑기을 쥔다.
+	// 다른 샷을 또 요청하면 한 지점을 다른 지점의 프레임으로 재게 된다.
 	if (bHistogramShotPending)
 	{
 		HistogramShotWaitSeconds += IGNightHistogram::TickSeconds;
@@ -11600,9 +11553,8 @@ void AIGListenerGreyboxDirector::AdvanceHistogramSweep()
 		{
 			return;
 		}
-		// Nothing is rendering, so nothing can be measured. Say so instead of
-		// waiting forever: a sweep that hangs looks like a slow machine, and a
-		// sweep that fails looks like the missing RHI it actually is.
+		// 아무것도 렌더되지 않으니 잴 수도 없다. 무한정 기다리지 말고 그렇다고 말한다.
+		// 멈춘 훑기은 느린 기계처럼 보이고, 실패한 훑기은 실제로 있는 문제인 없는 RHI처럼 보인다.
 		UE_LOG(
 			LogTemp,
 			Error,
@@ -11644,20 +11596,18 @@ void AIGListenerGreyboxDirector::AdvanceHistogramSweep()
 		return;
 	}
 
-	// A frame is kept for every point so the art review can happen later without
-	// anyone having to run the engine again to look — and the same captured
-	// frame is what gets measured, so the number and the picture always agree.
+	// 지점마다 프레임을 남겨서, 나중에 아트 검수를 할 때 엔진을 다시 돌리지 않고도 볼 수 있게 한다.
+	// 잰 프레임이 곧 캡처한 프레임이라 숫자와 그림이 늘 맞는다.
 	//
-	// The request carries no filename on purpose. UGameViewportClient writes the
-	// PNG **only when nothing is bound** to OnScreenshotCaptured — the engine's
-	// own comment is «If delegate subscribed, fire it instead of writing out a
-	// file to disk». This sweep must be bound to measure the pixels, so the file
-	// is ours to write, and WriteHistogramFrame does it from the very bitmap the
-	// numbers came from. Passing a path here instead would silently do nothing.
+	// 요청에는 일부러 파일 이름을 안 넣는다. UGameViewportClient는 OnScreenshotCaptured에
+	// 바인딩된 게 **없을 때만** PNG를 쓴다. 엔진 주석도 「델리게이트가 걸려 있으면
+	// 파일을 디스크에 쓰는 대신 그걸 터진다」고 한다. 이 훑기은 픽셀을 재려고 바인딩해야 하니
+	// 파일은 우리가 쓴다. WriteHistogramFrame이 숫자가 나온 그 비트맵으로 그걸 한다.
+	// 여기서 경로를 넘기면 아무 일도 조용히 일어나지 않는다.
 	bHistogramShotPending = true;
 	HistogramShotWaitSeconds = 0.0f;
-	// bShowUI stays true: the authored bands were measured from UI-composited
-	// frames, and ripple_ring exists precisely to capture a HUD element.
+	// bShowUI는 true로 둔다. 정해 둔 밴드는 UI를 합성한 프레임으로 쟀고,
+	// ripple_ring은 정확히 HUD 요소를 캡처하려고 있다.
 	FScreenshotRequest::RequestScreenshot(/*bInShowUI=*/true);
 }
 
@@ -11671,8 +11621,7 @@ void AIGListenerGreyboxDirector::WriteHistogramFrame(
 		FPaths::Combine(
 			FPaths::ProjectDir(),
 			FString::Printf(TEXT("Docs/Media/v5-%s.png"), PointName)));
-	// The bitmap arrives as BGRA8 in sRGB, alpha already forced to 255 by the
-	// viewport client before it broadcasts.
+	// 비트맵은 sRGB의 BGRA8로 오고, 알파는 뷰포트 클라이언트가 브로드캐스트 전에 이미 255로 강제했다.
 	const FImageView Frame(Colors.GetData(), Width, Height);
 	if (!FImageUtils::SaveImageByExtension(*Path, Frame))
 	{
@@ -11730,17 +11679,15 @@ void AIGListenerGreyboxDirector::HandleHistogramScreenshot(
 		return;
 	}
 
-	// Written before the verdict: a point that failed its band is exactly the
-	// one somebody will want to look at.
+	// 판정 전에 쓴다. 밴드에서 떨어진 지점이 정확히 누군가 보고 싶어 할 지점이다.
 	WriteHistogramFrame(Point.Name, Width, Height, Colors);
 
 	int32 ShadowPixels = 0;
 	int32 HighlightPixels = 0;
 	for (const FColor& Pixel : Colors)
 	{
-		// Rec. 709 luma on the tonemapped sRGB values: the contract is about
-		// perceived brightness on the player's monitor, not scene radiance
-		// before the film curve, and not any single channel.
+		// 톤매핑된 sRGB 값에 Rec. 709 휘도를 쓴다. 계약은 플레이어 모니터에서 지각되는 밝기에 관한 것이고
+		// 필름 커브 이전의 장면 복사량도, 채널 하나도 아니다.
 		const float Luma =
 			(0.2126f * Pixel.R + 0.7152f * Pixel.G + 0.0722f * Pixel.B) / 255.0f;
 		if (Luma < IGNightHistogram::ShadowThreshold)
@@ -11755,9 +11702,9 @@ void AIGListenerGreyboxDirector::HandleHistogramScreenshot(
 	const float Shadow = static_cast<float>(ShadowPixels) / PixelCount;
 	const float Highlight = static_cast<float>(HighlightPixels) / PixelCount;
 
-	// A frame that is *entirely* black is not a dark frame, it is a broken read,
-	// and it would satisfy every shadow floor in the table for the wrong reason.
-	// Refusing it is what stopped this sweep from reporting a false pass.
+	// 프레임이 전부 검은 건 어두운 프레임이 아니라 잘못 읽은 것이다.
+	// 그러면 표의 모든 그림자 하한이 엉뚱한 이유로 만족된다.
+	// 이걸 거부하는 게 이 훑기이 가짜 통과를 보고하지 않게 막았다.
 	if (Shadow >= 0.9995f)
 	{
 		UE_LOG(
@@ -11792,7 +11739,7 @@ void AIGListenerGreyboxDirector::HandleHistogramScreenshot(
 		}
 		else if (bHistogramReportOnly)
 		{
-			// Authoring pass: say what it is, do not judge it.
+			// 저작 패스: 무엇인지 말하고 판정하지 않는다.
 			UE_LOG(
 				LogTemp,
 				Display,
@@ -11835,7 +11782,7 @@ void AIGListenerGreyboxDirector::HandleHistogramScreenshot(
 	UGameViewportClient::OnScreenshotCaptured().Remove(HistogramScreenshotHandle);
 	if (bHistogramReportOnly)
 	{
-		// An authoring pass judges nothing, so it must not claim a pass either.
+		// 저작 패스는 아무것도 판정하지 않으니 통과했다고도 하면 안 된다.
 		UE_LOG(
 			LogTemp,
 			Display,
@@ -11966,21 +11913,20 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 	switch (StepIndex)
 	{
 	case 0:
-		// The night card over the 403 bedroom, seconds into the hour.
+		// 403호 침실 위의 밤 카드, 시간이 시작한 지 몇 초 뒤.
 		CaptureParkEntity(FVector(540.0f, -305.0f, 960.0f), 180.0f);
 		CaptureTeleportPlayer(AIGPrologueWorldScene::GetPlayerStartLocation(), -128.0f, -6.0f);
 		break;
 	case 1:
-		// The one upstairs mid-knock, dead ahead down the corridor. The
-		// player stands east of the fire-cabinet beat zone (X > 292): parking
-		// inside it once fired the whole tutorial mid-photograph, and the
-		// capture reset shot the next two stills from the bedroom.
+		// 위층 사람이 노크 중이고 복도 정면 끝에 있다. 플레이어는 소화기함 비트 구역
+		// (X > 292)의 동쪽에 선다. 그 안에 서 있었더니 사진 찍는 도중에 튜토리얼 전체가 발화했고
+		// 캡처 리셋이 다음 정지 화면 둘을 침실에서 찍었다.
 		// 낮게 기는 몸과 얼굴이 평소 카메라 높이에서 함께 보이는 거리.
 		CaptureParkEntity(FVector(150.0f, -305.0f, 960.0f), 0.0f);
 		CaptureTeleportPlayer(FVector(420.0f, -305.0f, 997.0f), 180.0f, -24.0f);
 		break;
 	case 2:
-		// Looking down the stair throat at the half-landing cameo.
+		// 계단 목을 내려다보며 반 층 참의 카메오를 본다.
 		if (Entity)
 		{
 			Entity->TeleportTo(
@@ -11991,12 +11937,12 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 			Entity->SetPatrolPoints({AIGNightOneBeatDirector::GetSightingStagePoint()});
 			Entity->SetGatherHoldForBeat(true);
 		}
-		// 4층 참 서쪽 난간에서 내려다본 3.5층 참. 그는 북쪽 벽에 이마를 댄 채 웅크려
+		// 4층 참 서쪽 난간에서 내려다본 3.5층 참. 위층 사람은 북쪽 벽에 이마를 댄 채 웅크려
 		// 1.5 m 아래, 3 m 앞에 있다.
 		CaptureTeleportPlayer(FVector(-522.0f, -272.0f, 997.0f), 90.0f, -38.0f);
 		break;
 	case 3:
-		// The noise ripple, moments after a deliberate sound.
+		// 일부러 낸 소리 직후의 소음 파문.
 		if (Entity)
 		{
 			Entity->SetGatherHoldForBeat(false);
@@ -12004,16 +11950,16 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureTeleportPlayer(FVector(60.0f, -305.0f, 997.0f), 0.0f, -4.0f);
 		break;
 	case 4:
-		// The sealed common entrance and its refusal prompt.
+		// 봉쇄된 공동현관과 거부 안내.
 		CaptureParkEntity(FVector(540.0f, -305.0f, 960.0f), 180.0f);
 		CaptureTeleportPlayer(FVector(630.0f, -295.0f, 92.0f), -90.0f, -6.0f);
 		break;
 	case 5:
-		// P1: the meter cabinet with the fifth, nameless dial.
+		// P1: 다섯 번째, 이름 없는 다이얼이 있는 계량기함.
 		CaptureTeleportPlayer(FVector(505.0f, -300.0f, 92.0f), -62.0f, -10.0f);
 		break;
 	case 6:
-		// P2: the booth desk — ledger, carbon pad, monitor.
+		// P2: 관리실 책상: 대장, 먹지, 모니터.
 		//
 		// 이 컷의 주어는 「두 기록이 다르다」이므로 서류 두 장이 주인공이어야
 		// 한다. 예전 자리는 책상에서 1.1m 떨어져 -25도라 모니터가 화면을
@@ -12023,8 +11969,7 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureTeleportPlayer(FVector(113.0f, -180.0f, 92.0f), 90.0f, -45.0f);
 		break;
 	case 7:
-		// Burst: the extinguisher fall, with the entity resting so the
-		// physics beat stays unphotobombed.
+		// 버스트: 소화기 낙하. 존재는 쉬게 해서 물리 비트에 사진이 끼어들지 않게 한다.
 		if (Entity)
 		{
 			Entity->SetDormant(true);
@@ -12032,14 +11977,13 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureTeleportPlayer(FVector(20.0f, -300.0f, 997.0f), -17.0f, -30.0f);
 		break;
 	case 8:
-		// Burst: hear-investigate-chase-capture-reset, first person.
+		// 버스트: 듣고-조사하고-추격하고-포획하고-리셋, 1인칭.
 		if (Entity)
 		{
 			Entity->SetDormant(false);
 			Entity->TeleportTo(
-				// Start west of the extinguisher already shown in the previous
-				// burst. The capture must exercise pursuit, not photograph the
-				// capsule wedged against that settled physics prop.
+				// 앞 버스트에서 이미 보여 준 소화기의 서쪽에서 시작한다.
+				// 캡처는 그 가라앉은 물리 소품에 낀 캡슐을 찍는 게 아니라 추격을 보여 줘야 한다.
 				FVector(150.0f, -305.0f, 960.0f),
 				FRotator(0.0f, 180.0f, 0.0f),
 				false,
@@ -12049,7 +11993,7 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureTeleportPlayer(FVector(-250.0f, -305.0f, 997.0f), 0.0f, -4.0f);
 		break;
 	case 9:
-		// Dawn, then Hwang Sun-geum answering through her door.
+		// 새벽, 그리고 황순금이 문 너머로 대답한다.
 		//
 		// 401호 문 앞 47 cm에서 찍고 있었다. 화각이 78도이므로 그 거리에서
 		// 보이는 폭은 76 cm인데 문짝만 84 cm다 — 문틀도, 상인방도, 호수판도
@@ -12088,13 +12032,12 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureTeleportPlayer(FVector(-277.5f, -175.0f, 1068.0f), 90.0f, 8.0f);
 		break;
 	case 11:
-		// First 4.075 m leg, squeezed between tank base and guard rail. Start
-		// beyond the stair cheek wall so the shot proves the walkable lane
-		// instead of filling half the frame with the wall behind the door.
+		// 첫 4.075 m 구간, 탱크 밑동과 난간 사이로 좁다. 계단 옆벽 너머에서 시작해서
+		// 문 뒤의 벽이 프레임 절반을 채우지 않고 걸어갈 수 있는 길을 보여 준다.
 		CaptureTeleportPlayer(FVector(-150.0f, 220.0f, 1297.0f), 0.0f, -7.0f);
 		break;
 	case 12:
-		// The 90-degree turn and second physical fire door into the annex.
+		// 90도 꺾이는 곳과 별관으로 들어가는 두 번째 실물 방화문.
 		CaptureTeleportPlayer(FVector(130.0f, 350.0f, 1297.0f), 90.0f, -6.0f);
 		break;
 	case 13:
@@ -12103,11 +12046,11 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureTeleportPlayer(FVector(5.0f, 350.0f, 1297.0f), -90.0f, -4.0f);
 		break;
 	case 14:
-		// Ground-floor motor, volute, pipes and selector inside the booth.
+		// 1층 관리실 안의 모터, 볼류트, 배관, 선택기.
 		CaptureTeleportPlayer(FVector(225.0f, -220.0f, 96.0f), 158.0f, -35.0f);
 		break;
 	case 15:
-		// The real middle gypsum face before five strikes remove its collision.
+		// 다섯 번 때려 콜리전이 사라지기 전의 진짜 가운데 석고보드 면.
 		if (NightFour)
 		{
 			NightFour->SetFinaleCapturePreview(false, false);
@@ -12115,8 +12058,8 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureTeleportPlayer(FVector(50.0f, 700.0f, 1297.0f), 0.0f, -22.0f);
 		break;
 	case 16:
-		// Close enough to read the board grip and tired workwear as real 3D,
-		// while keeping the player camera under normal first-person control.
+		// 보드 그립과 지친 작업복이 실제 3D로 읽힐 만큼 가깝게,
+		// 플레이어 카메라는 보통 1인칭 조작 아래에 두고.
 		if (NightFour)
 		{
 			NightFour->SetFinaleCapturePreview(true, true);
@@ -12145,8 +12088,8 @@ void AIGListenerGreyboxDirector::EnterCaptureStep(const int32 StepIndex)
 		CaptureParkEntity(FVector(20.f, -305.f, 960.f), 0.f);
 		break;
 	case 19:
-		// 밤2 403호 문 앞(§8 2-1). 그는 문 옆 북벽에 옆머리를 대고 엎드려 주먹이 문짝 경첩 쪽 아래에 닿는다.
-		// 복도 동쪽에서 그를 보고, 403호 안에서 문을 밀어 그의 머리에 걸려 서는 것을 본다.
+		// 밤2 403호 문 앞(§8 2-1). 위층 사람은 문 옆 북벽에 옆머리를 대고 엎드려 주먹이 문짝 경첩 쪽 아래에 닿는다.
+		// 복도 동쪽에서 위층 사람을 보고, 403호 안에서 문을 밀어 머리에 걸려 서는 것을 본다.
 		if (NightPhase) { NightPhase->RestartTheHour(2); NightPhase->SetHourPaused(true); }
 		if (Entity) { Entity->SetDormant(false); }
 		if (NightTwoBeats) { NightTwoBeats->StageFigureForCapture(); }
@@ -12162,11 +12105,11 @@ void AIGListenerGreyboxDirector::AdvanceNightCapture()
 	constexpr float TickSeconds = 0.04f;
 	CaptureStepSeconds += TickSeconds;
 
-	// Burst frames ride the same timer. Each 1080p PNG write stalls the next
-	// request, so a fixed cadence would drop frames and punch holes in the
-	// numbering — and ffmpeg's image sequence reader stops at the first gap.
-	// Requesting only when the previous shot has been consumed keeps the
-	// sequence continuous at whatever rate the disk actually sustains.
+	// 버스트 프레임은 같은 타이머에 얹힌다. 1080p PNG를 쓸 때마다 다음 요청이 멈추니
+	// 주기를 고정하면 프레임이 떨어져서 번호에 구멍이 나고,
+	// ffmpeg의 이미지 시퀀스 리더는 첫 구멍에서 멈춘다.
+	// 앞의 샷이 소비된 뒤에만 요청하면 디스크가 버티는 속도가 얼마든
+	// 시퀀스가 끊기지 않는다.
 	if (bCaptureBurstActive)
 	{
 		if (!FScreenshotRequest::IsScreenshotRequested())
@@ -12228,8 +12171,8 @@ void AIGListenerGreyboxDirector::AdvanceNightCapture()
 		{
 			CaptureShot(TEXT("night1-card"));
 		}
-		// Hold here until the card scrim (4.2 s) and the wake-restore inner
-		// voice have both drained, so every later still gets a clean HUD.
+		// 카드 스크림(4.2초)과 기상 복원 내면의 소리가 둘 다 빠질 때까지 여기서 기다려서
+		// 이후의 모든 정지 화면이 깨끗한 HUD를 얻게 한다.
 		if (StepDone(8.5f))
 		{
 			EnterCaptureStep(1);
@@ -12325,9 +12268,9 @@ void AIGListenerGreyboxDirector::AdvanceNightCapture()
 		{
 			CaptureBeginBurst(TEXT("chase"), 7.4f);
 		}
-		// Two sounds a second apart: the first turns its head, the second
-		// starts the chase the GIF exists for. The capture and the wake in
-		// bed both land inside the frame window on purpose.
+		// 1초 간격의 소리 둘: 첫 번째는 고개를 돌리게 하고, 두 번째는
+		// 이 GIF가 존재하는 이유인 추격을 시작한다. 캡처와 침대에서의 기상은
+		// 일부러 프레임 구간 안에 둘 다 들어간다.
 		if (ActionB(0.5f) && NoiseSubsystem)
 		{
 			NoiseSubsystem->ReportNoise(
@@ -12551,8 +12494,8 @@ void AIGListenerGreyboxDirector::AdvanceNightCapture()
 		}
 		if (ActionB(3.2f) && Door)
 		{
-			// 403호 안에서 문을 민 것처럼 연다. 바깥으로 여는 문짝이 그의 머리에 걸려 서야 한다. 복도에서
-			// 경첩 쪽을 내려다본다(안에서 열면 그 소리에 그가 깨어 틈으로 붙잡는다).
+			// 403호 안에서 문을 민 것처럼 연다. 바깥으로 여는 문짝이 위층 사람의 머리에 걸려 서야 한다. 복도에서
+			// 경첩 쪽을 내려다본다(안에서 열면 그 소리에 위층 사람이 깨어 틈으로 붙잡는다).
 			CaptureTeleportPlayer(FVector(190.f, -330.f, 997.f), 160.f, -38.f);
 			Door->BeginScriptedSwing(true);
 		}
@@ -12639,7 +12582,7 @@ void AIGListenerGreyboxDirector::RefreshJeongwoo()
 		Talk->SetActorEnableCollision(bSeated);
 		Talk->SetInteractionEnabled(bSeated);
 	}
-	// 낮 동안에는 오토바이가 그녀가 안 볼 때 바뀌므로 자주 다시 본다.
+	// 낮 동안에는 오토바이가 유담이 안 볼 때 바뀌므로 자주 다시 본다.
 	if (!bWaiting)
 	{
 		GetWorldTimerManager().ClearTimer(JeongwooPollTimer);
@@ -12684,7 +12627,7 @@ void AIGListenerGreyboxDirector::HandleJeongwooTalk(AIGMissingFloorEvidence* Evi
 		Scope.SpeakerActor = TalkSpot;
 		Scope.EarshotRadius = IGListenerGreybox::TalkEarshotRadius;
 		Scope.bReplayIfInterrupted = true;
-		// 유담의 말은 머리에서, 정우의 말은 오토바이에 앉은 그의 입에서 난다.
+		// 유담의 말은 머리에서, 오토바이에 앉은 정우의 말은 입에서 난다.
 		IGVoice::Say(this, Speaker, Line, MoveTemp(Scope),
 			[TalkSpot]() -> FVector
 			{
@@ -12861,7 +12804,7 @@ void AIGListenerGreyboxDirector::RefreshStairNeighbor()
 	if (StairNeighborThoughtAt >= 0.0 && Now >= StairNeighborThoughtAt)
 	{
 		StairNeighborThoughtAt = -1.0;
-		// 그녀의 마지막 말을 듣지 못하고 자리를 떴으면 되뇔 말도 없다.
+		// 유담의 마지막 말을 듣지 못하고 자리를 떴으면 되뇔 말도 없다.
 		if (Narrative->HasBeatPlayed(IGListenerGreybox::StairNeighborHeardBeat))
 		{
 			AIGHorrorHUD::PushThought(
@@ -12894,14 +12837,14 @@ void AIGListenerGreyboxDirector::HandleStairNeighborMet(AIGStairNeighbor* Neighb
 	TWeakObjectPtr<AIGListenerGreyboxDirector> WeakThis(this);
 	const auto Say = [this, WeakNeighbor](const FText& Speaker, const FText& Line, TFunction<void(EIGDialogueEndReason)> OnEnded)
 	{
-		// 그녀는 말을 마치면 내려간다. 멀어진 사이 끊긴 말을 다시 들을 수는 없다.
+		// 유담은 말을 마치면 내려간다. 멀어진 사이 끊긴 말을 다시 들을 수는 없다.
 		FIGDialogueScope Scope;
 		Scope.Context = IGListenerGreybox::StairNeighborTalkContext;
 		Scope.Owner = this;
 		Scope.SpeakerActor = WeakNeighbor;
 		Scope.EarshotRadius = IGListenerGreybox::TalkEarshotRadius;
 		Scope.OnEnded = MoveTemp(OnEnded);
-		// 유담의 말은 머리에서, 303호의 말은 계단에 선 그녀의 입에서 난다.
+		// 유담의 말은 머리에서, 303호의 말은 계단에 선 유담의 입에서 난다.
 		IGVoice::Say(this, Speaker, Line, MoveTemp(Scope),
 			[WeakNeighbor]() -> FVector
 			{
@@ -12911,7 +12854,7 @@ void AIGListenerGreyboxDirector::HandleStairNeighborMet(AIGStairNeighbor* Neighb
 			},
 			IGVoice::IsYudam(Speaker) ? IGVoice::ESource::Self : IGVoice::ESource::Person);
 	};
-	// 고함은 치지 않는다. 그녀도 들었고, 대답하지 않은 사람이다(EXPANSION_PLAN §2.3). 한 번에 세 줄까지다.
+	// 고함은 치지 않는다. 유담도 들었고, 대답하지 않은 사람이다(EXPANSION_PLAN §2.3). 한 번에 세 줄까지다.
 	const FText Speaker = NSLOCTEXT("IGMissingFloor", "Neighbor303Speaker", "303호");
 	Say(Speaker, NSLOCTEXT("IGMissingFloor", "Neighbor303Hello", "403호 맞죠? 저 303호예요."), nullptr);
 	Say(NSLOCTEXT("IGMissingFloor", "YudamCounterSpeaker", "백유담"),

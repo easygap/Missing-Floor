@@ -90,7 +90,7 @@ namespace IGListenerTuning
 			break;
 
 		case EIGNightDifficulty::ListenOnly:
-			// 그는 여전히 듣고, 여전히 온다. 다만 달려들지 않고 잡지 않는다.
+			// 위층 사람은 여전히 듣고, 여전히 온다. 다만 달려들지 않고 잡지 않는다.
 			// 매복도 사라진다 — 잡을 수 없는 매복은 연출일 뿐 압박이 아니다.
 			Tuning.bChaseEnabled = false;
 			Tuning.bCaptureEnabled = false;
@@ -155,8 +155,7 @@ namespace IGListenerTuning
 
 	EIGNightDifficulty ResolveActiveDifficulty()
 	{
-		// Harness and QA switch, deliberately not written back: a validation run
-		// must never change what the player chose.
+		// 하네스와 QA용 스위치라 일부러 저장하지 않는다. 검증 실행이 플레이어가 고른 값을 바꾸면 안 된다.
 		int32 Override = INDEX_NONE;
 		if (FParse::Value(
 			FCommandLine::Get(),

@@ -90,9 +90,9 @@ Require-All $greybox @(
 	'MakeNightThreeFirstReport();'
 ) '05:30 report belongs to dawn'
 
-# --- 그가 길을 막고 선다 ---------------------------------------------------
+# --- 위층 사람이 길을 막고 선다 ---------------------------------------------------
 # 복도 안쪽은 Y -375..-235로 폭이 140cm뿐이다. 계단코어(X=-277.5)와 403호 문(X=101)
-# 사이에 세우므로 지나치는 일이 실제로 좁다. 그는 남쪽 벽에 엎드려 옆머리를 대고 있다.
+# 사이에 세우므로 지나치는 일이 실제로 좁다. 위층 사람은 남쪽 벽에 엎드려 옆머리를 대고 있다.
 # 벽 자세는 몸을 벽과 나란히 두고 벽에서 70cm만 차지해 북쪽에 70cm가 남는다. 복도 가운데
 # (Y -300)에 세우던 때는 지나갈 틈이 없었고(2026-10-19 실제 입력 검사), 벽을 정면으로 보고
 # 30cm 앞에 세우던 때는 머리와 상체가 벽에 묻혔다(같은 날 검토).
@@ -121,7 +121,7 @@ Require-All $listener @(
 	'PlayBodyAnim(EIGListenerBodyAnim::BangWall, false, KnockRate);',
 	'EnsureWallPose(bWaitStirred ? 0.6f : 0.0f);'
 ) 'wall listen pose runtime'
-# ParkForBeat가 반응을 지운다. 이것이 없으면 P4의 세 탭 직후에 세운 그가
+# ParkForBeat가 반응을 지운다. 이것이 없으면 P4의 세 탭 직후에 세운 위층 사람이
 # 별관의 소리를 향해 기어 나간다 — 비트 2-1도 같은 이유로 같은 함수를 쓴다.
 Require-All $listenerHeader @(
 	'void ParkForBeat(const FVector& Where, float Yaw);'
@@ -142,7 +142,7 @@ Require-All $nightTwoBeat @(
 ) '비트 2-1 uses the same park'
 
 # --- 강제하지 않는다 -------------------------------------------------------
-# 비트는 그가 기다리는 동안 지나갈 때만 기록된다. 몰래 지나가는 것은 막지
+# 비트는 위층 사람이 기다리는 동안 지나갈 때만 기록된다. 몰래 지나가는 것은 막지
 # 않으며, 그래도 밤은 403호에서 끝난다.
 Require-All $nightThree @(
 	'EIGListenerState::Waiting',

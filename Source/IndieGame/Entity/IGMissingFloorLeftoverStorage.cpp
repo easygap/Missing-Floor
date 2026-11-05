@@ -89,7 +89,7 @@ namespace IGLeftoverStorage
 	 */
 	const FVector JeongwooBraceSpot(45.36f, -80.27f, StorageZ);
 	/**
-	 * 문을 잡고 기다리는 자리. 302호 문간(X -75..15) 바로 앞에 서면 그녀가 방을 못 나와서, 복도의 서쪽
+	 * 문을 잡고 기다리는 자리. 302호 문간(X -75..15) 바로 앞에 서면 유담이 방을 못 나와서, 복도의 서쪽
 	 * 문설주 바깥에 서서 문틀 모서리(-75, -238.5)를 오른손으로 잡는다. A_Jeongwoo_HoldDoor는 오른손을 몸
 	 * 오른쪽 42 cm, 앞 34 cm에 두니 복도를 따라 동쪽(문간 쪽)을 보고 선다. 예전 자리 (-104, -262)는 복도
 	 * 북벽에서 23 cm라 문틀 쪽으로 돌아서면 팔이 벽을 뚫었다. 문간 가운데와 80 cm 떨어져 둘의 캡슐(26 + 30)이
@@ -104,7 +104,7 @@ namespace IGLeftoverStorage
 	constexpr float JeongwooDoorLaneX = -35.0f;
 	/** 판을 받친 채 기다리는 시간. 그사이 상자를 당기지 않으면 판을 놓고 문으로 간다. */
 	constexpr double BraceWaitSeconds = 40.0;
-	/** 문을 잡고 기다리는 시간. 그 뒤로는 먼저 내려간다(그녀는 302호를 더 볼 수 있다). */
+	/** 문을 잡고 기다리는 시간. 그 뒤로는 먼저 내려간다(유담은 302호를 더 볼 수 있다). */
 	constexpr double DoorWaitSeconds = 150.0;
 	/** 같이 못 뺀 오빠 상자를 정우가 아침에 두고 간 자리. 403호 문 왼쪽 벽 앞, 문 열리는 길 밖이다. */
 	const FTransform DeliveredBoxSpot(FRotator(0.0f, 8.0f, 0.0f), FVector(2.0f, -255.0f, 900.0f));
@@ -907,7 +907,7 @@ void AIGMissingFloorLeftoverDirector::TickWardrobeMove()
 	{
 		GetWorldTimerManager().ClearTimer(WardrobeTimer);
 		WardrobeMoveStart = -1.0;
-		// 정우가 아직 판 뒤에 있을 때의 발견이다. 그를 꺼낸 뒤에는 이 말이 뒤늦게 뜨지 않는다. 그 점검구가
+		// 정우가 아직 판 뒤에 있을 때의 발견이다. 정우를 꺼낸 뒤에는 이 말이 뒤늦게 뜨지 않는다. 그 점검구가
 		// 판을 누르던 틈보다 크다는 것, 그래서 무엇이 옮겨 갈지는 보고 듣는 사람이 잇는다.
 		if (AIGAccessHatch* LargeHatch = Hatches.FindRef(GapLarge))
 		{
@@ -1144,8 +1144,8 @@ void AIGMissingFloorLeftoverDirector::PullDohaBox()
 			{
 				Route.Append({FVector(-18.0f, 36.0f, StorageZ), JeongwooOutSpot});
 			}
-			// 상자를 당기는 그녀는 상자 서쪽 (25, -41) 언저리에 선다. 방 가운데에서 받치는 자리로 곧장 가면 22 cm
-			// 곁을 지나 몸이 그녀를 뚫어서, 남서쪽으로 크게 돌아 60 cm 밖을 지난다.
+			// 상자를 당기는 유담은 상자 서쪽 (25, -41) 언저리에 선다. 방 가운데에서 받치는 자리로 곧장 가면 22 cm
+			// 곁을 지나 몸이 유담을 뚫어서, 남서쪽으로 크게 돌아 60 cm 밖을 지난다.
 			Route.Add(FVector(-40.0f, -105.0f, StorageZ));
 		}
 		StorageStage = EStorage::Bracing;
@@ -1181,7 +1181,7 @@ void AIGMissingFloorLeftoverDirector::PullDohaBox()
 	// 빠졌다. 걸렸다는 말과 받치는 동안의 말은 이제 지난 일이다. 안에 오빠의 공구 주머니가 있다.
 	Hush(IGLeftoverDialogue::BoxStuck);
 	Hush(IGLeftoverDialogue::Brace);
-	// 걸렸던 모서리가 빠지며 상자가 발치까지 끌려 나온다. 다 나오면 그녀가 챙긴다.
+	// 걸렸던 모서리가 빠지며 상자가 발치까지 끌려 나온다. 다 나오면 유담이 챙긴다.
 	SlideDohaBox(40.0f, 0.55f, true);
 	Take(DohaBox);
 	Take(ToolPouch);
@@ -1216,7 +1216,7 @@ void AIGMissingFloorLeftoverDirector::JeongwooLeave()
 		GetWorldTimerManager().SetTimer(SceneTimer, this, &AIGMissingFloorLeftoverDirector::JeongwooLeave, 0.5f, false);
 		return;
 	}
-	// 정우가 먼저 302호 문으로 가서 문을 잡고 기다린다. 그녀가 문을 지나 나오면 같이 나간 것이고,
+	// 정우가 먼저 302호 문으로 가서 문을 잡고 기다린다. 유담이 문을 지나 나오면 같이 나간 것이고,
 	// 남아서 더 보면 기다리다가 먼저 내려간다. 상자를 당기면 돌아와 판을 받친다.
 	StorageStage = EStorage::Leaving;
 	StorageStageAt = GetWorld()->GetTimeSeconds();
@@ -1342,7 +1342,7 @@ void AIGMissingFloorLeftoverDirector::JeongwooGoDownstairs(const bool bTogether)
 	}
 	if (Narrative)
 	{
-		// 같이 나왔든 먼저 내려갔든 그녀가 꺼내 준 것이다. 낮의 문자와 결말이 이 상태를 본다.
+		// 같이 나왔든 먼저 내려갔든 유담이 꺼내 준 것이다. 낮의 문자와 결말이 이 상태를 본다.
 		Narrative->MutableLeftover().JeongwooState = LeftTogether;
 		if (bTogether)
 		{
@@ -1381,7 +1381,7 @@ void AIGMissingFloorLeftoverDirector::UpdateJeongwooArrival()
 	}
 	if (StorageStage == EStorage::Bracing && !Jeongwoo->IsWalking())
 	{
-		// 판을 받친 채 그녀가 방을 나갔거나 오래 안 당겼다. 받치는 장면이 밤 내내 남지 않게 판을 놓는다.
+		// 판을 받친 채 유담이 방을 나갔거나 오래 안 당겼다. 받치는 장면이 밤 내내 남지 않게 판을 놓는다.
 		if (!StorageRoomBoxContainsPlayer() || Now - StorageStageAt > BraceWaitSeconds)
 		{
 			JeongwooStopBracing();
@@ -1392,7 +1392,7 @@ void AIGMissingFloorLeftoverDirector::UpdateJeongwooArrival()
 	{
 		return;
 	}
-	// 그녀가 302호를 나와 복도에 서면 같이 나온 것이다. 남아서 더 보면 기다리다가 먼저 내려간다.
+	// 유담이 302호를 나와 복도에 서면 같이 나온 것이다. 남아서 더 보면 기다리다가 먼저 내려간다.
 	if (!StorageRoomBoxContainsPlayer())
 	{
 		JeongwooGoDownstairs(true);
@@ -1420,7 +1420,7 @@ void AIGMissingFloorLeftoverDirector::SelfEscapeAtDawn()
 	FIGLeftoverState& State = Narrative->MutableLeftover();
 	if (State.JeongwooState == Trapped || State.JeongwooState == Freed)
 	{
-		// 새벽이 오며 누르던 것이 풀렸다. 판이 이미 풀려 밀고 나오던 참(Released)이면 그녀가 꺼낸 것이고,
+		// 새벽이 오며 누르던 것이 풀렸다. 판이 이미 풀려 밀고 나오던 참(Released)이면 유담이 꺼낸 것이고,
 		// 판 뒤에 갇혀 있었으면 정우는 혼자 판을 밀고 나갔다.
 		const bool bRescued = State.JeongwooState == Freed || StorageStage == EStorage::Released;
 		State.JeongwooState = bRescued ? LeftTogether : SelfEscaped;
@@ -2003,8 +2003,8 @@ void AIGMissingFloorLeftoverDirector::HandleSiteMatch(AIGLeftoverTarget* Target)
 	Narrative->RecordWitness(EIGMissingFloorWitness::InspectionCoverMatched);
 	MarkExamined(FName(TEXT("Annex.SiteMatch")));
 	// 덮개를 덧판에 대 본다. 틀 날개 구멍 넷 뒤로 덧판 나사 넷이 보이고, 덧판 양쪽 끝 나사 둘은 덮개 밖에
-	// 남는다. 그녀는 보이는 것만 말한다. 덮개를 떼어 간 뒤 그 구멍에 덧판을 박았다는 것은 보는 사람이
-	// 잇고, 넷째 밤 관리인 앞에서 그녀가 처음 입 밖에 낸다.
+	// 남는다. 유담은 보이는 것만 말한다. 덮개를 떼어 간 뒤 그 구멍에 덧판을 박았다는 것은 보는 사람이
+	// 잇고, 넷째 밤 관리인 앞에서 유담이 처음 입 밖에 낸다.
 	PlaySound(UIGToneSequenceSoundWave::CreateKickedPropKnock(this, true), SiteMatchSpot, 0.4f, 0.9f);
 	SiteHoldStart = GetWorld()->GetTimeSeconds();
 	SiteSetDownStart = -1.0;

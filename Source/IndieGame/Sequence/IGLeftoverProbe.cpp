@@ -1110,7 +1110,7 @@ void AIGLeftoverProbe::Tick(const float DeltaSeconds)
 		{
 			return;
 		}
-		// 장부 책상 앞. 그가 깨면 책상 밑에 숨는다(관리실은 좁아서 그냥 서 있으면 지나가다 안다).
+		// 장부 책상 앞. 관리인이 깨면 책상 밑에 숨는다(관리실은 좁아서 그냥 서 있으면 지나가다 안다).
 		Stand(FVector(133.0f, -175.0f, 0.0f), FVector(133.0f, -110.0f, 80.0f));
 		if (Player.IsValid() && Player->GetFlashlight())
 		{
@@ -1163,7 +1163,7 @@ void AIGLeftoverProbe::Tick(const float DeltaSeconds)
 		{
 			// 필로티에서 사슬을 푸는 중이다. 안쪽 방으로 들어간다.
 			Check(Mok->IsOnErrand() && !Mok->IsErrandReturning(), TEXT("n2_manager_busy_at_cart"));
-			// 필로티에서 손수레 서쪽 끝에 서서 사슬을 푸는 그와, 뒷벽에 접어 세운 손수레.
+			// 필로티에서 손수레 서쪽 끝에 서서 사슬을 푸는 관리인과, 뒷벽에 접어 세운 손수레.
 			Check(!IGLeftoverProbe::PilotiPileShown(Director)
 					&& IGLeftoverProbe::CartStandsAt(Director, FVector(-205.0f, -240.0f, 0.0f)),
 				TEXT("n2_cart_alone_on_piloti_wall"));
@@ -1670,7 +1670,7 @@ void AIGLeftoverProbe::Tick(const float DeltaSeconds)
 		}
 		if (bDawnBraceVariant)
 		{
-			// 받치는 한가운데 새벽이 온다. 그녀가 꺼낸 정우는 같이 나간 것이고, 못 뺀 상자는 정우가 챙긴다.
+			// 받치는 한가운데 새벽이 온다. 유담이 꺼낸 정우는 같이 나간 것이고, 못 뺀 상자는 정우가 챙긴다.
 			if (NightPhase.IsValid())
 			{
 				NightPhase->CompleteNightGoal();
@@ -3777,8 +3777,8 @@ void AIGLeftoverProbe::BuildNightThreeContinuation()
 	AimPoint(FVector(247.0f, 700.0f, 1266.0f), TEXT("n3av_aim_answer_wall"));
 	Until([WeakThree]() { return WeakThree.IsValid() && WeakThree->GetAnswerTarget() && WeakThree->GetAnswerTarget()->IsInteractionEnabled(); },
 		8.0f, TEXT("n3av_answer_wall_ready"));
-	// 준비(상태): 재워 두었던 위층 사람을 대답 직전에 깨운다. 게임에서 그는 이 밤 내내 깨어 있다. 대답과
-	// 같은 프레임에 밤3 감독이 그를 4층 복도 벽 앞에 세우고 붙든다(깨우기가 붙들림을 지우므로 먼저 깨운다).
+	// 준비(상태): 재워 두었던 위층 사람을 대답 직전에 깨운다. 게임에서는 이 밤 내내 깨어 있다. 대답과
+	// 같은 프레임에 밤3 감독이 위층 사람을 4층 복도 벽 앞에 세우고 붙든다(깨우기가 붙들림을 지우므로 먼저 깨운다).
 	Until([this]()
 	{
 		for (TActorIterator<AIGListenerEntity> It(GetWorld()); It; ++It)
@@ -3811,7 +3811,7 @@ void AIGLeftoverProbe::BuildNightThreeContinuation()
 	Walk(FVector(-277.5f, -238.0f, FourthZ), 22.0f, TEXT("n3av_back_lower_flight"));
 	Walk(FVector(-262.0f, -292.0f, FourthZ), 25.0f, TEXT("n3av_back_roof_stair_foot"));
 	// 복도의 그(남쪽 벽에 엎드려 옆머리를 대고 서쪽을 본다)를 계단 밑에서 보자마자 박자로 대답해 세운 뒤,
-	// 북쪽으로 어깨를 스치며 옆을 지나 403호로 간다. 그를 보면 붙들림이 풀려 걸음 소리를 듣기 시작한다.
+	// 북쪽으로 어깨를 스치며 옆을 지나 403호로 간다. 위층 사람을 보면 붙들림이 풀려 걸음 소리를 듣기 시작한다.
 	AimPoint(FVector(-135.0f, -345.0f, FourthZ + 30.0f), TEXT("n3av_look_at_figure"));
 	Until([this]() { Shoot(TEXT("n3av_figure_at_wall")); return true; }, 0.1f, TEXT("av_shot_figure"));
 	Press(nullptr, 0.08f, TEXT("n3av_answer_tap1"), EKeys::Q);

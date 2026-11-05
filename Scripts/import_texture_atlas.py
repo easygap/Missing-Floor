@@ -77,8 +77,7 @@ def _require_property(texture, name, value, why):
 def import_texture_atlas() -> int:
     manifest = try_load_manifest()
     if manifest is None:
-        # No packed atlas in this checkout. Every print material falls back to
-        # its own texture, which is the pre-atlas behaviour and still ships.
+        # 이 체크아웃에는 패킹된 아틀라스가 없다. 인쇄 머티리얼은 모두 자기 텍스처로 폴백하는데, 아틀라스 이전 동작이고 배포에도 문제없다.
         unreal.log_warning(
             "PRINT_ATLAS_IMPORT PASS pages=0 entries=0 "
             "(no manifest; run Scripts/build_texture_atlas.py)"
@@ -111,18 +110,15 @@ def import_texture_atlas() -> int:
         if texture is None:
             raise RuntimeError(f"Atlas page import failed: {asset_path}")
 
-        # Clamp: an atlas rect has no wrap. Without this a UV that lands a
-        # hair past 1.0 on one entry samples whatever is packed opposite it.
+        # 클램프: 아틀라스 사각형은 랩이 없다. 이것이 없으면 UV가 1.0을 조금 넘는 항목이 반대쪽에 패킹된 것을 샘플링한다.
         _require_property(
             texture, "address_x", unreal.TextureAddress.TA_CLAMP,
             "an atlas rect has no wrap")
         _require_property(
             texture, "address_y", unreal.TextureAddress.TA_CLAMP,
             "an atlas rect has no wrap")
-        # A full mip chain from the texture group. Unreal has no per-texture
-        # cap on how far it goes, so the 8 px gutter is what keeps neighbours
-        # out of the sample: it survives to mip 3, by which point a notice is
-        # thirty-odd pixels on screen and nothing on it is readable anyway.
+        # 텍스처 그룹의 전체 밉 체인. Unreal에는 텍스처별로 어디까지 내려갈지 제한이 없어서, 이웃이 샘플에 못 들어오게 막는 건 8 px 거터다. 거터는 밉
+        # 3까지 살아남고, 그 지점이면 공지문이 화면에서 서른 몇 픽셀이라 어차피 읽을 수 있는 게 없다.
         _set_if_supported(texture, "mip_gen_settings",
                           unreal.TextureMipGenSettings.TMGS_FROM_TEXTURE_GROUP)
         _set_if_supported(texture, "num_cinematic_mip_levels", 0)
@@ -136,8 +132,7 @@ def import_texture_atlas() -> int:
         _require_property(
             texture, "never_stream", True,
             "the streamer underestimates mips for atlas UV rects")
-        # BC7 keeps the small Korean type on the notices legible; the pages are
-        # the only textures in the project where several signs share one block.
+        # BC7은 공지문의 작은 한글이 읽히게 한다. 이 페이지들은 여러 간판이 한 블록을 공유하는 이 프로젝트의 유일한 텍스처다.
         _require_property(
             texture,
             "compression_settings",
@@ -147,14 +142,10 @@ def import_texture_atlas() -> int:
         _require_property(
             texture, "srgb", True, "the pages are colour, not data")
 
-        # Compression, sRGB and addressing all change how the texture is
-        # built, not just how it is described, so nudge a rebuild before the
-        # save. Best effort only: no other importer in this project calls it
-        # -- import_photo_textures.py and generate_surface_textures.py both
-        # set properties and go straight to save_loaded_assets, and their
-        # textures are correct -- so this is belt over a brace that already
-        # holds. If the method is not exposed in this UE minor, the read-back
-        # above has already proved the properties took.
+        # 압축, sRGB, 어드레싱은 텍스처가 기술되는 방식만이 아니라 만들어지는 방식을 바꾼다. 그래서 저장 전에 리빌드를 유도한다. 최선의 노력일 뿐이다. 이
+        # 프로젝트에서 다른 임포터는 이걸 호출하지 않고 import_photo_textures.py와 generate_surface_textures.py도 속성을
+        # 설정한 뒤 바로 save_loaded_assets로 가는데 텍스처가 맞게 나오니, 이것은 이미 버티고 있는 것에 덧대는 보강이다. 이 UE 마이너에서 메서드가
+        # 노출되지 않아도 위의 읽기 확인이 속성이 적용됐음을 이미 증명했다.
         try:
             texture.post_edit_change()
         except Exception:  # noqa: BLE001 - not fatal; the save still lands

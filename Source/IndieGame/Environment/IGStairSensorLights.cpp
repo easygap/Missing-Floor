@@ -417,7 +417,7 @@ void AIGStairSensorLights::SetLampOn(const int32 Index, const bool bOn, const bo
 	if (!bSilent)
 	{
 		// 천장 속 계전기가 붙고 떨어지는 소리. 켜질 때가 조금 더 또렷하다. 위층 사람은
-		// 이 소리를 듣지 않는다 — 그를 부르는 것은 등을 켜려고 움직인 발소리다.
+		// 이 소리를 듣지 않는다 — 부르는 것은 등을 켜려고 움직인 발소리다.
 		IGAudio::SpawnOneShotAt(
 			this,
 			UIGToneSequenceSoundWave::CreateRelayClick(this),

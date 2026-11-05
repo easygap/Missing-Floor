@@ -13,10 +13,9 @@ class UIGBeamDustComponent;
  * 현관 신발장 위에서 챙긴 뒤 가지고 다니는 손전등. 챙긴 기록(State.MissingFloor.HasFlashlight)이
  * 저장되고, 밤이 손전등을 몰래 쥐여 주지 않는다.
  *
- * It is deliberately a poor light: a warm, narrow, slightly uneven beam from
- * a cheap convenience-store torch. Three things make it feel handheld rather
- * than head-mounted — the beam lags the view by a few degrees, it swings with
- * the walk cycle, and the contact of a footfall nudges it.
+ * 일부러 형편없는 손전등이다. 편의점에서 파는 싸구려 토치의 따뜻하고 좁고
+ * 약간 고르지 않은 빔이다. 머리에 단 게 아니라 손에 든 느낌을 주는 것이 세 가지다.
+ * 빔이 시야보다 몇 도 늦게 따라오고, 걸음 주기에 맞춰 흔들리고, 발이 닿을 때 살짝 밀린다.
  *
  * 건전지는 켜 둔 만큼 닳는다(새것으로 12분). 다 닳아도 빛이 꺼지지는 않고 발밑을
  * 비출 만큼은 남아 진행이 막히지 않는다. 꺼 두면 조금 살아나고, 20% 아래에서는
@@ -40,7 +39,7 @@ public:
 		ELevelTick TickType,
 		FActorComponentTickFunction* ThisTickFunction) override;
 
-	/** Turns the torch on/off. Returns the new state. */
+	/** 손전등을 켜거나 끈다. 바뀐 상태를 반환한다. */
 	UFUNCTION(BlueprintCallable, Category = "Flashlight")
 	bool Toggle();
 
@@ -51,18 +50,17 @@ public:
 	bool IsOn() const { return bOn; }
 
 	/**
-	 * Whether the beam is actually putting out useful light right now.
+	 * 빔이 지금 쓸 만한 빛을 실제로 내고 있는지.
 	 *
-	 * Not the same as IsOn(): a pressure cue can brown the beam out to about a
-	 * tenth for a fraction of a second at a time while the switch stays on.
-	 * The fear model has to see those frames as darkness, otherwise the
-	 * visually blackest moments in the game read as "fully lit" and the
-	 * player's pulse drops exactly when it should spike.
+	 * IsOn()과 다르다. 압박 연출이 스위치는 켜 둔 채 빔을 한 번에 아주 잠깐
+	 * 10분의 1쯤으로 약하게 만들 수 있다. 공포 모델은 그 프레임을 어둠으로 봐야 한다.
+	 * 그렇지 않으면 게임에서 시각적으로 가장 까만 순간이 완전히 밝은 것으로 읽혀서,
+	 * 플레이어의 맥박이 올라가야 할 바로 그때 떨어진다.
 	 */
 	UFUNCTION(BlueprintPure, Category = "Flashlight")
 	bool IsProvidingLight() const { return bOn && BrownOutTimer <= 0.0f; }
 
-	/** Whether the player has picked the torch up at all. */
+	/** 플레이어가 손전등을 집은 적이 있는지. */
 	UFUNCTION(BlueprintCallable, Category = "Flashlight")
 	void SetAvailable(bool bNewAvailable);
 
@@ -92,10 +90,10 @@ public:
 	void AddSpareBattery() { ++SpareBatteries; }
 	int32 GetSpareBatteries() const { return SpareBatteries; }
 
-	/** Nudges the beam, e.g. on a footfall or a scare. */
+	/** 빔을 툭 민다. 발소리나 놀람 연출 때 쓴다. */
 	void AddImpulse(const FRotator& Impulse);
 
-	/** Presentation-only darkness cue; switch and availability stay intact. */
+	/** 연출 전용 어둠 큐. 스위치와 사용 가능 여부는 그대로다. */
 	void TriggerBrownOut(float DurationSeconds);
 
 	/**
@@ -105,16 +103,16 @@ public:
 	void PlayKnockLoose();
 	void ClearKnockLoose();
 
-	/** The suspended plaster dust this beam reveals. See §11 V1. */
+	/** 이 빔이 드러내는 공중의 석고 먼지. §11 V1 참고. */
 	UFUNCTION(BlueprintPure, Category = "Flashlight")
 	UIGBeamDustComponent* GetBeamDust() const { return BeamDust; }
 
 protected:
-	/** Beam intensity in candelas at full charge. */
+	/** 완충 상태에서 빔의 세기(칸델라). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Flashlight", meta = (ClampMin = "0.0"))
 	float BeamIntensity = 7600.0f;
 
-	/** How fast the beam catches up to the view; lower is heavier in the hand. */
+	/** 빔이 시야를 따라잡는 속도. 낮을수록 손에 묵직하다. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Flashlight", meta = (ClampMin = "0.5"))
 	float SwayFollowSpeed = 7.5f;
 
@@ -133,9 +131,8 @@ private:
 	TObjectPtr<USpotLightComponent> Spill;
 
 	/**
-	 * Airborne plaster dust inside the cone. It belongs to the torch because
-	 * only the torch can reveal it, and it is driven from the beam's own swayed
-	 * transform so the motes hang in the building rather than on the view.
+	 * 원뿔 안에 떠 있는 석고 먼지. 손전등만 이것을 드러낼 수 있으니 손전등 소속이고,
+	 * 흔들린 빔 자체의 트랜스폼으로 구동하므로 알갱이는 시야가 아니라 건물에 걸려 있다.
 	 */
 	UPROPERTY(VisibleAnywhere, Category = "Flashlight", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UIGBeamDustComponent> BeamDust;

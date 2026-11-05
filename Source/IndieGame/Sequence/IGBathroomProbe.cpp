@@ -49,7 +49,7 @@ namespace IGBathroomProbe
 
 AIGBathroomProbe::AIGBathroomProbe()
 {
-	// 검사기는 매 프레임 그녀와 문, 위층 사람을 잰다. -IGBathroomProbe로만 선다.
+	// 검사기는 매 프레임 유담과 문, 위층 사람을 잰다. -IGBathroomProbe로만 선다.
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.TickGroup = TG_PostPhysics;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root")));
@@ -162,7 +162,7 @@ void AIGBathroomProbe::Shoot(const TCHAR* Name)
 bool AIGBathroomProbe::ShootFrom(const TCHAR* Name, const FVector& At, const FRotator& Rotation, const FVector& Lamp,
 	const float DeltaSeconds)
 {
-	// 방 안 카메라와 작업등을 세워 한 장 찍고 그녀 화면으로 돌린다. 화면을 돌린 프레임은 아직 예전 화면이라 조금 기다린다.
+	// 방 안 카메라와 작업등을 세워 한 장 찍고 유담 화면으로 돌린다. 화면을 돌린 프레임은 아직 예전 화면이라 조금 기다린다.
 	UWorld* World = GetWorld();
 	AIGPlayerCharacter* Character = Player.Get();
 	APlayerController* PC = World ? World->GetFirstPlayerController() : nullptr;
@@ -215,7 +215,7 @@ bool AIGBathroomProbe::ShootFrom(const TCHAR* Name, const FVector& At, const FRo
 void AIGBathroomProbe::HandleNoise(const FIGNoiseEvent& Event)
 {
 	// 욕실 문 손잡이를 밖에서 돌려 본 소리(0.3). 문이 낸 소리로 보고되고, 문 앞 공기에 조금
-	// 먹혀(0.06) 0.24쯤으로 들어온다. 그녀의 숨과 심장(0.04)과는 넉넉히 갈린다.
+	// 먹혀(0.06) 0.24쯤으로 들어온다. 유담의 숨과 심장(0.04)과는 넉넉히 갈린다.
 	if (Phase == 7 && Event.Loudness >= 0.2f && Event.Instigator.Get() == Door.Get())
 	{
 		if (!bRattleHeard)
@@ -469,7 +469,7 @@ void AIGBathroomProbe::Tick(const float DeltaSeconds)
 				*ListenerKnockAt.ToCompactString(), PhaseSeconds);
 		}
 		// 촬영할 때는 두드리러 선 몸이 욕실 문을 똑바로 보는지, 팔이 현관 단이나 문짝에 얹히지 않는지 방 북서쪽 위에서
-		// 본다. 문 앞 자리로 옮겨 서고 방향을 바로잡을 때까지 1.5초 기다린다. 그녀는 욕실 안이라 그녀 눈으로는 안 보인다.
+		// 본다. 문 앞 자리로 옮겨 서고 방향을 바로잡을 때까지 1.5초 기다린다. 유담은 욕실 안이라 유담 눈으로는 안 보인다.
 		if (bShots && bListenerKnocked && PhaseSeconds - ListenerKnockSeconds >= 1.5f)
 		{
 			ShootFrom(TEXT("bathroom-listener-knock"), FVector(-25.0f, 10.0f, 175.0f) + Floor, FRotator(-34.0f, -40.0f, 0.0f),
@@ -480,7 +480,7 @@ void AIGBathroomProbe::Tick(const float DeltaSeconds)
 			Check(bListenerKnocked, TEXT("listener_knocks_on_bathroom_door"));
 			Check(bListenerKnocked && FVector::Dist2D(ListenerKnockAt, FVector(165.0f, -135.0f, 0.0f)) < 90.0f,
 				TEXT("listener_knocks_in_front_of_bathroom"));
-			// §3.1 노크는 그의 몸 자리가 아니라 욕실 문짝(속 빈 ABS)에서 난다.
+			// §3.1 노크는 위층 사람의 몸 자리가 아니라 욕실 문짝(속 빈 ABS)에서 난다.
 			Check(bKnockSoundHeard
 				&& RoomDoor->GetKnockSurface() == EIGDoorKnockSurface::Hollow
 				&& FVector::Dist(KnockSoundAt, RoomDoor->GetKnockPoint(KnockSoundAt)) < 3.0f,
@@ -498,7 +498,7 @@ void AIGBathroomProbe::Tick(const float DeltaSeconds)
 
 	case 24:
 	{
-		// 촬영할 때만. 현관을 열어 둔 403호 앞 복도에 위층 사람을 세우고 방 안에서 소리를 낸다. 그의 캡슐은 현관
+		// 촬영할 때만. 현관을 열어 둔 403호 앞 복도에 위층 사람을 세우고 방 안에서 소리를 낸다. 캡슐은 현관
 		// 화강석 단(8 cm)을 넘지 못해 단 앞에서 선다. 그 모습을 집 안에서 찍는다.
 		if (PhaseSeconds < DeltaSeconds * 1.5f)
 		{

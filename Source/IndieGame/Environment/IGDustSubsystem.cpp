@@ -15,9 +15,8 @@ void UIGDustSubsystem::ReportDisturbance(
 	PruneExpired();
 	const double Now = GetNow();
 
-	// A crawl reports every few centimeters. Refreshing the newest sample keeps
-	// the lane a line of distinct stirs instead of one saturated blob, which is
-	// what makes the direction of travel readable in the beam.
+	// 기어갈 때는 몇 cm마다 보고가 온다. 가장 새 샘플을 갱신하면 흔적이 하나로 뭉치지 않고 따로 흩어진 자국의 줄로
+	// 남는다. 그래야 빛줄기 안에서 가는 방향이 읽힌다.
 	if (Disturbances.Num() > 0)
 	{
 		FIGDustDisturbance& Newest = Disturbances.Last();
@@ -33,7 +32,7 @@ void UIGDustSubsystem::ReportDisturbance(
 
 	if (Disturbances.Num() >= MaxDisturbances)
 	{
-		// Oldest first: the far end of the lane fades before the near end.
+		// 오래된 것부터 지운다. 흔적 끝쪽이 가까운 쪽보다 먼저 사라진다.
 		Disturbances.RemoveAt(0, 1, EAllowShrinking::No);
 	}
 	Disturbances.Add({Location, Clamped, Now});
@@ -60,8 +59,7 @@ float UIGDustSubsystem::GetDensityMultiplierAt(const FVector& Location) const
 		const float AgeSeconds = static_cast<float>(Now - Sample.TimeSeconds);
 		const float AgeFade = 1.0f
 			- FMath::Clamp(AgeSeconds / DisturbanceLifetimeSeconds, 0.0f, 1.0f);
-		// Smooth radial falloff: a hard edge would draw a visible sphere in the
-		// beam, and the player must read a lane, not a bubble.
+		// 반경 방향으로 부드럽게 줄인다. 가장자리가 딱딱하면 빛줄기 안에 구가 보이고, 플레이어가 읽어야 하는 건 구가 아니라 길이다.
 		const float Radial = 1.0f
 			- FMath::Sqrt(DistanceSquared) / DisturbanceRadius;
 		Strongest = FMath::Max(Strongest, Sample.Strength * AgeFade * Radial);
@@ -118,8 +116,7 @@ void UIGDustSubsystem::ReportSettledPrint(
 	const float YawDegrees,
 	const EIGDustPrintKind Kind)
 {
-	// Standing still would otherwise stack a hundred prints in one spot and
-	// evict the trail the player is trying to read.
+	// 가만히 서 있으면 한 자리에 발자국이 백 개 쌓이고, 플레이어가 읽으려는 흔적이 밀려나 버린다.
 	for (FIGDustPrint& Existing : SettledPrints)
 	{
 		if (Existing.Kind == Kind
@@ -139,7 +136,7 @@ void UIGDustSubsystem::ReportSettledPrint(
 
 	if (SettledPrints.Num() >= MaxSettledPrints)
 	{
-		// Oldest first: the far end of the search fades before where you are.
+		// 오래된 것부터 지운다. 수색의 먼 쪽 끝이 지금 서 있는 자리보다 먼저 사라진다.
 		SettledPrints.RemoveAt(0, 1, EAllowShrinking::No);
 	}
 	SettledPrints.Add({Location, YawDegrees, Kind});

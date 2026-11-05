@@ -48,7 +48,7 @@ def import_photo_textures():
 
     imported = []
     for source_path, asset_name in plan:
-        # Import under the temporary source name, then rename to the target.
+        # 임시 원본 이름으로 임포트한 뒤 목표 이름으로 바꾼다.
         task = unreal.AssetImportTask()
         task.filename = source_path
         task.destination_path = TEXTURE_PACKAGE_ROOT

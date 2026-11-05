@@ -27,9 +27,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(
 	EIGInteractionEndReason, EndReason);
 
 /**
- * Player-owned interaction scanner and input state machine.
- * Focus stays on a low-frequency timer. Tick is enabled only while a hold is
- * active so completion time is not quantized to the scan interval.
+ * 플레이어가 가진 상호작용 스캐너이자 입력 상태 머신.
+ * 포커스는 낮은 빈도의 타이머로 잡는다. 틱은 홀드 중에만 켜서,
+ * 완료 시점이 스캔 간격 단위로 끊기지 않게 한다.
  */
 UCLASS(ClassGroup = (Interaction), meta = (BlueprintSpawnableComponent))
 class INDIEGAME_API UIGInteractionComponent : public UActorComponent
@@ -39,23 +39,23 @@ class INDIEGAME_API UIGInteractionComponent : public UActorComponent
 public:
 	UIGInteractionComponent();
 
-	/** Call from the input action's Started/Pressed trigger. */
+	/** 입력 액션의 Started/Pressed 트리거에서 호출한다. */
 	UFUNCTION(BlueprintCallable, Category = "Interaction|Input")
 	void PressInteraction();
 
-	/** Call from the input action's Completed/Released trigger. */
+	/** 입력 액션의 Completed/Released 트리거에서 호출한다. */
 	UFUNCTION(BlueprintCallable, Category = "Interaction|Input")
 	void ReleaseInteraction();
 
-	/** Explicit cancellation for menus, possession changes, cinematics, etc. */
+	/** 메뉴, 빙의 변경, 시네마틱 등에서 명시적으로 취소할 때 쓴다. */
 	UFUNCTION(BlueprintCallable, Category = "Interaction|Input")
 	void CancelInteraction();
 
-	/** Global gate used by cinematics and player state transitions. Disabling cancels safely. */
+	/** 시네마틱과 플레이어 상태 전환이 쓰는 전역 게이트. 끄면 안전하게 취소된다. */
 	UFUNCTION(BlueprintCallable, Category = "Interaction|Input")
 	void SetInteractionInputEnabled(bool bEnabled);
 
-	/** Performs an immediate camera-centred trace outside the regular timer cadence. */
+	/** 정규 타이머 주기와 상관없이 카메라 중앙 트레이스를 바로 한 번 수행한다. */
 	UFUNCTION(BlueprintCallable, Category = "Interaction")
 	void RefreshFocus();
 
@@ -122,7 +122,7 @@ private:
 	void TryConsumeBufferedPress();
 	void ClearBufferedPress();
 	bool GetInteractionViewPoint(FVector& OutLocation, FRotator& OutRotation) const;
-	/** Returns the hit actor when it is an interactable that currently accepts input. */
+	/** 맞은 액터가 지금 입력을 받는 상호작용 대상이면 그 액터를 반환한다. */
 	AActor* ResolveInteractable(const FHitResult& HitResult, AActor* Interactor) const;
 	void SetFocusedActor(AActor* NewActor, const FHitResult& NewHitResult);
 	void UpdateActiveInteraction();
@@ -152,25 +152,25 @@ private:
 	bool bTraceComplex = false;
 
 	/**
-	 * Radius of the forgiving sweep used when the centre ray misses. Small
-	 * props on a shelf are otherwise almost impossible to target while walking.
+	 * 중앙 레이가 빗나갔을 때 쓰는 관대한 훑기의 반경.
+	 * 선반 위의 작은 소품은 걸으면서 겨누기가 거의 불가능하다.
 	 */
 	UPROPERTY(EditAnywhere, Category = "Interaction|Trace", meta = (ClampMin = "0.0", Units = "cm"))
 	float FocusSweepRadius = 12.0f;
 
-	/** Clamped at runtime to 10-15 Hz. Default is 12.5 Hz. */
+	/** 런타임에 10-15 Hz로 제한한다. 기본값은 12.5 Hz. */
 	UPROPERTY(EditAnywhere, Category = "Interaction|Trace", meta = (ClampMin = "0.0667", ClampMax = "0.1", Units = "s"))
 	float FocusUpdateInterval = 0.0333f;
 
-	/** Grace window for a tap that lands while focus or the prior hold is settling. */
+	/** 포커스나 이전 홀드가 정리되는 중에 들어온 탭을 받아 주는 유예 시간. */
 	UPROPERTY(EditAnywhere, Category = "Interaction|Input", meta = (ClampMin = "0.0", ClampMax = "0.25", Units = "s"))
 	float InputBufferSeconds = 0.12f;
 
-	/** Cancelled hold progress retreats at this fraction of its forward rate. */
+	/** 취소된 홀드 진행도가 앞으로 갈 때 속도의 이 비율로 되돌아간다. */
 	UPROPERTY(EditAnywhere, Category = "Interaction|Input", meta = (ClampMin = "0.1", ClampMax = "2.0"))
 	float HoldRewindSpeedScale = 0.6f;
 
-	/** Has no effect in Shipping or Test builds. */
+	/** Shipping과 Test 빌드에서는 아무 효과가 없다. */
 	UPROPERTY(EditAnywhere, Category = "Interaction|Debug", meta = (DevelopmentOnly))
 	bool bDrawDebugTrace = false;
 
@@ -192,7 +192,7 @@ private:
 	bool bInteractionPressed = false;
 	bool bInteractionActive = false;
 	bool bInteractionPressBuffered = false;
-	/** A hold that continues after the physical key is released. */
+	/** 물리 키를 놓은 뒤에도 이어지는 홀드. */
 	bool bToggleHoldLatched = false;
 	bool bFinalizingInteraction = false;
 	/**

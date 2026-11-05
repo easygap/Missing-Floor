@@ -35,7 +35,7 @@ namespace IGNightTwo
 	/** 403호 문 쪽 북벽 면. 문짝은 이보다 몇 cm 안으로 들어가 있다. */
 	constexpr float NorthWallFaceY = -235.0f;
 	/**
-	 * 그는 문 앞에 서지 않는다. 기는 몸(190 cm)이라 문을 정면으로 보고 엎드리면 140 cm 복도에서 문짝이나
+	 * 위층 사람은 문 앞에 서지 않는다. 기는 몸(190 cm)이라 문을 정면으로 보고 엎드리면 140 cm 복도에서 문짝이나
 	 * 남벽을 뚫는다. 벽 듣기 자세로 북벽과 나란히 엎드려(몸 오른쪽을 벽에 대고 옆머리를 붙인다) 머리 앞
 	 * 주먹이 문짝 경첩 쪽 아래, 경첩에서 10 cm에 닿는다. 몸 원점에서 주먹 끝까지 89 cm다.
 	 */
@@ -60,11 +60,11 @@ namespace IGNightTwo
 		FourthFloorZ);
 	constexpr float FigureStageYaw = 0.0f;
 	/**
-	 * 바깥으로 여는 문짝이 그의 머리(경첩 쪽 11 cm, 문짝에서 5 cm)에 닿는 각도. 문을 열면 여기서 덜컥
-	 * 걸리고, 열린 틈 아래 경첩 쪽 바닥에 그의 머리와 주먹이 있다.
+	 * 바깥으로 여는 문짝이 위층 사람의 머리(경첩 쪽 11 cm, 문짝에서 5 cm)에 닿는 각도. 문을 열면 여기서 덜컥
+	 * 걸리고, 열린 틈 아래 경첩 쪽 바닥에 위층 사람의 머리와 주먹이 있다.
 	 */
 	constexpr float DoorBlockedYaw = -27.0f;
-	/** 갈라지는 소리는 그가 옆머리를 댄 벽, 문틀 바로 옆 아래에서 난다. */
+	/** 갈라지는 소리는 위층 사람이 옆머리를 댄 벽, 문틀 바로 옆 아래에서 난다. */
 	const FVector WallCrackLocation(AIGPrologueWorldScene::HomeDoorX - 8.0f, NorthWallFaceY - 2.0f, FourthFloorZ + 25.0f);
 	/** 끌려가는 소리는 계단코어 쪽으로 멀어진다. */
 	const FVector DragDepartPoint(-120.0f, -278.0f, FourthFloorZ);
@@ -92,13 +92,13 @@ namespace IGNightTwo
 	/**
 	 * §21.2 표의 값. 3연은 1.0 — 「건물이 그로 가득 차는」 2초이고, §5.5의
 	 * 무음 길이 표가 그 1.0을 정확히 2.10초로 환산한다. 여는 노크 한 번은
-	 * 그보다 작아야 한다: 그것은 부르는 소리이고 3연은 대답을 요구하는 소리다.
+	 * 위층 사람보다 작아야 한다: 그것은 부르는 소리이고 3연은 대답을 요구하는 소리다.
 	 */
 	constexpr float SingleKnockLoudness = 0.55f;
 	constexpr float TripleKnockLoudness = 1.0f;
 	constexpr float DragLoudness = 0.42f;
 
-	/** 강철 현관문 한 장. 3연 때 그는 문에 더 붙어 있다. */
+	/** 강철 현관문 한 장. 3연 때 위층 사람은 문에 더 붙어 있다. */
 	constexpr float SingleKnockMuffle = 0.72f;
 	constexpr float TripleKnockMuffle = 0.66f;
 
@@ -109,7 +109,7 @@ namespace IGNightTwo
 
 	/**
 	 * 403호 현관문은 강철이다. 플레이어가 같은 문을 두드리면 철문 녹음이 나는데
-	 * 그의 주먹만 석고벽 합성이어서, 그가 철문을 두드리는 유일한 장면이 가장
+	 * 위층 사람의 주먹만 석고벽 합성이어서, 위층 사람이 철문을 두드리는 유일한 장면이 가장
 	 * 가짜처럼 들렸다. 녹음을 위에 얹고 합성은 문짝 너머의 저역으로 깐다.
 	 */
 	constexpr float SteelKnockVolume = 0.9f;
@@ -134,11 +134,11 @@ namespace IGNightTwo
 
 	/**
 	 * 문구멍을 들여다본 뒤 문 바로 아래에서 석고가 갈라지기까지. 캄캄한 복도를
-	 * 한 번 훑을 시간이다. 그는 기는 몸이라 문구멍 눈높이에 없다 — 보이지
+	 * 한 번 훑을 시간이다. 위층 사람은 기는 몸이라 문구멍 눈높이에 없다 — 보이지
 	 * 않는데 바로 발밑에 있다는 것을 소리가 알려 준다.
 	 */
 	constexpr float PeepholeCrackDelaySeconds = 1.4f;
-	/** 그가 문 앞 자리에서 이만큼 안에 있어야 갈라짐이 난다. */
+	/** 위층 사람이 문 앞 자리에서 이만큼 안에 있어야 갈라짐이 난다. */
 	constexpr float PeepholeCrackReach = 120.0f;
 	/** 문 하나 너머, 발밑. 0.4를 넘겨 숨이 걸린다. */
 	constexpr float PeepholeCrackScare = 0.45f;
@@ -163,7 +163,7 @@ namespace IGNightTwo
 	constexpr float CollapseSecondImpactSeconds = 0.55f;
 	/**
 	 * 0.95는 §8 표의 【S】와 같은 값이다. 반경은 크기 × 2600 cm이므로 2470 cm까지
-	 * 실리고, 층간 감쇠 1.4배를 물어도 4층 복도의 그에게 닿는다. 계산이 아니라
+	 * 실리고, 층간 감쇠 1.4배를 물어도 4층 복도의 위층 사람에게 닿는다. 계산이 아니라
 	 * 그렇게 되도록 고른 값이다 — 이 비트가 확실히 추격이 되어야 한다.
 	 */
 	constexpr float CollapseLoudness = 0.95f;
@@ -231,8 +231,8 @@ bool AIGMissingFloorNightTwoBeatDirector::Configure(
 	}
 
 	// 문구멍. 카메라를 자르지 않는다 — 설계서가 이 건물 안의 어떤 이동도 컷으로
-	// 대체하지 못하게 해 둔 것과 같은 이유다. 프롭은 그녀가 본 것을 말하고,
-	// 복도의 형체는 실제로 거기 서 있으므로 문을 열면 그가 있다.
+	// 대체하지 못하게 해 둔 것과 같은 이유다. 프롭은 유담이 본 것을 말하고,
+	// 복도의 형체는 실제로 거기 서 있으므로 문을 열면 위층 사람이 있다.
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -400,7 +400,7 @@ void AIGMissingFloorNightTwoBeatDirector::AdvanceStage()
 		break;
 
 	case EIGNightTwoBeatStage::AwaitingPeephole:
-		// 봤거나, 안 봐도 시간이 지나면 넘어간다. 그는 그녀의 확인을 기다려
+		// 봤거나, 안 봐도 시간이 지나면 넘어간다. 위층 사람은 유담의 확인을 기다려
 		// 주지 않는다.
 		if (bPeepholeSeen
 			|| StageSeconds >= IGNightTwo::PeepholePatienceSeconds)
@@ -474,7 +474,7 @@ void AIGMissingFloorNightTwoBeatDirector::AdvanceStage()
 
 void AIGMissingFloorNightTwoBeatDirector::PlayFirstKnock()
 {
-	// 한 번이다. 부르는 소리이고, 그녀를 문으로 데려오는 것이 전부다. 주먹이
+	// 한 번이다. 부르는 소리이고, 유담을 문으로 데려오는 것이 전부다. 주먹이
 	// 닿는 것은 강철 문짝이라 철문 녹음이 앞에 서고, 합성은 문짝 너머로 전해지는
 	// 저역만 맡는다. 녹음이 없으면 합성이 혼자 예전 크기로 낸다.
 	USoundBase* Steel = IGAudio::Sample(IGNightTwo::SteelTripleSamples[0]);
@@ -576,7 +576,7 @@ void AIGMissingFloorNightTwoBeatDirector::PlayAnswer()
 		2.4f,
 		IGNightTwo::KnockLocation);
 	// 1.0은 §21.2의 3연 값이고, §5.5의 표가 그것을 2.10초의 무음으로 옮긴다.
-	// 아침에 그녀가 듣는 공백의 길이는 여기서 정해진다.
+	// 아침에 유담이 듣는 공백의 길이는 여기서 정해진다.
 	if (UIGNoiseSubsystem* Noise = GetNoise())
 	{
 		Noise->ReportNoise(
@@ -640,7 +640,7 @@ void AIGMissingFloorNightTwoBeatDirector::PlayDragAway()
 			IGNightTwo::DragLoudness,
 			Entity.Get());
 	}
-	// 소리만 멀어지는 것이 아니라 그도 멀어진다. 문을 열어 확인하는 플레이어가
+	// 소리만 멀어지는 것이 아니라 위층 사람도 멀어진다. 문을 열어 확인하는 플레이어가
 	// 빈 복도를 봐야 한다. 문 앞 자리를 첫 칸으로 두면 그 자리에서 한 번 더
 	// 두드리고 나서야 떠났다. 붙들린 채 계단코어 쪽으로 기어가고, 닿아도
 	// 두드리지 않는다.
@@ -691,7 +691,7 @@ void AIGMissingFloorNightTwoBeatDirector::PlayAnswerGasp()
 			Stress->PlayGasp(/*bIgnoreCooldown=*/true);
 		}
 	}
-	// §5.5는 그녀의 숨을 남긴다. 숨은 소음 이벤트가 아니라서 여기서 직접 적는다.
+	// §5.5는 유담의 숨을 남긴다. 숨은 소음 이벤트가 아니라서 여기서 직접 적는다.
 	// 아침의 테이프에서 3연이 비운 2.10초 한가운데 이 숨 하나가 있다.
 	if (UIGRecordingSubsystem* Recording = GetRecording())
 	{
@@ -727,14 +727,14 @@ void AIGMissingFloorNightTwoBeatDirector::StageFigure()
 	// 문 옆 벽에 옆머리를 대고 엎드린다(셋째 밤 복도와 같은 벽 듣기 자세). 한 자리를 지킨다. 숨과,
 	// 귀를 더 붙였다 늦추는 몸이 기다리는 사람으로 읽힌다.
 	Listener->SetPatrolPoints({IGNightTwo::FigureStagePoint});
-	// ParkForBeat clears his reaction to the last sound as well as moving him.
-	// Without that he stands outside 403 for one frame and then crawls off toward
-	// whatever he last heard, which for a beat that opens with a knock is common.
+	// ParkForBeat는 위층 사람을 옮길 뿐 아니라 마지막으로 들은 소리에 대한 반응도 지운다.
+	// 그게 없으면 403호 밖에 한 프레임 서 있다가 마지막에 들은 소리 쪽으로 기어가 버린다.
+	// 노크로 시작하는 비트에서 흔히 생기는 일이다.
 	Listener->ParkForBeat(IGNightTwo::FigureStagePoint, IGNightTwo::FigureStageYaw);
 	Listener->SetWallListenForBeat(true, IGNightTwo::FigureStagePoint, IGNightTwo::FigureStageYaw);
 	// 팔을 몸에 붙인 자세라 어깨 폭만 막는다. 문간 앞 복도는 지나갈 수 있다.
 	Listener->SetBodyRadiusForBeat(26.0f);
-	// 바깥으로 여는 403호 문은 그의 머리에 걸려 한 뼘 남짓에서 선다. 문짝이 몸을 뚫고 돌지 않는다.
+	// 바깥으로 여는 403호 문은 위층 사람의 머리에 걸려 한 뼘 남짓에서 선다. 문짝이 몸을 뚫고 돌지 않는다.
 	if (AIGPrologueWorldScene* WorldScene = Scene.Get())
 	{
 		if (AIGSwingDoor* Door = WorldScene->GetHomeDoor())
@@ -856,7 +856,7 @@ void AIGMissingFloorNightTwoBeatDirector::PlayReturnChill()
 	{
 		return;
 	}
-	// 건물이 낸 소리다. 그에게 알리지 않는다 — 두 번 대답하는 소리가 되는 것은
+	// 건물이 낸 소리다. 위층 사람에게 알리지 않는다 — 두 번 대답하는 소리가 되는 것은
 	// 나서는 순간의 자재 더미다.
 	IGAudio::SpawnOneShotAt(
 		this,
@@ -1030,7 +1030,7 @@ void AIGMissingFloorNightTwoBeatDirector::PlayMaterialCollapse()
 		NSLOCTEXT("IGMissingFloor", "N2CollapseCaption", "자재 무너지는 소리"),
 		2.4f,
 		IGNightTwo::CollapseLocation);
-	// §18.6 낙하물·충돌. 건물이 무너뜨린 것이지 그녀가 낸 소리가 아니라서
+	// §18.6 낙하물·충돌. 건물이 무너뜨린 것이지 유담이 낸 소리가 아니라서
 	// 손에는 한 번만 온다.
 	if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 	{
@@ -1062,7 +1062,7 @@ void AIGMissingFloorNightTwoBeatDirector::HandlePeepholeExamined(
 		return;
 	}
 	bPeepholeSeen = true;
-	// 문구멍 덮개를 민다. 문짝에 붙은 작은 금속이라 그녀 쪽에서만 들린다.
+	// 문구멍 덮개를 민다. 문짝에 붙은 작은 금속이라 유담 쪽에서만 들린다.
 	IGAudio::SpawnOneShotAt(
 		this,
 		UIGToneSequenceSoundWave::CreateSwitchClick(this, true),
@@ -1072,7 +1072,7 @@ void AIGMissingFloorNightTwoBeatDirector::HandlePeepholeExamined(
 		30.0f,
 		250.0f,
 		EIGAudioBus::Player);
-	// 밤의 복도에서 살아 있는 등은 계단 쪽 끝의 죽어 가는 것 하나다. 그는 기는
+	// 밤의 복도에서 살아 있는 등은 계단 쪽 끝의 죽어 가는 것 하나다. 위층 사람은 기는
 	// 몸이라 선 사람의 눈높이에는 없다. 보이는 것만 말한다. 점멸 감소를 켠
 	// 사람에게는 그 등이 떨지 않으므로 「깜박인다」고 하지 않는다.
 	AIGHorrorHUD::PushThought(
@@ -1101,7 +1101,7 @@ void AIGMissingFloorNightTwoBeatDirector::PlayPeepholeAftermath()
 		// 폰은 이미 돌고 있거나 3연이 시작됐다. 여기서 더할 것이 없다.
 		return;
 	}
-	// 그가 문 앞 자리에 실제로 있을 때만 갈라진다. 없는 자리에서 그의 소리를
+	// 위층 사람이 문 앞 자리에 실제로 있을 때만 갈라진다. 없는 자리에서 위층 사람의 소리를
 	// 내면 소리가 거짓말을 한다.
 	const AIGListenerEntity* Listener = Entity.Get();
 	if (bFigureStaged
@@ -1135,7 +1135,7 @@ void AIGMissingFloorNightTwoBeatDirector::PlayPeepholeAftermath()
 		}
 	}
 	// 이 줄이 폰을 가리킨다. 설계서의 계기는 「증거를 만들 생각」이고,
-	// 프롬프트를 새로 띄우는 대신 그녀가 스스로 그 생각에 도달하게 둔다.
+	// 프롬프트를 새로 띄우는 대신 유담이 스스로 그 생각에 도달하게 둔다.
 	// 폰을 가리키는 말은 한 번이다 — 12초 뒤의 재촉은 이제 필요 없다. 문구멍을
 	// 늦게 본 사람은 그 재촉을 이미 들었으니 같은 말을 또 하지 않는다.
 	if (!bPhoneNudged)

@@ -37,8 +37,8 @@
 
 namespace IGNightThree
 {
-	// Two real leaves on the same roof slab. The route between their threshold
-	// centers is 407.5 + 232.5 = 640 cm and is built by the world scene.
+	// 같은 옥상 슬래브에 실제 문짝이 둘 있다. 두 문턱 중심 사이 경로는 407.5 + 232.5 = 640 cm이고
+	// 월드 씬이 만든다.
 	const FVector StairGateHinge(-320.0f, 220.0f, 1200.0f);
 	const FVector AnnexGateHinge(85.0f, 452.5f, 1200.0f);
 	// 두 문짝의 크기(두께, 폭, 높이). 5층 문짝은 개구부보다 2 cm 좁아 손잡이 쪽에 빗장
@@ -84,27 +84,27 @@ namespace IGNightThree
 	const float WallBayYs[3] = {560.0f, 700.0f, 840.0f};
 	constexpr int32 CavityBayIndex = 1;
 
-	// The booth keyring, on the desk's west end.
+	// 관리실 열쇠 꾸러미이고 책상 서쪽 끝에 둔다.
 	// 관리실 책상 위. (118, -96, 80)은 P2 민원 대장 정서본(X 108.6~130.8,
 	// Y -118.3~-87.7) 한가운데였고 상판(Z=76)에도 1cm 박혀 있었다. 서로
 	// 다른 디렉터가 같은 책상에 놓으면서 부딪혔다. 대장 앞쪽 빈자리로 뺀다.
 	const FVector KeyringLocation(91.0f, -126.0f, 76.16f);
 
-	// Day papers: the mover's labels in 403, the forum printout by the
-	// mailboxes, the tally journal at 401's threshold once it is earned.
+	// 낮 종이들이다. 403호의 이삿짐센터 라벨, 우편함 옆 포럼 출력물, 401호 문턱에 놓이는 횟수 기록장
+	// (얻은 뒤에만 나온다).
 	// 계약서 왼쪽 빈자리. 높이는 생성할 때 실제 상판에서 잰다.
 	const FVector LabelsLocation(-125.0f, -165.0f, 0.0f);
 	// 관리인에게 남긴 인쇄본은 게시판에 꽂는다. 우편 투입구는 비워 둔다.
 	const FVector ForumLocation(643.0f, -148.65f, 166.0f);
 	const FVector JournalLocation(-172.0f, -237.5f, 985.0f);
 	/**
-	 * 일지는 401호 문에 거는 달력 뒷장이다. 그녀가 문을 열고, 걸고, 닫는다.
+	 * 일지는 401호 문에 거는 달력 뒷장이다. 유담이 문을 열고, 걸고, 닫는다.
 	 * 소리는 문짝 가운데 손잡이 높이에서 난다.
 	 */
 	const FVector Unit401DoorSoundLocation(-145.0f, -245.0f, 1000.0f);
 	/**
 	 * 일지를 거는 때. 새벽의 잠금 소리와 눈을 뜨며 드는 아침 독백, 밤새 녹음하던
-	 * 폰의 진동(새벽 뒤 6초)이 다 지나간 뒤다. 그 뒤로는 대사가 비고 그녀가 그
+	 * 폰의 진동(새벽 뒤 6초)이 다 지나간 뒤다. 그 뒤로는 대사가 비고 유담이 그
 	 * 문을 보고 있지 않을 때까지 기다린다.
 	 */
 	constexpr float JournalHandoverDelaySeconds = 8.5f;
@@ -115,20 +115,20 @@ namespace IGNightThree
 	// -- 낮의 서일영 (§3.4, §8 밤3 낮) ------------------------------------
 	/**
 	 * 골목 건너 서쪽 샛길(X 1210..1390) 입구. 아스팔트 윗면이 Z 0이고, 승용차
-	 * 차체 바깥면(Y -677)보다 23 cm 바깥이라 지나가는 차가 그를 뚫고 가지 않는다.
+	 * 차체 바깥면(Y -677)보다 23 cm 바깥이라 지나가는 차가 서일영을 뚫고 가지 않는다.
 	 * 편의점 자동문에서 12 m 남짓이고, 거기서 본 시선이 동쪽 상가 모서리 앞을
 	 * 아슬하게 비켜 간다. 예전 자리(-40, -835)는 남쪽 상가 벽 뒤라 어디서도
 	 * 보이지 않았다.
 	 */
 	const FVector DistantSeoLocation(1240.0f, -700.0f, 90.0f);
 	/**
-	 * 다가오는 그녀 앞에서 비켜서는 자리. 골목에서 오면 샛길 안쪽, 동쪽 상가
+	 * 다가오는 유담 앞에서 비켜서는 자리. 골목에서 오면 샛길 안쪽, 동쪽 상가
 	 * 모서리 뒤로 든다. 샛길 쪽(뒤편 골목)에서 오면 골목으로 나서며 샛길 서쪽
-	 * 벽 뒤로 빠진다. 어느 쪽이든 그녀에게서 멀어지는 걸음이다.
+	 * 벽 뒤로 빠진다. 어느 쪽이든 유담에게서 멀어지는 걸음이다.
 	 */
 	const FVector DistantSeoRetreatLocation(1270.0f, -800.0f, 90.0f);
 	const FVector DistantSeoStreetRetreatLocation(1130.0f, -660.0f, 90.0f);
-	/** 이보다 남쪽이면 그녀는 상가 벽 뒤, 샛길이나 뒤편 골목에 있다. */
+	/** 이보다 남쪽이면 유담은 상가 벽 뒤, 샛길이나 뒤편 골목에 있다. */
 	constexpr float SeoFacadeLineY = -700.0f;
 	constexpr float SeoPollSeconds = 0.1f;
 	constexpr float SeoRetreatPollSeconds = 0.05f;
@@ -160,26 +160,24 @@ namespace IGNightThree
 	constexpr float WallEchoKnockLoudness = 0.48f;
 
 	/**
-	 * The three authored wheels ring differently (§10.3 밸브 3종): 0 is the 5F
-	 * shaft inspection valve here, 1 the large rooftop cleaning drain, 2 the
-	 * small float bypass. A player who opened this one in night 3 recognises it
-	 * is *not* what they are turning on the roof in night 4.
+	 * 직접 만든 휠 셋은 소리가 각자 다르다(§10.3 밸브 3종). 0은 여기 5층 샤프트 점검 밸브, 1은 옥상의 큰
+	 * 청소 배수구, 2는 작은 플로트 바이패스다. 밤3에 이걸 열어 본 플레이어는 밤4 옥상에서 돌리는 게
+	 * 이게 아니라는 걸 알아챈다.
 	 */
 	constexpr int32 ShaftValveIndex = 0;
 	/**
-	 * §21.3 원근 4단. Out in the annex the riser comes through finished wall and
-	 * arrives muffled; against the cavity wall there is only air between the
-	 * player's ear and the pipe; against a solid wall the water took the long
-	 * way through mass. The step is the whole distance cue.
+	 * §21.3 원근 4단. 별관 밖에서는 입상관 소리가 마감된 벽을 통해 먹먹하게 온다. 공동 벽에 붙으면
+	 * 귀와 배관 사이에 공기뿐이고, 찬 벽에서는 물이 질량을 돌아 먼 길로 지나간다. 거리감은
+	 * 이 단계 하나로 전부 낸다.
 	 */
 	constexpr int32 RiserBedDistanceStep = 2;
 	constexpr int32 CavityWallDistanceStep = 0;
 	constexpr int32 SolidWallDistanceStep = 3;
-	/** Ear against board: close enough that the wall itself dominates. */
+	/** 귀를 판에 댄 거리다. 벽 자체 소리가 지배적일 만큼 가깝다. */
 	constexpr float WallListenInnerRadius = 90.0f;
 	constexpr float WallListenFalloff = 620.0f;
 
-	/** Eight seconds of nothing before the wall comes back. */
+	/** 벽이 다시 돌려주기까지 8초 동안 아무 소리도 나지 않는다. */
 	constexpr float AnswerDelaySeconds = 8.0f;
 	// P4의 벽과 복도의 맨손 노크는 같은 박자를 받아야 한다. 정의는 존재가
 	// 가지고 있고 여기서는 참조만 한다 — 두 벌로 두면 언젠가 어긋난다.
@@ -204,9 +202,9 @@ namespace IGNightThree
 	constexpr float RiserResumeDelaySeconds = 6.0f;
 	constexpr float RiserResumeFadeInSeconds = 4.0f;
 	/**
-	 * 벽 안에서 돌아오는 손은 사흘 밤 복도를 두드리던 그 손이다. 그의 노크 셋
+	 * 벽 안에서 돌아오는 손은 사흘 밤 복도를 두드리던 그 손이다. 위층 사람의 노크 셋
 	 * (Entity_KnockTriple)과 석고 노크(Knock_Plaster_0..2)는 같은 나무 타격
-	 * 세 개에서 나왔다. 같은 순서로 치고, 그의 노크(0.70배)와 같은 높이로
+	 * 세 개에서 나왔다. 같은 순서로 치고, 위층 사람의 노크(0.70배)와 같은 높이로
 	 * 내리고, 스터드 너머로 먹인다. 박자는 CreateAnswerKnockPattern과 같다.
 	 */
 	constexpr float AnswerHitStartSeconds[3] = {0.0f, 0.42f, 1.15f};
@@ -225,8 +223,8 @@ namespace IGNightThree
 	/**
 	 * 4층 복도, 계단코어와 403호 문 사이. 복도 안쪽은 Y -375..-235로 폭이 140 cm뿐이라
 	 * 사람 하나를 지나치는 일이 실제로 좁다 — 그것이 이 비트의 전부다.
-	 * 그녀는 서쪽(계단코어, X=-277.5)에서 내려와 동쪽 403호 문(X=101)으로 간다.
-	 * 그는 남쪽 벽(안쪽 면 Y -375)에 엎드려 옆머리를 대고 있다. 몸은 벽과 나란히, 팔다리가 벌어진
+	 * 유담은 서쪽(계단코어, X=-277.5)에서 내려와 동쪽 403호 문(X=101)으로 간다.
+	 * 위층 사람은 남쪽 벽(안쪽 면 Y -375)에 엎드려 옆머리를 대고 있다. 몸은 벽과 나란히, 팔다리가 벌어진
 	 * 오른쪽을 벽에 붙이고 왼팔과 다리를 모은 자세(A_ListenerCrawler_ListenWall)라 벽에서 70 cm만
 	 * 차지한다. 예전에는 벽을 정면으로 보고 30 cm 앞에 기는 몸을 세워서 머리와 상체가 벽 속에 묻혔고,
 	 * 그 전에는 복도 가운데에 멈춰 지나갈 틈이 없었다.
@@ -235,23 +233,23 @@ namespace IGNightThree
 	/** 벽에 붙은 몸의 복도 쪽 끝(Y -305)까지 막는다. 북쪽에 70 cm가 남아 어깨를 스치며 지나간다. */
 	constexpr float ReturnBodyRadius = 26.0f;
 	/**
-	 * 대답에 멈춘 그가 이 장면에서 더 기다리는 시간. 평소 기다림(둘째 대답이면 12초)만으로는 옆을 지나
-	 * 403호에 들어서는 사이에 끝나서, 「안 따라오네.」 직후에 그가 열린 현관으로 따라 들어와 잡았다.
-	 * 집에 들어가 3초 동안 그를 보지 않으면 순찰로 돌려보내므로 그 전에 끝나지 않을 만큼만 늘린다.
+	 * 대답에 멈춘 위층 사람이 이 장면에서 더 기다리는 시간. 평소 기다림(둘째 대답이면 12초)만으로는 옆을 지나
+	 * 403호에 들어서는 사이에 끝나서, 「안 따라오네.」 직후에 위층 사람이 열린 현관으로 따라 들어와 잡았다.
+	 * 집에 들어가 3초 동안 위층 사람을 보지 않으면 순찰로 돌려보내므로 그 전에 끝나지 않을 만큼만 늘린다.
 	 */
 	constexpr float ReturnWaitHoldSeconds = 25.0f;
 	/**
-	 * 계단에서 그를 붙들어 두는 것을 푸는 거리. 철계단 걸음(0.22)은 붙들린 그가 흘려듣는 크기라, 걸어
-	 * 내려오면 그는 벽에 귀를 댄 채 있다. 예전에는 그 발소리를 듣고 계단 밑까지 와서, 복도에서 그를 보기도
-	 * 전에 잡히는 일이 흔했다. 그녀가 4층 복도 바닥에 내려서서 그를 보거나 이 거리 안에 들어오면 평소대로
-	 * 듣는다. 계단 밑(-262, -292)에서 그까지 1.8 m 남짓이다.
+	 * 계단에서 위층 사람을 붙들어 두는 것을 푸는 거리. 철계단 걸음(0.22)은 붙들린 채 흘려듣는 크기라, 걸어
+	 * 내려오면 위층 사람은 벽에 귀를 댄 채 있다. 예전에는 그 발소리를 듣고 계단 밑까지 와서, 복도에서 모습을 보기도
+	 * 전에 잡히는 일이 흔했다. 유담이 4층 복도 바닥에 내려서서 위층 사람을 보거나 이 거리 안에 들어오면 평소대로
+	 * 듣는다. 계단 밑(-262, -292)에서 위층 사람까지 1.8 m 남짓이다.
 	 */
 	constexpr float ReturnHoldReleaseCentimeters = 220.0f;
 	/** 4층 복도 바닥에 서 있다고 보는 발 높이 오차. 첫 계단 디딤판이 18 cm다. */
 	constexpr float CorridorFloorToleranceCentimeters = 12.0f;
 	/**
-	 * 그가 향한 쪽. 서쪽(계단, 그녀가 내려오는 쪽)을 보면 벽 자세의 오른쪽이 남쪽 벽에 닿는다.
-	 * 그녀는 내려오며 벽에 옆머리를 댄 그의 얼굴을 마주 보고, 왼쪽 어깨 옆을 지나간다.
+	 * 위층 사람이 향한 쪽. 서쪽(계단, 유담이 내려오는 쪽)을 보면 벽 자세의 오른쪽이 남쪽 벽에 닿는다.
+	 * 유담은 내려오며 벽에 옆머리를 댄 얼굴을 마주 보고, 왼쪽 어깨 옆을 지나간다.
 	 */
 	constexpr float ReturnPassYaw = 180.0f;
 	/** 지나쳤다고 인정하는 여유. 몸 하나 폭보다 넉넉하게. */
@@ -263,7 +261,7 @@ namespace IGNightThree
 	/**
 	 * 도착은 문턱이 아니라 방 안이다. 문면(Y -225)에서 몸 하나만큼 더 들어온
 	 * 선부터 세고, 거기서 잠시 머물러야 밤이 닫힌다. 들어서자마자 암전되면
-	 * 그를 돌아볼 틈이 없다. 나갔는지는 위의 실내 상자로 본다.
+	 * 위층 사람을 돌아볼 틈이 없다. 나갔는지는 위의 실내 상자로 본다.
 	 */
 	const FBox Unit403Arrival(
 		FVector(-190.0f, -195.0f, FourthFloorZ - 20.0f),
@@ -271,10 +269,10 @@ namespace IGNightThree
 	constexpr float HomeArrivalDwellSeconds = 2.5f;
 	/** 옆을 지나고 나서 이만큼 멀어지면 참았던 숨이 나간다. */
 	constexpr float PassReliefCentimeters = 150.0f;
-	/** 계단을 내려와 복도에 들어선 자리에서 그가 보이는 거리. */
+	/** 계단을 내려와 복도에 들어선 자리에서 위층 사람이 보이는 거리. */
 	constexpr float ReturnHintRangeCentimeters = 600.0f;
 	/**
-	 * 잡힌 뒤 그를 다시 짚기까지. 깨어나는 생각(2.4초 뒤에 2.8초)이 먼저 지나가야 한다. 예전에는 화면이
+	 * 잡힌 뒤 위층 사람을 다시 짚기까지. 깨어나는 생각(2.4초 뒤에 2.8초)이 먼저 지나가야 한다. 예전에는 화면이
 	 * 아직 덮인 동안 「또 저기 서 있어.」가 먼저 뜨고 「여기까지 끌려왔네.」가 뒤따랐다.
 	 */
 	constexpr float ReturnHintAfterWakeSeconds = 5.5f;
@@ -339,8 +337,8 @@ bool AIGMissingFloorNightThreeDirector::Configure(
 
 	// 서일영은 밤2를 넘긴 낮, 편의점을 나서는 길에 골목 건너 샛길 입구에 한 번
 	// 선다(§3.4). 다가가기 전에 비켜서는 원경이라 마스크 스프라이트로 충분하고,
-	// 가까운 사람과 만지는 증거는 전부 3D다. 판은 그녀 쪽으로 돌려 세운다.
-	// Feet sit exactly on Z=0 and the masked card keeps a real cast shadow.
+	// 가까운 사람과 만지는 증거는 전부 3D다. 판은 유담 쪽으로 돌려 세운다.
+	// 발이 정확히 Z=0에 놓이고, 마스크 카드라 실제 그림자도 드리운다.
 	if (UStaticMesh* PlaneMesh = LoadObject<UStaticMesh>(
 			nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")))
 	{
@@ -373,9 +371,8 @@ bool AIGMissingFloorNightThreeDirector::Configure(
 		nullptr,
 		TEXT("/Game/Prototype/Materials/M_StainlessUV.M_StainlessUV"));
 
-	// The roof and annex leaves are separate physical locks. The state is the
-	// persisted *keyring* possession; the prop and text make its two labelled
-	// keys explicit instead of implying one magical master key.
+	// 옥상 문과 별관 문은 서로 다른 물리 잠금이다. 상태는 저장된 열쇠 꾸러미 소지 여부이고,
+	// 소품과 텍스트로 이름표가 붙은 열쇠 두 개를 따로 보여 준다. 만능 열쇠 하나가 있는 것처럼 두지 않는다.
 	SpawnParameters.Name = TEXT("MissingFloorStairGate");
 	StairGate = World->SpawnActor<AIGSwingDoor>(
 		AIGSwingDoor::StaticClass(),
@@ -627,9 +624,8 @@ bool AIGMissingFloorNightThreeDirector::Configure(
 			this, &AIGMissingFloorNightThreeDirector::HandleWorkGloveExamined);
 	}
 
-	// A close prop must preserve parallax, contact shadow and the gap beneath
-	// its shelves.  The ImageGen sheet is only the shape reference; the runtime
-	// object is a real 45 x 34 x 78 cm mesh resting on the annex slab.
+	// 가까이 보이는 소품은 시차, 접촉 그림자, 선반 밑 틈을 살려야 한다. ImageGen 시트는 형태 참고용일
+	// 뿐이고, 런타임 오브젝트는 별관 슬래브 위에 놓인 45 x 34 x 78 cm 실제 메시다.
 	if (UStaticMesh* CartMesh = LoadObject<UStaticMesh>(
 			nullptr, TEXT("/Game/Meshes/SM_TunerToolCart.SM_TunerToolCart")))
 	{
@@ -765,8 +761,8 @@ bool AIGMissingFloorNightThreeDirector::Configure(
 		SeoRecorder = nullptr;
 	}
 
-	// Per-bay verbs: an ear (quiet, needs the water) and a fist (loud,
-	// needs nothing but nerve). Same answer, two prices — §7's promise.
+	// 베이마다 동작이 둘이다. 귀를 대는 것(조용하지만 물이 있어야 함)과 주먹으로 치는 것(시끄럽지만
+	// 배짱만 있으면 됨). 답은 같고 값이 둘이다. §7의 약속이다.
 	WallListens.SetNum(3);
 	WallKnocks.SetNum(3);
 	for (int32 BayIndex = 0; BayIndex < 3; ++BayIndex)
@@ -834,10 +830,9 @@ bool AIGMissingFloorNightThreeDirector::Configure(
 		WallKnocks[BayIndex] = Knock;
 	}
 
-	// P4's surface on the cavity bay: hidden until the wall is certain and two
-	// independent rhythm clues are known.  The prompt exposes only the verb;
-	// three player-timed taps, not a hold that auto-solves the pattern, are the
-	// actual answer.
+	// 공동 베이에 놓이는 P4의 표면이다. 벽이 확실해지고 서로 독립인 리듬 단서 둘을 알기 전에는 숨겨 둔다.
+	// 프롬프트에는 동작만 나온다. 패턴을 자동으로 풀어 주는 홀드가 아니라 플레이어가 박자를 맞춰 세 번
+	// 두드리는 것이 실제 답이다.
 	SpawnParameters.Name = TEXT("MissingFloorAnswerTarget");
 	AnswerTarget = World->SpawnActor<AIGMissingFloorEvidence>(
 		AIGMissingFloorEvidence::StaticClass(),
@@ -1047,15 +1042,13 @@ bool AIGMissingFloorNightThreeDirector::Configure(
 		});
 	JournalNote->OnReadStateChanged.AddDynamic(
 		this, &AIGMissingFloorNightThreeDirector::HandleJournalRead);
-	// Earned, not found: she hands it out only after the truth of the
-	// knocking is known, and only by daylight.
+	// 찾은 게 아니라 얻은 것이다. 황순금은 노크의 정체를 안 뒤에만, 그리고 낮에만 내준다.
 	RefreshJournalAvailability(/*bHourActive=*/true);
 
 	if (UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative())
 	{
-		// The opening phone transcript is guaranteed starting knowledge. It is
-		// still recorded as provenance so P4 needs one more independent clue,
-		// instead of treating the protagonist's memory as invisible permission.
+		// 시작할 때 나오는 전화 녹취는 처음부터 아는 정보다. 그래도 출처로 기록해 둔다. 그래야 P4에
+		// 독립 단서가 하나 더 필요해지고, 주인공의 기억이 보이지 않는 통행증이 되지 않는다.
 		Narrative->RegisterTruthSource(
 			EIGMissingFloorTruth::WaitingForAnAnswer,
 			EIGMissingFloorSource::AnswerRhythmVoicemail);
@@ -1315,7 +1308,7 @@ void AIGMissingFloorNightThreeDirector::NoteEarlyRhythmTap(const FVector& Player
 		return;
 	}
 	Narrative->MarkBeatPlayed(Beat);
-	// 그 박자를 쳤다는 것은 그녀도 안다. 벽이 아직 대답하지 않는다는 것만 말한다.
+	// 그 박자를 쳤다는 것은 유담도 안다. 벽이 아직 대답하지 않는다는 것만 말한다.
 	PushThoughtAfter(
 		NSLOCTEXT("IGMissingFloor", "EarlyRhythmThought", "둘, 쉬고, 하나… 아직은 아무 대답이 없네."),
 		3.2f,
@@ -1391,7 +1384,7 @@ void AIGMissingFloorNightThreeDirector::SetHourActive(const bool bHourActive)
 		GetWorldTimerManager().ClearTimer(ReturnThoughtTimer);
 		GetWorldTimerManager().ClearTimer(RepeatPassTimer);
 		bRepeatedPass = false;
-		// 새벽은 어떻게 왔든 복도를 비운다. 시간 초과로 왔다면 그를 낮의
+		// 새벽은 어떻게 왔든 복도를 비운다. 시간 초과로 왔다면 위층 사람을 낮의
 		// 복도에 세워 둔 채로 남기면 안 된다.
 		GetWorldTimerManager().ClearTimer(ReturnTimer);
 		GetWorldTimerManager().ClearTimer(FigureReleaseTimer);
@@ -1467,8 +1460,7 @@ bool AIGMissingFloorNightThreeDirector::GetCavityWallObservationPoint(
 			return false;
 		}
 	}
-	// A little out from the face, so he ends up beside the wall rather than
-	// inside it, and the player sees a body against a surface.
+	// 정면에서 조금 떨어뜨린다. 위층 사람이 벽 안이 아니라 벽 옆에 서고, 플레이어에게는 표면에 붙은 몸이 보인다.
 	OutLocation = CavityListen->GetActorLocation() - FVector(70.0f, 0.0f, 0.0f);
 	return true;
 }
@@ -1505,8 +1497,7 @@ void AIGMissingFloorNightThreeDirector::RefreshTuningHammerAvailability()
 void AIGMissingFloorNightThreeDirector::HandleKeyringTaken(
 	AIGMissingFloorEvidence* Evidence)
 {
-	// A key is a persistent fact: the tag is registered, granted once, and
-	// saved — the gate's requirement reads it from then on.
+	// 열쇠는 계속 남는 사실이다. 태그를 등록하고 한 번만 지급해 저장하며, 문의 요구 조건이 그 뒤로 이 태그를 읽는다.
 	IGStory::AddState(
 		this,
 		FGameplayTag::RequestGameplayTag(
@@ -1558,7 +1549,7 @@ void AIGMissingFloorNightThreeDirector::HandleValveOpened(
 		1400.0f,
 		EIGAudioBus::Puzzle);
 
-	// Water starts moving behind exactly one of three identical walls.
+	// 똑같은 벽 셋 중 정확히 한 곳 뒤에서 물이 움직이기 시작한다.
 	if (UWorld* World = GetWorld())
 	{
 		RiserFlow = NewObject<UAudioComponent>(this, TEXT("RiserFlowBed"));
@@ -1567,9 +1558,8 @@ void AIGMissingFloorNightThreeDirector::HandleValveOpened(
 			310.0f,
 			IGNightThree::WallBayYs[IGNightThree::CavityBayIndex],
 			1300.0f));
-		// From out in the annex the riser is heard through finished wall, so it
-		// arrives at the third band — present, but not yet locatable. Standing
-		// at a wall and listening is what opens the band up (§21.3 원근 4단).
+		// 별관 밖에서는 입상관 소리가 마감된 벽을 통해 들리므로 세 번째 단계로 들어간다. 있다는 건 알겠지만
+		// 아직 위치는 모른다. 벽 앞에 서서 귀를 기울여야 단계가 열린다(§21.3 원근 4단).
 		RiserFlow->SetSound(
 			UIGToneSequenceSoundWave::CreatePipeWaterFlow(
 				this,
@@ -1609,10 +1599,9 @@ void AIGMissingFloorNightThreeDirector::PlayWallListenResponse(
 			? WallListens[BayIndex]->GetActorLocation()
 			: GetActorLocation();
 
-	// The wall's own answer. This is the puzzle: a cavity rings on its
-	// mass-air-mass note, a solid wall dies in a fifth of a second. Doha's memo
-	// says 속이 찬 벽은 짧게 죽고 빈 벽은 길게 운다, and now that is literally
-	// what the two walls do.
+	// 벽이 직접 하는 대답이다. 이게 퍼즐이다. 공동은 질량-공기-질량 음으로 울리고, 찬 벽은 5분의 1초
+	// 만에 죽는다. 도하의 메모에 속이 찬 벽은 짧게 죽고 빈 벽은 길게 운다고 적혀 있는데, 이제 두 벽이
+	// 말 그대로 그렇게 소리 낸다.
 	IGAudio::SpawnOneShotAt(
 		this,
 		UIGToneSequenceSoundWave::CreateWallCavityResponse(this, bHollow),
@@ -1635,7 +1624,7 @@ void AIGMissingFloorNightThreeDirector::PlayWallListenResponse(
 			WallLocation);
 	}
 
-	// And the water, at the band the structure left it in.
+	// 물소리는 구조가 남겨 둔 대역에서 들린다.
 	if (bValveOpen)
 	{
 		// 물소리는 루프 파형이라 스스로 멎지 않는다. 한 번에 한 벽의 물만 흐르게
@@ -1975,9 +1964,8 @@ void AIGMissingFloorNightThreeDirector::HandleWallListened(const int32 BayIndex)
 	UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 	if (!bValveOpen)
 	{
-		// Before the valve there is nothing driving the wall, so all three
-		// answer alike — and they answer, rather than being described as
-		// answering. The dead board is why the player goes looking for water.
+		// 밸브를 열기 전에는 벽을 울리는 게 없으니 셋 다 똑같이 대답한다. 설명으로 때우지 않고 실제로
+		// 대답하게 한다. 죽은 판 소리 때문에 플레이어가 물을 찾으러 가게 된다.
 		// 「세 벽 다」는 세 칸을 다 들어 본 뒤에야 할 수 있는 말이다.
 		DryListenedBays.Add(BayIndex);
 		PlayWallListenResponse(BayIndex, /*bHollow=*/false);
@@ -2068,9 +2056,8 @@ void AIGMissingFloorNightThreeDirector::HandleWallListened(const int32 BayIndex)
 
 void AIGMissingFloorNightThreeDirector::HandleWallKnocked(const int32 BayIndex)
 {
-	// The reckless route: the fist reads the wall instantly, and the sound
-	// it makes is real — reported by the evidence actor itself.
-	// 주먹은 한 번이다. 셋을 치면 그의 사냥 노크(0.62초 간격 셋)를 흉내 낸다.
+	// 무모한 길이다. 주먹은 벽을 바로 읽어 내고, 그 소리는 진짜다. 단서 액터가 직접 보고한다.
+	// 주먹은 한 번이다. 셋을 치면 위층 사람의 사냥 노크(0.62초 간격 셋)를 흉내 낸다.
 	// 치는 소리는 맨손 노크와 같은 석고 녹음 하나로 칸마다 같게 두고, 칸의
 	// 차이는 벽이 대답하는 꼬리(공동 1.45초, 찬 벽 0.22초)에서만 난다. 치는
 	// 소리까지 다르면 벽이 아니라 손을 비교하게 된다.
@@ -2176,7 +2163,6 @@ bool AIGMissingFloorNightThreeDirector::HasComparedWalls() const
 void AIGMissingFloorNightThreeDirector::HandleImpactMarkExamined(
 	AIGMissingFloorEvidence* Evidence)
 {
-	// The evidence actor already filed LandingImpactMark; nothing extra.
 }
 
 void AIGMissingFloorNightThreeDirector::HandleAnswerKnock(
@@ -2189,9 +2175,9 @@ void AIGMissingFloorNightThreeDirector::HandleAnswerKnock(
 		return;
 	}
 
-	// Every interaction is one physical tap. The player owns the silence
-	// between taps; no progress bar or prompt leaks the accepted cadence.
-	// 그녀의 손은 어느 벽에서나 같은 석고 녹음이다(맨손 노크). 탭마다 녹음을
+	// 상호작용은 매번 물리적인 탭 한 번이다. 탭 사이의 침묵은 플레이어 몫이고, 진행 막대나 프롬프트로
+	// 인정되는 박자를 알려 주지 않는다.
+	// 유담의 손은 어느 벽에서나 같은 석고 녹음이다(맨손 노크). 탭마다 녹음을
 	// 돌려 친다 — 시각 해시는 4초 남짓마다 한 번 바뀌어 세 탭이 한 녹음이 된다.
 	IGAudio::SpawnOneShotAt(
 		this,
@@ -2234,8 +2220,8 @@ void AIGMissingFloorNightThreeDirector::HandleAnswerKnock(
 	const double RestInterval = AnswerTapTimes[2] - AnswerTapTimes[1];
 	if (!AIGListenerEntity::MatchesAnswerCadence(PairInterval, RestInterval, WindowScale))
 	{
-		// Keep a plausible new pair, otherwise make this tap the next attempt's
-		// first beat. Failure feedback is only the ordinary wall resonance.
+		// 그럴듯한 새 쌍이면 유지하고, 아니면 이번 탭을 다음 시도의 첫 박자로 삼는다. 실패했다고 따로 알려
+		// 주지 않는다. 평범한 벽 울림이 나오는 게 전부다.
 		if (RestInterval >= IGNightThree::AnswerPairMinSeconds
 			&& RestInterval <= IGNightThree::AnswerPairMaxSeconds * WindowScale)
 		{
@@ -2297,7 +2283,7 @@ void AIGMissingFloorNightThreeDirector::HandleAnswerKnock(
 	}
 	if (Evidence)
 	{
-		// No repeat while the silence holds — the wait is the scene.
+		// 침묵이 이어지는 동안은 반복하지 않는다. 기다리는 시간이 곧 장면이다.
 		Evidence->SetInteractionEnabled(false);
 	}
 
@@ -2320,7 +2306,7 @@ void AIGMissingFloorNightThreeDirector::PlayWallAnswerKnocks(AActor* Owner, FTim
 	{
 		return;
 	}
-	// From inside the studs: the same rhythm, muffled by gypsum.
+	// 벽 속 샛기둥 사이에서 낸 소리다. 같은 리듬인데 석고보드에 막혀 먹먹하다.
 	const FVector InsideWall = GetWallAnswerLocation();
 	if (IGAudio::Sample(TEXT("Knock_Plaster_0")))
 	{
@@ -2348,12 +2334,12 @@ void AIGMissingFloorNightThreeDirector::PlayWallAnswerKnocks(AActor* Owner, FTim
 				EIGAudioBus::Entity))
 			{
 				// 석고 두 겹과 스터드 너머다. 가림 판정이 벽에 걸리든 말든
-				// 그의 먹먹한 노크(700 Hz)만큼은 먹는다.
+				// 위층 사람의 먹먹한 노크(700 Hz)만큼은 먹는다.
 				Knock->SetLowPassFilterEnabled(true);
 				Knock->SetLowPassFilterFrequency(IGNightThree::AnswerHitLowPassHz);
 			}
 			// §19.8. 소리로 못 듣는 손에게도 벽의 대답이 닿아야 한다(노크 파문과 진동). 위층 사람의 대답 노크는
-			// 이 신호를 냈는데 벽의 대답은 빠져 있었다. 그의 귀와 녹음으로는 가지 않는다.
+			// 이 신호를 냈는데 벽의 대답은 빠져 있었다. 위층 사람의 귀와 녹음으로는 가지 않는다.
 			if (UIGNoiseSubsystem* Noise = Source->GetWorld() ? Source->GetWorld()->GetSubsystem<UIGNoiseSubsystem>() : nullptr)
 			{
 				Noise->BroadcastPresentationCue(InsideWall, IGNightThree::AnswerHitVolumes[HitIndex], Source);
@@ -2535,9 +2521,8 @@ void AIGMissingFloorNightThreeDirector::HandleNotebookRead(
 			4.4f);
 	}
 	const bool bWallKnownBefore = Narrative->HasTruth(EIGMissingFloorTruth::SomeoneInTheWall);
-	// The mother lode: the cover names him, the schedule explains the dawn
-	// noise, the margin teaches the criterion, and the doodle carries the
-	// rhythm she grew up with.
+	// 가장 큰 단서다. 표지에 서일영의 이름이 있고, 일정표가 새벽 소음을 설명하고, 여백 메모가 판단 기준을
+	// 가르쳐 주고, 낙서에는 유담이 어릴 때부터 알던 리듬이 들어 있다.
 	Narrative->RegisterTruthSource(
 		EIGMissingFloorTruth::TenantIdentity,
 		EIGMissingFloorSource::TunerNotebookName);
@@ -2663,7 +2648,7 @@ void AIGMissingFloorNightThreeDirector::ArmReturnPass()
 {
 	const UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 	// 낮에는 세우지 않는다. 낮에 걸린 귀환길은 집에 닿아도 밤의 목표를
-	// 채우지 못하고, 되풀이 밤의 재무장까지 막는다.
+	// 채우지 못하고, 되풀이 밤의 다시 걸기까지 막는다.
 	if (!Narrative || Narrative->GetNightIndex() != 3 || !bHourCurrentlyActive)
 	{
 		return;
@@ -2673,7 +2658,7 @@ void AIGMissingFloorNightThreeDirector::ArmReturnPass()
 		return;
 	}
 	ReturnStage = EIGNightThreeReturnStage::Passing;
-	// 침대에서 무장되면(되풀이 밤, 이어 붙인 세션) 한 번 나갔다 와야 한다.
+	// 침대에서 걸리면(되풀이 밤, 이어 붙인 세션) 한 번 나갔다 와야 한다.
 	// 누운 자리를 도착으로 세면 밤이 시작하자마자 끝난다.
 	bMustLeaveHomeAgain = IsPlayerInsideUnit403();
 	bWasWestOfHim = false;
@@ -2684,7 +2669,7 @@ void AIGMissingFloorNightThreeDirector::ArmReturnPass()
 	StageReturnFigure();
 	if (!bRepeatedPass)
 	{
-		// 벽의 대답과 같은 프레임이다. 그를 지금 복도에 세우되 그 자리의 첫
+		// 벽의 대답과 같은 프레임이다. 위층 사람을 지금 복도에 세우되 그 자리의 첫
 		// 노크는 삼킨다. 대답 셋에 아래층 노크 셋이 섞이면 여섯 번 두드린 것이
 		// 된다. 다음 노크는 여운이 다 지나간 뒤에 아래에서 올라온다.
 		if (AIGListenerEntity* Listener = Entity.Get())
@@ -2747,7 +2732,7 @@ void AIGMissingFloorNightThreeDirector::RearmReturnPassForRepeatedNight()
 	{
 		return;
 	}
-	// 그가 복도에 세워지는 순간을 그녀가 보면 안 된다. 403호 안에서만 세운다.
+	// 위층 사람이 복도에 세워지는 순간을 유담이 보면 안 된다. 403호 안에서만 세운다.
 	// 밤은 침대에서 시작하므로 보통은 깨는 그 프레임에 세워지고, 문밖 복도에서
 	// 노크가 난다. 이어 붙인 세션처럼 밖에 있으면 돌아올 때까지 기다린다.
 	if (!IsPlayerInsideUnit403())
@@ -2775,16 +2760,16 @@ void AIGMissingFloorNightThreeDirector::StageReturnFigure()
 	// 한 자리를 지킨다. 벽을 따라 오가면 기는 몸(폭 84 cm)이 벽을 파고들었다. 살아 있는 것은
 	// 벽 자세 안의 숨과, 귀를 더 붙였다 늦추며 벽을 따라 조금 밀리는 몸으로 보인다.
 	Listener->SetPatrolPoints({IGNightThree::ReturnPassPoint});
-	// ParkForBeat, not TeleportTo: P4's own three taps just left him
-	// investigating a spot up in the annex, and a teleported-but-still-reacting
-	// pursuer crawls out of the corridor before she ever gets down the stairs.
+	// TeleportTo가 아니라 ParkForBeat다. P4의 세 번 탭 직후 위층 사람은 별관 위쪽에서 어떤 자리를 조사
+	// 중이었다. 순간이동만 하고 반응은 그대로 남아 있으면, 유담이 계단을 내려오기도 전에 위층 사람이
+	// 복도에서 기어 나가 버린다.
 	Listener->ParkForBeat(
 		IGNightThree::ReturnPassPoint,
 		IGNightThree::ReturnPassYaw);
 	Listener->SetWallListenForBeat(true, IGNightThree::ReturnPassPoint, IGNightThree::ReturnPassYaw);
 	Listener->SetBodyRadiusForBeat(IGNightThree::ReturnBodyRadius);
 	Listener->SetWaitHoldForBeat(IGNightThree::ReturnWaitHoldSeconds);
-	// 그녀가 옥상과 계단에 있는 동안은 작은 소리를 흘려듣는다(뛰면 깬다). AdvanceReturn이 푼다.
+	// 유담이 옥상과 계단에 있는 동안은 작은 소리를 흘려듣는다(뛰면 깬다). AdvanceReturn이 푼다.
 	Listener->SetBeatHold(true);
 	bReturnHoldsFigure = true;
 }
@@ -2831,7 +2816,7 @@ void AIGMissingFloorNightThreeDirector::AdvanceReturn()
 		return;
 	}
 
-	// 복도에서 그를 처음 마주친 순간의 한 줄. 대답으로 그를 세울 수 있다는
+	// 복도에서 위층 사람을 처음 마주친 순간의 한 줄. 대답으로 세울 수 있다는
 	// 것은 방금 벽에서 확인한 사실(T9)이지만, 폭 140cm 복도에서 그것이 떠오르지
 	// 않으면 거듭 잡히다 새벽을 맞는다. 잡힌 뒤에는 더 짧게 짚는다. 본 대로 말한다.
 	// 기는 몸이라 「서 있다」고 하지 않고, 소리를 듣고 이쪽으로 오는 중이면 그렇게 말한다.
@@ -2866,7 +2851,7 @@ void AIGMissingFloorNightThreeDirector::AdvanceReturn()
 			3.4f);
 	}
 
-	// 그녀가 복도 바닥에 내려서서 그를 봤거나 가까이 왔다. 여기서부터는 평소대로 듣는다 — 대답하거나
+	// 유담이 복도 바닥에 내려서서 위층 사람을 봤거나 가까이 왔다. 여기서부터는 평소대로 듣는다 — 대답하거나
 	// 숨을 죽여야 한다.
 	const float FeetZ = PlayerCharacter->GetActorLocation().Z
 		- PlayerCharacter->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
@@ -2885,7 +2870,7 @@ void AIGMissingFloorNightThreeDirector::AdvanceReturn()
 		}
 	}
 
-	// 「그가 멈춰 기다리는 옆을 걸어 지나가는」. 서쪽에 있었다가 그가 기다리는
+	// 「위층 사람이 멈춰 기다리는 옆을 걸어 지나가는」. 서쪽에 있었다가 상대가 기다리는
 	// 동안 동쪽으로 넘어가면 그것이 이 비트다. 대답하지 않고 몰래 지나가는
 	// 것도 정당한 해법이고 언제나 그랬다 — 다만 이 비트는 아니다.
 	const float PlayerX = PlayerCharacter->GetActorLocation().X;
@@ -2904,8 +2889,8 @@ void AIGMissingFloorNightThreeDirector::AdvanceReturn()
 		{
 			Narrative->MarkBeatPlayed(IGNightThree::PassByBeatId);
 		}
-		// 스치는 순간. 그는 들킨 것이 아니라 기다리는 중이라 경계 소리도,
-		// 헐떡임도, 화면 흔들림도 없다. 굳은 몸이 옆에서 한 번 삐걱이고 그녀의
+		// 스치는 순간. 위층 사람은 들킨 것이 아니라 기다리는 중이라 경계 소리도,
+		// 헐떡임도, 화면 흔들림도 없다. 굳은 몸이 옆에서 한 번 삐걱이고 유담의
 		// 심장이 한 박 멎는다. 사흘 동안 「들켰다」를 뜻하던 신호를 여기서 내면
 		// 플레이어는 도망친다.
 		IGAudio::SpawnOneShotAt(
@@ -2923,7 +2908,7 @@ void AIGMissingFloorNightThreeDirector::AdvanceReturn()
 		}
 		bReliefPending = true;
 		// 회피 대상이 애도 대상으로. 이 게임에서 가장 조용한 한 줄이어야 하므로
-		// 설명하지 않는다 — 그가 무엇을 하고 있는지만 말한다.
+		// 설명하지 않는다 — 위층 사람이 무엇을 하고 있는지만 말한다.
 		AIGHorrorHUD::PushThought(
 			this,
 			NSLOCTEXT(
@@ -2953,7 +2938,7 @@ void AIGMissingFloorNightThreeDirector::AdvanceReturn()
 		return;
 	}
 	// 문턱을 밟는 순간 끝내지 않는다. 방 안으로 들어와 잠시 머물러야 밤이
-	// 닫힌다 — 문 너머의 그를 돌아볼 틈이 있어야 한다.
+	// 닫힌다 — 문 너머의 위층 사람을 돌아볼 틈이 있어야 한다.
 	if (IGNightThree::Unit403Arrival.IsInsideOrOn(PlayerCharacter->GetActorLocation()))
 	{
 		HomeDwellSeconds += IGNightThree::ReturnPollSeconds;
@@ -2968,8 +2953,8 @@ void AIGMissingFloorNightThreeDirector::AdvanceReturn()
 	{
 		ReturnStage = EIGNightThreeReturnStage::Home;
 		GetWorldTimerManager().ClearTimer(ReturnTimer);
-		// 돌아와도 밤은 이어진다. 그를 바로 거두면 문 너머로 돌아보던 그녀 눈앞에서 사라지므로,
-		// 그녀가 그를 보지 않는 3초를 기다렸다가 순찰로 돌려보낸다.
+		// 돌아와도 밤은 이어진다. 위층 사람을 바로 거두면 문 너머로 돌아보던 유담 눈앞에서 사라지므로,
+		// 유담이 위층 사람을 보지 않는 3초를 기다렸다가 순찰로 돌려보낸다.
 		FigureUnseenSeconds = 0.0f;
 		GetWorldTimerManager().SetTimer(FigureReleaseTimer, this,
 			&AIGMissingFloorNightThreeDirector::PollReturnFigureRelease, 0.5f, true);
@@ -3008,7 +2993,7 @@ bool AIGMissingFloorNightThreeDirector::IsReturnFigureInSight() const
 	{
 		return false;
 	}
-	// 등 뒤나 시야 가장자리에 있는 그를 두고 「저기 있다」고 하지 않는다.
+	// 등 뒤나 시야 가장자리에 있는 위층 사람을 두고 「저기 있다」고 하지 않는다.
 	if (FVector::DotProduct(
 		PlayerCharacter->GetViewRotation().Vector(),
 		(Chest - Eye).GetSafeNormal()) < 0.5f)
@@ -3032,7 +3017,7 @@ void AIGMissingFloorNightThreeDirector::NotifyCaptureReset()
 		bMustLeaveHomeAgain = true;
 		HomeDwellSeconds = 0.0f;
 		bReliefPending = false;
-		// 잡힌 뒤에 그를 다시 보면 한 번 더, 더 짧게 짚는다.
+		// 잡힌 뒤에 위층 사람을 다시 보면 한 번 더, 더 짧게 짚는다.
 		bCaughtDuringReturn = true;
 		ReturnCaughtAtSeconds = GetWorld()->GetTimeSeconds();
 		bReturnHintShown = false;
@@ -3061,8 +3046,7 @@ void AIGMissingFloorNightThreeDirector::RefreshAnswerTargetAvailability()
 	}
 	if (Narrative && RhythmClueCount >= 2)
 	{
-		// Store the derived compatibility record used by the existing T9 rule.
-		// Individual clue records remain in the save for fairness audits.
+		// 기존 T9 규칙이 쓰는 파생 호환 기록을 저장한다. 개별 단서 기록은 공정성 감사를 위해 세이브에 그대로 남는다.
 		Narrative->RegisterTruthSource(
 			EIGMissingFloorTruth::WaitingForAnAnswer,
 			EIGMissingFloorSource::AnswerRhythmMaterials);
@@ -3164,7 +3148,7 @@ void AIGMissingFloorNightThreeDirector::TickJournalHandover()
 	}
 	// 앞선 대사(신고 문자, 녹음을 들은 결론)와 펼친 종이, 손에 든 녹음이 다
 	// 비기를 기다린다. 테이프를 듣는 사이 옆집 문소리가 끼면 녹음 속 소리로
-	// 들린다. 그녀가 그 문을 보고 있으면 종이가 생겨나는 것을 보게 되니 눈을
+	// 들린다. 유담이 그 문을 보고 있으면 종이가 생겨나는 것을 보게 되니 눈을
 	// 돌릴 때까지 둔다.
 	UWorld* World = GetWorld();
 	const APlayerController* Controller = World ? World->GetFirstPlayerController() : nullptr;
@@ -3288,8 +3272,8 @@ void AIGMissingFloorNightThreeDirector::RefreshDistantSeoVisibility()
 	}
 	const UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
 	// 밤2를 넘긴 낮, 대답을 듣기 전까지. 한 번 알아본 뒤로는 다시 서지 않는다.
-	// 새벽 암전 속 403호에서 울리던 발소리는 없다. 그가 서는 것도, 발소리도
-	// 그녀가 편의점에 들른 뒤의 일이다(§8 「편의점을 나서는 길」).
+	// 새벽 암전 속 403호에서 울리던 발소리는 없다. 위층 사람이 서는 것도, 발소리도
+	// 유담이 편의점에 들른 뒤의 일이다(§8 「편의점을 나서는 길」).
 	const bool bEligible =
 		!bHourCurrentlyActive
 		&& Narrative
@@ -3333,8 +3317,8 @@ void AIGMissingFloorNightThreeDirector::TickDistantSeo()
 		&& Eye.Y < -40.0f
 		&& Eye.Z < 300.0f;
 	const bool bIndoors = !bInStore && (Eye.Z > 300.0f || Eye.Y > -385.0f);
-	// 판은 늘 그녀 쪽을 본다. 옆에서 보면 선 하나가 된다. 롤 90이면 판의
-	// 앞면(평면의 +Z)이 +Y로 서므로 그녀 쪽 방위각에서 90도를 뺀다.
+	// 판은 늘 유담 쪽을 본다. 옆에서 보면 선 하나가 된다. 롤 90이면 판의
+	// 앞면(평면의 +Z)이 +Y로 서므로 유담 쪽 방위각에서 90도를 뺀다.
 	const auto FaceViewer = [this, &Eye]()
 	{
 		const FVector From = DistantSeo->GetComponentLocation();
@@ -3420,7 +3404,7 @@ void AIGMissingFloorNightThreeDirector::TickDistantSeo()
 			Feet);
 	}
 	const bool bOnScreen = Facing >= IGNightThree::SeoOffscreenDot;
-	// 보면서 다가오면 판이 판으로 보이기 전에 그녀에게서 멀어지는 쪽으로 비켜선다.
+	// 보면서 다가오면 판이 판으로 보이기 전에 유담에게서 멀어지는 쪽으로 비켜선다.
 	if (bOnScreen && Distance < IGNightThree::SeoRetreatRange)
 	{
 		SeoStage = EIGDistantSeoStage::Retreating;

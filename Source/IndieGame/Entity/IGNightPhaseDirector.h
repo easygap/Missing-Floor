@@ -21,7 +21,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FIGNightGoalSignature, int32 /*NightIndex*/)
  * 403호 침대에서 「아침까지 쉬기」를 골라야 날이 샌다. 포획으로 돌아와도 경과 시간은 유지한다.
  *
  * 시간 흐름: 일시정지 메뉴는 세계째 멈춘다. 문서를 펼쳐 읽는 동안에는 이야기 시계만 선다
- * (그는 계속 움직인다). 퍼즐 조작과 짧은 연출 중에는 흐르지만, 05:30이 그 한가운데 오면
+ * (위층 사람은 계속 움직인다). 퍼즐 조작과 짧은 연출 중에는 흐르지만, 05:30이 그 한가운데 오면
  * 손에 든 조작이나 연출이 끝날 때까지 새벽을 미룬다(최대 40초). 벽 안의 막간과 결말 연출은
  * 시계를 세운다. 잡히면 정신을 잃은 만큼 앞으로 민다(05:30 30초 전까지).
  */
@@ -35,10 +35,10 @@ class INDIEGAME_API AIGNightPhaseDirector
 public:
 	AIGNightPhaseDirector();
 
-	/** Binds the scene whose envelope this director seals. */
+	/** 이 디렉터가 외피를 봉쇄할 씬을 연결한다. */
 	void Configure(AIGPrologueWorldScene* InScene, AIGPlayerCharacter* InPlayer);
 
-	/** Starts the hour: seals the building and begins counting. */
+	/** 시간대를 시작한다: 건물을 봉쇄하고 카운트를 시작한다. */
 	UFUNCTION(BlueprintCallable, Category = "Night")
 	void BeginTheHour(int32 NightIndex);
 
@@ -112,9 +112,9 @@ public:
 	virtual float GetObjectiveProgress() const override;
 
 	/**
-	 * Fires on every hour boundary: true when the night seals, false at dawn.
-	 * The composition root routes this to everything the boundary touches —
-	 * entity dormancy, the booth lock, the day interactions.
+	 * 시간대 경계마다 발생한다. 밤이 봉쇄되면 true, 새벽에는 false.
+	 * 컴포지션 루트가 이것을 경계가 닿는 모든 곳, 곧 엔티티 휴면, 관리실 잠금,
+	 * 낮 상호작용으로 배선한다.
 	 */
 	FIGHourActiveSignature OnHourActiveChanged;
 
@@ -157,13 +157,13 @@ protected:
 private:
 	void TickHour();
 	/**
-	 * 새벽의 시각표. 그가 그 자리에 멈추고(숨기지 않는다), 눈이 감기고, 검은
+	 * 새벽의 시각표. 위층 사람이 그 자리에 멈추고(숨기지 않는다), 눈이 감기고, 검은
 	 * 화면 아래서 건물이 낮으로 바뀌고 잠금이 풀리는 소리가 아래에서 올라온
 	 * 뒤에 눈을 뜬다. 엔딩 C의 새벽, 에필로그가 화면을 가진 엔딩 길, 무인
 	 * 검증은 같은 결과를 즉시 만든다.
 	 */
 	void ReleaseAtDawn();
-	/** 봉쇄를 풀고 낮을 알린다. 이 브로드캐스트가 그를 재운다. */
+	/** 봉쇄를 풀고 낮을 알린다. 이 브로드캐스트가 위층 사람을 재운다. */
 	void ApplyDawnWorld();
 	/** 눈이 다 감긴 뒤. 세계를 바꾸고 낮의 자동 저장을 건다. */
 	void FlipWorldUnderBlack();
@@ -172,7 +172,7 @@ private:
 	/** 눈을 뜬다. 목표 줄과 아침 독백이 같이 온다. */
 	void FinishDawnPresentation();
 	void PlayMorningLine();
-	/** 눈을 감는 동안 그를 그 자리에 세운다. 포획도 이동도 없다. */
+	/** 눈을 감는 동안 위층 사람을 그 자리에 세운다. 포획도 이동도 없다. */
 	void HoldListenersForDawn();
 	void ReleaseHeldListeners();
 	bool IsCaptureResetInFlight() const;

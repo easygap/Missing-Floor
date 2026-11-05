@@ -8,8 +8,7 @@ public class IndieGame : ModuleRules
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		CppStandard = CppStandardVersion.Cpp20;
 
-		// Keep feature folders directly under the module root while exposing the
-		// same stable include paths to every translation unit.
+		// 기능 폴더를 모듈 루트 바로 아래에 두면서도, 모든 번역 단위에 같은 인클루드 경로가 보이게 한다.
 		PublicIncludePaths.Add(ModuleDirectory);
 		PrivateIncludePaths.Add(ModuleDirectory);
 
@@ -22,14 +21,14 @@ public class IndieGame : ModuleRules
 			"InputCore",
 			"EnhancedInput",
 			"GameplayTags",
-			// Runtime composite font (Korean HUD text) uses SlateCore types.
+			// 런타임 컴포지트 폰트(한글 HUD 텍스트)가 SlateCore 타입을 쓴다.
 			"SlateCore",
-			// Photo-prop meshes are resolved by path at runtime.
+			// 포토 소품 메시는 런타임에 경로로 찾는다.
 			"AssetRegistry"
 		});
 
-		// Optional microphone mode reduces capture buffers to a local envelope;
-		// the platform backend is loaded by the AudioCapture project plugin.
+		// 마이크 모드(선택)는 캡처 버퍼를 로컬 엔벨로프로 줄여 쓴다.
+		// 플랫폼 백엔드는 AudioCapture 프로젝트 플러그인이 불러온다.
 		PrivateDependencyModuleNames.Add("AudioCaptureCore");
 		// 연출 검사에서 실제 게임 믹서 출력을 녹음한다.
 		PrivateDependencyModuleNames.Add("AudioMixer");
@@ -45,8 +44,8 @@ public class IndieGame : ModuleRules
 			PrivateDependencyModuleNames.AddRange(new string[] { "MeshDescription", "StaticMeshDescription" });
 		}
 
-		// Bundle UI typefaces with every target. Loading from the project
-		// directory keeps glyph metrics identical in Editor and packaged builds.
+		// UI 서체를 모든 타깃에 번들로 넣는다.
+		// 프로젝트 디렉터리에서 불러오면 에디터와 패키지 빌드의 글리프 크기가 같다.
 		string FontsDirectory = Path.Combine(ModuleDirectory, "UI", "Fonts");
 		string[] BundledFontFiles =
 		{

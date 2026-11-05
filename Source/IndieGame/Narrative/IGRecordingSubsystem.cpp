@@ -28,16 +28,15 @@ namespace IGRecording
 	constexpr float BreathSeconds = 0.34f;
 
 	/**
-	 * How long a refused sound leaves behind, by loudness. A triple knock is
-	 * about two seconds of the building being full of him (§4.3-3), and the gap
-	 * has to be that long or the player hears an edit instead of an absence.
+	 * 녹음기가 거부한 소리가 소리 크기에 따라 얼마나 빈자리를 남기는지다. 노크 세 번은 건물이 위층 사람으로
+	 * 2초쯤 가득 차 있다는 뜻이고(§4.3-3), 빈 구간이 그만큼 길어야 플레이어가 부재가 아니라 편집 자국으로 듣지 않는다.
 	 */
 	constexpr float MinimumSuppressedSeconds = 0.45f;
 	constexpr float MaximumSuppressedSeconds = 2.10f;
 
-	/** Seconds of the take kept before the refusal the excerpt is built around. */
+	/** 발췌가 거부된 소리를 중심으로 만들어질 때, 그 앞에 남겨 두는 녹음 길이(초). */
 	constexpr float ExcerptLeadSeconds = 4.5f;
-	/** 규칙이 풀린 뒤의 테이프는 처음 담긴 그의 소리 조금 앞에서 시작한다. */
+	/** 규칙이 풀린 뒤의 테이프는 처음 담긴 위층 사람의 소리 조금 앞에서 시작한다. */
 	constexpr float KeptLeadSeconds = 1.0f;
 
 	/**
@@ -83,8 +82,7 @@ void UIGRecordingSubsystem::Deinitialize()
 
 bool UIGRecordingSubsystem::IsRuleLifted() const
 {
-	// Derived from the save-backed wall state rather than stored beside it, so
-	// a loaded game can never think the rule lifted on a night it did not.
+	// 세이브에 저장된 벽 상태에서 매번 구한다. 따로 저장해 두면 불러온 게임이 규칙이 풀리지 않은 밤에 풀렸다고 믿을 수 있다.
 	const UWorld* World = GetWorld();
 	const UGameInstance* GameInstance = World ? World->GetGameInstance() : nullptr;
 	const UIGMissingFloorNarrativeSubsystem* Narrative = GameInstance
@@ -186,13 +184,11 @@ bool UIGRecordingSubsystem::ShouldSuppress(const FIGNoiseEvent& Event) const
 {
 	if (IsRuleLifted())
 	{
-		// The one exception, and it is the climax: the hour is ending, so the
-		// machine finally keeps what it hears (§5.5).
+		// 유일한 예외이고 클라이맥스다. 밤이 끝나가니 기계가 마침내 들리는 것을 남긴다(§5.5).
 		return false;
 	}
-	// Her own footsteps and her own breathing are on the tape — beat 2-6 is
-	// built on hearing yourself and nothing else. What the machines refuse is
-	// what the hour brought, so the test is who made the sound, not when.
+	// 유담의 발소리와 숨소리는 테이프에 들어간다. 비트 2-6은 자기 소리만 듣게 되는 데서 출발한다.
+	// 기계가 거부하는 건 그 밤이 가져온 소리이니, 판정은 언제 났는지가 아니라 누가 낸 소리인지로 한다.
 	const AActor* Instigator = Event.Instigator.Get();
 	return Instigator && Instigator->IsA<AIGListenerEntity>();
 }
@@ -229,7 +225,7 @@ void UIGRecordingSubsystem::HandleNoiseReported(const FIGNoiseEvent& Event)
 	Sound.Loudness = Loudness;
 	Sound.bSuppressed = ShouldSuppress(Event);
 	Sound.bFromEntity = bFromEntity;
-	// Louder events occupied the building for longer, and the gap has to match.
+	// 큰 소리일수록 건물을 오래 차지하니 빈 구간도 그만큼 길어야 한다.
 	// 폰과의 거리가 아니라 건물이 들은 크기다 — 공백은 소리가 아니라 그 시간의 길이다.
 	Sound.DurationSeconds = FMath::Lerp(
 		IGRecording::MinimumSuppressedSeconds,
@@ -296,9 +292,9 @@ bool UIGRecordingSubsystem::PlayBack(const FVector& Location)
 		return false;
 	}
 
-	// 발췌는 한 순간을 둘러싼다. 그녀가 듣고 싶은 것은 공백이므로 가장 긴
+	// 발췌는 한 순간을 둘러싼다. 유담이 듣고 싶은 것은 공백이므로 가장 긴
 	// 거부를 가운데 둔다 — 문 너머의 3연이 2.10초로 가장 길다. 같은 길이면
-	// 먼저 온 것. 규칙이 풀린 뒤의 테이프라면 처음 담긴 그의 소리를 조금
+	// 먼저 온 것. 규칙이 풀린 뒤의 테이프라면 처음 담긴 위층 사람의 소리를 조금
 	// 앞에서부터 튼다. 둘 다 없으면 테이프의 끝 16초다. 예전처럼 앞 16초를
 	// 틀면 그 구간에 아무것도 없는 테이프는 재생 자체가 비었다.
 	int32 FocusIndex = INDEX_NONE;
@@ -381,8 +377,7 @@ bool UIGRecordingSubsystem::PlayBack(const FVector& Location)
 		PlaybackComponent->Stop();
 		PlaybackComponent = nullptr;
 	}
-	// PLAYER bus: it is her phone in her hand, and §10.4 lets the room she is
-	// standing in answer the little speaker.
+	// PLAYER 버스다. 유담의 손에 든 유담의 폰이고, §10.4가 유담이 선 방이 작은 스피커에 답하게 해 준다.
 	PlaybackComponent = IGAudio::SpawnOneShotAt(
 		this,
 		Take,
@@ -392,9 +387,8 @@ bool UIGRecordingSubsystem::PlayBack(const FVector& Location)
 		IGRecording::PlaybackInnerRadius,
 		IGRecording::PlaybackFalloff,
 		EIGAudioBus::Player);
-	// Success is "the take was built and dispatched", not "a component came
-	// back". Under -nosound there is no audio device to hand one over, and the
-	// rule this function exists to enforce is still exactly as testable.
+	// 성공은 컴포넌트가 돌아왔다는 뜻이 아니라 녹음을 만들어 내보냈다는 뜻이다. -nosound에서는 넘겨줄 오디오
+	// 장치가 없지만, 이 함수가 지키는 규칙은 그래도 똑같이 테스트할 수 있다.
 	++PlaybackCount;
 	return true;
 }

@@ -413,10 +413,8 @@ Assert-ContainsAll $gameTarget @(
 ) 'Win64 공개 버전 리소스 계약'
 $configuredVersion = [regex]::Match(
 	$gameConfig,
-	# .gitattributes normalizes this repo to CRLF on Windows, and in .NET the
-	# multiline $ anchors immediately before \n only. Excluding \r from the
-	# capture and then anchoring therefore never matched a CRLF checkout, so
-	# the carriage return has to be consumed explicitly.
+	# .gitattributes가 Windows에서 이 저장소를 CRLF로 맞추는데, .NET의 멀티라인 $는 \n 바로 앞에만 걸린다. \r을 캡처에서 빼고
+	# 앵커를 걸면 CRLF 체크아웃에서는 영영 매치되지 않으므로, 캐리지 리턴을 명시적으로 먹어야 한다.
 	'(?m)^ProjectVersion=(?<version>[^\r\n]+)\r?$')
 $targetVersion = [regex]::Match(
 	$gameTarget,

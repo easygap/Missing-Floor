@@ -9,19 +9,18 @@ class UIGDustSubsystem;
 class UStaticMesh;
 
 /**
- * 빔 속 분진 — the motes that only exist because you are looking at them.
+ * 빔 속 분진 — 보고 있어서만 존재하는 먼지 알갱이.
  *
- * STORY_BIBLE_MISSING_FLOOR.md §11 V1 asks for suspended plaster dust inside
- * the torch beam, twice as dense where the one upstairs has recently dragged
- * himself past. Both halves matter, and the second half is the reason this is a
- * system rather than a decoration: **빛으로 그의 최근 경로를 읽는다.** The
- * player lifts the torch, sees a thick lane of glittering dust, and learns
- * which way he went — without a marker, an outline or a line of text.
+ * STORY_BIBLE_MISSING_FLOOR.md §11 V1은 손전등 빔 안에 떠 있는 석고 먼지를 요구한다.
+ * 위층 사람이 최근에 몸을 끌고 지나간 자리에서는 밀도가 두 배다.
+ * 두 쪽 다 중요하고, 둘째가 이것을 장식이 아니라 시스템으로 만드는 이유다.
+ * **빛으로 위층 사람의 최근 경로를 읽는다.** 플레이어가 손전등을 들면 반짝이는 먼지가
+ * 짙게 깔린 줄이 보이고, 마커도 외곽선도 글자도 없이 위층 사람이 어느 쪽으로 갔는지 알게 된다.
  *
- * The motes are lit, never emissive. A rough near-white non-metal speck is
- * invisible in a black corridor and blazes inside the cone, so the beam does
- * the whole reveal and darkness stays honestly dark. One instanced-mesh draw
- * carries the whole cloud; nothing ticks while the torch is off or browned out.
+ * 알갱이는 조명을 받을 뿐 발광하지 않는다. 거칠고 흰빛에 가까운 비금속 알갱이는
+ * 검은 복도에서는 보이지 않고 원뿔 안에서만 환하게 타오르므로, 드러내는 일은 빔이 전부 하고
+ * 어둠은 정직하게 어두운 채로 남는다. 인스턴스드 메시 드로우 하나가 구름 전체를 담당하고,
+ * 손전등이 꺼져 있거나 전압이 떨어진 동안은 아무것도 틱하지 않는다.
  */
 UCLASS(ClassGroup = (IndieGame), meta = (BlueprintSpawnableComponent))
 class INDIEGAME_API UIGBeamDustComponent final : public USceneComponent
@@ -37,39 +36,39 @@ public:
 		ELevelTick TickType,
 		FActorComponentTickFunction* ThisTickFunction) override;
 
-	/** Cone half-angle of the light that reveals the cloud, in degrees. */
+	/** 구름을 드러내는 빛의 원뿔 반각(도). */
 	void SetBeamCone(float OuterConeDegrees);
 
 	/**
-	 * Drives the cloud from the torch. Origin and Direction are the beam's own
-	 * world transform, so the dust follows the sway rather than the head.
-	 * BeamStrength is the live flicker value: a browned-out beam reveals
-	 * nothing, which keeps the darkest frames free of floating white specks.
+	 * 손전등에서 구름을 구동한다. Origin과 Direction은 빔 자체의 월드 트랜스폼이라서,
+	 * 먼지가 머리가 아니라 흔들리는 빔을 따라간다.
+	 * BeamStrength는 실시간 깜빡임 값이다. 약해진 빔은 아무것도 드러내지 않으므로
+	 * 가장 어두운 프레임에 흰 알갱이가 떠다니지 않는다.
 	 */
 	void UpdateBeam(
 		const FVector& Origin,
 		const FVector& Direction,
 		float BeamStrength);
 
-	/** Hides and parks the cloud. Called when the torch goes out. */
+	/** 구름을 숨기고 치워 둔다. 손전등이 꺼질 때 호출한다. */
 	void ClearBeam();
 
 	UFUNCTION(BlueprintPure, Category = "Dust")
 	int32 GetActiveMoteCount() const { return ActiveMoteCount; }
 
-	/** 1.0 in ordinary air, 2.0 down a lane he has just crawled. */
+	/** 평범한 공기에서는 1.0, 위층 사람이 방금 기어간 통로에서는 2.0. */
 	UFUNCTION(BlueprintPure, Category = "Dust")
 	float GetBeamDensityMultiplier() const { return BeamDensityMultiplier; }
 
-	/** Motes present in ordinary corridor air. */
+	/** 평범한 복도 공기에 있는 알갱이 수. */
 	static constexpr int32 BaseMoteCount = 110;
 
-	/** Motes added on top when the whole beam sits on a fresh lane. */
+	/** 빔 전체가 새 흔적 위에 있을 때 더해지는 알갱이 수. */
 	static constexpr int32 TrailMoteCount = 110;
 
 	static constexpr int32 MaxMoteCount = BaseMoteCount + TrailMoteCount;
 
-	/** Beam depth the cloud occupies, in centimeters. */
+	/** 구름이 차지하는 빔 깊이, cm. */
 	static constexpr float NearDistance = 55.0f;
 	static constexpr float FarDistance = 540.0f;
 
@@ -85,9 +84,9 @@ private:
 	};
 
 	/**
-	 * Places one mote inside the cone. A non-null Anchor is a trail sample the
-	 * beam is currently crossing, and the mote is dropped near it — that is what
-	 * turns extra density into a readable lane rather than an even fog.
+	 * 원뿔 안에 알갱이 하나를 놓는다. Anchor가 null이 아니면 빔이 지금 가로지르는 흔적 샘플이고,
+	 * 알갱이를 그 근처에 떨어뜨린다. 늘어난 밀도가 고른 안개가 아니라
+	 * 읽을 수 있는 줄이 되는 이유다.
 	 */
 	void RespawnMote(
 		FIGMote& Mote,
@@ -97,10 +96,10 @@ private:
 		const FVector& Up,
 		const FVector* Anchor);
 
-	/** Rebuilds the trail anchors that currently sit inside the beam volume. */
+	/** 지금 빔 볼륨 안에 있는 흔적 앵커를 다시 만든다. */
 	void RefreshTrailAnchors(const FVector& Origin, const FVector& Direction);
 
-	/** Depth and cone test for one world point. OutDepth is along the beam. */
+	/** 월드 점 하나의 깊이와 원뿔 판정. OutDepth는 빔을 따라 잰 값이다. */
 	bool IsInsideBeam(
 		const FVector& Point,
 		const FVector& Origin,

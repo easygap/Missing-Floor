@@ -21,7 +21,7 @@
 
 namespace IGNightOne
 {
-	// Beat ids in the persistent night state: once played, never replayed.
+	// 지속 밤 상태에 저장하는 비트 ID다. 한 번 재생하면 다시 재생하지 않는다.
 	const FName SightingBeatId(TEXT("Night1.Sighting"));
 	const FName ExtinguisherBeatId(TEXT("Night1.Extinguisher"));
 	const FName Unit402KnockBeatId(TEXT("Night1.Unit402Knock"));
@@ -34,43 +34,42 @@ namespace IGNightOne
 	constexpr float Unit402SecondKnockSeconds = 0.74f;
 
 	/**
-	 * The stair-throat trigger, at the 4F mouth of the down flight. The
-	 * half-landing itself is not visible from here — the shaft turn hides it —
-	 * so staging on entry never moves anything inside the player's view.
+	 * 계단 목 트리거이고 내려가는 계단 4층 입구에 둔다. 반참 자체는 여기서 안 보인다. 샤프트가 꺾이며
+	 * 가리기 때문에, 들어올 때 연출을 세워도 플레이어 시야 안에서 뭔가 움직이는 일이 없다.
 	 */
 	const FVector SightingZoneCenter(-300.0f, -305.0f, 1010.0f);
 	const FVector SightingZoneExtent(45.0f, 62.0f, 110.0f);
 
 	/**
-	 * 그가 서는 자리. 4층과 3층 사이 반 층 참(Z 750)의 북서쪽 구석, 북쪽 벽에
+	 * 위층 사람이 서는 자리. 4층과 3층 사이 반 층 참(Z 750)의 북서쪽 구석, 북쪽 벽에
 	 * 귀를 대고 내려오는 사람에게 등을 보인다. 4층에서 내려오는 동쪽 계단에서는
 	 * 두 계단 사이 벽에 가려 보이지 않다가, 참에 내려서서 서쪽으로 돌아야 보인다.
 	 * 계속 내려가려면 그 곁 1 m를 지나야 한다. 참은 깊이 140 cm라 기는 몸(190 cm)은
 	 * 벽을 보고 눕지 못한다. 그렇게 세웠더니 머리가 벽 속에 50 cm 묻혔다. 웅크리면 앞뒤
 	 * 58 cm라 이마가 벽(Y 105)에 닿고, 지나가는 사람은 남쪽 가장자리를 밟는다.
-	 * 높이는 참 윗면에 그의 몸 반높이를 더한 것이다.
+	 * 높이는 참 윗면에 위층 사람의 몸 반높이를 더한 것이다.
 	 */
 	const FVector SightingStagePoint(-518.0f, 46.0f, 808.0f);
 	/**
-	 * 그녀가 지나간 뒤 웅크린 채 옮겨 몸을 펴는 자리. 4층으로 돌아가는 동쪽 계단 끝 단 30 cm 앞에서 남쪽을 본다.
+	 * 유담이 지나간 뒤 웅크린 채 옮겨 몸을 펴는 자리. 4층으로 돌아가는 동쪽 계단 끝 단 30 cm 앞에서 남쪽을 본다.
 	 * 계단참 길(HalfLandingUp)의 마지막 자세와 같아서 펴면 그대로 계단을 오른다.
 	 */
 	const FVector SightingLeaveSpot(-407.5f, -5.0f, 808.0f);
 	constexpr float SightingLeaveYaw = -90.0f;
 	const FVector SightingShufflePoint(-496.0f, 52.0f, 808.0f);
 	/**
-	 * 그를 지나 내려갔다고 보는 선. 반 층 참에서 서쪽 계단으로 두 단쯤 내려선
+	 * 위층 사람을 지나 내려갔다고 보는 선. 반 층 참에서 서쪽 계단으로 두 단쯤 내려선
 	 * 높이(몸 중심 Z 790)이고, 계단탑 안이어야 한다. 프로브는 이 아래 단에 세운다.
 	 */
 	constexpr float SightingDescentZ = 790.0f;
 	const FVector SightingPassPoint(-522.0f, -147.5f, 765.0f);
 	constexpr float SightingDescentPollSeconds = 0.2f;
 
-	/** Give up on the cameo if the player retreats and never descends. */
+	/** 플레이어가 물러나서 내려가지 않으면 카메오는 포기한다. */
 	constexpr float SightingFallbackSeconds = 45.0f;
 
 	/**
-	 * 그를 계단참에 올리는 조건. 시야 원뿔 밖이거나 벽 뒤라 그려지지 않았고,
+	 * 위층 사람을 계단참에 올리는 조건. 시야 원뿔 밖이거나 벽 뒤라 그려지지 않았고,
 	 * 플레이어 곁이 아니어야 한다. 곁에서 옮기면 숨과 끌림이 귀 옆에서 끊긴다.
 	 */
 	constexpr float SightingRetrySeconds = 0.5f;
@@ -79,23 +78,22 @@ namespace IGNightOne
 	/** 다시 볼 때는 플레이어가 아직 계단 입구에 있어야 한다(수평 250cm, 같은 층). */
 	constexpr float SightingRetryReach = 250.0f;
 	constexpr float SightingRetryHeight = 110.0f;
-	/** 폴백은 복도 첫 칸이 플레이어에게서 이만큼 떨어져 있을 때만 그를 돌려놓는다. */
+	/** 폴백은 복도 첫 칸이 플레이어에게서 이만큼 떨어져 있을 때만 위층 사람을 돌려놓는다. */
 	constexpr float FallbackClearance = 450.0f;
 	constexpr float FallbackRetrySeconds = 3.0f;
 
-	/** In front of the fire cabinet, spanning the corridor walkway. */
+	/** 소화기함 앞이고 복도 통로를 가로지른다. */
 	const FVector ExtinguisherZoneCenter(232.0f, -320.0f, 1010.0f);
 	const FVector ExtinguisherZoneExtent(60.0f, 55.0f, 110.0f);
 
-	/** The fall takes about this long to reach tile from the bracket. */
+	/** 브래킷에서 타일까지 떨어지는 데 이 정도 걸린다. */
 	constexpr float ImpactDelaySeconds = 0.45f;
-	/** §5.1: a dropped prop is a 0.6 — the whole corridor hears it. */
+	/** §5.1: 떨어진 소품은 0.6이고 복도 전체가 듣는다. */
 	constexpr float ImpactLoudness = 0.6f;
 
 	/**
-	 * The distribution board's hum pocket, the escape the beat teaches.
-	 * Placed at the panel's corridor face, low enough that a player standing
-	 * in front of it is inside the radius.
+	 * 배전반의 험 포켓이고 이 비트가 가르쳐 주는 탈출구다. 패널의 복도 쪽 면에 놓고, 앞에 선 플레이어가
+	 * 반경 안에 들어올 만큼 낮게 둔다.
 	 */
 	const FVector BreakerPanelHumLocation(-90.0f, -245.0f, 1000.0f);
 	constexpr float BreakerPanelHumRadius = 200.0f;
@@ -143,8 +141,8 @@ bool AIGNightOneBeatDirector::Configure(
 	Player = InPlayer;
 	CorridorPatrolPoints = InCorridorPatrolPoints;
 
-	// Second hum pocket after the fridge: the corridor breaker panel. Owned
-	// here because it is this beat's escape hatch; released on teardown.
+	// 냉장고 다음의 두 번째 험 포켓으로, 복도 차단기 패널이다. 이 비트의 탈출구라 여기서 소유하고
+	// 정리할 때 해제한다.
 	if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())
 	{
 		BreakerPanelHumHandle = Noise->RegisterHumSource(
@@ -160,9 +158,8 @@ bool AIGNightOneBeatDirector::Configure(
 			IGNightOne::BreakerPanelHumRadius);
 	}
 
-	// Both zones deliberately carry no story tag: the tag would self-consume
-	// on a save load and silently disarm the beats. Once-per-run bookkeeping
-	// lives in the narrative snapshot instead.
+	// 두 구역 모두 스토리 태그를 일부러 달지 않았다. 태그는 세이브를 불러올 때 스스로 소모되어 비트가
+	// 조용히 걸어 두기 해제된다. 한 번만 하는 기록은 내러티브 스냅샷에 둔다.
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.SpawnCollisionHandlingOverride =
 		ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -178,7 +175,7 @@ bool AIGNightOneBeatDirector::Configure(
 	}
 	SightingZone->SetZoneExtent(IGNightOne::SightingZoneExtent);
 	SightingZone->RequiredNightIndex = 1;
-	// 세 존 모두 그 시간에만 발동한다. 밤1 뒤의 낮에도 밤 번호는 1이다.
+	// 세 존 모두 그 시간에만 작동한다. 밤1 뒤의 낮에도 밤 번호는 1이다.
 	SightingZone->bRequireSealedHour = true;
 	SightingZone->OnZoneTriggered.AddDynamic(
 		this, &AIGNightOneBeatDirector::HandleSightingZone);
@@ -274,7 +271,7 @@ void AIGNightOneBeatDirector::HandleSightingZone(AIGZoneTrigger* Zone)
 	{
 		return;
 	}
-	// 카메오는 그녀가 실제로 그를 지나 내려가는 순간 끝난다. 계단이 이어진 뒤로는
+	// 카메오는 유담이 실제로 위층 사람을 지나 내려가는 순간 끝난다. 계단이 이어진 뒤로는
 	// 그 순간을 알려 줄 순간이동이 없으니 자리로 본다.
 	GetWorldTimerManager().SetTimer(
 		SightingDescentTimer,
@@ -316,7 +313,7 @@ void AIGNightOneBeatDirector::TryStageSighting()
 		StageSighting();
 		return;
 	}
-	// 기다리는 동안은 아무 소리도 따로 내지 않는다. 그가 없는 자리에서 나는
+	// 기다리는 동안은 아무 소리도 따로 내지 않는다. 위층 사람이 없는 자리에서 나는
 	// 소리는 이 게임의 귀 규칙을 거스른다.
 	if (!GetWorldTimerManager().IsTimerActive(SightingRetryTimer))
 	{
@@ -337,7 +334,7 @@ bool AIGNightOneBeatDirector::CanStageSightingUnseen() const
 	{
 		return false;
 	}
-	// 소리를 좇는 중이면 데려오지 않는다. 그가 향하던 소리가 거짓이 된다.
+	// 소리를 좇는 중이면 데려오지 않는다. 위층 사람이 향하던 소리가 거짓이 된다.
 	const EIGListenerState State = Listener->GetListenerState();
 	if (State != EIGListenerState::Patrolling
 		&& State != EIGListenerState::Banging
@@ -409,12 +406,11 @@ void AIGNightOneBeatDirector::StageSighting()
 	}
 
 	bSightingStaged = true;
-	// The dying west fixture flickers right over the stair throat; a staged
-	// reveal must not fight it.
+	// 꺼져 가는 서쪽 조명이 계단 목 바로 위에서 깜빡인다. 연출한 노출이 그것과 싸우면 안 된다.
 	WorldScene->SuspendCorridorFlicker(true);
 
 	// 북쪽 벽을 보고 웅크려 이마를 댄다 — 내려오는 사람에게 등을 보인다. 그 자리를 지킨다.
-	// 지나가는 사람이 팔 길이 안을 스친다. 소리를 내지 않으면 그는 모른다는 것이
+	// 지나가는 사람이 팔 길이 안을 스친다. 소리를 내지 않으면 위층 사람은 모른다는 것이
 	// 이 비트가 가르치는 규칙이라, 쫓기 전에는 닿기만으로 잡지 않게 한다.
 	Listener->TeleportTo(
 		IGNightOne::SightingStagePoint,
@@ -513,17 +509,17 @@ void AIGNightOneBeatDirector::PollSightingDescent()
 		return;
 	}
 	GetWorldTimerManager().ClearTimer(SightingDescentTimer);
-	// 그를 옮기지 못한 채 계단을 내려갔다. 이 밤의 첫 목격은 없던 일이다.
+	// 위층 사람을 옮기지 못한 채 계단을 내려갔다. 이 밤의 첫 목격은 없던 일이다.
 	if (!bSightingStaged)
 	{
 		GetWorldTimerManager().ClearTimer(SightingRetryTimer);
 		bSightingCompleted = true;
 		return;
 	}
-	// 내려가며 그를 지나치는 순간, 벽에 귀를 댄 그의 껍질이 한 번 갈라진다.
+	// 내려가며 위층 사람을 지나치는 순간, 벽에 귀를 댄 위층 사람의 껍질이 한 번 갈라진다.
 	// 감각 규칙 1(§4.3 「눈앞을 지나가도 소리가 없으면 모른다」)을 가르치는
 	// 자리라 「들었다」의 들숨은 내지 않는다. 조용히 지나간 사람에게 그 숨을
-	// 들려주면 조용해도 들킨다고 거꾸로 배운다. 정말 소리를 냈다면 그의 청각이
+	// 들려주면 조용해도 들킨다고 거꾸로 배운다. 정말 소리를 냈다면 위층 사람의 청각이
 	// 이미 조사로 넘어가며 제 들숨을 냈다.
 	if (AIGListenerEntity* Listener = Entity.Get())
 	{
@@ -551,7 +547,7 @@ void AIGNightOneBeatDirector::PollSightingDescent()
 		}
 		AIGHorrorHUD::PushFearDirection(this, Listener->GetActorLocation());
 	}
-	// 놀람은 그녀의 몫이다(§8 1-4 【S】0.55). 들숨 대신 가는 균열음이라 몸의
+	// 놀람은 유담의 몫이다(§8 1-4 【S】0.55). 들숨 대신 가는 균열음이라 몸의
 	// 움찔도 그만큼 작다.
 	if (AIGPlayerCharacter* PlayerCharacter = Player.Get())
 	{
@@ -587,7 +583,7 @@ bool AIGNightOneBeatDirector::CanRestoreSightingUnseen() const
 {
 	const AIGListenerEntity* Listener = Entity.Get();
 	const AIGPlayerCharacter* PlayerCharacter = Player.Get();
-	// 낮이면 그는 잠들어 보이지 않는다. 옮길 몸도 볼 사람도 없다.
+	// 낮이면 위층 사람은 잠들어 보이지 않는다. 옮길 몸도 볼 사람도 없다.
 	if (!Listener || !PlayerCharacter || Listener->IsDormant())
 	{
 		return true;
@@ -601,7 +597,7 @@ bool AIGNightOneBeatDirector::CanRestoreSightingUnseen() const
 	}
 	if (CorridorPatrolPoints.Num() > 0)
 	{
-		// 계단 입구에서 지켜보던 플레이어 곁에 불이 켜지며 그가 나타나면 안 된다.
+		// 계단 입구에서 지켜보던 플레이어 곁에 불이 켜지며 위층 사람이 나타나면 안 된다.
 		const FVector ReturnPoint = CorridorPatrolPoints[0];
 		const FVector PlayerLocation = PlayerCharacter->GetActorLocation();
 		if (FMath::Abs(PlayerLocation.Z - ReturnPoint.Z) < 200.0f
@@ -740,8 +736,7 @@ void AIGNightOneBeatDirector::HandleExtinguisherZone(AIGZoneTrigger* Zone)
 	}
 	bExtinguisherBeatFired = true;
 
-	// The clang and the noise report belong to the impact, not the release:
-	// the bracket lets go silently and the floor answers half a second later.
+	// 쨍 소리와 소음 보고는 풀리는 순간이 아니라 충격에 붙는다. 브래킷은 소리 없이 놓고, 바닥이 반 초 뒤에 답한다.
 	GetWorldTimerManager().SetTimer(
 		ImpactTimer,
 		this,
@@ -760,8 +755,8 @@ void AIGNightOneBeatDirector::PlayExtinguisherImpact()
 	}
 	const FVector Impact = WorldScene->GetCorridorExtinguisherLocation();
 
-	// A steel cylinder on granite tile: the low body thud and the thin
-	// rattling ring, composed from the existing factories.
+	// 화강암 타일에 떨어지는 강철 원통이다. 낮은 몸통 쿵 소리와 가늘게 달그락거리는 울림을
+	// 기존 팩토리로 조합한다.
 	if (USoundBase* Drop = IGAudio::Sample(TEXT("Extinguisher_Drop")))
 	{
 		IGAudio::SpawnOneShotAt(this, Drop, Impact, 1.0f, 1.0f, 200.0f, 2400.0f, EIGAudioBus::World);
@@ -782,8 +777,7 @@ void AIGNightOneBeatDirector::PlayExtinguisherImpact()
 			0.68f);
 	}
 
-	// No instigator: the building did this, and the ripple HUD must not tell
-	// the player "you made that sound".
+	// 인스티게이터가 없다. 건물이 낸 소리이므로 물결 HUD가 플레이어에게 네가 낸 소리라고 알려 주면 안 된다.
 	if (UIGNoiseSubsystem* Noise = World->GetSubsystem<UIGNoiseSubsystem>())
 	{
 		Noise->ReportNoise(Impact, IGNightOne::ImpactLoudness, nullptr);

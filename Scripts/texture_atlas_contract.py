@@ -26,28 +26,23 @@ SOURCE_ART_DIR = os.path.join(PROJECT_ROOT, "Content", "SourceArt")
 ATLAS_DIR = os.path.join(SOURCE_ART_DIR, "Atlas")
 MANIFEST_PATH = os.path.join(ATLAS_DIR, "print_atlas.json")
 
-# Package path the pages import to, alongside the individual textures.
+# 페이지가 개별 텍스처 옆으로 임포트되는 패키지 경로.
 ATLAS_TEXTURE_ROOT = "/Game/Prototype/Textures"
 ATLAS_PAGE_PREFIX = "T_PrintAtlas"
 
 MANIFEST_VERSION = 2
 
-# 2048 is the largest page that still streams in one 8 MB BC7 block on the
-# minimum spec in PERFORMANCE.md.
+# 2048은 PERFORMANCE.md의 최소 사양에서 8 MB BC7 블록 하나로 스트리밍되는 가장 큰 페이지다.
 #
-# 지금 인쇄물은 25장, 6.91 Mpx라 넓이만 보면 두 장에 들어간다. 그런데 폭이
-# 1024인 메모 둘과 라벨 넷은 거터 때문에 한 줄에 둘씩 설 수 없어 세로로만
-# 쌓이고, 그래서 2048 두 장 뒤에 1024 한 장이 붙는다.
+# 지금 인쇄물은 25장, 6.91 Mpx라 넓이만 보면 두 장에 들어간다. 그런데 폭이 1024인 메모 둘과 라벨 넷은 거터 때문에 한 줄에 둘씩 설 수 없어
+# 세로로만 쌓이고, 그래서 2048 두 장 뒤에 1024 한 장이 붙는다.
 #
-# A page is only as large as its own contents need. Pages are packed at the
-# maximum and then each one is repacked into the smallest power-of-two box
-# that still holds it, so a tail page carrying a third of a full page ships as
-# 2048x1024 rather than as 2048x2048 of mostly nothing. Every page is still a
-# power of two on both axes, which is what the block compressors want.
+# 페이지는 내용이 필요한 만큼만 커진다. 최대 크기로 패킹한 뒤 각 페이지를 내용이 들어가는 가장 작은 2의 거듭제곱 박스에 다시 패킹한다. 그래서 한 페이지의
+# 3분의 1만 찬 꼬리 페이지는 거의 빈 2048x2048이 아니라 2048x1024로 나간다. 모든 페이지는 두 축 모두 2의 거듭제곱을 유지하고, 블록
+# 압축기가 원하는 것이 그것이다.
 PAGE_SIZE = 2048
 
-# Candidate page shapes, smallest area first. The packer walks this list and
-# keeps the first shape a page's contents fit into.
+# 후보 페이지 모양을 면적이 작은 순으로. 패커가 이 목록을 따라가며 페이지 내용이 들어가는 첫 모양을 쓴다.
 PAGE_SHAPES = tuple(sorted(
     (
         (width, height)
@@ -57,23 +52,17 @@ PAGE_SHAPES = tuple(sorted(
     key=lambda shape: (shape[0] * shape[1], max(shape)),
 ))
 
-# Eight pixels of edge-extended bleed around every entry. At 2048 that keeps
-# neighbours out of the sample down to the 1/32 mip, which is well past the
-# distance any of this artwork is still legible at.
+# 모든 항목 둘레에 가장자리를 늘린 번짐 8픽셀. 2048에서 1/32 밉까지 이웃이 샘플에 못 들어오고, 그 이상은 이 아트가 읽힐 거리를 한참 넘는다.
 GUTTER = 8
 
-# How far down the mip chain the gutter still separates neighbours. Each mip
-# halves it: 8, 4, 2, 1, and at the fifth level it is half a texel and the
-# entries start averaging into each other. Unreal has no per-texture way to
-# stop a mip chain early, so this is not enforced -- it is the number that
-# says the gutter is big enough. At mip 3 a 2048 page is 256 px and a 256 px
-# notice is 32 px, which is well past anything on it being readable.
+# 거터가 이웃을 구분하는 밉 체인의 깊이. 밉마다 절반이 되어 8, 4, 2, 1이고 다섯 번째 레벨에서는 반 텍셀이라 항목들이 서로 평균에 섞이기 시작한다.
+# Unreal에는 밉 체인을 텍스처별로 일찍 끊는 방법이 없어서 강제하지는 않는다. 거터가 충분히 크다는 것을 말해 주는 숫자일 뿐이다. 밉 3에서 2048
+# 페이지는 256 px이고 256 px 공지문은 32 px이라, 거기에 적힌 것이 읽힐 거리를 한참 지났다.
 GUTTER_SAFE_MIP_LEVELS = GUTTER.bit_length() - 1
 
-# Entries are packed in this order. Adding a texture goes at the end so the
-# existing pages keep their layout; a reshuffle is a deliberate act.
+# 항목은 이 순서로 패킹된다. 텍스처를 추가할 때는 끝에 붙여서 기존 페이지 배치가 유지되게 한다. 순서를 다시 섞는 것은 의도된 행위여야 한다.
 PRINT_ATLAS_ENTRIES = (
-    # Unit doors and the fourth-floor landing.
+    # 세대 문과 4층 층계참.
     "T_Plate401_D",
     "T_Plate402_D",
     "T_Plate403_D",
@@ -88,7 +77,7 @@ PRINT_ATLAS_ENTRIES = (
     # Apartment paper.
     "T_ArrivalContract_D",
     "T_NoteFridge_D",
-    # Store interior print.
+    # 매장 내부 인쇄물.
     "T_PosterSale_D",
     "T_TobaccoNotice_D",
     "T_SignAux5MonitorOnly_D",
@@ -106,17 +95,12 @@ PRINT_ATLAS_ENTRIES = (
     "T_SignKaraoke_D",
 )
 
-# Textures that must stay off the atlas, with the reason. Kept explicit so a
-# later reader does not "helpfully" add them back.
+# 아틀라스에서 빠져야 하는 텍스처와 그 이유. 나중에 읽는 사람이 '친절하게' 다시 넣지 않도록 명시해 둔다.
 #
-# The three the HUD loads by path are the subtle ones. They are ordinary world
-# print materials too, so they look like obvious atlas candidates, and the
-# damage from atlassing them does not show up in the editor at all. A canvas
-# draw samples the whole texture and has no UV transform to point at a rect;
-# worse, LoadObject on a literal path is invisible to the cooker, so the
-# moment their material stops sampling them nothing keeps them in the pak and
-# the HUD draws nothing. Scripts/check_cook_references.py fails if one of them
-# reappears in PRINT_ATLAS_ENTRIES.
+# HUD가 경로로 로드하는 셋이 까다롭다. 일반 월드 인쇄 머티리얼이기도 해서 아틀라스 후보로 딱 보이는데, 아틀라스에 넣으면 생기는 피해가 에디터에서는 전혀
+# 드러나지 않는다. 캔버스 그리기는 텍스처 전체를 샘플링하고 사각형을 가리킬 UV 변환이 없다. 더 나쁘게는, 리터럴 경로에 대한 LoadObject는 쿠커에게
+# 보이지 않아서 머티리얼이 그 텍스처를 샘플링하지 않게 되는 순간 pak에 남겨 둘 것이 없고 HUD는 아무것도 그리지 않는다. 그 셋 중 하나가
+# PRINT_ATLAS_ENTRIES에 다시 나타나면 Scripts/check_cook_references.py가 실패한다.
 ATLAS_EXCLUSIONS = {
     "T_SignMain_D": "1K facade hero sign, lit by its own emissive path",
     "T_SignBlade_D": "1K facade hero sign, lit by its own emissive path",
@@ -263,14 +247,12 @@ def validate_manifest_geometry(manifest: dict) -> None:
         width, height = entry["w"], entry["h"]
         if x < 0 or y < 0:
             raise AtlasContractError(f"{name} starts outside page {page}")
-        # A page edge needs no gutter: there is no neighbour beyond it and the
-        # sampler clamps. Gutters are only ever about the entry next door.
+        # 페이지 가장자리에는 거터가 필요 없다. 너머에 이웃이 없고 샘플러가 클램프하기 때문이다. 거터는 옆 항목을 위한 것일 뿐이다.
         if x + width > page_width or y + height > page_height:
             raise AtlasContractError(f"{name} overruns page {page}")
         occupied.setdefault(page, []).append((name, x, y, width, height))
 
-        # UVs are normalised against the page the entry actually landed on,
-        # which is not the same size for every page.
+        # UV는 항목이 실제로 앉은 페이지를 기준으로 정규화한다. 페이지마다 크기가 같지 않다.
         scale = entry["uv_scale"]
         bias = entry["uv_bias"]
         expected = (width / page_width, height / page_height)
@@ -285,8 +267,7 @@ def validate_manifest_geometry(manifest: dict) -> None:
             name_a, ax, ay, aw, ah = rects[first]
             for second in range(first + 1, len(rects)):
                 name_b, bx, by, bw, bh = rects[second]
-                # Gutters may not overlap either: one entry's bleed must not
-                # land inside another entry's pixels.
+                # 거터끼리도 겹치면 안 된다. 한 항목의 번짐이 다른 항목의 픽셀 안에 떨어지면 안 된다.
                 if (ax - GUTTER < bx + bw + GUTTER
                         and bx - GUTTER < ax + aw + GUTTER
                         and ay - GUTTER < by + bh + GUTTER

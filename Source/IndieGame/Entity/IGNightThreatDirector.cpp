@@ -98,9 +98,9 @@ namespace IGNightThreat
 	// --- 계단 센서등 ---
 	// 첫째 밤 3층 참(1층이 0이라 2번)의 등이 어둑시니를 처음 보여 준다.
 	constexpr int32 SensorIntroLamp = 2;
-	// 그녀가 멈춰 서면 그 등은 이만큼 만에 꺼진다. 오래된 빌라 센서등은 원래 그렇다.
+	// 유담이 멈춰 서면 그 등은 이만큼 만에 꺼진다. 오래된 빌라 센서등은 원래 그렇다.
 	constexpr float SensorIntroCutoffSeconds = 3.0f;
-	// 등이 꺼진 뒤 그녀가 계단 아래에서 눈을 돌리는 틈을 이만큼 기다린다.
+	// 등이 꺼진 뒤 유담이 계단 아래에서 눈을 돌리는 틈을 이만큼 기다린다.
 	constexpr double SensorIntroPlacementSeconds = 6.0;
 	// 시야 밖으로 치는 각도. 화면 가장자리에서라도 생겨나는 게 보이면 안 된다.
 	constexpr float SensorIntroHiddenHalfAngle = 50.0f;
@@ -144,7 +144,7 @@ namespace IGNightThreat
 	/** 밤4, 열린 5층 철문간. 두드리고 말을 건 뒤 이 시각까지 닫지 않으면 들어온다. */
 	constexpr float OpenDoorLineAt = 1.6f;
 	constexpr float OpenDoorStepInAt = 6.4f;
-	/** 문간에 선 몸이 손을 뻗는 거리. 안에서 문을 닫으러 온 그녀는 여기 들지 않는다. */
+	/** 문간에 선 몸이 손을 뻗는 거리. 안에서 문을 닫으러 온 유담은 여기 들지 않는다. */
 	constexpr float OpenDoorReach = 95.0f;
 	// 걸쇠에 걸린 뒤.
 	constexpr float LatchLineDelay = 1.2f;
@@ -560,7 +560,7 @@ bool AIGNightThreatDirector::IsEventInProgress() const
 
 bool AIGNightThreatDirector::IsCaptureAllowed() const
 {
-	// 난이도는 위층 사람의 튜닝이 들고 있다. 그가 잡지 않는 밤이면 아무도 잡지 않는다.
+	// 난이도는 위층 사람의 튜닝이 들고 있다. 잡지 않는 밤이면 아무도 잡지 않는다.
 	const AIGListenerEntity* Upstairs = Listener.Get();
 	return !Upstairs || Upstairs->GetTuning().bCaptureEnabled;
 }
@@ -845,7 +845,7 @@ void AIGNightThreatDirector::UpdateEoduksini(const float DeltaSeconds)
 			}
 		}
 		// 평소에는 손전등을 끈 어둠에서만 쌓인다. 정전 뒤 망치질 동안은 손전등 하나로 벽을 치는
-		// 그녀의 등 뒤가 어둠이라, 손전등을 뺀 방의 어둠으로 잰다(§2.3 넷째 밤).
+		// 유담의 등 뒤가 어둠이라, 손전등을 뺀 방의 어둠으로 잰다(§2.3 넷째 밤).
 		const float Darkness = IsHammerPhase() ? Player->GetRoomDarkness() : Player->GetDarkness();
 		const bool bDark = Darkness >= IGNightThreat::DarkThreshold;
 		// 첫째 밤에는 3층 참 센서등이 어둑시니를 먼저 보여 준 뒤에야 어둠이 쌓인다(EXPANSION_PLAN
@@ -890,7 +890,7 @@ void AIGNightThreatDirector::UpdateEoduksini(const float DeltaSeconds)
 		return;
 	}
 	// 불이 켜진 곳에서는 견디지 못한다. 손전등은 불빛으로 치지 않는다. 계단 센서등은
-	// 그녀가 서 있는 자리가 아니라 어둑시니가 선 자리를 비추면 사라진다.
+	// 유담이 서 있는 자리가 아니라 어둑시니가 선 자리를 비추면 사라진다.
 	const AIGStairSensorLights* Sensors = SensorLights.Get();
 	const bool bRoomLit = Player->GetRoomDarkness() < IGNightThreat::LitThreshold
 		&& Now - EoduksiniManifestedAt > IGNightThreat::RoomLightGraceSeconds;
@@ -989,7 +989,7 @@ void AIGNightThreatDirector::UpdateEoduksini(const float DeltaSeconds)
 		Figure->SetTrembling(false);
 		if (EoduksiniUnseenSeconds >= IGNightThreat::UnseenVanishSeconds)
 		{
-			// 한 번도 못 본 채 사라졌으면 그녀는 그것이 있었는지도 모른다.
+			// 한 번도 못 본 채 사라졌으면 유담은 그것이 있었는지도 모른다.
 			const bool bWasSeen = bEoduksiniSeenThisTime;
 			DismissEoduksini(false);
 			if (bWasSeen)
@@ -1027,7 +1027,7 @@ void AIGNightThreatDirector::BeginEoduksiniCapture(AIGPlayerCharacter& Player, A
 	{
 		return;
 	}
-	// 다 자란 어둠이 덮는다. 달려들지 않고 그녀 위로 천천히 숙여 온다. 고개가 저절로
+	// 다 자란 어둠이 덮는다. 달려들지 않고 유담 위로 천천히 숙여 온다. 고개가 저절로
 	// 들려 얼굴 없는 머리를 올려다보는 동안 손전등 빛과 소리가 함께 빠져나간다.
 	EoduksiniCaptureSeconds = World->GetTimeSeconds();
 	EoduksiniGrowth = 1.0f;
@@ -1220,7 +1220,7 @@ void AIGNightThreatDirector::ManifestEoduksiniAt(const FVector& Spot)
 	{
 		Stress->ApplyScare(0.2f);
 	}
-	// 첫마디는 그녀가 처음 쳐다본 순간에 한다(UpdateEoduksini). 등 뒤에 생겨났는데 시간만
+	// 첫마디는 유담이 처음 쳐다본 순간에 한다(UpdateEoduksini). 등 뒤에 생겨났는데 시간만
 	// 흘렀다고 "저게 뭐야"라고 하지 않는다.
 }
 
@@ -1270,7 +1270,7 @@ void AIGNightThreatDirector::DismissEoduksini(const bool bSilently)
 
 bool AIGNightThreatDirector::IsNightOneSightingRunning() const
 {
-	// 첫째 밤 3.5층 참의 첫 목격 중에는 그가 주인공이다. 바로 아래 참에서 다른 것이
+	// 첫째 밤 3.5층 참의 첫 목격 중에는 위층 사람이 주인공이다. 바로 아래 참에서 다른 것이
 	// 서면 둘이 겹친다.
 	for (TActorIterator<AIGNightOneBeatDirector> It(GetWorld()); It; ++It)
 	{
@@ -1370,7 +1370,7 @@ bool AIGNightThreatDirector::TryManifestSensorIntro()
 	}
 	const int32 Lamp = IGNightThreat::SensorIntroLamp;
 	const FVector Feet(Player->GetActorLocation().X, Player->GetActorLocation().Y, GetPlayerFeetZ());
-	// 등이 다시 켜졌거나 그녀가 참을 떠났으면 그만둔다.
+	// 등이 다시 켜졌거나 유담이 참을 떠났으면 그만둔다.
 	if (Sensors->IsLampOn(Lamp) || Sensors->FindLampForFeet(Feet) != Lamp || !CanRunSensorIntro())
 	{
 		SensorIntroDeadline = -1.0;
@@ -1473,7 +1473,7 @@ bool AIGNightThreatDirector::UpdateGuestAtRoomDoor(
 	}
 	if (!bGuestRattledRoom)
 	{
-		// 잠긴 손잡이를 돌려 본다. 그녀는 문 하나를 사이에 두고 그 소리를 듣는다.
+		// 잠긴 손잡이를 돌려 본다. 유담은 문 하나를 사이에 두고 그 소리를 듣는다.
 		bGuestRattledRoom = true;
 		GuestRoomWaitStart = GuestElapsed;
 		Door->PlayHandleRattle();
@@ -1569,7 +1569,7 @@ bool AIGNightThreatDirector::BeginHammerCall()
 bool AIGNightThreatDirector::CanRunHammerCall() const
 {
 	// 넷째 밤 망치질 사이의 부름은 그 밤의 마지막 장면이다. 망치 소리를 들은 위층 사람이 아래층에서
-	// 소리를 찾아다니는 것으로는 막지 않는다(그는 5층에 오르지 않는다). 예전에는 그것 때문에 실제
+	// 소리를 찾아다니는 것으로는 막지 않는다(위층 사람은 5층에 오르지 않는다). 예전에는 그것 때문에 실제
 	// 플레이에서 부름이 거의 오지 않았다. 쫓거나 잡는 중, 잡혔다 깨는 중일 때만 미룬다.
 	if (const AIGListenerEntity* Upstairs = Listener.Get())
 	{
@@ -1626,7 +1626,7 @@ FVector AIGNightThreatDirector::GetDoorThreshold() const
 {
 	if (const AIGSwingDoor* Gate = AnnexDoor.Get(); Gate && GuestDoor == EIGGuestDoor::Annex)
 	{
-		// 옥상 통로 쪽 문간. 안으로 열린 문을 닫으러 온 그녀와 한 팔 넘게 떨어진다.
+		// 옥상 통로 쪽 문간. 안으로 열린 문을 닫으러 온 유담과 한 팔 넘게 떨어진다.
 		return IGNightThreat::AnnexDoorPoint(*Gate, 45.0f, 0.0f);
 	}
 	return FVector(
@@ -1854,7 +1854,7 @@ void AIGNightThreatDirector::StartGuest(const EIGGuestDoor Door)
 	else if (AIGSwingDoor* Front = HomeDoor.Get(); GuestDoor == EIGGuestDoor::Home && Front && Front->IsOpen() && Guest)
 	{
 		// 열어 둔 현관. 두드릴 문이 없으니 문 앞 복도에 서서 안을 들여다본다. 문간 바로 앞에 서면
-		// 그녀가 닫는 문짝이 몸을 쓸고 지나간다.
+		// 유담이 닫는 문짝이 몸을 쓸고 지나간다.
 		GuestStage = EIGGuestStage::AtOpenDoor;
 		const FVector Wait = GetGuestDoorWait();
 		Guest->Manifest(Wait, (GetGuestRoomCenter() - Wait).Rotation().Yaw, IGNightThreat::GuestGrowth);
@@ -2448,7 +2448,7 @@ void AIGNightThreatDirector::SpeakGuestBehind()
 	{
 		return;
 	}
-	// 현관 바닥에서 정신이 들 때, 문을 보고 있는 그녀의 등 뒤, 집 안에서 그 밤의
+	// 현관 바닥에서 정신이 들 때, 문을 보고 있는 유담의 등 뒤, 집 안에서 그 밤의
 	// 목소리가 말을 맺는다. 문밖에 있던 목소리다.
 	FText Line;
 	switch (GuestNight)
@@ -2466,7 +2466,7 @@ void AIGNightThreatDirector::SpeakGuestBehind()
 	const FText Speaker = GuestDoor == EIGGuestDoor::Annex
 		? NSLOCTEXT("IGMissingFloor", "GuestSpeakerRoom", "방 안")
 		: NSLOCTEXT("IGMissingFloor", "GuestSpeakerHome", "집 안");
-	// 녹음이 있으면 그 목소리가 그녀의 등 뒤에서 난다. 줄이 화면에 오를 때 그녀가 보는 쪽의 뒤다.
+	// 녹음이 있으면 그 목소리가 유담의 등 뒤에서 난다. 줄이 화면에 오를 때 유담이 보는 쪽의 뒤다.
 	// 넷째 밤의 오빠 목소리는 녹음하지 않는다. 죽은 사람의 말은 노크로만 온다(설정집 §3).
 	const bool bMayVoice = GuestNight < 4;
 	const bool bVoiced = bMayVoice && IGVoice::Find(IGVoice::LineIdOf(Line)) != nullptr;
@@ -2523,7 +2523,7 @@ void AIGNightThreatDirector::SlamGuestDoor()
 	}
 	if (Door->IsOpen())
 	{
-		// 끊기는 순간 문이 쾅 닫힌다. 그녀는 이미 안쪽이다.
+		// 끊기는 순간 문이 쾅 닫힌다. 유담은 이미 안쪽이다.
 		Door->BeginScriptedSwingWithLoudness(false, 0.42f, 0.22f, false);
 	}
 	AIGHorrorHUD::PushAudioCaptionAt(
@@ -2567,7 +2567,7 @@ void AIGNightThreatDirector::HandleCaptureSettled(const EIGCaptureKind Kind, con
 {
 	if (Kind == EIGCaptureKind::Eoduksini)
 	{
-		// 화면이 덮였다. 그녀는 다른 자리로 옮겨졌으니 소리 없이 거둔다.
+		// 화면이 덮였다. 유담은 다른 자리로 옮겨졌으니 소리 없이 거둔다.
 		DismissEoduksini(true);
 		return;
 	}
@@ -2778,7 +2778,7 @@ void AIGNightThreatDirector::UpdateAtOpenDoor(AIGPlayerCharacter& Player)
 	}
 	if (Door->IsFullyClosed())
 	{
-		// 그녀가 문을 닫았다. 문 너머에서 다시 두드리고, 열쇠를 꺼낸다.
+		// 유담이 문을 닫았다. 문 너머에서 다시 두드리고, 열쇠를 꺼낸다.
 		Body->Vanish();
 		GuestStage = EIGGuestStage::Knocking;
 		GuestStep = 2;
@@ -2898,7 +2898,7 @@ void AIGNightThreatDirector::UpdateGuest(const float DeltaSeconds)
 		}
 		return;
 	}
-	// 위층 사람이 끼어들었거나 그녀가 잡혔다. 물러간다. 망치질 사이의 부름은 그 장면의 기준을 쓴다.
+	// 위층 사람이 끼어들었거나 유담이 잡혔다. 물러간다. 망치질 사이의 부름은 그 장면의 기준을 쓴다.
 	if (bHammerCall ? !CanRunHammerCall() : !IsQuietWindow())
 	{
 		EndGuest(true);
@@ -2936,7 +2936,7 @@ void AIGNightThreatDirector::UpdateGuest(const float DeltaSeconds)
 				EndGuest(false);
 				return;
 			}
-			// 403호 문은 그녀가 미는 대로 복도 쪽으로 돈다. 몸은 문짝이 쓸고 가지 않는 자리에서 그녀를 본다.
+			// 403호 문은 유담이 미는 대로 복도 쪽으로 돈다. 몸은 문짝이 쓸고 가지 않는 자리에서 유담을 본다.
 			const FVector Wait = GetGuestDoorWait();
 			const FVector PlayerAt = Player->GetActorLocation();
 			Guest->Manifest(Wait, (FVector(PlayerAt.X, PlayerAt.Y, Wait.Z) - Wait).Rotation().Yaw, GuestGrowth);
@@ -3158,7 +3158,7 @@ void AIGNightThreatDirector::UpdateGuest(const float DeltaSeconds)
 		{
 			GuestElapsed = 0.0f;
 		}
-		// 욕실(§4). 그녀가 욕실 안이면 문을 거쳐서만 간다. 잠그지 않은 문은 열고 들어가고,
+		// 욕실(§4). 유담이 욕실 안이면 문을 거쳐서만 간다. 잠그지 않은 문은 열고 들어가고,
 		// 잠갔으면 손잡이만 덜컥거려 보고 돌아간다. 숨은 걸 못 봤고 소리도 못 들었으면
 		// 욕실까지 오지 않는다.
 		if (const AIGBathroomRefuge* Room = AIGBathroomRefuge::FindRoomAt(GetWorld(), Player->GetActorLocation());

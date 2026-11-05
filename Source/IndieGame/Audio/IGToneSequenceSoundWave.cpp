@@ -7,7 +7,7 @@ namespace IGToneSequence
 	constexpr int32 SampleRateHz = 48000;
 	constexpr float TwoPi = 2.0f * UE_PI;
 
-	// Equal-tempered pitches used by the composed cues.
+	// 작곡한 큐들이 쓰는 평균율 음높이.
 	constexpr float NoteC3 = 130.81f;
 	constexpr float NoteG2 = 98.00f;
 	constexpr float NoteA2 = 110.00f;
@@ -102,7 +102,7 @@ void UIGToneSequenceSoundWave::ConfigureNotes(
 	}
 	else
 	{
-		// A short silent tail protects the release envelope from hard cutoff.
+		// 끝에 짧은 무음을 붙여 릴리스 엔벨로프가 뚝 끊기지 않게 한다.
 		const float TotalSeconds = LastNoteEndSeconds + 0.05f;
 		LoopSampleCount = 0;
 		TotalSampleCount = static_cast<int64>(TotalSeconds * IGToneSequence::SampleRateHz);
@@ -166,7 +166,7 @@ float UIGToneSequenceSoundWave::EvaluateWaveform(
 
 	case EIGToneWaveform::ValueNoise:
 	{
-		// Interpolated hash noise; FrequencyHz sets the effective bandwidth.
+		// 보간한 해시 노이즈. FrequencyHz로 실제 대역폭이 정해진다.
 		const double NoiseCursor = NoteTimeSeconds * FMath::Max(40.0f, FrequencyHz);
 		const uint32 Cell = static_cast<uint32>(FMath::FloorToDouble(NoiseCursor));
 		const float CellFraction = static_cast<float>(NoiseCursor - FMath::FloorToDouble(NoiseCursor));
@@ -326,8 +326,8 @@ int32 UIGToneSequenceSoundWave::OnGeneratePCMAudio(TArray<uint8>& OutAudio, cons
 	OutAudio.SetNumUninitialized(NumSamples * sizeof(int16), EAllowShrinking::No);
 	int16* const OutputSamples = reinterpret_cast<int16*>(OutAudio.GetData());
 
-	// The schedule stays tiny (a few dozen notes), so scanning every note per
-	// sample is cheaper and simpler than maintaining sorted active cursors.
+	// 노트가 많아야 수십 개라서 활성 커서를 정렬해 두는 것보다
+	// 샘플마다 노트를 전부 훑는 쪽이 더 싸고 단순하다.
 	for (int32 OutputIndex = 0; OutputIndex < NumSamples; ++OutputIndex)
 	{
 		const uint64 AbsoluteSample = GeneratedSampleCount + static_cast<uint64>(OutputIndex);
@@ -363,8 +363,8 @@ int32 UIGToneSequenceSoundWave::OnGeneratePCMAudio(TArray<uint8>& OutAudio, cons
 			double WaveTime = NoteTime;
 			if (PitchWowDepthRatio > 0.0f && PitchWowRateHz > 0.0f)
 			{
-				// Integrate 1 + depth*sin(wt) so wow changes instantaneous pitch
-				// without the discontinuities caused by multiplying phase directly.
+				// 1 + depth*sin(wt)를 적분한다. 위상에 곱하면 불연속이 생기는데,
+				// 이렇게 하면 순간 음높이만 흔들리고 끊김이 없다.
 				const double AngularRate =
 					IGToneSequence::TwoPi * PitchWowRateHz;
 				const double PatternOffset =
@@ -713,7 +713,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateFluorescentBallastSnap
 		IGToneSequence::NewWave(Outer, TEXT("IGFluorescentBallastSnap"));
 	TArray<FIGToneNote> SnapNotes;
 
-	// Contactor/lampholder crack: very short and spectrally broad.
+	// 접촉기·램프 소켓이 튀는 소리. 아주 짧고 대역이 넓다.
 	SnapNotes.Add({
 		0.000f, 0.022f, 3900.0f, 0.220f,
 		0.015f, 0.75f, EIGToneWaveform::ValueNoise});
@@ -721,8 +721,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateFluorescentBallastSnap
 		0.006f, 0.034f, 1260.0f, 0.105f,
 		0.010f, 1.8f, EIGToneWaveform::SoftSquare});
 
-	// The tube/reflector rings after power drops. The slight detune prevents
-	// this from reading as a UI beep.
+	// 전원이 끊기면 관과 반사판이 울린다. 살짝 어긋난 음정을 줘서 UI 비프음처럼 들리지 않게 한다.
 	SnapNotes.Add({
 		0.013f, 0.190f, 119.6f, 0.105f,
 		0.010f, 4.2f, EIGToneWaveform::Sine});
@@ -744,9 +743,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateMuffledPrayerRadio(UOb
 	constexpr float LoopLength = 13.6f;
 	TArray<FIGToneNote> RadioNotes;
 
-	// A tiny mains hum and cabinet noise identify a cheap radio. The pulse
-	// groups below imitate sentence cadence only; no formants or intelligible
-	// speech are generated.
+	// 약한 전원 험과 캐비닛 잡음으로 싸구려 라디오임을 알린다.
+	// 아래 펄스 묶음은 문장 리듬만 흉내 낸다. 포먼트나 알아들을 말소리는 만들지 않는다.
 	RadioNotes.Add({
 		0.0f, LoopLength, 59.8f, 0.010f,
 		0.25f, 0.7f, EIGToneWaveform::Sine});
@@ -806,7 +804,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCardboardDrag(UObject*
 		IGToneSequence::NewWave(Outer, TEXT("IGCardboardDrag"));
 	TArray<FIGToneNote> DragNotes;
 
-	// Broad but low-energy friction with two changes of pressure.
+	// 대역은 넓지만 에너지는 낮은 마찰음. 압력이 두 번 바뀐다.
 	DragNotes.Add({
 		0.000f, 0.92f, 310.0f, 0.110f,
 		0.12f, 1.45f, EIGToneWaveform::ValueNoise});
@@ -817,7 +815,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCardboardDrag(UObject*
 		0.460f, 0.38f, 520.0f, 0.048f,
 		0.08f, 1.8f, EIGToneWaveform::ValueNoise});
 
-	// The box is set down, not thrown.
+	// 상자는 던지는 게 아니라 내려놓는다.
 	DragNotes.Add({
 		0.940f, 0.105f, 67.0f, 0.190f,
 		0.015f, 3.2f, EIGToneWaveform::Sine});
@@ -887,9 +885,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateJournalPageTurn(UObjec
 		IGToneSequence::NewWave(Outer, TEXT("IGJournalPageTurn"));
 	TArray<FIGToneNote> PaperNotes;
 
-	// A quiet, dry lift followed by two fingertip brushes. The cue deliberately
-	// avoids a tonal UI click: the journal is a physical object in the room,
-	// even though PlaySound2D marks this one-shot as pause-safe UI audio.
+	// 조용하고 건조하게 들어 올리고 손끝으로 두 번 스친다. 기록장은 방 안의 실물이라서
+	// 음이 있는 UI 클릭처럼 만들지 않았다. PlaySound2D는 이 소리를 일시정지 중에도 나는 UI 오디오로 취급하지만 그렇다.
 	PaperNotes.Add({
 		0.000f, 0.170f, 3400.0f, 0.045f,
 		0.08f, 1.8f, EIGToneWaveform::ValueNoise});
@@ -961,7 +958,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateStoreJingle(
 		float Beats;
 	};
 
-	// Original cheerful music-box melody: bright, simple and endlessly repeating.
+	// 직접 만든 밝고 단순한 오르골 멜로디. 끝없이 반복된다.
 	const FMelodyStep Melody[] = {
 		{NoteE4, 0.0f, 1.0f}, {NoteG4, 1.0f, 1.0f}, {NoteA4, 2.0f, 1.0f}, {NoteC5, 3.0f, 1.0f},
 		{NoteA4, 4.0f, 1.0f}, {NoteG4, 5.0f, 1.0f}, {NoteE4, 6.0f, 2.0f},
@@ -977,8 +974,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateStoreJingle(
 		StepIndex < static_cast<int32>(UE_ARRAY_COUNT(Melody));
 		++StepIndex)
 	{
-		// M1b leaves one expected mallet strike empty; the accompaniment keeps
-		// moving, making the absence register before the player names it.
+		// M1b에서는 나와야 할 말렛 타격 하나를 비워 둔다. 반주는 계속 흘러가서
+		// 플레이어가 그걸 알아채기 전에 빈자리가 먼저 느껴진다.
 		if (bDegraded && StepIndex == 18)
 		{
 			continue;
@@ -994,7 +991,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateStoreJingle(
 			0.028f, 0.02f, 2.6f, EIGToneWaveform::Sine});
 	}
 
-	// Root bass every two beats: C / Am / F / C, then Am / F / G / C.
+	// 두 박마다 근음 베이스: C / Am / F / C, 이어서 Am / F / G / C.
 	const float BassLine[] = {
 		NoteC3, NoteC3, NoteA2, NoteA2, NoteF3, NoteF3, NoteC3, NoteC3,
 		NoteA2, NoteA2, NoteF3, NoteF3, NoteG2, NoteG2, NoteC3, NoteC3,
@@ -1071,7 +1068,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCallFailTone(UObject* 
 		IGToneSequence::NewWave(Outer, TEXT("IGCallFailTone"));
 	TArray<FIGToneNote> FailNotes;
 
-	// Flat handset beeps stepping down: the network refusing, not a jump cue.
+	// 평평한 수화기 비프음이 내려간다. 점프 큐가 아니라 통신망이 거부하는 소리다.
 	FailNotes.Add({0.000f, 0.180f, 425.0f, 0.085f, 0.040f, 1.4f, EIGToneWaveform::SoftSquare});
 	FailNotes.Add({0.260f, 0.240f, 355.0f, 0.075f, 0.040f, 1.8f, EIGToneWaveform::SoftSquare});
 
@@ -1155,7 +1152,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreatePlasticBagSetDown(UObj
 		IGToneSequence::NewWave(Outer, TEXT("IGPlasticBagSetDown"));
 	TArray<FIGToneNote> BagNotes;
 
-	// Film crinkle spreading as the load transfers, then bottles knock once.
+	// 짐이 옮겨지면서 비닐이 구겨지며 퍼지고, 병이 한 번 부딪친다.
 	BagNotes.Add({0.000f, 0.240f, 3800.0f, 0.050f, 0.100f, 2.0f, EIGToneWaveform::ValueNoise});
 	BagNotes.Add({0.060f, 0.180f, 2500.0f, 0.040f, 0.120f, 2.2f, EIGToneWaveform::ValueNoise});
 	BagNotes.Add({0.190f, 0.070f, 210.0f, 0.060f, 0.010f, 3.0f, EIGToneWaveform::Sine});
@@ -1171,7 +1168,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreatePlasticBagLift(UObject
 		IGToneSequence::NewWave(Outer, TEXT("IGPlasticBagLift"));
 	TArray<FIGToneNote> BagNotes;
 
-	// Handles stretching taut first, then the shorter gather crinkle.
+	// 먼저 손잡이가 팽팽하게 당겨지고, 이어서 짧게 모아 쥐는 구김 소리.
 	BagNotes.Add({0.000f, 0.140f, 1400.0f, 0.030f, 0.300f, 1.8f, EIGToneWaveform::ValueNoise});
 	BagNotes.Add({0.090f, 0.190f, 3300.0f, 0.045f, 0.120f, 2.2f, EIGToneWaveform::ValueNoise});
 	BagNotes.Add({0.210f, 0.045f, 290.0f, 0.030f, 0.010f, 3.2f, EIGToneWaveform::Sine});
@@ -1186,8 +1183,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateClothSettle(UObject* O
 		IGToneSequence::NewWave(Outer, TEXT("IGClothSettle"));
 	TArray<FIGToneNote> ClothNotes;
 
-	// A single sinking weight: broadband cloth friction that decays without
-	// any rhythm. Deliberately nothing like breathing.
+	// 무게 하나가 가라앉는 소리. 리듬 없이 잦아드는 광대역 천 마찰음이다.
+	// 숨소리와는 전혀 닮지 않게 했다.
 	ClothNotes.Add({0.000f, 0.460f, 1200.0f, 0.038f, 0.180f, 2.6f, EIGToneWaveform::ValueNoise});
 	ClothNotes.Add({0.050f, 0.360f, 500.0f, 0.030f, 0.220f, 2.8f, EIGToneWaveform::ValueNoise});
 	ClothNotes.Add({0.260f, 0.180f, 90.0f, 0.026f, 0.150f, 3.0f, EIGToneWaveform::Sine});
@@ -1202,11 +1199,11 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateVentDuctSpinUp(UObject
 		IGToneSequence::NewWave(Outer, TEXT("IGVentDuctSpinUp"));
 	TArray<FIGToneNote> DuctNotes;
 
-	// Flexible duct sections unfolding in three pulls...
+	// 플렉시블 덕트 구간이 세 번 당겨지며 펴진다.
 	DuctNotes.Add({0.000f, 0.260f, 900.0f, 0.045f, 0.080f, 2.2f, EIGToneWaveform::ValueNoise});
 	DuctNotes.Add({0.320f, 0.220f, 1150.0f, 0.040f, 0.080f, 2.2f, EIGToneWaveform::ValueNoise});
 	DuctNotes.Add({0.600f, 0.240f, 800.0f, 0.038f, 0.080f, 2.4f, EIGToneWaveform::ValueNoise});
-	// ...then the fan comes up and holds a steady low idle.
+	// 그다음 팬이 올라와 낮고 일정한 공회전을 유지한다.
 	DuctNotes.Add({0.900f, 1.700f, 68.0f, 0.055f, 0.350f, 0.9f, EIGToneWaveform::SoftSquare});
 	DuctNotes.Add({0.900f, 1.700f, 136.0f, 0.022f, 0.350f, 0.9f, EIGToneWaveform::SoftSquare});
 	DuctNotes.Add({1.100f, 1.500f, 400.0f, 0.014f, 0.300f, 1.0f, EIGToneWaveform::ValueNoise});
@@ -1221,8 +1218,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreatePhoneVibrationUnfinish
 		IGToneSequence::NewWave(Outer, TEXT("IGPhoneVibrationUnfinished"));
 	TArray<FIGToneNote> BuzzNotes;
 
-	// Motor buzz on a wooden desk: two full bars, then the third cut short.
-	// Nothing answers it and the screen never lights.
+	// 나무 책상 위에서 모터가 윙윙대는 소리. 두 마디를 다 채우고 셋째 마디는 짧게 끊긴다.
+	// 아무도 답하지 않고 화면도 켜지지 않는다.
 	const float BarStarts[] = {0.000f, 0.560f, 1.120f};
 	const float BarLengths[] = {0.360f, 0.360f, 0.120f};
 	for (int32 BarIndex = 0; BarIndex < 3; ++BarIndex)
@@ -1250,8 +1247,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateTrappedBreathBed(
 	constexpr float LoopLength = 5.2f;
 	TArray<FIGToneNote> Notes;
 
-	// Two asymmetric breaths. Value-noise is kept very low and banded by a
-	// sine body so it reads as air against cloth, not a white-noise generator.
+	// 비대칭 숨 두 번. 밸류 노이즈는 아주 낮게 깔고 사인 본체로 대역을 제한해서
+	// 백색 소음 발생기가 아니라 천에 닿는 공기 소리로 들리게 한다.
 	Notes.Add({
 		0.35f, 1.05f, 182.0f, 0.055f,
 		0.36f, 1.25f, EIGToneWaveform::ValueNoise});
@@ -1360,8 +1357,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateTuningMotif(
 	}
 	if (bResolvedEndingA)
 	{
-		// The only consonant answer in the score bible: a quiet open fifth
-		// arrives after the eighth strike instead of resetting unresolved.
+		// 스코어 바이블에서 유일하게 협화음으로 답하는 자리. 여덟 번째 타격 뒤에
+		// 조용한 개방 5도가 들어오고, 해결되지 않은 채 처음으로 돌아가지 않는다.
 		Notes.Add({LoopLength - 1.10f, 1.05f, 329.63f, 0.038f, 0.10f, 2.0f, EIGToneWaveform::Triangle});
 		Notes.Add({LoopLength - 1.10f, 1.05f, 440.00f, 0.030f, 0.10f, 2.0f, EIGToneWaveform::Triangle});
 	}
@@ -1376,8 +1373,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateTuningStrike(
 	UIGToneSequenceSoundWave* Wave = IGToneSequence::NewWave(
 		Outer,
 		TEXT("IGMissingFloorTruthTuningStrike"));
-	// Ten truths stop twelve cents short of concert A. Only Ending A may add
-	// the consonant resolution authored by CreateTuningMotif(true).
+	// 진실 열 개는 콘서트 A보다 12센트 낮은 데서 멈춘다. 협화 해결은 CreateTuningMotif(true)가
+	// 만든 엔딩 A에서만 붙는다.
 	const int32 Strike = FMath::Clamp(ConfirmationIndex - 1, 0, 9);
 	const float Cents = -30.0f + Strike * 2.0f;
 	const float Frequency = 220.0f * FMath::Pow(2.0f, Cents / 1200.0f);
@@ -1412,7 +1409,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCavityDrone(
 		Notes.Add({Tick, 0.090f, 420.0f + Tick * 13.0f, 0.026f, 0.020f, 2.8f, EIGToneWaveform::ValueNoise});
 	}
 	// 밤3부터 벽 안의 숨이 두 배로 잦아지고 물 틱이 사이사이 끼어든다. 박은 여전히
-	// 없다. 그가 서두르는 것이지 음악이 달리는 것은 아니다.
+	// 없다. 위층 사람이 서두르는 것이지 음악이 달리는 것은 아니다.
 	if (NightIndex >= 3)
 	{
 		Notes.Add({2.2f, 2.4f, 262.0f, 0.022f, 0.55f, 1.0f, EIGToneWaveform::BandNoise, 0.85f});
@@ -1535,9 +1532,9 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateWallKnockTriple(
 		IGToneSequence::NewWave(Outer, TEXT("IGWallKnockTriple"));
 	TArray<FIGToneNote> KnockNotes;
 
-	// Each knock is a low structural thump plus a knuckle contact click.
-	// Muffling (heard through a finished wall) keeps the thump and eats the
-	// click, which is what real drywall does to a fist.
+	// 노크 하나는 낮은 구조음 쿵 소리와 손마디가 닿는 클릭으로 이뤄진다.
+	// 마감된 벽 너머로 들릴 때는 Muffle로 쿵 소리만 남기고 클릭을 깎는다.
+	// 실제 석고보드가 주먹 소리를 걸러 내는 방식이 그렇다.
 	const float Click = FMath::Lerp(0.085f, 0.012f, FMath::Clamp(Muffle01, 0.0f, 1.0f));
 	const float Body = FMath::Lerp(0.360f, 0.300f, FMath::Clamp(Muffle01, 0.0f, 1.0f));
 	// 주먹이 석고보드를 치면: 관절 접촉의 밀리초, 판이 흔들리는 저역, 스터드가
@@ -1586,8 +1583,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateWallKnockReply(UObject
 		IGToneSequence::NewWave(Outer, TEXT("IGWallKnockReply"));
 	TArray<FIGToneNote> ReplyNotes;
 
-	// Two knocks only, softer and closer together than the hunting triple:
-	// an answer, not a search.
+	// 노크는 두 번뿐이다. 더듬어 찾는 세 번 노크보다 약하고 간격도 가깝다.
+	// 수색이 아니라 대답이다.
 	for (int32 KnockIndex = 0; KnockIndex < 2; ++KnockIndex)
 	{
 		const float Start = 0.42f * KnockIndex;
@@ -1612,8 +1609,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateAnswerKnockPattern(
 		IGToneSequence::NewWave(Outer, TEXT("IGAnswerKnockPattern"));
 	TArray<FIGToneNote> PatternNotes;
 
-	// Two, a rest, one. The rest is the signature: 0.42 s inside the pair,
-	// 0.73 s of silence, then the single settling knock.
+	// 두 번, 쉬고, 한 번. 쉬는 간격이 이 소리의 특징이다.
+	// 쌍 안쪽은 0.42초, 이어서 0.73초 정적, 마지막에 가라앉듯 한 번 더 두드린다.
 	const float Click = FMath::Lerp(0.075f, 0.010f, FMath::Clamp(Muffle01, 0.0f, 1.0f));
 	const float Body = FMath::Lerp(0.330f, 0.270f, FMath::Clamp(Muffle01, 0.0f, 1.0f));
 	const float Stud = FMath::Lerp(0.140f, 0.045f, FMath::Clamp(Muffle01, 0.0f, 1.0f));
@@ -1643,15 +1640,14 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateEntityDragLoop(
 
 	if (bVinyl)
 	{
-		// 장판: sheet vinyl laid on screed. The slab is still there but a
-		// millimetre of plastic sits over it, so the rumble goes and the drag
-		// becomes a higher, tighter hiss. The palm plant lands softer.
+		// 장판: 시멘트 바닥 위에 깐 시트 비닐. 슬래브는 그대로지만 위에 1 mm 남짓한 플라스틱이 덮여서
+		// 럼블은 사라지고 끌리는 소리는 더 높고 조밀한 쉬익 소리가 된다. 손바닥 짚는 소리도 더 부드럽다.
 		DragNotes.Add({0.000f, 0.060f, 78.0f, 0.130f, 0.010f, 2.8f, EIGToneWaveform::Sine});
 		DragNotes.Add({0.000f, 0.045f, 1100.0f, 0.055f, 0.026f, 1.6f, EIGToneWaveform::ValueNoise});
 		DragNotes.Add({0.180f, 0.520f, 900.0f, 0.078f, 0.180f, 1.2f, EIGToneWaveform::ValueNoise});
 		DragNotes.Add({0.180f, 0.520f, 2200.0f, 0.038f, 0.200f, 1.3f, EIGToneWaveform::ValueNoise});
-		// Stick-slip. Cloth on plastic catches and releases, and that squeak is
-		// the single clearest sign underfoot that he has come in off the tile.
+		// 스틱슬립. 천이 플라스틱에 걸렸다 풀리며 나는 끽 소리다.
+		// 위층 사람이 타일에서 내려왔다는 걸 발밑으로 알려 주는 가장 분명한 단서다.
 		DragNotes.Add({0.315f, 0.070f, 1750.0f, 0.030f, 0.060f, 2.2f, EIGToneWaveform::Triangle});
 		DragNotes.Add({0.612f, 0.055f, 2050.0f, 0.022f, 0.070f, 2.4f, EIGToneWaveform::Triangle});
 		DragNotes.Add({0.740f, 0.180f, 2600.0f, 0.020f, 0.200f, 1.8f, EIGToneWaveform::ValueNoise});
@@ -1659,8 +1655,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateEntityDragLoop(
 	}
 	else
 	{
-		// One crawl cycle: palm plant, weight shift, the long drag of trailing
-		// legs, then a grit tail. Loops at the crawl cadence.
+		// 기는 동작 한 주기: 손바닥 짚기, 체중 이동, 뒤따르는 다리를 길게 끄는 소리, 마지막에 서걱거리는 꼬리.
+		// 기는 박자에 맞춰 반복한다.
 		DragNotes.Add({0.000f, 0.070f, 66.0f, 0.240f, 0.008f, 2.4f, EIGToneWaveform::Sine});
 		DragNotes.Add({0.000f, 0.050f, 700.0f, 0.050f, 0.030f, 1.5f, EIGToneWaveform::ValueNoise});
 		DragNotes.Add({0.180f, 0.520f, 320.0f, 0.085f, 0.180f, 1.2f, EIGToneWaveform::ValueNoise});
@@ -1762,7 +1758,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateEntityChaseScream(UObj
 {
 	UIGToneSequenceSoundWave* Wave = IGToneSequence::NewWave(Outer, TEXT("IGEntityChaseScream"));
 	TArray<FIGToneNote> Notes;
-	// 추격이 시작되는 소리는 그의 몸에서 난다. 두 손바닥이 연달아 바닥을 치고,
+	// 추격이 시작되는 소리는 위층 사람의 몸에서 난다. 두 손바닥이 연달아 바닥을 치고,
 	// 굳은 미장이 갈라지고, 끌림이 한꺼번에 밀려온다. 0.55초에 저역이 떨어지며
 	// 불협 세 줄이 튕긴다. 목소리는 없다(§4.6). 녹음 Stinger_ChaseStart가 없을 때
 	// 이 소리가 대신 난다.
@@ -1817,7 +1813,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCaptureStruggle(UObjec
 {
 	UIGToneSequenceSoundWave* Wave = IGToneSequence::NewWave(Outer, TEXT("IGCaptureStruggle"));
 	TArray<FIGToneNote> Notes;
-	// 접촉 뒤 목 가까이의 마찰과 그의 숨, 끊기는 숨, 그리고 암전 속의 노크 둘.
+	// 접촉 뒤 목 가까이의 마찰과 위층 사람의 숨, 끊기는 숨, 그리고 암전 속의 노크 둘.
 	// 노크 두 번은 CreateWallKnockReply와 재료도 간격(0.42초)도 같다. 밤3에 벽이
 	// 돌려주는 대답은 여기서 먼저 들은 소리여야 한다. 둘째 노크의 꼬리는 2.10초에
 	// 닫힌다 — 2.15초에 침대로 옮겨지면 이 음원은 복도에 남는다.
@@ -1912,24 +1908,22 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateFrottageRub(
 		IGToneSequence::NewWave(Outer, TEXT("IGFrottageRub"));
 	TArray<FIGToneNote> RubNotes;
 
-	// §21.3 fixes the band at 900~4200 Hz: graphite on paper has no low end and
-	// no pitch, only the grain of the sheet. Three strokes to the loop at about
-	// two and a half a second, which is the pace of a hand pressing hard enough
-	// to lift letters rather than sketching.
+	// §21.3이 대역을 900~4200 Hz로 정해 뒀다. 종이 위 흑연에는 저음도 음높이도 없고
+	// 종이결 질감만 있다. 루프 하나에 세 번 긋고, 속도는 초당 2.5번쯤이다.
+	// 스케치하는 손이 아니라 글자가 눌려 올라올 만큼 세게 누르는 손의 속도다.
 	constexpr float LoopSeconds = 1.20f;
 	const float StrokeStarts[] = {0.000f, 0.405f, 0.798f};
 	for (int32 StrokeIndex = 0; StrokeIndex < UE_ARRAY_COUNT(StrokeStarts); ++StrokeIndex)
 	{
 		const float Start = StrokeStarts[StrokeIndex];
-		// Each stroke swells and dies: the middle of a stroke presses hardest,
-		// and the turn at either end is nearly silent. A flat band would read as
-		// a machine, not a hand.
+		// 한 획마다 커졌다 사그라든다. 획 가운데가 가장 세게 눌리고 양 끝에서 방향을 틀 때는
+		// 거의 소리가 없다. 대역이 평평하면 손이 아니라 기계처럼 들린다.
 		RubNotes.Add({Start, 0.360f, 1200.0f, 0.062f, 0.300f, 1.5f, EIGToneWaveform::ValueNoise});
 		RubNotes.Add({Start + 0.020f, 0.320f, 2600.0f, 0.044f, 0.320f, 1.6f, EIGToneWaveform::ValueNoise});
 		RubNotes.Add({Start + 0.045f, 0.270f, 4200.0f, 0.026f, 0.340f, 1.8f, EIGToneWaveform::ValueNoise});
-		// The sheet's own body under the pressure, at the bottom of the band.
+		// 누르는 힘에 눌린 종이 자체의 울림. 대역 맨 아래에 둔다.
 		RubNotes.Add({Start, 0.300f, 900.0f, 0.034f, 0.280f, 1.4f, EIGToneWaveform::ValueNoise});
-		// The graphite catching on the weave once per stroke, never on the beat.
+		// 흑연이 종이 결에 한 획에 한 번 걸린다. 박자에는 맞추지 않는다.
 		RubNotes.Add({
 			Start + 0.150f + 0.030f * StrokeIndex,
 			0.014f,
@@ -1952,15 +1946,15 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateAudibleHeartbeat(
 		IGToneSequence::NewWave(Outer, TEXT("IGAudibleHeartbeat"));
 	TArray<FIGToneNote> Beat;
 
-	// §21.3: 기존 심박 + 220Hz 로우패스, −6dB, 박동 동기. The timing is exactly
-	// the 2D beat's so the change is heard as the *same* heart, not a new sound.
-	// −6 dB is half the amplitude; the low pass shows up as the 88 Hz partial
-	// leaving, which is the part that made the pulse sound crisp and close.
+	// §21.3: 기존 심박 + 220Hz 로우패스, −6dB, 박동 동기. 타이밍은 2D 심박과 똑같이 맞춰서
+	// 새 소리가 아니라 같은 심장이 바뀐 것으로 들리게 한다.
+	// −6 dB는 진폭 절반이다. 로우패스는 88 Hz 부분음이 빠지는 것으로 구현했고,
+	// 그 부분음이 맥박을 또렷하고 가깝게 들리게 하던 성분이다.
 	const float Safe = FMath::Clamp(Loudness, 0.0f, 1.0f) * 0.5f;
 	Beat.Add({0.0f, 0.19f, 44.0f, Safe, 0.05f, 2.2f, EIGToneWaveform::Sine});
 	Beat.Add({0.20f, 0.16f, 38.0f, Safe * 0.72f, 0.06f, 2.4f, EIGToneWaveform::Sine});
-	// Conducted through a chest and a wall it loses the transient and gains a
-	// little body: it rings slightly longer than the one inside your head.
+	// 가슴과 벽을 거쳐 오면 어택이 사라지고 몸울림이 조금 붙는다.
+	// 머릿속에서 들리는 심장보다 약간 더 길게 울린다.
 	Beat.Add({0.0f, 0.24f, 62.0f, Safe * 0.26f, 0.09f, 1.9f, EIGToneWaveform::Sine});
 
 	Wave->ConfigureNotes(MoveTemp(Beat), false);
@@ -2044,7 +2038,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreatePlasterSettle(UObject*
 		IGToneSequence::NewWave(Outer, TEXT("IGPlasterSettle"));
 	TArray<FIGToneNote> SettleNotes;
 
-	// Dry hairline cracks with no resonance: hardened plaster, not wood.
+	// 울림 없는 건조한 실금 소리. 나무가 아니라 굳은 석고다.
 	SettleNotes.Add({0.000f, 0.030f, 2400.0f, 0.060f, 0.010f, 1.0f, EIGToneWaveform::ValueNoise});
 	SettleNotes.Add({0.140f, 0.024f, 3100.0f, 0.045f, 0.010f, 1.0f, EIGToneWaveform::ValueNoise});
 	SettleNotes.Add({0.330f, 0.040f, 1900.0f, 0.050f, 0.010f, 1.2f, EIGToneWaveform::ValueNoise});
@@ -2061,24 +2055,22 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreatePlasterDustFall(
 		IGToneSequence::NewWave(Outer, TEXT("IGPlasterDustFall"));
 	TArray<FIGToneNote> DustNotes;
 
-	// §21.3 fixes this cue at a 6 kHz high pass with an exponential decay over
-	// 0.90 s, and that discipline is right: falling grains answer broadband with
-	// a spectral centroid that climbs as they get finer, and plaster powder is
-	// far finer than sand. Everything here therefore sits above 6 kHz. Anything
-	// lower would be debris, and debris already has its own cue (미장 갈라짐).
-	// Three overlapping bands with high release powers approximate the decay.
+	// §21.3은 이 큐를 6 kHz 하이패스, 0.90초 지수 감쇠로 정해 뒀고 그게 맞다.
+	// 떨어지는 알갱이는 광대역으로 들리는데 잘수록 스펙트럼 중심이 올라간다.
+	// 석고 가루는 모래보다 훨씬 곱다. 그래서 여기 있는 소리는 전부 6 kHz 위에 둔다.
+	// 그보다 낮으면 부스러기 소리가 되는데, 그건 이미 별도 큐(미장 갈라짐)가 있다.
+	// 릴리스 지수가 큰 대역 세 개를 겹쳐 감쇠를 흉내 낸다.
 	DustNotes.Add({0.000f, 0.900f, 6200.0f, 0.030f, 0.020f, 3.2f, EIGToneWaveform::ValueNoise});
 	DustNotes.Add({0.040f, 0.800f, 7100.0f, 0.024f, 0.060f, 2.8f, EIGToneWaveform::ValueNoise});
 	DustNotes.Add({0.120f, 0.720f, 8400.0f, 0.016f, 0.100f, 3.0f, EIGToneWaveform::ValueNoise});
 
-	// Individual grains riding the sift. Irregular on purpose — even spacing
-	// would read as a machine ticking somewhere in the building.
+	// 가루 흘러내리는 위에 얹히는 낱알 소리. 일부러 불규칙하게 뒀다.
+	// 간격이 고르면 건물 어딘가에서 기계가 똑딱거리는 것처럼 들린다.
 	const float GrainStarts[] = {0.031f, 0.118f, 0.207f, 0.264f, 0.415f, 0.596f, 0.742f};
 	const float GrainBands[] = {6900.0f, 8100.0f, 7300.0f, 9200.0f, 6400.0f, 8700.0f, 7600.0f};
 	for (int32 GrainIndex = 0; GrainIndex < UE_ARRAY_COUNT(GrainStarts); ++GrainIndex)
 	{
-		// 8–20 ms each: one grain of granular synthesis, which is exactly what
-		// a single falling speck is.
+		// 낱알마다 8~20 ms. 그래뉼러 합성의 그레인 하나이자 떨어지는 티끌 하나다.
 		const float GrainSeconds = 0.008f + 0.012f * ((GrainIndex % 3) * 0.5f);
 		const float GrainAmplitude = 0.018f - 0.0011f * GrainIndex;
 		DustNotes.Add({
@@ -2410,9 +2402,9 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateRecordingPlayback(
 		IGToneSequence::NewWave(Outer, TEXT("IGRecordingPlayback"));
 	TArray<FIGToneNote> TakeNotes;
 
-	// Room tone of a cheap microphone left against a door: a thin hiss that runs
-	// the whole take. It keeps playing through the gaps, which is exactly why the
-	// gaps read as silence-on-a-recording rather than as the game stopping.
+	// 문에 대어 둔 싸구려 마이크의 룸 톤. 녹음 내내 얇은 히스 소리가 이어진다.
+	// 빈 구간에서도 계속 나기 때문에, 그 구간이 게임이 멈춘 게 아니라
+	// 녹음 속 정적으로 들린다.
 	float TakeEnd = 0.0f;
 	for (const FIGRecordedSound& Sound : Sounds)
 	{
@@ -2430,29 +2422,29 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateRecordingPlayback(
 	{
 		if (Sound.bSuppressed)
 		{
-			// The whole rule, in one skipped iteration. Its duration is already
-			// in TakeEnd, so the timeline keeps the room exactly this long.
+			// 규칙은 이 건너뜀 한 번이 전부다. 길이는 이미 TakeEnd에 들어가 있어서
+			// 타임라인이 방을 딱 그만큼 유지한다.
 			continue;
 		}
 		const float Level = FMath::Clamp(Sound.Loudness, 0.0f, 1.0f);
 		if (Sound.bBody)
 		{
-			// 그녀의 숨. 작은 스피커로 들어도 들이켜는 숨은 숨이다. 3연이 비운
-			// 자리 한가운데 이것만 남는다 — 그의 노크는 없고, 놀란 그녀만 있다.
+			// 유담의 숨. 작은 스피커로 들어도 들이켜는 숨은 숨이다. 3연이 비운
+			// 자리 한가운데 이것만 남는다 — 위층 사람의 노크는 없고, 놀란 유담만 있다.
 			TakeNotes.Add({Sound.OffsetSeconds, 0.34f, 1800.0f, 0.070f, 0.60f, 1.0f, EIGToneWaveform::BandNoise, 0.35f});
 			continue;
 		}
 		if (Sound.bFromEntity)
 		{
-			// 규칙이 풀린 뒤의 그의 소리. 벽을 울린 저역은 폰 스피커를 못 지나고
+			// 규칙이 풀린 뒤의 위층 사람의 소리. 벽을 울린 저역은 폰 스피커를 못 지나고
 			// 관절이 닿는 딱 소리와 판의 울림만 남는다. 기록 하나가 타격 하나다.
 			TakeNotes.Add({Sound.OffsetSeconds, 0.045f, 1100.0f, 0.05f + 0.08f * Level, 0.004f, 2.6f, EIGToneWaveform::ValueNoise});
 			TakeNotes.Add({Sound.OffsetSeconds, 0.030f, 2600.0f, 0.03f + 0.05f * Level, 0.003f, 3.0f, EIGToneWaveform::ValueNoise});
 			TakeNotes.Add({Sound.OffsetSeconds, 0.110f, 520.0f, 0.03f + 0.04f * Level, 0.006f, 2.2f, EIGToneWaveform::Sine});
 			continue;
 		}
-		// Her own body, through a phone speaker. Band-limited on purpose: the
-		// low thump of a real footfall is not what a small speaker gives back.
+		// 유담의 몸 소리가 폰 스피커를 거쳐 들린다. 대역을 일부러 제한했다.
+		// 실제 발소리의 낮은 쿵 소리는 작은 스피커에서 나오지 않는다.
 		TakeNotes.Add({
 			Sound.OffsetSeconds,
 			0.055f,
@@ -2469,7 +2461,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateRecordingPlayback(
 			0.008f,
 			2.0f,
 			EIGToneWaveform::ValueNoise});
-		// A trace of the body under it, still above the speaker's floor.
+		// 그 밑에 깔리는 몸 소리를 약간 남긴다. 스피커 하한보다는 위다.
 		TakeNotes.Add({
 			Sound.OffsetSeconds,
 			0.070f,
@@ -2493,46 +2485,45 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCrtChannelSwitch(
 		bCollapse ? TEXT("IGCrtChannelCollapse") : TEXT("IGCrtChannelAcquire"));
 	TArray<FIGToneNote> SwitchNotes;
 
-	// Korean mains is 60 Hz, so the hum under every tube in this building is 60
-	// and its harmonics — not the 50 a European monitor would give.
+	// 한국 전원은 60 Hz라서 이 건물 형광등 밑에서 나는 험은 60 Hz와 그 배음이다.
+	// 유럽 모니터의 50 Hz가 아니다.
 	constexpr float MainsHz = 60.0f;
-	// NTSC horizontal line rate. Mostly felt rather than heard, and that is the
-	// point: it is the difference between a screen and a picture of a screen.
+	// NTSC 수평 주사율. 들린다기보다 느껴지는 소리인데, 그게 포인트다.
+	// 화면과 화면 사진을 가르는 차이가 이 소리다.
 	constexpr float LineWhineHz = 15734.0f;
 
 	if (!bCollapse)
 	{
-		// Acquire. Snow first and loudest, because the tube shows noise before it
-		// shows anything; the hum rises underneath as the input takes hold.
+		// 신호 잡기. 브라운관은 화면이 뜨기 전에 노이즈부터 보여 주므로 눈송이 소리가 처음이고 가장 크다.
+		// 입력이 잡히면서 그 밑에서 험이 올라온다.
 		SwitchNotes.Add({0.000f, 0.350f, 9000.0f, 0.185f, 0.004f, 2.6f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.000f, 0.320f, 4200.0f, 0.120f, 0.004f, 2.4f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.000f, 0.260f, 1500.0f, 0.062f, 0.006f, 2.8f, EIGToneWaveform::ValueNoise});
-		// Two horizontal tears while the sync separator hunts.
+		// 동기 분리기가 헤매는 동안 화면이 가로로 두 번 찢어진다.
 		SwitchNotes.Add({0.058f, 0.020f, 2600.0f, 0.090f, 0.002f, 3.4f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.148f, 0.016f, 3300.0f, 0.070f, 0.002f, 3.6f, EIGToneWaveform::ValueNoise});
-		// The hum arrives and stays — it is handed over to the looping bed.
+		// 험이 올라와서 계속 남는다. 루프 베드가 이어받는다.
 		SwitchNotes.Add({0.040f, 0.320f, MainsHz, 0.052f, 0.520f, 0.5f, EIGToneWaveform::Sine});
 		SwitchNotes.Add({0.040f, 0.320f, MainsHz * 2.0f, 0.030f, 0.560f, 0.5f, EIGToneWaveform::Sine});
 		SwitchNotes.Add({0.090f, 0.270f, LineWhineHz, 0.012f, 0.600f, 0.6f, EIGToneWaveform::Sine});
 	}
 	else
 	{
-		// Death. The picture is torn away rather than faded: the hiss swells into
-		// the tear, and the hum is the last thing to go because the tube keeps its
-		// charge for a moment after it loses the signal.
+		// 꺼짐. 화면이 페이드되지 않고 뜯겨 나간다. 히스가 부풀다가 찢어지는 소리로 이어지고,
+		// 험이 마지막까지 남는다. 브라운관은 신호를 잃어도 잠시 전하를 머금고 있기 때문이다.
 		SwitchNotes.Add({0.000f, 0.240f, 6200.0f, 0.090f, 0.340f, 1.2f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.180f, 0.520f, 9600.0f, 0.205f, 0.030f, 1.9f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.180f, 0.480f, 3800.0f, 0.135f, 0.030f, 1.8f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.180f, 0.400f, 1200.0f, 0.058f, 0.040f, 2.0f, EIGToneWaveform::ValueNoise});
-		// Three tears, closer together each time: the channel is not coming back.
+		// 찢어짐이 세 번, 갈수록 간격이 좁아진다. 이 채널은 돌아오지 않는다.
 		SwitchNotes.Add({0.196f, 0.026f, 2200.0f, 0.115f, 0.002f, 3.2f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.352f, 0.022f, 2900.0f, 0.100f, 0.002f, 3.4f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.470f, 0.018f, 3600.0f, 0.082f, 0.002f, 3.6f, EIGToneWaveform::ValueNoise});
 		SwitchNotes.Add({0.000f, 0.760f, MainsHz, 0.048f, 0.060f, 1.1f, EIGToneWaveform::Sine});
 		SwitchNotes.Add({0.000f, 0.700f, MainsHz * 2.0f, 0.026f, 0.060f, 1.3f, EIGToneWaveform::Sine});
 		SwitchNotes.Add({0.000f, 0.560f, LineWhineHz, 0.011f, 0.040f, 1.6f, EIGToneWaveform::Sine});
-		// The four-way split settling back in: one relay-quiet thump of the
-		// deflection yoke, and then the booth is as silent as it was.
+		// 4분할 화면이 제자리로 돌아간다. 편향 코일이 릴레이처럼 조용히 한 번 쿵 하고,
+		// 부스는 원래만큼 조용해진다.
 		SwitchNotes.Add({0.690f, 0.130f, 210.0f, 0.040f, 0.020f, 2.6f, EIGToneWaveform::Sine});
 	}
 
@@ -2552,11 +2543,11 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCrtChannelBed(
 	constexpr float MainsHz = 60.0f;
 	constexpr float LineWhineHz = 15734.0f;
 
-	// One long note per partial. The 0.25 release power is the synth's flattest
-	// decay, so the bed holds near full for most of the window and only gives up
-	// the last of itself at the end — the tube dimming as the input goes, not a
-	// fade someone applied. Quiet enough that the §10.2 listening duck still owns
-	// the room: this must never compete with what she is trying to hear.
+	// 부분음마다 긴 노트 하나. 릴리스 지수 0.25는 신디사이저에서 가장 평평한 감쇠라서
+	// 구간 대부분에서 거의 원래 크기를 유지하다 끝에서만 가라앉는다.
+	// 누가 페이드를 건 게 아니라 입력이 끊기며 브라운관이 어두워지는 모양이다.
+	// §10.2 청취 덕이 방을 지배하도록 충분히 작게 둔다.
+	// 유담이 들으려는 소리와 경쟁해선 안 된다.
 	HumNotes.Add({0.000f, Seconds, MainsHz, 0.034f, 0.045f, 0.25f, EIGToneWaveform::Sine});
 	HumNotes.Add({0.000f, Seconds, MainsHz * 2.0f, 0.021f, 0.050f, 0.25f, EIGToneWaveform::Sine});
 	HumNotes.Add({0.000f, Seconds, MainsHz * 3.0f, 0.010f, 0.055f, 0.25f, EIGToneWaveform::Sine});
@@ -2564,9 +2555,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateCrtChannelBed(
 	HumNotes.Add({0.000f, Seconds, LineWhineHz, 0.009f, 0.060f, 0.25f, EIGToneWaveform::Sine});
 
 	Wave->ConfigureNotes(MoveTemp(HumNotes), false);
-	// Analog sync was never stable. A third of a percent at 0.6 Hz is under the
-	// threshold of hearing it as vibrato and over the threshold of hearing the
-	// difference between this and a synthesised tone.
+	// 아날로그 동기는 한 번도 안정적이었던 적이 없다. 0.6 Hz에 0.3%는
+	// 비브라토로 들리는 한계보다 작고, 합성음과 구분되는 한계보다는 크다.
 	Wave->ConfigurePitchWow(0.003f, 0.6f);
 	return Wave;
 }
@@ -2579,9 +2569,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreatePipeWaterFlow(
 		IGToneSequence::NewWave(Outer, TEXT("IGPipeWaterFlow"));
 	TArray<FIGToneNote> FlowNotes;
 
-	// §21.3 원근 4단. Concrete and board are a low-pass filter, so the band the
-	// water arrives in is the distance it travelled. Nothing else needs to say
-	// how far away it is.
+	// §21.3 원근 4단. 콘크리트와 보드는 로우패스 필터라서 물소리가 도착하는 대역이
+	// 곧 이동한 거리다. 얼마나 먼지는 다른 걸로 말할 필요가 없다.
 	const int32 Step = FMath::Clamp(DistanceStep, 0, 3);
 	const float Bandwidths[] = {5000.0f, 2400.0f, 1100.0f, 480.0f};
 	const float Levels[] = {0.085f, 0.062f, 0.042f, 0.026f};
@@ -2589,14 +2578,14 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreatePipeWaterFlow(
 	const float Level = Levels[Step];
 	constexpr float LoopSeconds = 1.60f;
 
-	// Two overlapping halves so the loop seam never lands on a silence, and a
-	// slow body under them: moving water is never a steady tone.
+	// 반쪽 둘을 겹쳐서 루프 이음매가 정적에 떨어지지 않게 하고, 그 밑에 느린 몸통을 깐다.
+	// 흐르는 물은 일정한 음이 아니다.
 	FlowNotes.Add({0.000f, 0.96f, Bandwidth, Level, 0.180f, 0.9f, EIGToneWaveform::ValueNoise});
 	FlowNotes.Add({0.780f, 0.96f, Bandwidth * 0.92f, Level * 0.94f, 0.200f, 0.9f, EIGToneWaveform::ValueNoise});
 	FlowNotes.Add({0.000f, LoopSeconds, Bandwidth * 0.26f, Level * 0.55f, 0.250f, 0.8f, EIGToneWaveform::ValueNoise});
 
-	// Ticks are the sound of water hitting the inside of a pipe, and only the
-	// near steps keep them: through two walls the ticks are gone before the hum.
+	// 똑똑 소리는 물이 배관 안쪽을 때리는 소리라서 가까운 단계에서만 남는다.
+	// 벽을 두 개 넘으면 험보다 먼저 사라진다.
 	if (Step <= 1)
 	{
 		const float TickStarts[] = {0.113f, 0.402f, 0.667f, 0.941f, 1.284f};
@@ -2626,32 +2615,29 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateWallCavityResponse(
 		bHollow ? TEXT("IGWallCavityHollow") : TEXT("IGWallCavitySolid"));
 	TArray<FIGToneNote> WallNotes;
 
-	// The same excitation both times: an ear settling against board while the
-	// riser drives it from behind. If this differed, the player would be reading
-	// the contact instead of the wall.
+	// 두 번 모두 같은 자극이다. 귀를 보드에 대고 있을 때 라이저가 뒤에서 벽을 울린다.
+	// 이게 달라지면 플레이어는 벽이 아니라 접촉 소리를 읽게 된다.
 	WallNotes.Add({0.000f, 0.030f, 2600.0f, 0.038f, 0.010f, 1.4f, EIGToneWaveform::ValueNoise});
 
 	if (bHollow)
 	{
-		// 105 Hz is the mass-air-mass resonance of a real cavity stud wall — two
-		// leaves rocking on the air between them. Low release powers keep it
-		// ringing for a second and a half: 빈 벽은 길게 운다.
+		// 105 Hz는 실제 중공 스터드 벽의 질량-공기-질량 공명이다. 두 겹의 판이 사이 공기를 두고 흔들린다.
+		// 릴리스 지수를 낮춰서 1.5초 가까이 울리게 한다: 빈 벽은 길게 운다.
 		WallNotes.Add({0.006f, 1.450f, 105.0f, 0.130f, 0.014f, 0.95f, EIGToneWaveform::Sine});
-		// The cavity's own axial modes: about 2.4 m tall gives ~71 Hz, and the
-		// shaft-side gap of roughly 40 cm gives ~430 Hz.
+		// 공동 자체의 축 모드. 높이 2.4 m쯤이면 약 71 Hz,
+		// 샤프트 쪽 틈이 40 cm쯤이면 약 430 Hz가 나온다.
 		WallNotes.Add({0.010f, 1.320f, 71.0f, 0.072f, 0.020f, 1.05f, EIGToneWaveform::Sine});
 		WallNotes.Add({0.004f, 0.880f, 215.0f, 0.048f, 0.012f, 1.15f, EIGToneWaveform::Triangle});
 		WallNotes.Add({0.008f, 0.620f, 430.0f, 0.030f, 0.014f, 1.30f, EIGToneWaveform::Sine});
-		// Water heard through nothing but air, arriving with the ring.
+		// 공기만 거쳐 들리는 물소리가 울림과 함께 도착한다.
 		WallNotes.Add({0.020f, 1.180f, 4200.0f, 0.026f, 0.120f, 1.10f, EIGToneWaveform::ValueNoise});
 	}
 	else
 	{
-		// No air spring, no resonance. One damped board note and it is over in
-		// under a third of a second: 속이 찬 벽은 짧게 죽는다.
+		// 공기 스프링도 공명도 없다. 눌린 보드 소리 하나가 0.3초도 안 돼 끝난다: 속이 찬 벽은 짧게 죽는다.
 		WallNotes.Add({0.004f, 0.220f, 150.0f, 0.110f, 0.016f, 3.00f, EIGToneWaveform::Sine});
 		WallNotes.Add({0.004f, 0.140f, 320.0f, 0.042f, 0.014f, 3.40f, EIGToneWaveform::Triangle});
-		// Whatever water reaches here came the long way round, through mass.
+		// 여기까지 오는 물소리는 질량을 통해 먼 길을 돌아온 것이다.
 		WallNotes.Add({0.018f, 0.300f, 520.0f, 0.020f, 0.140f, 2.40f, EIGToneWaveform::ValueNoise});
 	}
 
@@ -2715,16 +2701,15 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateValveOpen(
 		IGToneSequence::NewWave(Outer, TEXT("IGValveOpen"));
 	TArray<FIGToneNote> ValveNotes;
 
-	// §21.3: 1.8 kHz metal ringing plus a 1.2 s ramp of water starting to move,
-	// 2.00 s total. Bigger wheels ring lower and fill slower — the three
-	// authored valves stay distinguishable by ear alone (§10.3 밸브 3종).
+	// §21.3: 1.8 kHz 금속 울림과 물이 움직이기 시작하는 1.2초 램프, 합쳐서 2.00초.
+	// 휠이 클수록 낮게 울리고 더디게 찬다. 밸브 세 개를 소리만으로 구분할 수 있다(§10.3 밸브 3종).
 	const int32 Index = FMath::Clamp(ValveIndex, 0, 2);
 	const float RingHz[] = {1800.0f, 1520.0f, 2150.0f};
 	const float FillSeconds[] = {1.20f, 1.34f, 1.06f};
 	const float Ring = RingHz[Index];
 	const float Fill = FillSeconds[Index];
 
-	// The stem breaking free, then the wheel turning in three dry clicks.
+	// 스템이 풀리고, 휠이 건조한 클릭 세 번으로 돈다.
 	ValveNotes.Add({0.000f, 0.048f, 1400.0f, 0.070f, 0.008f, 1.8f, EIGToneWaveform::ValueNoise});
 	ValveNotes.Add({0.000f, 0.340f, Ring, 0.062f, 0.006f, 2.6f, EIGToneWaveform::Sine});
 	ValveNotes.Add({0.000f, 0.520f, Ring * 0.5f, 0.034f, 0.010f, 2.2f, EIGToneWaveform::Triangle});
@@ -2735,8 +2720,8 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateValveOpen(
 		ValveNotes.Add({ClickStart, 0.150f, Ring * 0.92f, 0.026f, 0.008f, 2.8f, EIGToneWaveform::Sine});
 	}
 
-	// Water arriving: the band opens up over the fill as the pipe charges, so
-	// the ramp is heard as pressure building rather than a fade-in.
+	// 물이 들어오는 소리. 관이 차오르면서 대역이 열려서 페이드인이 아니라
+	// 압력이 쌓이는 소리로 들린다.
 	constexpr int32 RampSteps = 6;
 	for (int32 RampIndex = 0; RampIndex < RampSteps; ++RampIndex)
 	{
@@ -2751,7 +2736,7 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateValveOpen(
 			1.1f,
 			EIGToneWaveform::ValueNoise});
 	}
-	// Settled flow holding the last of the two seconds.
+	// 2초의 마지막을 채우는 안정된 물 흐름.
 	ValveNotes.Add({1.520f, 0.480f, 2600.0f, 0.044f, 0.180f, 1.2f, EIGToneWaveform::ValueNoise});
 	ValveNotes.Add({1.520f, 0.480f, 700.0f, 0.026f, 0.200f, 1.1f, EIGToneWaveform::ValueNoise});
 
@@ -2767,22 +2752,22 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateHammerImpact(
 		IGToneSequence::NewWave(Outer, TEXT("IGHammerImpact"));
 	TArray<FIGToneNote> HammerNotes;
 
-	// §21.3: a 90 Hz impulse, gypsum fracture, and 1.4 s of the building
-	// answering, over 1.60 s. §10.3 wants the fracture in three stages, and the
-	// stage is the information: the player hears the wall going, not a counter.
+	// §21.3: 90 Hz 임펄스, 석고 파단, 건물이 답하는 1.4초. 합쳐서 1.60초.
+	// §10.3은 파단을 세 단계로 나누길 원했고 그 단계가 곧 정보다.
+	// 플레이어는 카운터가 아니라 벽이 무너지는 소리를 듣는다.
 	const int32 Strike = FMath::Max(0, StrikeIndex);
 	const int32 Stage = Strike <= 1 ? 0 : (Strike <= 3 ? 1 : 2);
 	const float StageGain[] = {0.62f, 0.84f, 1.00f};
 	const float Gain = StageGain[Stage];
 
-	// The head landing. Low, and the same every time — the arm does not change.
+	// 망치 머리가 닿는 소리. 낮고 매번 같다. 팔은 달라지지 않는다.
 	HammerNotes.Add({0.000f, 0.180f, 90.0f, 0.300f, 0.003f, 2.4f, EIGToneWaveform::Sine});
 	HammerNotes.Add({0.000f, 0.090f, 240.0f, 0.120f, 0.004f, 2.8f, EIGToneWaveform::Triangle});
 	HammerNotes.Add({0.000f, 0.022f, 3200.0f, 0.090f * Gain, 0.006f, 1.5f, EIGToneWaveform::ValueNoise});
 
-	// Stage 0: the board bruises and holds. A dull crush, nothing separating.
-	// Stage 1: paper tears and the core starts letting go.
-	// Stage 2: it breaks through — pieces, and the cavity behind them.
+	// 0단계: 보드가 멍들고 버틴다. 둔하게 으깨지는 소리뿐, 갈라지는 건 없다.
+	// 1단계: 종이가 찢어지고 심이 풀리기 시작한다.
+	// 2단계: 뚫린다. 조각들과 그 뒤의 빈 공간이 드러난다.
 	const int32 FractureCount = 3 + Stage * 3;
 	for (int32 FractureIndex = 0; FractureIndex < FractureCount; ++FractureIndex)
 	{
@@ -2798,17 +2783,16 @@ UIGToneSequenceSoundWave* UIGToneSequenceSoundWave::CreateHammerImpact(
 	}
 	if (Stage == 2)
 	{
-		// The cavity is open now, so its mass-air-mass note rings free instead
-		// of being muffled by the board that used to close it.
+		// 공동이 열렸으니 질량-공기-질량 소리가 보드에 막히지 않고 그대로 울린다.
 		HammerNotes.Add({0.060f, 0.900f, 105.0f, 0.090f, 0.014f, 1.10f, EIGToneWaveform::Sine});
 	}
 
-	// 1.4 s of building. Concrete keeps the high end, which is why a hammer at
-	// 04:30 is the loudest mistake available (§5.1 소음 1.0).
+	// 건물이 1.4초 동안 울린다. 콘크리트는 고음을 잘 보존한다.
+	// 새벽 4시 30분의 망치질이 가장 크게 저지르는 실수인 이유다(§5.1 소음 1.0).
 	HammerNotes.Add({0.040f, 1.400f, 170.0f, 0.070f * Gain, 0.030f, 1.20f, EIGToneWaveform::ValueNoise});
 	HammerNotes.Add({0.055f, 1.320f, 900.0f, 0.040f * Gain, 0.060f, 1.35f, EIGToneWaveform::ValueNoise});
 	HammerNotes.Add({0.070f, 1.180f, 2400.0f, 0.024f * Gain, 0.090f, 1.50f, EIGToneWaveform::ValueNoise});
-	// Dust coming off the break, arriving last.
+	// 부서진 자리에서 떨어지는 가루. 가장 늦게 도착한다.
 	HammerNotes.Add({0.320f, 1.280f, 6800.0f, 0.016f * Gain, 0.140f, 2.60f, EIGToneWaveform::ValueNoise});
 
 	Wave->ConfigureNotes(MoveTemp(HammerNotes), false);

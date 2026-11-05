@@ -143,7 +143,7 @@ for ($index = 0; $index -lt $expectedWake.Count; $index++) {
 				$index, $wakeSteps[$index], $expectedWake[$index])
 	}
 }
-# 짧아지기만 해야 한다. 중간이 길어지면 「그가 성급해졌다」가 뒤집힌다.
+# 짧아지기만 해야 한다. 중간이 길어지면 「위층 사람이 성급해졌다」가 뒤집힌다.
 for ($index = 1; $index -lt $wakeSteps.Count; $index++) {
 	$assertionCount++
 	if ($wakeSteps[$index] -ge $wakeSteps[$index - 1]) {

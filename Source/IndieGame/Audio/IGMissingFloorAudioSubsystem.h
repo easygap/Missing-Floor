@@ -13,7 +13,7 @@ struct FSoundAttenuationSettings;
 
 enum class EIGFootstepSurface : uint8;
 
-/** Six logical mix lanes locked by STORY_BIBLE_MISSING_FLOOR.md §21.1. */
+/** STORY_BIBLE_MISSING_FLOOR.md §21.1이 정한 논리 믹스 레인 여섯 개. */
 UENUM(BlueprintType)
 enum class EIGAudioBus : uint8
 {
@@ -28,7 +28,7 @@ enum class EIGAudioBus : uint8
 	Count UMETA(Hidden)
 };
 
-/** Listener-driven score states. These are presentation states, not AI logic. */
+/** 위층 사람이 이끄는 스코어 상태다. 연출 상태일 뿐 AI 로직이 아니다. */
 UENUM(BlueprintType)
 enum class EIGAudioThreatState : uint8
 {
@@ -60,7 +60,7 @@ enum class EIGAcousticSpace : uint8
 	Count UMETA(Hidden)
 };
 
-/** 존재가 낼 수 있는 놀람 셋. 전부 그의 버스를 타고 그의 자리에서 난다. */
+/** 존재가 낼 수 있는 놀람 셋. 전부 위층 사람의 버스를 타고 제 자리에서 난다. */
 enum class EIGStinger : uint8
 {
 	/** 코앞에서 마주쳤다. 3.2m 안, 시야 안, 25초 쿨다운. */
@@ -72,12 +72,11 @@ enum class EIGStinger : uint8
 };
 
 /**
- * Runtime mix and score director for The Missing Floor.
+ * The Missing Floor의 런타임 믹스와 스코어 디렉터다.
  *
- * The subsystem owns six transient SoundClasses, their bus-level ducking,
- * oldest-first voice limiting and the three procedural score motifs. Spatial
- * one-shots opt in through IGAudio::SpawnOneShotAt; persistent components call
- * RegisterComponent before Play. Nothing here changes puzzle or AI truth.
+ * 이 서브시스템은 일시적인 SoundClass 여섯 개, 버스 단위 더킹, 오래된 것부터 끊는 보이스 제한,
+ * 절차적 스코어 모티프 셋을 소유한다. 공간 원샷은 IGAudio::SpawnOneShotAt로 참여하고, 상시
+ * 컴포넌트는 Play 전에 RegisterComponent를 부른다. 여기서 퍼즐이나 AI의 진실은 바뀌지 않는다.
  */
 UCLASS()
 class INDIEGAME_API UIGMissingFloorAudioSubsystem final
@@ -93,7 +92,7 @@ public:
 	virtual TStatId GetStatId() const override;
 	virtual bool IsTickableWhenPaused() const override { return true; }
 
-	/** Assigns the bus SoundClass before a transient sound begins playback. */
+	/** 일시적인 소리를 재생하기 전에 버스의 SoundClass를 지정한다. */
 	void PrepareSound(USoundBase* Sound, EIGAudioBus Bus) const;
 
 	/**
@@ -162,7 +161,7 @@ public:
 
 	void SetPlayerListening(bool bListening);
 	/**
-	 * 그가 듣고 있다. 두드린 뒤의 청취(LISTENING)뿐 아니라 조사 끝의 제자리
+	 * 위층 사람이 듣고 있다. 두드린 뒤의 청취(LISTENING)뿐 아니라 조사 끝의 제자리
 	 * 청취도 같은 창이라, 음악 상태와 따로 WORLD −6dB만 건다. SetThreatState는
 	 * 상태가 바뀔 때 이 값을 LISTENING 여부로 다시 쓴다.
 	 */
@@ -174,7 +173,7 @@ public:
 	 */
 	void SetAuthoredSilence(bool bSilent, float ReleaseFadeSeconds = 0.45f);
 	void SetEntityDistance(float DistanceCentimeters);
-	/** 놀람 하나. 존재 버스, 그의 자리에서. */
+	/** 놀람 하나. 존재 버스, 위층 사람의 자리에서. */
 	bool PlayStinger(EIGStinger Kind, const FVector& Location);
 	/**
 	 * 방금 낸 스팅어. 포획은 덮침 녹음의 숨 꼬리를 잘라 암전 속 노크 둘이 묻히지
@@ -206,7 +205,7 @@ public:
 	 */
 	void ReleaseScoreForDawn(float FadeSeconds);
 	/**
-	 * 밤4 대치가 끝나도 피날레 드론을 붙들어 둔다. 붙든 동안에는 그가 잠들며 보내는
+	 * 밤4 대치가 끝나도 피날레 드론을 붙들어 둔다. 붙든 동안에는 위층 사람이 잠들며 보내는
 	 * Calm이 음악을 걷지 않고, 다른 상태가 오면 붙듦이 풀린다. 엔딩을 고르거나 밤이
 	 * 끝나면 푼다. 피날레가 울고 있을 때만 붙든다.
 	 */
@@ -276,7 +275,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Audio|Missing Floor")
 	bool IsTitleModeActive() const { return bTitleMode; }
 
-	/** Effective dB including state ducking; silence reports -96 dB. */
+	/** 상태 더킹을 포함한 실효 dB다. 무음이면 -96 dB를 보고한다. */
 	/**
 	 * §21.1 더킹. 이 함수가 그 표의 유일한 구현이다.
 	 *
@@ -290,10 +289,10 @@ public:
 	int32 GetVoiceCap(EIGAudioBus Bus) const;
 	USoundClass* GetBusSoundClass(EIGAudioBus Bus) const;
 
-	/** Headless/runtime receipt for the complete six-bus contract. */
+	/** 버스 여섯 개 계약 전체에 대한 헤드리스/런타임 확인서다. */
 	bool ValidateContract(FString& OutFailure) const;
 
-	/** Inclusive local-time easter-egg window, 04:30 through 05:30. */
+	/** 로컬 시간 기준 이스터에그 구간이고 04:30부터 05:30까지 양 끝을 포함한다. */
 	static bool IsTitleReplyTime(const FDateTime& LocalTime);
 
 private:
@@ -333,11 +332,11 @@ private:
 	/** 추격 끝의 스탭을 걷는다. */
 	void FadeChaseTail(float Seconds);
 	/**
-	 * 지금이 몇째 밤이고 그가 얼마나 사나운지(§20.2 밤, §4.3-7 공격성 티어). 새
-	 * 음악을 고를 때만 읽는다. 티어는 그가 쓰는 실효값이다(성급한 밤은 최소 1).
+	 * 지금이 몇째 밤이고 위층 사람이 얼마나 사나운지(§20.2 밤, §4.3-7 공격성 티어). 새
+	 * 음악을 고를 때만 읽는다. 티어는 위층 사람이 쓰는 실효값이다(성급한 밤은 최소 1).
 	 */
 	void ResolveScoreEscalation(int32& OutNightIndex, int32& OutTier) const;
-	/** 압박 층이 0에서 오르기 시작하는 거리. 그가 듣는 거리의 3m 바깥이다. */
+	/** 압박 층이 0에서 오르기 시작하는 거리. 위층 사람이 듣는 거리의 3m 바깥이다. */
 	float GetPresenceReachCentimeters() const;
 	void StartTitleSoundscape();
 	void StopTitleSoundscape();
@@ -372,9 +371,9 @@ private:
 	TObjectPtr<UAudioComponent> StingerComponent;
 	double LastChaseStingerSeconds = -1000.0;
 	/**
-	 * 존재 거리로 켜지는 압박 층. 그가 듣는 거리의 3m 바깥에서 0(밤1 12m, 밤2·3
+	 * 존재 거리로 켜지는 압박 층. 위층 사람이 듣는 거리의 3m 바깥에서 0(밤1 12m, 밤2·3
 	 * 14m, 밤4 16m), 3m 안에서 1. 순찰 중에는 음악이 없다는 §10.2의 원칙은
-	 * 그대로다 — 이건 음악이 아니라 그가 가까이 있다는 몸의 감각이다. 2D, 스코어
+	 * 그대로다 — 이건 음악이 아니라 위층 사람이 가까이 있다는 몸의 감각이다. 2D, 스코어
 	 * 버스, 상시 베드.
 	 */
 	UPROPERTY(Transient)

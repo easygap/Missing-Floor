@@ -67,7 +67,7 @@ namespace IGEpilogue
 
 	/**
 	 * 403호 문. 두 엔딩 모두 보도 뒤, 마지막 카드 앞에 온다. 303호는 쪽지로만
-	 * 말해 온 사람이라 마지막 말도 쪽지다. 그날 새벽 그녀는 올라오는 대신 119를
+	 * 말해 온 사람이라 마지막 말도 쪽지다. 그날 새벽 유담은 올라오는 대신 119를
 	 * 눌렀고, 신호가 돌아온 05:30에 그 전화가 이어져 구급대가 바로 왔다(§9).
 	 */
 	FText DoorNoteHeading()
@@ -769,7 +769,7 @@ void AIGMissingFloorEpilogueDirector::FireCue(const int32 CueIndex)
 
 	case 7:
 		// 아무도 없는 5층에서 온다. 이 게임에서 마지막으로 울리는 벽이고, 그 집의
-		// 신호인 둘-쉬고-하나다. 네 밤 동안 그가 찾아다니며 치던 고른 세 번을 여기
+		// 신호인 둘-쉬고-하나다. 네 밤 동안 위층 사람이 찾아다니며 치던 고른 세 번을 여기
 		// 두면 자막과 반대로 들린다. 6.5m 위에 두어 거리만큼 리버브가 젖게 하고,
 		// 멀어진 만큼은 볼륨으로 메운다.
 		IGAudio::SpawnOneShotAt(
@@ -960,7 +960,7 @@ TArray<FText> AIGMissingFloorEpilogueDirector::BuildServiceBayLines() const
 		"IGMissingFloor",
 		"EpilogueServiceBay1",
 		"방수포도 카트도 치워졌다. 콘크리트에 자국만 남았다."));
-	// B의 마지막 그림. 벽 앞에 앉아 있던 한 시간 사이에 그는 나갔다.
+	// B의 마지막 그림. 벽 앞에 앉아 있던 한 시간 사이에 서일영은 나갔다.
 	Lines.Add(NSLOCTEXT(
 		"IGMissingFloor",
 		"EpilogueServiceBay1b",
@@ -1046,8 +1046,8 @@ TArray<FText> AIGMissingFloorEpilogueDirector::BuildNewsLines() const
 		"IGMissingFloor",
 		"EpilogueNews1",
 		"무영로 다세대주택 벽 속에서 남성 유해 발견… 실종 1년 만"));
-	// 같은 사실, 다른 마지막 그림(§9). 05:30에 바로 신고한 A는 그를 방음한
-	// 방에서 만나고, 한 시간을 벽 앞에 앉아 있던 B는 빈 방을 만난다. 그의
+	// 같은 사실, 다른 마지막 그림(§9). 05:30에 바로 신고한 A는 서일영을 방음한
+	// 방에서 만나고, 한 시간을 벽 앞에 앉아 있던 B는 빈 방을 만난다. 서일영의
 	// 처분은 여기서도 확정하지 않는다.
 	Lines.Add(
 		ActiveEndingId == FName(TEXT("Ending.B"))
@@ -1131,7 +1131,7 @@ TArray<FText> AIGMissingFloorEpilogueDirector::BuildNewsLines() const
 	if (Narrative
 		&& Narrative->HasBeatPlayed(FName(TEXT("Neighborhood.ParcelReceipt"))))
 	{
-		// 나린과 같이 찾아 뽑은 수령 내역을 그녀가 챙긴 회차다. 그 종이가 그대로 진술이 된다.
+		// 나린과 같이 찾아 뽑은 수령 내역을 유담이 챙긴 회차다. 그 종이가 그대로 진술이 된다.
 		Lines.Add(NSLOCTEXT(
 			"IGMissingFloor",
 			"EpilogueNews5Receipt",

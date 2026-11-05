@@ -31,7 +31,7 @@
 
 namespace IGNightPhase
 {
-	/** How often the hour is sampled. Coarse on purpose: nothing needs frames. */
+	/** 시각을 얼마나 자주 보는지. 일부러 듬성듬성 본다. 프레임마다 볼 일이 없다. */
 	constexpr float TickIntervalSeconds = 0.25f;
 	/**
 	 * 새벽은 한 번 눈을 감는다. 스무 분의 밤이 독백 한 줄로 끝나면 밤과 낮이
@@ -59,7 +59,7 @@ namespace IGNightPhase
 	const FVector EntranceLatchLocation(604.0f, -385.0f, 100.0f);
 	/**
 	 * 계단실 샤프트. 밤마다 계단실 베드가 울던 자리다. 1층의 딸깍은 4·5층에서
-	 * 슬래브에 걸러져 톡 하나로 남으므로, 샤프트를 타고 올라온 걸쇠 소리를 그녀가
+	 * 슬래브에 걸러져 톡 하나로 남으므로, 샤프트를 타고 올라온 걸쇠 소리를 유담이
 	 * 있는 층의 반 층 아래에서 한 번 더 낸다.
 	 */
 	constexpr float StairShaftX = -445.0f;
@@ -121,7 +121,7 @@ void AIGNightPhaseDirector::BeginTheHour(const int32 NightIndex)
 		return;
 	}
 	// 눈을 감는 사이에 다음 밤이 먼저 오면 미뤄 둔 새벽부터 적용한다. 그냥
-	// 지우면 그는 한 번도 잠들지 않은 채 밤을 맞고, 아래 브로드캐스트의
+	// 지우면 위층 사람은 한 번도 잠들지 않은 채 밤을 맞고, 아래 브로드캐스트의
 	// SetDormant(false)는 멈춰 둔 몸을 되살리지 못한다.
 	if (GetWorldTimerManager().IsTimerActive(DawnWorldTimer))
 	{
@@ -155,14 +155,12 @@ void AIGNightPhaseDirector::BeginTheHour(const int32 NightIndex)
 	if (AIGPrologueWorldScene* WorldScene = Scene.Get())
 	{
 		WorldScene->SetTheHourSealed(true);
-		// §11 V2 403호 3단계 노화. The prologue and the first night are a flat
-		// she lives in; nights two and three crack the ceiling corner; night
-		// four has the damp down the wall. Driven off the night rather than any
-		// story flag, because the building is not reacting to her — it is just
-		// getting worse, and that is the point.
+		// §11 V2 403호 3단계 노화. 프롤로그와 첫째 밤은 평평한 집이고, 밤2와 밤3에는 천장 모서리가 갈라지고,
+		// 밤4에는 벽을 타고 습기가 내려온다. 스토리 플래그가 아니라 밤 번호로 돌린다. 건물이 유담에게
+		// 반응하는 게 아니라 그냥 나빠지는 것이기 때문이다.
 		WorldScene->SetUnit403AgeStage(
 			NightIndex >= 4 ? 2 : (NightIndex >= 2 ? 1 : 0));
-		// 잠자리에 들며 현관문도 닫았다. 열어 둔 채 밤을 맞으면 그가 문 옆 벽에 붙는 둘째 밤 노크에서 문짝이 몸을 뚫고,
+		// 잠자리에 들며 현관문도 닫았다. 열어 둔 채 밤을 맞으면 위층 사람이 문 옆 벽에 붙는 둘째 밤 노크에서 문짝이 몸을 뚫고,
 		// 문구멍이 허공에 뜨고, 첫째 밤에는 침대에서 바로 잡힐 수 있었다.
 		if (AIGSwingDoor* HomeDoor = WorldScene->GetHomeDoor())
 		{
@@ -171,7 +169,7 @@ void AIGNightPhaseDirector::BeginTheHour(const int32 NightIndex)
 	}
 	ApplySealedPresentation(true);
 
-	// 잠자리에 들며 방 불은 껐다. 밤에 다시 켜는 것은 그녀가 고른다.
+	// 잠자리에 들며 방 불은 껐다. 밤에 다시 켜는 것은 유담이 고른다.
 	if (UGameInstance* Instance = GetGameInstance())
 	{
 		if (UIGStoryStateSubsystem* Story = Instance->GetSubsystem<UIGStoryStateSubsystem>())
@@ -193,8 +191,8 @@ void AIGNightPhaseDirector::BeginTheHour(const int32 NightIndex)
 		}
 	}
 
-	// The one allowed piece of framing UI: the night card, mirroring the
-	// legacy chapter cards. Everything after it is world and sound.
+	// 프레임을 잡아 주는 UI는 이것 하나만 둔다. 예전 챕터 카드와 같은 밤 카드다.
+	// 그다음부터는 월드와 소리만 있다.
 	FText NightTitle;
 	switch (NightIndex)
 	{
@@ -414,10 +412,9 @@ void AIGNightPhaseDirector::ReleaseAtDawn()
 	GetWorldTimerManager().ClearTimer(HourTimer);
 	bHourActive = false;
 
-	// §20.4: dawn on night four with the wall still closed is the substitute
-	// route to ending C. It is the only way there for 듣기만 하는 밤, which has
-	// no captures to raise the tier, and it is harmless in the other modes —
-	// a player who reached 05:30 without opening the wall has failed either way.
+	// §20.4: 밤4 새벽에 벽이 닫혀 있으면 엔딩 C로 가는 대체 경로다. 포획이 없어서 티어를 올릴 수 없는
+	// 듣기만 하는 밤은 이 길로만 간다. 다른 모드에서는 해가 없다. 벽을 안 열고 05:30까지 온 플레이어는
+	// 어차피 실패한 것이다.
 	AIGMissingFloorNightFourDirector* FailureRoute = nullptr;
 	for (TActorIterator<AIGMissingFloorNightFourDirector> It(GetWorld()); It; ++It)
 	{
@@ -437,7 +434,7 @@ void AIGNightPhaseDirector::ReleaseAtDawn()
 		ApplyDawnWorld();
 		if (FailureRoute->ResolveDawnFailureEnding())
 		{
-			// 05:30에 그는 잠든다. 그래도 눈앞에서 지워지지는 않는다(§4.6).
+			// 05:30에 위층 사람은 잠든다. 그래도 눈앞에서 지워지지는 않는다(§4.6).
 			// 멈춘 몸은 매물 화면의 2.15초 암전이 다 덮은 뒤 거둔다
 			// (BeginFailureListing). 새벽 전에 이미 잠들어 있던 몸은 건드리지 않는다.
 			for (const TWeakObjectPtr<AIGListenerEntity>& Held : InView)
@@ -483,11 +480,11 @@ void AIGNightPhaseDirector::ReleaseAtDawn()
 		return;
 	}
 
-	// 그가 먼저 그 자리에 선다. 사라지는 것은 검은 화면 아래서다(§4.6).
+	// 위층 사람이 먼저 그 자리에 선다. 사라지는 것은 검은 화면 아래서다(§4.6).
 	// 예전에는 세계가 먼저 바뀌고 눈이 그 뒤에 감겨서, 페이드 첫 프레임에
-	// 복도등이 낮 밝기로 켜지고 바로 뒤의 그가 한 프레임 만에 지워졌다.
+	// 복도등이 낮 밝기로 켜지고 바로 뒤의 위층 사람이 한 프레임 만에 지워졌다.
 	HoldListenersForDawn();
-	// 밤의 음악도 눈과 같이 감긴다. 그가 잠드는 것은 눈이 다 감긴 뒤라, 여기서 먼저
+	// 밤의 음악도 눈과 같이 감긴다. 위층 사람이 잠드는 것은 눈이 다 감긴 뒤라, 여기서 먼저
 	// 걷지 않으면 추격의 꼬리가 「문이 열린다. 아침이다.」와 날숨 위로 운다.
 	if (UIGMissingFloorAudioSubsystem* AudioDirector =
 		GetWorld()->GetSubsystem<UIGMissingFloorAudioSubsystem>())
@@ -538,7 +535,7 @@ void AIGNightPhaseDirector::ApplyDawnWorld()
 	}
 	// 화면이 검은 사이 낮이 된다. 밤에 밀려 있던 대사와 자막은 낮으로 넘기지 않는다.
 	AIGHorrorHUD::ResetDialogueForSceneChange(this);
-	// 그가 잠드는 것(SetDormant)도, 밤의 베드가 가라앉는 것도 이 한 줄이다.
+	// 위층 사람이 잠드는 것(SetDormant)도, 밤의 베드가 가라앉는 것도 이 한 줄이다.
 	OnHourActiveChanged.Broadcast(false);
 	ReleaseHeldListeners();
 }
@@ -575,9 +572,9 @@ void AIGNightPhaseDirector::HoldListenersForDawn()
 		{
 			continue;
 		}
-		// Tick이 그의 전부다 — 상태 기계, 기는 걸음, 포획 판정. 멈추면 눈을
+		// Tick이 위층 사람의 전부다 — 상태 기계, 기는 걸음, 포획 판정. 멈추면 눈을
 		// 감는 반 초 안에 잡히는 일이 없다. 재생도 세운다. 기던 동작이 제자리에서
-		// 계속 돌면 멈춘 것이 아니라 헛도는 것이다. 깨어나면 그의 Tick이 속도를
+		// 계속 돌면 멈춘 것이 아니라 헛도는 것이다. 깨어나면 위층 사람의 Tick이 속도를
 		// 다시 넣는다.
 		Listener->SetActorTickEnabled(false);
 		if (USkeletalMeshComponent* Body =
@@ -592,7 +589,7 @@ void AIGNightPhaseDirector::HoldListenersForDawn()
 void AIGNightPhaseDirector::ReleaseHeldListeners()
 {
 	// 새벽 전환이 재우지 않은 몸은 여기서 되살린다. 멈춘 채로 두면 다음 밤의
-	// SetDormant(false)가 조기 반환해서 그는 밤새 그 자리에 서 있다.
+	// SetDormant(false)가 조기 반환해서 위층 사람은 밤새 그 자리에 서 있다.
 	for (const TWeakObjectPtr<AIGListenerEntity>& Held : DawnHeldListeners)
 	{
 		AIGListenerEntity* Listener = Held.Get();
@@ -660,7 +657,7 @@ void AIGNightPhaseDirector::PlayEntranceLatch()
 		3200.0f,
 		EIGAudioBus::World);
 	// 그런데 4·5층에서는 세 층의 슬래브가 이것을 210Hz 톡 하나로 거른다.
-	// 계단실을 타고 올라온 걸쇠 소리를 그녀가 있는 층 반 층 아래에서 한 번
+	// 계단실을 타고 올라온 걸쇠 소리를 유담이 있는 층 반 층 아래에서 한 번
 	// 더 낸다 — 가깝고, 아래에서 올라온다. 문마다 걸쇠가 풀릴 때 나던 그
 	// 소리라 몸이 먼저 알아듣는다.
 	if (const AIGPlayerCharacter* PlayerCharacter = Player.Get())
@@ -724,9 +721,8 @@ void AIGNightPhaseDirector::FinishDawnPresentation()
 
 void AIGNightPhaseDirector::PlayMorningLine()
 {
-	// The release is announced by the world, not by a banner: the entrance
-	// simply opens again. One inner-voice line is allowed (§7 forbids
-	// confirmation UI, not thought).
+	// 풀려난 걸 배너로 알리지 않고 월드가 보여 준다. 출입구가 다시 열릴 뿐이다. 속말 한 줄은 허용한다
+	// (§7이 금지하는 건 확인 UI이고 생각이 아니다).
 	// 못 채운 밤의 아침은 구원이 아니다. 다음 저녁 카드에서가 아니라 눈을 뜨는
 	// 이 자리에서 안다(§5.4). 밤1은 답을 찾은 순간에 목표를 먼저 적어 두므로
 	// 기록을 같이 본다 — 기다리는 사이 05:30이 먼저 와도 채운 밤이다.
@@ -813,8 +809,7 @@ void AIGNightPhaseDirector::ApplySealedPresentation(const bool bSealed)
 		return;
 	}
 
-	// Night austerity: no objective line while the hour holds. The objective
-	// provider is still bound so the day sections have something to say.
+	// 밤에는 목표 줄을 아예 쓰지 않는다. 목표 제공자는 그대로 묶어 두어서 낮 구간에서 할 말이 있게 한다.
 	Hud->SetNightPresentation(bSealed);
 	Hud->SetObjectiveProvider(this);
 }
@@ -829,8 +824,7 @@ int32 AIGNightPhaseDirector::GetStoryMinutesRemaining() const
 
 FText AIGNightPhaseDirector::GetObjectiveText() const
 {
-	// During the hour the HUD suppresses the objective entirely, so this only
-	// ever reads in the day sections between nights.
+	// 밤 시간에는 HUD가 목표를 전부 숨긴다. 그래서 이 값은 밤과 밤 사이 낮 구간에서만 읽힌다.
 	if (bHourActive)
 	{
 		return FText::GetEmpty();

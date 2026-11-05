@@ -236,7 +236,7 @@ Require-All $mercy @(
 	'M_MercyNoteUnderDoor',
 	'SM_CaptureMercyNote'
 ) '§20.3 note material and shape'
-# 문장은 퍼즐이 아니라 그녀에게로 보낸다. 정답 어휘가 들어오면 계약이 막는다.
+# 문장은 퍼즐이 아니라 유담에게로 보낸다. 정답 어휘가 들어오면 계약이 막는다.
 $signTextures = Read-Source 'Scripts/Create-SignTextures.ps1'
 Require-All $signTextures @(
 	"'T_MercyNoteUnderDoor_D.png'",

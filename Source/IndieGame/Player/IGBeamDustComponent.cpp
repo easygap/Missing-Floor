@@ -10,14 +10,13 @@
 
 namespace IGBeamDust
 {
-	/** Deterministic cloud: the same corridor stirs the same way every run. */
+	/** 결정론적 구름이다. 같은 복도는 실행할 때마다 같게 흔들린다. */
 	constexpr int32 RandomSeed = 0x0D057;
 
 	/**
-	 * Mote size is held roughly constant on screen instead of in the world.
-	 * Real dust that small would be sub-pixel past two meters, and a sub-pixel
-	 * white speck under TSR does not read as dust — it reads as sensor noise.
-	 * A speck about 2.5 px wide at any depth stays a mote and stops shimmering.
+	 * 입자 크기는 월드가 아니라 화면에서 거의 일정하게 둔다. 그렇게 작은 실제 먼지는 2미터만 넘어도
+	 * 서브픽셀이고, TSR에서 서브픽셀 흰 점은 먼지가 아니라 센서 노이즈로 읽힌다.
+	 * 거리와 상관없이 2.5 px 안팎인 점이어야 입자로 남고 반짝이지 않는다.
 	 */
 	// 0.09는 이 목표를 절반도 못 채우고 있었다. 시야각 78도, 1920px에서
 	// 1px은 0.0406도인데 0.09cm/1m는 0.0516도, 크기 편차까지 넣으면 화면에서
@@ -32,27 +31,26 @@ namespace IGBeamDust
 	/** 재배치한 알갱이가 제 크기까지 자라는 시간(초). */
 	constexpr float FadeInSeconds = 0.22f;
 
-	/** Slow, aimless air. Fast dust looks like rain or sparks. */
+	/** 느리고 목적 없는 공기 흐름이다. 먼지가 빠르면 비나 불꽃처럼 보인다. */
 	constexpr float DriftSpeed = 4.2f;
-	/** Plaster dust is heavy; it settles rather than rises. */
+	/** 석고 가루는 무거워서 떠오르지 않고 가라앉는다. */
 	constexpr float SettleSpeed = 1.4f;
 
-	/** Cone margin so motes never sit on the visible edge of the falloff. */
+	/** 원뿔 여백이다. 입자가 감쇠가 보이는 가장자리에 걸리지 않게 한다. */
 	constexpr float ConeInsetDegrees = 3.0f;
 
-	/** How often the crawled-lane anchors are re-queried, in seconds. */
+	/** 기어간 길의 앵커를 다시 조회하는 주기, 초 단위. */
 	constexpr float TrailRefreshSeconds = 0.35f;
 
-	/** Trail motes land within this radius of the sample they belong to. */
+	/** 흔적 입자는 제 샘플에서 이 반경 안에 내려앉는다. */
 	constexpr float TrailScatterRadius = 78.0f;
 
-	/** Below this the beam is browned out and reveals nothing. */
+	/** 이 아래로 떨어지면 빔이 약해서 아무것도 드러나지 않는다. */
 	constexpr float MinRevealingBeamStrength = 0.35f;
 
 	/**
-	 * Bright matte plaster. Reused rather than authored: this is exactly the
-	 * rough near-white non-metal the motes need, it is already baked, and a
-	 * mote is far too small to show which surface the albedo came from.
+	 * 밝은 무광 석고다. 새로 만들지 않고 재사용한다. 입자에 필요한 거칠고 흰색에 가까운 비금속이 이것이고,
+	 * 이미 구워져 있고, 입자는 너무 작아서 알베도가 어느 표면에서 왔는지 드러나지도 않는다.
 	 */
 	const TCHAR* MoteMaterialPath =
 		TEXT("/Game/Prototype/Materials/M_FridgeInterior.M_FridgeInterior");
@@ -67,10 +65,8 @@ UIGBeamDustComponent::UIGBeamDustComponent()
 		TEXT("BeamDustMotes"));
 	Motes->SetupAttachment(this);
 	Motes->SetMobility(EComponentMobility::Movable);
-	// The cloud hangs in the building, not off the end of the torch. Absolute
-	// transforms keep component space equal to world space, so the instances
-	// stay put while the beam swings across them and their bounds stay tight
-	// around the cloud itself.
+	// 구름은 손전등 끝이 아니라 건물에 걸려 있다. 절대 트랜스폼을 쓰면 컴포넌트 공간이 월드 공간과 같아져서
+	// 빔이 입자 사이를 휘저어도 인스턴스는 제자리에 있고, 바운드도 구름 자체에 딱 맞게 유지된다.
 	Motes->SetUsingAbsoluteLocation(true);
 	Motes->SetUsingAbsoluteRotation(true);
 	Motes->SetUsingAbsoluteScale(true);
@@ -110,9 +106,8 @@ void UIGBeamDustComponent::BeginPlay()
 	if (Motes)
 	{
 		Motes->SetWorldTransform(FTransform::Identity);
-		// One instance per mote for the component's whole life. Parked motes are
-		// scaled to nothing instead of removed, so the cloud never reallocates
-		// its instance buffer mid-corridor.
+		// 컴포넌트 수명 내내 입자마다 인스턴스 하나다. 대기 중인 입자는 지우지 않고 스케일을 0으로 만든다.
+		// 그래야 복도 한가운데서 구름이 인스턴스 버퍼를 다시 할당하지 않는다.
 		if (Motes->GetInstanceCount() != MaxMoteCount)
 		{
 			Motes->ClearInstances();
@@ -171,8 +166,7 @@ void UIGBeamDustComponent::UpdateBeam(
 	if (!bBeamLit)
 	{
 		bBeamLit = true;
-		// A fresh switch-on re-seeds, so the first frame of light already has a
-		// full cloud in it rather than filling in over the next second.
+		// 새로 켜면 다시 시드를 뿌린다. 빛이 처음 나오는 프레임부터 구름이 가득 차 있고, 다음 1초 동안 채워지지 않는다.
 		TrailRefreshAccumulator = IGBeamDust::TrailRefreshSeconds;
 		if (Motes)
 		{
@@ -211,8 +205,7 @@ void UIGBeamDustComponent::TickComponent(
 		RefreshTrailAnchors(Origin, Direction);
 	}
 
-	// Extra motes are earned by the lane, not handed out. With no crawled trail
-	// in the beam the cloud stays at its ordinary count.
+	// 추가 입자는 길이 번 것이지 그냥 나눠 주는 게 아니다. 빔 안에 기어간 흔적이 없으면 구름은 평소 개수로 남는다.
 	const float TrailWeight = FMath::Clamp(
 		(BeamDensityMultiplier - 1.0f)
 			/ (UIGDustSubsystem::MaxDensityMultiplier - 1.0f),
@@ -235,8 +228,7 @@ void UIGBeamDustComponent::TickComponent(
 			continue;
 		}
 
-		// Motes past the base count belong to the lane. Anchoring them to real
-		// trail samples is what makes the doubled density point somewhere.
+		// 기본 개수를 넘는 입자는 길에 속한다. 실제 흔적 샘플에 앵커를 걸어야 두 배가 된 밀도가 어딘가를 가리킨다.
 		const FVector* Anchor = nullptr;
 		if (Index >= BaseMoteCount && TrailAnchors.Num() > 0)
 		{
@@ -256,7 +248,7 @@ void UIGBeamDustComponent::TickComponent(
 		float Depth = 0.0f;
 		if (!IsInsideBeam(Mote.Location, Origin, Direction, Depth))
 		{
-			// Left the cone, either by drifting out or because the beam turned.
+			// 원뿔을 벗어났다. 흘러서 나갔거나 빔이 돌아간 경우다.
 			RespawnMote(Mote, Origin, Direction, Right, Up, Anchor);
 			IsInsideBeam(Mote.Location, Origin, Direction, Depth);
 		}
@@ -290,14 +282,11 @@ void UIGBeamDustComponent::TickComponent(
 			FVector(Size / BasicShapeDiameterCentimeters));
 	}
 
-	// World space rather than component space, even though the two are equal
-	// here: if anything ever moves this component, world space stays correct
-	// while local space would silently drag the whole cloud along. UE 5.8 marks
-	// the touched instances in PrimitiveInstanceDataManager and uploads deltas,
-	// and with collision, navigation and shadows all off there is nothing else
-	// for the update to walk. Per-instance motion vectors are deliberately not
-	// authored: at 4 cm/s a mote moves well under a pixel per frame, and the one
-	// frame after a respawn is a 2 px speck.
+	// 지금은 둘이 같지만 컴포넌트 공간이 아니라 월드 공간으로 넣는다. 나중에 이 컴포넌트가 움직이면
+	// 월드 공간은 그대로 맞고, 로컬 공간은 구름 전체를 조용히 끌고 가 버린다. UE 5.8은 건드린 인스턴스를
+	// PrimitiveInstanceDataManager에 표시하고 델타만 올린다. 콜리전, 내비게이션, 그림자가 다 꺼져 있어서
+	// 갱신이 따라갈 다른 일이 없다. 인스턴스별 모션 벡터는 일부러 만들지 않았다. 초당 4 cm면 입자는 프레임당
+	// 1픽셀도 못 움직이고, 리스폰 직후 한 프레임이 2 px짜리 점이 될 뿐이다.
 	Motes->BatchUpdateInstancesTransforms(
 		0,
 		InstanceTransforms,
@@ -314,10 +303,9 @@ void UIGBeamDustComponent::RespawnMote(
 	const FVector& Up,
 	const FVector* Anchor)
 {
-	// An anchor sits inside a slightly widened cone, so scattering 78 cm around
-	// it can land outside the strict one. Left unchecked that mote would be
-	// rejected and re-placed every single frame — an invisible mote burning a
-	// respawn — so fall through to ordinary cone placement when it happens.
+	// 앵커는 약간 넓힌 원뿔 안에 있다. 그 주위로 78 cm 흩뿌리면 엄격한 원뿔 밖에 떨어질 수 있다.
+	// 확인 없이 두면 그 입자는 매 프레임 거부되고 다시 놓여서, 보이지도 않는 입자가 리스폰을 계속 태운다.
+	// 그러니 그런 경우에는 일반 원뿔 배치로 넘어간다.
 	bool bAnchored = false;
 	if (Anchor)
 	{
@@ -333,8 +321,7 @@ void UIGBeamDustComponent::RespawnMote(
 
 	if (!bAnchored)
 	{
-		// Square-rooted depth bias puts more motes in the middle of the throw,
-		// where the cone is wide enough to read and the light is still strong.
+		// 깊이에 제곱근 편향을 주면 입자가 던지는 거리의 가운데에 더 많이 몰린다. 거기가 원뿔이 읽힐 만큼 넓고 빛도 아직 센 곳이다.
 		const float DepthAlpha = FMath::Sqrt(Random.GetFraction());
 		const float Depth = FMath::Lerp(NearDistance, FarDistance, DepthAlpha);
 		const float ConeRadius =
@@ -385,8 +372,7 @@ void UIGBeamDustComponent::RefreshTrailAnchors(
 		return;
 	}
 
-	// Query around the middle of the throw so one sphere covers the whole cone
-	// the player can actually see into.
+	// 던지는 거리의 가운데를 기준으로 조회해서 구 하나가 플레이어가 실제로 볼 수 있는 원뿔 전체를 덮게 한다.
 	const float MidDepth = (NearDistance + FarDistance) * 0.5f;
 	const FVector Center = Origin + Direction * MidDepth;
 	TArray<FIGDustDisturbance> Samples;
@@ -408,8 +394,7 @@ void UIGBeamDustComponent::RefreshTrailAnchors(
 		if (FVector::DotProduct(ToSample.GetSafeNormal(), Direction)
 			< CosOuterCone * 0.82f)
 		{
-			// Just outside the cone still counts: the dust a stir raised does
-			// not stop at the sample point, and a hard edge would pop.
+			// 원뿔 바로 바깥도 센다. 휘저어 올린 먼지가 샘플 지점에서 딱 끊기지 않고, 경계가 딱딱하면 튀어 보인다.
 			continue;
 		}
 		TrailAnchors.Add(Sample.Location);

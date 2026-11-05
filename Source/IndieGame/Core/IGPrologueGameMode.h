@@ -7,9 +7,9 @@
 class AIGPrologueWorldScene;
 
 /**
- * Map-specific game mode for the prologue morning routine.
- * The generated world is intentionally isolated here so future story maps do
- * not inherit prototype geometry from the project's shared game mode.
+ * 프롤로그 아침 루틴 전용 맵의 게임 모드.
+ * 생성형 월드는 일부러 여기에 가둔다. 앞으로 만들 스토리 맵이 프로젝트 공용
+ * 게임 모드에서 프로토타입 지오메트리를 물려받지 않게 하려는 것이다.
  */
 UCLASS()
 class INDIEGAME_API AIGPrologueGameMode : public AIGGameMode
