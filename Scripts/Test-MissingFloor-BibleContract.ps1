@@ -1922,9 +1922,9 @@ if ([double]$bangDeclared.Groups['value'].Value -ne [double]$bangRow.Groups['val
 			$bangDeclared.Groups['value'].Value, $bangRow.Groups['value'].Value)
 }
 
-# 심박은 반경이 계약이다. 소음값 × 전달거리가 3m에 닿는지 계산해서 본다.
+# 심박은 반경이 계약이다. 소음값 × 전달거리가 2m쯤인지 계산해서 본다.
 $heartRow = [regex]::Match(
-	$story, '3m를 채우는 값이 (?<loudness>[0-9.]+)이고 코드가 그것을 쓴다')
+	$story, '2m를 채우는 값이 (?<loudness>[0-9.]+)이고 코드가 그것을 쓴다')
 $assertionCount++
 if (-not $heartRow.Success) {
 	throw 'The §5.1 heartbeat note could not be read.'
@@ -1939,14 +1939,14 @@ $assertionCount++
 if (-not $stressForNoise.Contains(
 	($heartRow.Groups['loudness'].Value + 'f,'))) {
 	throw (
-		'The heartbeat must report {0} to reach three meters (§5.1).' -f
+		'The heartbeat must report {0} to reach two meters (§5.1).' -f
 			$heartRow.Groups['loudness'].Value)
 }
 $heartReach = [double]$heartRow.Groups['loudness'].Value * [double]$carry.Groups['value'].Value
 $assertionCount++
-if ($heartReach -lt 290.0 -or $heartReach -gt 310.0) {
+if ($heartReach -lt 170.0 -or $heartReach -gt 210.0) {
 	throw (
-		'The heartbeat carries {0}cm; §5.1 wants about three meters.' -f $heartReach)
+		'The heartbeat carries {0}cm; §5.1 wants about two meters.' -f $heartReach)
 }
 
 # 소리는 소음보다 멀리 가야 한다. 경고가 비용보다 먼저 오는 순서가 이 규칙의

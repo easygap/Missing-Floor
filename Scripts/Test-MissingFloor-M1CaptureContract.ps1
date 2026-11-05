@@ -96,7 +96,9 @@ Assert-ContainsAll $night @(
 	# 잃는 시간은 포획 종류의 값이다. 추격 없음에서 덧댄 것에 눌린 것만 0으로 덮는다(0.10.0).
 	'float LostSeconds = Spec.LostSeconds;',
 	'It->ConsumeHourSeconds(LostSeconds)',
-	'Entity->ReturnAfterCapture(IGNightLoop::ListenerGraceSeconds);',
+	'Entity->ReturnAfterCapture(',
+	'IGNightLoop::ListenerGraceSeconds + IGNightLoop::RepeatGraceStepSeconds * (Repeats - 1),',
+	'Stress->ApplyRelief(IGNightLoop::WakeStressCeiling, IGNightLoop::WakeStressSettleSeconds);',
 	'OnCaptureSettled.Broadcast(Kind, LastCaptureSpot);',
 	'WallProbeCount = 8',
 	'WallProbeDistance = 260.0f',
@@ -181,7 +183,8 @@ Assert-True (-not $captureDraw.Contains('DrawItem')) '포획 장면에 2D 팔을
 Assert-ContainsAll $listener @(
 	'UIGToneSequenceSoundWave::CreateCaptureStruggle(this)',
 	'OnPlayerCaptured.Broadcast(Player);',
-	'void AIGListenerEntity::ReturnAfterCapture(const float GraceSeconds)',
+	'void AIGListenerEntity::ReturnAfterCapture(',
+	'FVector AIGListenerEntity::FindCaptureRetreat(const FVector& WakeLocation, const float MinDistance) const',
 	'Event.TimeSeconds < PerceptionGraceUntil',
 	'GetWorld()->GetTimeSeconds() >= PerceptionGraceUntil'
 ) 'close capture and grace'

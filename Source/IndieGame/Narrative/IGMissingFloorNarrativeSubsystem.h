@@ -123,7 +123,7 @@ public:
 
 	/** Counts the capture and returns the resulting aggression tier (0..3). */
 	UFUNCTION(BlueprintCallable, Category = "Narrative|MissingFloor")
-	int32 RecordCapture();
+	int32 RecordCapture(bool bRaiseTier = true);
 
 	UFUNCTION(BlueprintPure, Category = "Narrative|MissingFloor")
 	int32 GetAggressionTier() const { return Snapshot.Night.AggressionTier; }

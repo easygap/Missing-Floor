@@ -25,6 +25,7 @@ namespace IGStress
 	 * before it has reached anyone — the warning has to arrive before the cost.
 	 */
 	constexpr float AudibleHeartbeatCarry = 420.0f;
+	constexpr float AudibleHeartbeatLoudness = 0.07f;
 	// §18.3 멀미 완화 비네트의 최대 세기. 공포의 바닥값 0.28보다 살짝 위에
 	// 두어 「끝까지 올렸는데 아무 차이가 없다」가 되지 않게 한다.
 	constexpr float ComfortVignetteCeiling = 0.34f;
@@ -419,9 +420,8 @@ void UIGStressComponent::PlayHeartbeat(const float EffectiveStress)
 		HeartbeatComponent->Play();
 	}
 
-	// Panic betrays you: past 0.85 the pulse itself is a sound in the world,
-	// carrying about three meters. Standing beside a humming machine still
-	// swallows it — managing fear and finding cover are the same skill.
+	// 겁에 질리면(0.85 이상) 심장 소리가 새어 나간다. 평소 2 m쯤, 그가 귀를 세운 동안에는 4 m쯤 간다. 예전 0.115는
+	// 웅크린 걸음의 두 배가 넘어, 7 m 떨어져 가만히 서 있어도 들켰다. 기계 소리 곁에서는 묻힌다.
 	if (EffectiveStress >= 0.85f)
 	{
 		if (AActor* Owner = GetOwner())
@@ -435,8 +435,8 @@ void UIGStressComponent::PlayHeartbeat(const float EffectiveStress)
 					const FIGNoiseEvent Reported = Noise->ReportNoise(
 						Owner->GetActorLocation(),
 						ReboundScale > 1.0f
-							? 0.115f * FMath::Clamp(ReboundScale, 1.0f, IGStress::BreathReboundScale)
-							: 0.115f,
+							? IGStress::AudibleHeartbeatLoudness * FMath::Clamp(ReboundScale, 1.0f, IGStress::BreathReboundScale)
+							: IGStress::AudibleHeartbeatLoudness,
 						Owner);
 					// §21.3 심박 소음화. Only when the report actually survived
 					// masking: beside the fridge the pulse is swallowed, and

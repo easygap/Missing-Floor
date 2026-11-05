@@ -263,16 +263,20 @@ public:
 	void ResetToPatrolStart(bool bRaiseAggression);
 
 	/**
-	 * 잡은 뒤(누가 잡았든) 순찰 처음으로 돌아간다. 깨어난 사람 눈앞에 서 있지 않게
-	 * 하는 것이고, 시간을 되감는 것이 아니다. 먼지에 남은 길과 발자국, 노크 간격은
-	 * 그대로 두고, GraceSeconds 동안은 그녀가 내는 소리를 듣지 않고 몸이 닿아도
-	 * 잡지 않는다(§5.4). 건물과 연출이 내는 소리는 그대로 듣는다.
+	 * 잡은 뒤(누가 잡았든) 유담이 깨는 자리에서 먼 데로 물러나 있다. 정신을 잃은 동안
+	 * 어디로든 갈 수 있었고, 깨어난 사람 곁이나 403호로 가는 길목에 서 있으면 같은
+	 * 자리에서 또 잡힐 뿐이다. 시간을 되감는 것은 아니라서 먼지에 남은 길과 발자국,
+	 * 노크 간격은 그대로 두고, GraceSeconds 동안은 그녀가 내는 소리를 듣지 않고 몸이
+	 * 닿아도 잡지 않는다(§5.4). 건물과 연출이 내는 소리는 그대로 듣는다. RepeatCount는
+	 * 연달아 잡힌 횟수(처음이 1)로, 클수록 더 멀리 가서 더 오래 움직이지 않는다.
 	 */
-	void ReturnAfterCapture(float GraceSeconds);
+	void ReturnAfterCapture(float GraceSeconds, const FVector& WakeLocation, int32 RepeatCount);
 	/** 검사 전용. 지금 자리에서 그녀를 잡는다. */
 	void CaptureForProbe(APawn* Player) { BeginCapture(Player); }
 	/** 잡은 뒤 아직 듣지 않는 동안이다. */
 	bool IsInCaptureGrace() const;
+	/** 유담이 깬 자리에서 물러날 자리. 복도 줄 위의 점 가운데 403호로 가는 길목이 아닌 데서 고른다. */
+	FVector FindCaptureRetreat(const FVector& WakeLocation, float MinDistance) const;
 
 	/**
 	 * Day rest (§1: 낮 구간은 안전하다). Dormant, it is hidden, silent,
@@ -907,6 +911,8 @@ private:
 	double HomeDoorIgnoreUntil = -1000.0;
 	/** 잡은 뒤 깨어난 사람을 듣지도 잡지도 않는 시각까지(ReturnAfterCapture). */
 	double PerceptionGraceUntil = -1000.0;
+	/** 잡은 뒤 물러난 자리에서 다시 순찰에 나서는 시각(ReturnAfterCapture). */
+	double RetreatRestUntil = -1000.0;
 
 	/** 포획 때 덮침 녹음의 숨 꼬리를 자르는 타이머. 노크 둘이 그 숨에 묻혔다. */
 	FTimerHandle CaptureGrabTrimTimer;

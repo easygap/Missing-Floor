@@ -83,6 +83,14 @@ namespace IGNightLoop
 	constexpr float EoduksiniBatteryCost = 0.35f;
 	// 깨어난 뒤 위층 사람이 듣지도 잡지도 않는 시간.
 	constexpr float ListenerGraceSeconds = 12.0f;
+	// 이 시간 안에 위층 사람에게 또 잡히면 연달아 잡힌 것으로 친다. 같은 자리에서 되풀이되는 포획은 긴장이 아니라
+	// 짜증이다. 한 번마다 더 오래 듣지 않고, 공격성도 더 올리지 않는다.
+	constexpr double RepeatCaptureWindowSeconds = 150.0;
+	constexpr float RepeatGraceStepSeconds = 6.0f;
+	constexpr int32 RepeatCaptureCap = 4;
+	// 깨어나면 이만큼까지 숨이 가라앉는다. 그대로 두면 깨자마자 새는 심장 소리가 그를 다시 부른다.
+	constexpr float WakeStressCeiling = 0.55f;
+	constexpr float WakeStressSettleSeconds = 2.4f;
 	// 깨어난 뒤 속말이 나오기까지. 눈이 다 뜨이고 몸을 일으킨 뒤다.
 	constexpr float WakeThoughtDelaySeconds = 2.4f;
 	const FName ComeToLockName(TEXT("CaptureComeTo"));
@@ -247,6 +255,11 @@ void AIGNightLoopDirector::BeginCaptureReset(
 	if (Kind == EIGCaptureKind::Listener)
 	{
 		ListenerCaptureCount = FMath::Max(ListenerCaptureCount + 1, PersistedCaptureCount + 1);
+		RepeatedListenerCaptures = LastCaptureSeconds - LastListenerCaptureSeconds
+				<= IGNightLoop::RepeatCaptureWindowSeconds
+			? FMath::Min(RepeatedListenerCaptures + 1, IGNightLoop::RepeatCaptureCap)
+			: 1;
+		LastListenerCaptureSeconds = LastCaptureSeconds;
 	}
 	CapturedPlayer = Character;
 	LastCaptureSpot = Character->GetActorLocation();
@@ -517,11 +530,17 @@ void AIGNightLoopDirector::FinishReset()
 		if (Kind == EIGCaptureKind::Listener)
 		{
 			UIGMissingFloorNarrativeSubsystem* Narrative = GetNarrative();
+			// 연달아 잡힌 것은 한 번으로 친다. 잡힐수록 더 급해지면 빠져나올 길이 없어진다.
+			const bool bRaiseTier = RepeatedListenerCaptures <= 1;
 			Entity->SetAggressionTier(Narrative
-				? Narrative->RecordCapture()
-				: Entity->GetAggressionTier() + 1);
+				? Narrative->RecordCapture(bRaiseTier)
+				: Entity->GetAggressionTier() + (bRaiseTier ? 1 : 0));
 		}
-		Entity->ReturnAfterCapture(IGNightLoop::ListenerGraceSeconds);
+		const int32 Repeats = Kind == EIGCaptureKind::Listener ? RepeatedListenerCaptures : 1;
+		Entity->ReturnAfterCapture(
+			IGNightLoop::ListenerGraceSeconds + IGNightLoop::RepeatGraceStepSeconds * (Repeats - 1),
+			CaptureWake.GetLocation(),
+			Repeats);
 	}
 
 	// 정신을 잃은 동안 흐른 시간. 깨어나며 손목시계를 보면 그만큼 지나 있다.
@@ -579,6 +598,7 @@ void AIGNightLoopDirector::FinishReset()
 		if (UIGStressComponent* Stress = Character->GetStress())
 		{
 			Stress->PlayGasp(/*bIgnoreCooldown=*/true);
+			Stress->ApplyRelief(IGNightLoop::WakeStressCeiling, IGNightLoop::WakeStressSettleSeconds);
 		}
 		// 무엇을 잃었는지 한 줄. 손님과 관리인은 저마다 남긴 것으로 말한다.
 		FText Thought;

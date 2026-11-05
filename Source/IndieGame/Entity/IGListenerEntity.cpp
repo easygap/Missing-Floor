@@ -240,6 +240,23 @@ namespace IGListener
 	/** 걸음 사이 수색 중의 귀. 멈춰 듣는 동안은 제자리 청취와 같다. */
 	constexpr float SearchMovingGain = 1.15f;
 
+	// -- 잡은 뒤 물러나기 --------------------------------------------------------
+	/** 유담이 깬 자리에서 길을 따라 이만큼 떨어진 데로 물러난다. 연달아 잡히면 한 번마다 더 멀리 간다. */
+	constexpr float RetreatDistance = 1500.0f;
+	constexpr float RetreatDistancePerRepeat = 500.0f;
+	/** 물러난 자리에서 움직이지 않는 시간. 손전등을 줍고 갈 곳을 정할 틈이다. */
+	constexpr float RetreatRestSeconds = 8.0f;
+	constexpr float RetreatRestPerRepeat = 14.0f;
+	constexpr int32 RetreatRepeatCap = 4;
+	/** 깬 자리에서 403호로 가는 길에 이만큼 가까운 점에는 서지 않는다. */
+	constexpr float RetreatRouteClearance = 350.0f;
+	/** 유담보다 위층에 서면 올라가다 마주친다. 같은 층이나 아래층을 먼저 고른다. */
+	constexpr float RetreatAboveHerPenalty = 800.0f;
+	/** 복도 한가운데 줄의 Y. 403호 앞 길 점을 찾을 때 쓴다. */
+	constexpr float CorridorLaneY = -305.0f;
+	constexpr float CorridorLaneMinX = -150.0f;
+	constexpr float CorridorLaneMaxX = 540.0f;
+
 	// -- 계단 ------------------------------------------------------------------
 	// 네 발로 디딤판을 짚고 오른다. 오를 때는 조금 느리고 내려갈 때는 거의 그대로다.
 	constexpr float StairClimbSpeedScale = 0.82f;
@@ -336,9 +353,12 @@ namespace IGListener
 	/** 웅크린 채 머물 때의 재생 배율. 손발이 아주 느리게 자리를 고친다. */
 	constexpr float GatherHoldRate = 0.12f;
 
+	/** 돌 자리를 볼 때 무시하는 작은 물건의 크기(반폭). 소화기는 26 cm쯤이다. */
+	constexpr float TurnRoomSmallPropExtent = 35.0f;
+
 	// -- 멈춘 몸 고쳐 앉기 ----------------------------------------------------------
-	/** 닿지 않는 자리를 찾는 범위. 8 cm마다 네 바퀴. */
-	constexpr int32 RestFitRings = 4;
+	/** 닿지 않는 자리를 찾는 범위. 8 cm마다 여섯 바퀴. 복도 가장자리에서 가운데 줄까지 닿는다. */
+	constexpr int32 RestFitRings = 6;
 	constexpr float RestFitRingStep = 8.0f;
 	/** 옮기는 빠르기. 듣는 자세 그대로 몸을 조금 고쳐 앉는 정도다. */
 	constexpr float RestFitSpeed = 35.0f;
@@ -560,6 +580,11 @@ void AIGListenerEntity::EnterState(const EIGListenerState NewState)
 	}
 	// 돌아서던 것은 새 상태의 목표로 다시 고른다.
 	bTurnaround = false;
+	// 잡은 뒤 물러나 쉬던 중에 소리를 듣고 움직였으면 쉬는 시간은 끝이다. 남겨 두면 돌아와 벽에 몸이 걸친 자리에 그대로 선다.
+	if (NewState != EIGListenerState::Patrolling)
+	{
+		RetreatRestUntil = -1000.0;
+	}
 	// 멈춘 자리를 고쳐 잡는 것은 그 자리에 있는 동안만이다. 듣기·두드리기·제자리 듣기가 이어지면 다시 찾지 않는다.
 	if (NewState != EIGListenerState::Banging && NewState != EIGListenerState::Listening
 		&& NewState != EIGListenerState::Holding)
@@ -843,6 +868,11 @@ void AIGListenerEntity::TickState(const float DeltaSeconds)
 	{
 	case EIGListenerState::Patrolling:
 	{
+		// 잡은 뒤 물러난 자리에서는 아직 움직이지 않는다. 소리는 듣고, 들으면 평소처럼 간다.
+		if (GetWorld()->GetTimeSeconds() < RetreatRestUntil)
+		{
+			break;
+		}
 		const FVector* Target = CurrentPatrolTarget();
 		if (!Target)
 		{
@@ -1450,7 +1480,14 @@ void AIGListenerEntity::HandleNoise(const FIGNoiseEvent& Event)
 	{
 		const FVector Below = bHasStairFoot ? StairFoot : Event.Location;
 		// 계단 아래 자리는 4층 복도다. 그가 다른 층에 있으면 계단을 타고 거기까지 온다.
+		// 옥상 소리 바로 밑은 복도 밖일 때가 많다. 그대로 가면 벽에 머리를 대고 복도를 가로질러 서서 몸이
+		// 양쪽 벽에 걸렸다. 위층 복도에서는 가운데 줄을 벗어나지 않는다.
 		LastHeardLocation = bHasStairFoot ? StairFoot : FVector(Below.X, Below.Y, GetActorLocation().Z);
+		if (!bHasStairFoot && FIGBuildingNav::FloorOfFeet(GetFeetLocation().Z) >= 1)
+		{
+			LastHeardLocation.X = FMath::Clamp(LastHeardLocation.X, IGListener::CorridorLaneMinX, IGListener::CorridorLaneMaxX);
+			LastHeardLocation.Y = IGListener::CorridorLaneY;
+		}
 		UpperSoundLocation = Event.Location;
 		const bool bKnockUp = bSecondSound
 			|| State == EIGListenerState::Chasing
@@ -2154,6 +2191,7 @@ void AIGListenerEntity::ParkForBeat(const FVector& Where, const float Yaw)
 		}
 	}
 	TeleportTo(Parked, FRotator(0.0f, Yaw, 0.0f), false, true);
+	RetreatRestUntil = -1000.0;
 	bTurnaround = false;
 	// 계단에서 눕혔던 몸을 그대로 옮기면 평지에서 몇 프레임 동안 팔다리가 바닥에 묻힌다.
 	ResetStairPose();
@@ -2203,6 +2241,7 @@ void AIGListenerEntity::ResetToPatrolStart(const bool bRaiseAggression)
 		SetAggressionTier(AggressionTier + 1);
 	}
 	TeleportTo(SpawnLocation, GetActorRotation(), false, true);
+	RetreatRestUntil = -1000.0;
 	bTurnaround = false;
 	SetActorEnableCollision(true);
 	PatrolIndex = 0;
@@ -2288,24 +2327,60 @@ void AIGListenerEntity::LeaveAfterReach()
 		Next ? *Next->ToCompactString() : TEXT("none"));
 }
 
-void AIGListenerEntity::ReturnAfterCapture(const float GraceSeconds)
+void AIGListenerEntity::ReturnAfterCapture(
+	const float GraceSeconds,
+	const FVector& WakeLocation,
+	const int32 RepeatCount)
 {
-	TeleportTo(SpawnLocation, GetActorRotation(), false, true);
+	const int32 Repeats = FMath::Clamp(RepeatCount - 1, 0, IGListener::RetreatRepeatCap);
+	const FVector Retreat = FindCaptureRetreat(
+		WakeLocation,
+		IGListener::RetreatDistance + IGListener::RetreatDistancePerRepeat * Repeats);
+
+	// 같은 층이면 가까운 순찰 칸부터 돌고, 다른 층이면 계단으로 올라와 첫 칸부터 돈다.
+	PatrolIndex = 0;
+	float NearestStop = TNumericLimits<float>::Max();
+	for (int32 Index = 0; Index < PatrolPoints.Num(); ++Index)
+	{
+		if (FMath::Abs(PatrolPoints[Index].Z - Retreat.Z) > FloorHeightThreshold)
+		{
+			continue;
+		}
+		const float Distance = FVector::DistSquared2D(PatrolPoints[Index], Retreat);
+		if (Distance < NearestStop)
+		{
+			NearestStop = Distance;
+			PatrolIndex = Index;
+		}
+	}
+	const FVector* NextStop = CurrentPatrolTarget();
+	const bool bSameFloor = NextStop && FMath::Abs(NextStop->Z - Retreat.Z) <= FloorHeightThreshold;
+	const float Yaw = bSameFloor && NextStop->X > Retreat.X ? 0.0f : 180.0f;
+
+	TeleportTo(Retreat, FRotator(0.0f, Yaw, 0.0f), false, true);
 	bTurnaround = false;
 	SetActorEnableCollision(true);
-	PatrolIndex = 0;
 	ClearNavPath();
 	PlayerTrail.Reset();
 	AlertUntilSeconds = -1000.0;
 	ResetStairPose();
 	bBeatHold = false;
+	// 첫 목격 때 웅크려 있다 잡았으면 그 연출은 끝난 것이다. 남겨 두면 다른 층에 물러난 뒤에도 연출의 자리로
+	// 평면 거리만 맞춰 옮겨 가서, 엉뚱한 벽에 몸이 박힌 채 쉬었다.
+	bGatherHoldForBeat = false;
+	bGatherRelease = false;
 	bReactingToSound = false;
 	bAmbushArmed = false;
 	bLungeArmed = false;
 	const UWorld* World = GetWorld();
-	PerceptionGraceUntil = World ? World->GetTimeSeconds() + GraceSeconds : -1000.0;
+	const double Now = World ? World->GetTimeSeconds() : 0.0;
+	PerceptionGraceUntil = World ? Now + GraceSeconds : -1000.0;
+	RetreatRestUntil = Now + IGListener::RetreatRestSeconds + IGListener::RetreatRestPerRepeat * Repeats;
 	RefreshNightTuning();
 	EnterState(EIGListenerState::Patrolling);
+	UE_LOG(LogIndieGame, Display, TEXT("LISTENER_RETREAT wake=%s at=%s repeat=%d rest=%.0f grace=%.0f"),
+		*WakeLocation.ToCompactString(), *Retreat.ToCompactString(), RepeatCount,
+		RetreatRestUntil - Now, GraceSeconds);
 }
 
 // -- 다른 층의 소리와 닫힌 문 --------------------------------------------------
@@ -2587,6 +2662,12 @@ bool AIGListenerEntity::CrawlTowards(
 	const float Distance = ToTarget.Size();
 	if (Distance <= 24.0f)
 	{
+		// 웅크려 돌던 중이면 끝까지 돈다. 길을 다시 짤 때 바로 곁의 길 점을 먼저 짚으면 여기서 돌기가 취소되고, 다음 점을
+		// 보고 다시 웅크리기를 되풀이하며 제자리에 섰다(2층 복도에서 25초).
+		if (bTurnaround && bGatherTurn && StepTurnaround(Target, DeltaSeconds))
+		{
+			return false;
+		}
 		bTurnaround = false;
 		return true;
 	}
@@ -2893,6 +2974,73 @@ namespace
 		}
 		return FVector(Point.X, Point.Y, Point.Z - 96.0f);
 	}
+}
+
+FVector AIGListenerEntity::FindCaptureRetreat(const FVector& WakeLocation, const float MinDistance) const
+{
+	const UWorld* World = GetWorld();
+	if (!World || !BuildingNav.IsBuilt())
+	{
+		return SpawnLocation;
+	}
+	const FVector WakeFeet = ResolveFloorBelow(World, WakeLocation, this, CachedPlayer.Get());
+	const int32 From = BuildingNav.FindNearest(World, WakeFeet, this);
+	if (From == INDEX_NONE)
+	{
+		return SpawnLocation;
+	}
+
+	// 어디서 깨든 밤은 결국 403호 문에서 끝난다. 그 길목에는 서지 않는다.
+	TArray<int32> HomeRoute;
+	const FVector HomeFront(
+		AIGPrologueWorldScene::HomeDoorX + AIGPrologueWorldScene::WideDoorLeafWidth * 0.5f,
+		IGListener::CorridorLaneY,
+		AIGPrologueWorldScene::FourthFloorZ);
+	const int32 HomeNode = BuildingNav.FindNearest(World, HomeFront, this);
+	if (HomeNode != INDEX_NONE)
+	{
+		BuildingNav.FindPath(From, HomeNode, HomeRoute);
+	}
+
+	TArray<TPair<int32, float>> Reach;
+	BuildingNav.GatherWithin(From, TNumericLimits<float>::Max(), Reach);
+	const TArray<FIGBuildingNavNode>& Nodes = BuildingNav.GetNodes();
+	const int32 HerFloor = FIGBuildingNav::FloorOfFeet(WakeFeet.Z);
+	int32 Best = INDEX_NONE;
+	float BestScore = TNumericLimits<float>::Max();
+	for (const TPair<int32, float>& Entry : Reach)
+	{
+		const FIGBuildingNavNode& Node = Nodes[Entry.Key];
+		if (!Node.bRetreatSpot)
+		{
+			continue;
+		}
+		const bool bOnHomeRoute = HomeRoute.ContainsByPredicate([&](const int32 RouteNode)
+		{
+			return Nodes[RouteNode].Floor == Node.Floor
+				&& FVector::DistSquared2D(Nodes[RouteNode].Feet, Node.Feet)
+					< FMath::Square(IGListener::RetreatRouteClearance);
+		});
+		if (bOnHomeRoute)
+		{
+			continue;
+		}
+		// 정한 거리에 가까울수록 좋다. 너무 가까운 쪽은 너무 먼 쪽보다 두 배로 나쁘게 본다.
+		const float Gap = Entry.Value - MinDistance;
+		const float Score = (Gap >= 0.0f ? Gap : -Gap * 2.0f)
+			+ (Node.Floor > HerFloor ? IGListener::RetreatAboveHerPenalty : 0.0f);
+		if (Score < BestScore)
+		{
+			BestScore = Score;
+			Best = Entry.Key;
+		}
+	}
+	if (Best == INDEX_NONE)
+	{
+		return SpawnLocation;
+	}
+	const float HalfHeight = Body ? Body->GetScaledCapsuleHalfHeight() : 58.0f;
+	return Nodes[Best].Feet + FVector(0.0f, 0.0f, HalfHeight + 2.0f);
 }
 
 FVector AIGListenerEntity::GetFeetLocation() const
@@ -4148,8 +4296,11 @@ bool AIGListenerEntity::IsBodyBoxClear(const FVector& Center, const FQuat& Rotat
 		// 보이지 않는다.
 		const UPrimitiveComponent* Component = Overlap.GetComponent();
 		const AActor* Actor = Overlap.GetActor();
+		// 바닥의 소화기처럼 몸보다 훨씬 작은 물건은 벽으로 치지 않는다. 복도에 하나만 놓여 있어도 돌 자리가 없다고
+		// 나와, 긴 몸이 양쪽 벽을 쓸며 돌았다.
 		if (Cast<UMeshComponent>(Component) && Component->IsVisible() && !Component->bHiddenInGame
-			&& !(Actor && Actor->IsHidden()))
+			&& !(Actor && Actor->IsHidden()) && !Component->IsSimulatingPhysics()
+			&& Component->Bounds.BoxExtent.GetMax() > IGListener::TurnRoomSmallPropExtent)
 		{
 			LastBodyBlocker = Component;
 			return false;
@@ -4284,6 +4435,9 @@ bool AIGListenerEntity::PlanGatherTurn(const FVector& Target)
 	const FVector Feet = GetFeetLocation();
 	const FVector Lift = GetActorLocation() - Feet;
 	const float FromYaw = GetActorRotation().Yaw;
+	// 이미 벽에 닿아 있으면 지금 방향 그대로 옮겨 갈 수 있는지는 따지지 않는다. 복도에서 비스듬히 선 긴 몸은 어디로 옮겨도
+	// 닿으니, 그 조건을 두면 돌 자리를 영영 못 찾고 벽에 걸친 채 그 자리에 남았다.
+	const bool bTouchingNow = !IsBodyClearAt(Feet, FromYaw);
 	static const float YawOffsets[] = {0.0f, 10.0f, -10.0f, 20.0f, -20.0f, 30.0f, -30.0f, 45.0f, -45.0f};
 	for (int32 Ring = 0; Ring <= IGListener::GatherTurnRings; ++Ring)
 	{
@@ -4295,7 +4449,7 @@ bool AIGListenerEntity::PlanGatherTurn(const FVector& Target)
 			const FVector ToTarget(Target.X - Pivot.X, Target.Y - Pivot.Y, 0.0f);
 			if (ToTarget.SizeSquared() < FMath::Square(40.0f) || FIGBuildingNav::IsInStairCore(Pivot)
 				|| !IsGatheredBodyClearAt(Pivot) || !HasFloorBeneath(Pivot + Lift)
-				|| (Ring > 0 && !IsBodyClearAt(Pivot, FromYaw)))
+				|| (Ring > 0 && !bTouchingNow && !IsBodyClearAt(Pivot, FromYaw)))
 			{
 				continue;
 			}
@@ -4561,7 +4715,9 @@ void AIGListenerEntity::SettleBodyOffWalls(const float DeltaSeconds)
 		}
 		// 가까운 바퀴부터, 한 자리에서는 덜 도는 방향부터 본다.
 		const FVector Lift = Here - Feet;
-		static const float YawOffsets[] = {0.0f, 15.0f, -15.0f, 30.0f, -30.0f, 45.0f, -45.0f, 60.0f, -60.0f};
+		// 복도를 가로질러 멈춘 몸은 60도 안에서는 어디로 틀어도 닿는다. 나란해질 때까지 더 돈다.
+		static const float YawOffsets[] = {0.0f, 15.0f, -15.0f, 30.0f, -30.0f, 45.0f, -45.0f, 60.0f, -60.0f,
+			90.0f, -90.0f, 120.0f, -120.0f, 150.0f, -150.0f, 180.0f};
 		for (int32 Ring = 0; Ring <= IGListener::RestFitRings && !bRestFitActive; ++Ring)
 		{
 			const int32 Directions = Ring == 0 ? 1 : 12;

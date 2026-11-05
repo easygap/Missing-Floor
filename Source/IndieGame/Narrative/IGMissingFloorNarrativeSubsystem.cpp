@@ -452,11 +452,14 @@ void UIGMissingFloorNarrativeSubsystem::SetNightElapsedSeconds(const float Secon
 	Snapshot.Night.NightElapsedSeconds = FMath::Max(Seconds, 0.0f);
 }
 
-int32 UIGMissingFloorNarrativeSubsystem::RecordCapture()
+int32 UIGMissingFloorNarrativeSubsystem::RecordCapture(const bool bRaiseTier)
 {
 	++Snapshot.Night.CaptureCount;
-	Snapshot.Night.AggressionTier =
-		FMath::Clamp(Snapshot.Night.AggressionTier + 1, 0, 3);
+	if (bRaiseTier)
+	{
+		Snapshot.Night.AggressionTier =
+			FMath::Clamp(Snapshot.Night.AggressionTier + 1, 0, 3);
+	}
 	return Snapshot.Night.AggressionTier;
 }
 

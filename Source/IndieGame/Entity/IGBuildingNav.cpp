@@ -264,6 +264,7 @@ void FIGBuildingNav::Build()
 		const int32 Cupboard = Add(FVector(540.0f, CorridorY, Z), false);
 		const int32 LiftFront = Add(FVector(680.0f, CorridorY, Z), false, true);
 		LinkChain({Doorways[3], West, Middle, Home, East, Cupboard, LiftFront});
+		MarkRetreatSpots({West, Middle, Home, East, Cupboard});
 		Spur(West, FVector(WestUnitDoorX, DoorFrontY, Z), true);
 		Spur(Middle, FVector(MiddleUnitDoorX, DoorFrontY, Z), true);
 		Spur(Home, FVector(HomeFrontX, DoorFrontY, Z), true);
@@ -280,6 +281,7 @@ void FIGBuildingNav::Build()
 		const int32 EastMid = Add(FVector(375.0f, CorridorY, Z), false);
 		const int32 LiftFront = Add(FVector(680.0f, CorridorY, Z), false, true);
 		LinkChain({Doorways[Floor], West, Middle, East, EastMid, LiftFront});
+		MarkRetreatSpots({West, Middle, East, EastMid});
 		const int32 WestDoor = Spur(West, FVector(WestUnitDoorX, DoorFrontY, Z), Floor == 2);
 		const int32 MiddleDoor = Spur(Middle, FVector(MiddleUnitDoorX, DoorFrontY, Z), Floor == 1);
 		if (Floor == 1)
@@ -309,6 +311,7 @@ void FIGBuildingNav::Build()
 		const int32 Lobby = Add(FVector(560.0f, -290.0f, 0.0f), false, true);
 		const int32 LiftFront = Add(FVector(680.0f, -305.0f, 0.0f), false, true);
 		LinkChain({Doorways[0], ConnectorWest, ConnectorEast, LobbyDoor, Lobby, LiftFront});
+		MarkRetreatSpots({ConnectorWest, ConnectorEast});
 		// 관리실. 책상 앞에서 북쪽(책상 밑)을 본다. 안쪽 방 문은 열리지 않는다. 드나드는 길은 통로를 따라 오던 쪽에
 		// 따라 다른 자세 길이다. 2 m 몸의 뒤쪽 절반이 문간에 걸리므로 문간 가운데에 서고, 책상이 서쪽으로 옮겨 간 뒤로는
 		// 팔이 책상 다리(X 183)에 닿지 않게 예전보다 20 cm 뒤(Y -215)에서 들여다본다.
@@ -317,6 +320,14 @@ void FIGBuildingNav::Build()
 		AddTurn(ConnectorEast, BoothInside, MakeArrayView(BoothInFromEast), 0.0f, false);
 		AddTurn(BoothInside, ConnectorEast, MakeArrayView(BoothOutToEast), 0.0f, false);
 		AddTurn(BoothInside, ConnectorWest, MakeArrayView(BoothOutToWest), 0.0f, false);
+	}
+}
+
+void FIGBuildingNav::MarkRetreatSpots(const std::initializer_list<int32> Spots)
+{
+	for (const int32 Spot : Spots)
+	{
+		Nodes[Spot].bRetreatSpot = true;
 	}
 }
 

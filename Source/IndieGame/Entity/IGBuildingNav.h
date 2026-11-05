@@ -21,6 +21,11 @@ struct INDIEGAME_API FIGBuildingNavNode
 	 */
 	bool bPose = false;
 	float Yaw = 0.0f;
+	/**
+	 * 잡은 뒤 물러나 있어도 되는 복도 한가운데. 2 m 몸을 옆으로 눕혀도 벽과 문에 닿지 않는 자리만 표시한다.
+	 * 엘리베이터 앞이나 계단 출입구, 방 안은 빠진다. 몸이 문짝을 지나거나 닫힌 문 안에 갇힌다.
+	 */
+	bool bRetreatSpot = false;
 	TArray<int32> Links;
 };
 
@@ -81,6 +86,7 @@ private:
 	void AddTurn(int32 From, int32 To, TConstArrayView<FVector> Poses, float Z, bool bHalfTurn);
 	/** 한 층의 복도 점을 서쪽에서 동쪽으로 잇는다. 문 앞 점은 복도 줄에 끼워 넣는다. */
 	void LinkChain(const TArray<int32>& Chain);
+	void MarkRetreatSpots(std::initializer_list<int32> Spots);
 
 	TArray<FIGBuildingNavNode> Nodes;
 };
