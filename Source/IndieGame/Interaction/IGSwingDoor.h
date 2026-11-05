@@ -100,6 +100,7 @@ public:
 
 	/** Rotating leaf pivot; dressing attached here follows the swing. */
 	USceneComponent* GetDoorPivot() const { return DoorPivot; }
+	const UStaticMeshComponent* GetLeafMesh() const { return DoorMesh; }
 
 	/** 속이 빈 가벼운 문짝(욕실 ABS 문)으로 둔다. 두드리는 소리가 철문과 다르다. */
 	void SetHollowLeaf(const bool bInHollow) { bHollowLeaf = bInHollow; }

@@ -509,7 +509,7 @@ void AIGListenerEntity::Tick(const float DeltaSeconds)
 	}
 	StateSeconds += DeltaSeconds;
 	const FVector BeforeState = GetActorLocation();
-	if (!StepGatherRelease(DeltaSeconds))
+	if (!BackOutOfOpenHomeDoor(DeltaSeconds) && !StepGatherRelease(DeltaSeconds))
 	{
 		TickState(DeltaSeconds);
 	}
@@ -3522,6 +3522,44 @@ bool AIGListenerEntity::SpliceLandingUTurn()
 	return true;
 }
 
+bool AIGListenerEntity::BackOutOfOpenHomeDoor(const float DeltaSeconds)
+{
+	AIGSwingDoor* Door = HomeDoor.Get();
+	if (!Door || Door->IsFullyClosed() || !Door->GetLeafMesh() || bDormant || IsHidden()
+		|| bBeatHold || bHomeDoorStance || IsInWallPose() || IsInGatherPose()
+		|| State == EIGListenerState::CaptureHold || State == EIGListenerState::FinaleLured)
+	{
+		return false;
+	}
+	const FVector Feet = GetFeetLocation();
+	const FVector Hinge = Door->GetDoorPivot()->GetComponentLocation();
+	const float Reach = AIGPrologueWorldScene::WideDoorLeafWidth + IGListener::FrontReach + IGListener::HomeDoorPushWidth;
+	if (FMath::Abs(Feet.Z - Hinge.Z) > IGListener::HomeDoorPushHeight
+		|| FVector::DistSquared2D(Feet, Hinge) > FMath::Square(Reach)
+		|| IsBodyClearAt(Feet, GetActorRotation().Yaw, Door->GetLeafMesh()))
+	{
+		return false;
+	}
+	// 사람이 곁에서 문을 열면 이미 문짝 안에 몸이 걸린 채 멈출 수 있다. 사람을 밀지 않고 문면에서 물러난다.
+	const FVector Tip = Hinge + Door->GetDoorPivot()->GetRightVector() * AIGPrologueWorldScene::WideDoorLeafWidth;
+	const FVector Nearest = FMath::ClosestPointOnSegment(FVector(Feet.X, Feet.Y, Hinge.Z), Hinge, Tip);
+	FVector Away = (Feet - Nearest).GetSafeNormal2D();
+	if (Away.IsNearlyZero()) { Away = -GetActorForwardVector().GetSafeNormal2D(); }
+	const FVector Before = GetActorLocation();
+	const FVector Step = Away * IGListener::TurnaroundShuffleSpeed * DeltaSeconds;
+	if (HasFloorBeneath(Before + Step)) { AddActorWorldOffset(Step, true); }
+	bLungeArmed = false;
+	const float Moved = FVector::Dist2D(Before, GetActorLocation());
+	LastMoveSpeed = DeltaSeconds > 0.0f ? Moved / DeltaSeconds : 0.0f;
+	if (Moved < Step.Size() * 0.25f && !Door->IsSwinging() && !IsPlayerAtHomeDoorway())
+	{
+		// 뒤가 가구에 막혔어도 문간이 비면 철문을 밀어서 길을 낼 수 있다.
+		Door->BeginScriptedSwingWithLoudness(false, IGListener::HomeDoorPushLoudness, 1.0f);
+	}
+	StuckSeconds = 0.0f;
+	return true;
+}
+
 bool AIGListenerEntity::PushOpenHomeDoorAside(const FVector& Target, const FVector& Direction, const float Distance)
 {
 	AIGSwingDoor* Door = HomeDoor.Get();
@@ -3531,7 +3569,8 @@ bool AIGListenerEntity::PushOpenHomeDoorAside(const FVector& Target, const FVect
 	}
 	const FVector Here = GetActorLocation();
 	const FVector Pivot = Door->GetDoorPivot()->GetComponentLocation();
-	if (FMath::Abs(Here.Z - Pivot.Z) > IGListener::HomeDoorPushHeight || IsInsideHome(Here) || IsInsideHome(Target))
+	const float Reach = IGListener::HomeDoorPushAhead + AIGPrologueWorldScene::WideDoorLeafWidth + IGListener::HomeDoorPushWidth;
+	if (FMath::Abs(Here.Z - Pivot.Z) > IGListener::HomeDoorPushHeight || FVector::DistSquared2D(Here, Pivot) > FMath::Square(Reach))
 	{
 		return false;
 	}
@@ -3546,9 +3585,13 @@ bool AIGListenerEntity::PushOpenHomeDoorAside(const FVector& Target, const FVect
 	FMath::SegmentDistToSegment(HereFlat,
 		HereFlat + Direction * FMath::Min(Distance + IGListener::FrontReach, IGListener::HomeDoorPushAhead),
 		PivotFlat, PivotFlat + Leaf, OnPath, OnLeaf);
-	if (FVector::DistSquared(OnPath, OnLeaf) > FMath::Square(IGListener::HomeDoorPushWidth))
+	// 방 안팎을 오갈 때 열린 문 옆으로 몸이 지나갈 수 있으면 그대로 간다. 집 안을 향한다는 이유만으로
+	// 문짝을 무시하면 서쪽에서 비스듬히 쫓아갈 때 등 한가운데가 철문을 지난다. 중심선이 빗겨 갈 때도 한 걸음 앞의 몸을 본다.
+	const bool bPathMeetsLeaf = FVector::DistSquared(OnPath, OnLeaf) <= FMath::Square(IGListener::HomeDoorPushWidth);
+	if (!bPathMeetsLeaf || IsInsideHome(Here) || IsInsideHome(Target))
 	{
-		return false;
+		const FVector NextFeet = GetFeetLocation() + Direction * FMath::Min(16.0f, Distance);
+		if (!Door->GetLeafMesh() || IsBodyClearAt(NextFeet, GetActorRotation().Yaw, Door->GetLeafMesh())) { return false; }
 	}
 	// 문이 도는 자리에 사람이 있으면 기다린다. 열린 문은 캐릭터 충돌이 꺼져 있어 그냥 가면 문짝을 통과한다.
 	if (IsPlayerAtHomeDoorway())
@@ -4040,7 +4083,7 @@ FVector AIGListenerEntity::SideClearanceShift(const FVector& Direction, const fl
 	return Right * Shift;
 }
 
-bool AIGListenerEntity::IsBodyClearAt(const FVector& Feet, const float Yaw) const
+bool AIGListenerEntity::IsBodyClearAt(const FVector& Feet, const float Yaw, const UPrimitiveComponent* Against) const
 {
 	const FQuat Rotation = FRotator(0.0f, Yaw, 0.0f).Quaternion();
 	const float HalfHeight = (IGListener::TurnBodyTop - IGListener::TurnBodyBottom) * 0.5f;
@@ -4050,7 +4093,11 @@ bool AIGListenerEntity::IsBodyClearAt(const FVector& Feet, const float Yaw) cons
 		{IGListener::TurnBodyWideCenter, IGListener::TurnBodyWideHalf}};
 	for (const FVector(&Box)[2] : Boxes)
 	{
-		if (!IsBodyBoxClear(Feet + Lift + Rotation.RotateVector(Box[0]), Rotation, FVector(Box[1].X, Box[1].Y, HalfHeight)))
+		const FVector Center = Feet + Lift + Rotation.RotateVector(Box[0]);
+		const FVector HalfExtent(Box[1].X, Box[1].Y, HalfHeight);
+		const bool bBlocked = Against ? Against->OverlapComponent(Center, Rotation, FCollisionShape::MakeBox(HalfExtent))
+			: !IsBodyBoxClear(Center, Rotation, HalfExtent);
+		if (bBlocked)
 		{
 			return false;
 		}

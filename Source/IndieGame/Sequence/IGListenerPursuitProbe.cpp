@@ -5,6 +5,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Core/IGPrologueWorldScene.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -84,6 +85,11 @@ void AIGListenerPursuitProbe::Configure(
 	Entity = InEntity;
 	Player = InPlayer;
 	Noise = InNoise;
+	if (USkeletalMeshComponent* Mesh = InEntity ? InEntity->FindComponentByClass<USkeletalMeshComponent>() : nullptr)
+	{
+		// 렌더링을 끈 60fps 검사에서도 실제 동작의 뼈와 문짝을 비교한다.
+		Mesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+	}
 	bClipShots = FParse::Param(FCommandLine::Get(), TEXT("IGListenerPursuitClipShots"));
 	bShots = bClipShots || FParse::Param(FCommandLine::Get(), TEXT("IGListenerPursuitShots"));
 }
@@ -213,11 +219,12 @@ void AIGListenerPursuitProbe::UpdateShots()
 		}
 		return;
 	}
-	if (Phase == 12 || Phase == 13)
+	if (Phase == 12 || Phase == 13 || Phase == 14)
 	{
-		const TCHAR* Name = Phase == 12 ? TEXT("home-door-wait") : TEXT("home-door-pass");
+		const TCHAR* Name = Phase == 14 ? TEXT("home-door-backout")
+			: (Phase == 12 ? TEXT("home-door-wait") : TEXT("home-door-pass"));
 		if (!ViewFromShotCamera(IGPursuitProbe::HomeDoorCamera) && TotalSeconds - LastShotSeconds > 0.12
-			&& (Phase == 12 ? PhaseSeconds > 1.8f : At.X > 145.0f) && !ShotsTaken.Contains(FName(Name)))
+			&& (Phase == 13 ? At.X > 145.0f : PhaseSeconds > 1.8f) && !ShotsTaken.Contains(FName(Name)))
 		{
 			Shoot(Name);
 		}
@@ -778,8 +785,54 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 			// 문이 도는 자리에 사람이 있으면 문을 닫거나 문짝을 뚫고 지나가지 않는다.
 			ProbedHomeDoor->ForceOpenState(true);
 			Character->GetCharacterMovement()->StopMovementImmediately();
-			Character->SetActorLocation(FVector(140.0f, -270.0f, AIGPrologueWorldScene::FourthFloorZ + 98.0f),
-				false, nullptr, ETeleportType::TeleportPhysics);
+			Character->TeleportTo(FVector(140.0f, -270.0f, AIGPrologueWorldScene::FourthFloorZ + 98.0f),
+				Character->GetActorRotation(), false, true);
+			// 표준 난이도에서 문짝이 열린 뒤 등에 걸린 자리와 방향이다. 중심은 문 서쪽에 있지만 몸통은 철문을 지난다.
+			Listener->ParkForBeat(FVector(46.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ), -15.0f);
+			bHasLast = false;
+			Phase = 14;
+			PhaseSeconds = 0.0f;
+			ClimbNoiseSeconds = 1.0f;
+		}
+		break;
+	}
+	case 14:
+	{
+		ClimbNoiseSeconds += DeltaSeconds;
+		if (ClimbNoiseSeconds >= 0.45f)
+		{
+			ClimbNoiseSeconds = 0.0f;
+			Report(Character->GetActorLocation(), 0.95f);
+		}
+		// 이동 판정에 쓰는 상자와 별개로, 그려진 뼈가 실제 문면 뒤에 얼마나 들어갔는지 잰다.
+		if (PhaseSeconds > 1.5f)
+		{
+			if (const USkeletalMeshComponent* Mesh = Listener->FindComponentByClass<USkeletalMeshComponent>())
+			{
+				FCollisionQueryParams Query(SCENE_QUERY_STAT(PursuitDoorBones), false, Listener);
+				Query.AddIgnoredActor(Character);
+				for (int32 Bone = 0; Bone < Mesh->GetNumBones(); ++Bone)
+				{
+					const FVector End = Mesh->GetBoneLocation(Mesh->GetBoneName(Bone));
+					const FVector From(Listener->GetActorLocation().X, Listener->GetActorLocation().Y, End.Z);
+					FHitResult Hit;
+					if (GetWorld()->LineTraceSingleByChannel(Hit, From, End, ECC_Visibility, Query)
+						&& Hit.GetComponent() == ProbedHomeDoor->GetLeafMesh())
+					{
+						DoorBoneDepth = FMath::Max(DoorBoneDepth, static_cast<float>(FMath::Abs(
+							FVector::DotProduct(End - Hit.ImpactPoint, Hit.ImpactNormal))));
+					}
+					++DoorBoneSamples;
+				}
+			}
+		}
+		if (PhaseSeconds > 2.4f)
+		{
+			Check(Listener->GetActorLocation().X < 0.0f, TEXT("body_backs_out_of_open_leaf"));
+			Check(DoorBoneSamples > 0 && DoorBoneDepth <= 5.0f, TEXT("bones_clear_of_open_leaf_while_waiting"));
+			Check(ProbedHomeDoor->IsOpen(), TEXT("backout_leaves_door_open_for_player"));
+			UE_LOG(LogIndieGame, Display, TEXT("PURSUIT_DOOR_BACKOUT bones=%d depth=%.1f at=%s"),
+				DoorBoneSamples, DoorBoneDepth, *Listener->GetActorLocation().ToCompactString());
 			Listener->ParkForBeat(FVector(-140.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ), 0.0f);
 			bHasLast = false;
 			Phase = 12;

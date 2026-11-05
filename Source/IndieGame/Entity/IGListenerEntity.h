@@ -470,6 +470,7 @@ private:
 	 * 가는 길이거나 플레이어가 문간에 있으면 건드리지 않는다.
 	 */
 	bool PushOpenHomeDoorAside(const FVector& Target, const FVector& Direction, float Distance);
+	bool BackOutOfOpenHomeDoor(float DeltaSeconds);
 	/** Goal까지 건물 길을 다시 짠다. 길이 없으면 false. */
 	bool PlanNavPath(const FVector& Goal);
 	/** 계단과 반 층 참 위의 한 걸음. 쓸지 않고 디딤판 위 점을 잇는 선을 따른다. */
@@ -512,7 +513,7 @@ private:
 	/** Direction으로 가는 걸음에 더할 옆걸음. 옆의 벽·가구가 팔꿈치(44 cm)보다 가까우면 반대쪽이나 가운데로 비킨다. */
 	FVector SideClearanceShift(const FVector& Direction, float DeltaSeconds) const;
 	/** 기는 몸(손끝 앞 103 cm, 발끝 뒤 97 cm, 팔과 무릎 옆 41 cm)이 Feet 자리에 Yaw로 서면 보이는 벽·가구에 닿는가. */
-	bool IsBodyClearAt(const FVector& Feet, float Yaw) const;
+	bool IsBodyClearAt(const FVector& Feet, float Yaw, const UPrimitiveComponent* Against = nullptr) const;
 	/** Center에 Rotation으로 놓은 상자가 보이는 벽·가구에 닿지 않는가. */
 	bool IsBodyBoxClear(const FVector& Center, const FQuat& Rotation, const FVector& HalfExtent) const;
 	/** 웅크린 몸(원점에서 58 cm)이 Feet 자리에서 어느 쪽으로 돌아도 보이는 벽·가구에 닿지 않는가. */

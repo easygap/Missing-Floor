@@ -91,6 +91,8 @@ private:
 	/** 계단 중간에서 뒤쪽 소리를 따라갈 때 참에 닿기 전 회전각. */
 	float StairReversalMaxYaw = 0.0f;
 	float FurnitureMaxFeetZ = 0.0f;
+	float DoorBoneDepth = 0.0f;
+	int32 DoorBoneSamples = 0;
 	bool bFurnitureNoiseHeard = false;
 	bool bStairBacktrackSeen = false;
 
