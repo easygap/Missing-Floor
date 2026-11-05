@@ -585,7 +585,7 @@ void AIGNightLoopDirector::FinishReset()
 		if (Kind == EIGCaptureKind::Listener)
 		{
 			Thought = bTorchDropped
-				? NSLOCTEXT("IGMissingFloor", "YudamWakeTorchDropped", "손전등을 저기 떨어뜨렸네.")
+				? NSLOCTEXT("IGMissingFloor", "YudamWakeTorchDropped", "내 손전등 어디 갔지?")
 				: NSLOCTEXT("IGMissingFloor", "YudamWakeDragged", "여기까지 끌려왔네.");
 		}
 		else if (Kind == EIGCaptureKind::Eoduksini)
@@ -594,7 +594,7 @@ void AIGNightLoopDirector::FinishReset()
 		}
 		else if (Kind == EIGCaptureKind::Lining)
 		{
-			Thought = NSLOCTEXT("IGMissingFloor", "YudamWakePressed", "숨이 막혔어. 저게 지나가는 자리엔 서 있으면 안 돼.");
+			Thought = NSLOCTEXT("IGMissingFloor", "YudamWakePressed", "숨이 턱 막혔어.");
 		}
 		if (!Thought.IsEmpty())
 		{

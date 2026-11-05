@@ -108,6 +108,11 @@ void FIGInputRoute::SendMouse(const float X, const float Y)
 
 void FIGInputRoute::ReleaseKeys()
 {
+	if (BreathHoldRemaining > 0.0f)
+	{
+		SendKey(EKeys::LeftControl, false);
+		BreathHoldRemaining = 0.0f;
+	}
 	if (bDoorKeyDown)
 	{
 		SendKey(EKeys::E, false);
@@ -241,9 +246,10 @@ bool FIGInputRoute::StepWalk(const FStep& Step, const float DeltaSeconds)
 	if (bForwardDown && Character->GetVelocity().Size2D() < 5.0f)
 	{
 		StallSeconds += DeltaSeconds;
-		if (StallSeconds > 1.0f && Cast<AIGSwingDoor>(GetFocusedActor()))
+		const AIGSwingDoor* Door = Cast<AIGSwingDoor>(GetFocusedActor());
+		// 추격자에게 길이 막혀도 열린 문에 초점이 잡힐 수 있다. 열린 문을 닫았다 여는 소리를 내지 않는다.
+		if (StallSeconds > 1.0f && Door && Door->IsFullyClosed() && !Door->IsLocked())
 		{
-			const AIGSwingDoor* Door = Cast<AIGSwingDoor>(GetFocusedActor());
 			float Hold = Door->GetInteractionHoldDuration_Implementation(Character);
 			if (const UGameInstance* Instance = Character->GetGameInstance())
 			{
@@ -254,6 +260,12 @@ bool FIGInputRoute::StepWalk(const FStep& Step, const float DeltaSeconds)
 			}
 			SendKey(EKeys::W, false);
 			bForwardDown = false;
+			if (bQuietDoorBreath && Character->bIsCrouched && BreathHoldRemaining <= 0.0f)
+			{
+				// 문을 조용히 열고 지나가는 동안만 숨을 참는다. 네 초를 넘겨 헐떡이기 전에 놓는다.
+				SendKey(EKeys::LeftControl, true);
+				BreathHoldRemaining = 3.5f;
+			}
 			SendKey(EKeys::E, true);
 			bDoorKeyDown = true;
 			DoorHoldRemaining = FMath::Max(0.15f, Hold + 0.25f);
@@ -286,6 +298,11 @@ bool FIGInputRoute::StepWalk(const FStep& Step, const float DeltaSeconds)
 
 bool FIGInputRoute::Tick(const float DeltaSeconds)
 {
+	if (BreathHoldRemaining > 0.0f)
+	{
+		BreathHoldRemaining = FMath::Max(0.0f, BreathHoldRemaining - DeltaSeconds);
+		if (BreathHoldRemaining == 0.0f) { SendKey(EKeys::LeftControl, false); }
+	}
 	if (!Calibrate())
 	{
 		return false;

@@ -3547,7 +3547,26 @@ bool AIGListenerEntity::BackOutOfOpenHomeDoor(const float DeltaSeconds)
 	if (Away.IsNearlyZero()) { Away = -GetActorForwardVector().GetSafeNormal2D(); }
 	const FVector Before = GetActorLocation();
 	const FVector Step = Away * IGListener::TurnaroundShuffleSpeed * DeltaSeconds;
-	if (HasFloorBeneath(Before + Step)) { AddActorWorldOffset(Step, true); }
+	if (HasFloorBeneath(Before + Step))
+	{
+		FHitResult Hit;
+		AddActorWorldOffset(Step, true, &Hit);
+		// 문 끝에서 뒤로 물러나면 복도 벽을 비스듬히 만난다. 막힌 방향만 빼야 벽을 따라 몸을 뺄 수 있다.
+		if (Hit.bBlockingHit)
+		{
+			FVector Slide = FVector::VectorPlaneProject(Step * (1.0f - Hit.Time), Hit.Normal);
+			Slide.Z = 0.0f;
+			if (Hit.bStartPenetrating)
+			{
+				// 벽에 닿은 채 시작하면 평행한 걸음도 시작점 충돌로 멈춘다. 한 걸음 안에서 벽 바깥으로 띄운다.
+				Slide += Hit.Normal.GetSafeNormal2D() * FMath::Min(Step.Size(), Hit.PenetrationDepth + 0.5f);
+			}
+			if (FVector::DotProduct(Slide, Away) > 0.0f && HasFloorBeneath(GetActorLocation() + Slide))
+			{
+				AddActorWorldOffset(Slide, true);
+			}
+		}
+	}
 	bLungeArmed = false;
 	const float Moved = FVector::Dist2D(Before, GetActorLocation());
 	LastMoveSpeed = DeltaSeconds > 0.0f ? Moved / DeltaSeconds : 0.0f;

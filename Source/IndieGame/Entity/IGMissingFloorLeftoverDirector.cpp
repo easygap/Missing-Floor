@@ -508,6 +508,12 @@ bool AIGMissingFloorLeftoverDirector::IsPlayerNear(const FVector& Where, const f
 	return FVector::Dist2D(Feet, Where) <= Radius && FMath::Abs(Feet.Z - Where.Z) <= MaxHeight;
 }
 
+bool AIGMissingFloorLeftoverDirector::CanHearManagerInOffice() const
+{
+	return Player && bHourActive && (!NightLoop || !NightLoop->IsCaptureResetInFlight())
+		&& IsPlayerNear(IGLeftover::InnerDoorHinge, 650.0f, 150.0f);
+}
+
 AIGLeftoverTarget* AIGMissingFloorLeftoverDirector::SpawnTarget(
 	const FName Key,
 	const FVector& Location,
@@ -1435,7 +1441,7 @@ bool AIGMissingFloorLeftoverDirector::BeginNightTwoInnerRoom()
 	GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateWeakLambda(this, [this]()
 	{
 		Think(NSLOCTEXT("IGMissingFloor", "P2ContradictionThought",
-			"26일에 짐을 다 뺐다는데, 벽 두드리는 소리는 31일까지 났어. 그때도 위에 누가 있었던 거야."), 5.0f);
+			"짐은 26일에 뺐다는데… 31일엔 누가 벽을 두드린 거지?"), 4.0f);
 	}));
 	GetWorldTimerManager().SetTimer(WakeTimer, this, &AIGMissingFloorLeftoverDirector::PlayInnerRoomWake, 2.2f, false);
 	UE_LOG(LogTemp, Display, TEXT("LEFTOVER_N2 waking"));
@@ -1456,11 +1462,14 @@ void AIGMissingFloorLeftoverDirector::PlayInnerRoomWake()
 			Scene->SetInnerRoomBulbOn(true);
 		}
 		Caption(NSLOCTEXT("IGMissingFloor", "LeftoverWakeSwitch", "[스위치 켜는 소리]"), FVector(220.0f, -60.0f, 130.0f), 1.8f);
-		ThinkUrgent(IGLeftoverDialogue::Wake, NSLOCTEXT("IGMissingFloor", "LeftoverWakeThought", "아저씨가 깼어. 숨어야 해."), 2.8f,
-			[WeakThis = TWeakObjectPtr<AIGMissingFloorLeftoverDirector>(this)]()
-			{
-				return WeakThis.IsValid() && WeakThis->NightTwoStage == ENightTwo::Waking;
-			});
+		if (CanHearManagerInOffice())
+		{
+			ThinkUrgent(IGLeftoverDialogue::Wake, NSLOCTEXT("IGMissingFloor", "LeftoverWakeThought", "아저씨 깼나 봐."), 2.0f,
+				[WeakThis = TWeakObjectPtr<AIGMissingFloorLeftoverDirector>(this)]()
+				{
+					return WeakThis.IsValid() && WeakThis->NightTwoStage == ENightTwo::Waking && WeakThis->CanHearManagerInOffice();
+				});
+		}
 		GetWorldTimerManager().SetTimer(SceneTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
 		{
 			PlaySound(UIGToneSequenceSoundWave::CreateSlipperScuff(this), FVector(200.0f, 0.0f, 10.0f), 0.5f);
@@ -1501,20 +1510,23 @@ void AIGMissingFloorLeftoverDirector::HandleErrandOutside()
 	}
 	GetWorldTimerManager().SetTimer(SceneTimer, FTimerDelegate::CreateWeakLambda(this, [this]()
 	{
-		Think(NSLOCTEXT("IGMissingFloor", "LeftoverErrandOut", "밖으로 나갔네. 안쪽 방 문이 열려 있어."), 3.6f);
+		if (NightTwoStage == ENightTwo::Errand && CanHearManagerInOffice())
+		{
+			Think(NSLOCTEXT("IGMissingFloor", "LeftoverErrandOut", "발소리가 멀어졌어."), 2.2f);
+		}
 	}), 1.6f, false);
 }
 
 void AIGMissingFloorLeftoverDirector::HandleErrandReturning()
 {
-	if (NightTwoStage != ENightTwo::Errand)
+	if (NightTwoStage != ENightTwo::Errand || !CanHearManagerInOffice())
 	{
 		return;
 	}
-	ThinkUrgent(IGLeftoverDialogue::CartBack, NSLOCTEXT("IGMissingFloor", "LeftoverErrandBack", "손수레 소리가 이쪽으로 와. 나가야 해."), 3.4f,
+	ThinkUrgent(IGLeftoverDialogue::CartBack, NSLOCTEXT("IGMissingFloor", "LeftoverErrandBack", "돌아오나 봐."), 2.0f,
 		[WeakThis = TWeakObjectPtr<AIGMissingFloorLeftoverDirector>(this)]()
 		{
-			return WeakThis.IsValid() && WeakThis->NightTwoStage == ENightTwo::Errand;
+			return WeakThis.IsValid() && WeakThis->NightTwoStage == ENightTwo::Errand && WeakThis->CanHearManagerInOffice();
 		});
 }
 

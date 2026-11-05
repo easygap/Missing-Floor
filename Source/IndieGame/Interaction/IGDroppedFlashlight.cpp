@@ -2,6 +2,7 @@
 
 #include "Audio/IGAudioHelpers.h"
 #include "Audio/IGToneSequenceSoundWave.h"
+#include "Components/BoxComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -31,10 +32,22 @@ AIGDroppedFlashlight::AIGDroppedFlashlight()
 	Body->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 	Body->SetGenerateOverlapEvents(false);
 	Body->SetCanEverAffectNavigation(false);
+	UBoxComponent* Grip = CreateDefaultSubobject<UBoxComponent>(TEXT("PickupGrip"));
+	Grip->SetupAttachment(Body);
+	Grip->SetBoxExtent(FVector(9.0f, 4.0f, 3.0f));
+	Grip->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+	Grip->SetCollisionResponseToAllChannels(ECR_Ignore);
+	Grip->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
+	Grip->SetGenerateOverlapEvents(false);
+	Grip->SetCanEverAffectNavigation(false);
 	if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(
 			nullptr, TEXT("/Game/Meshes/SM_PocketFlashlight.SM_PocketFlashlight")))
 	{
 		Body->SetStaticMesh(Mesh);
+		// 계단에 누운 가느다란 몸통을 보고 눌러도 숨을 쉬며 초점이 끊겼다. 손이 감싸는 만큼만 여유를 둔다.
+		const FBoxSphereBounds Bounds = Mesh->GetBounds();
+		Grip->SetRelativeLocation(Bounds.Origin + FVector(0.0f, 0.0f, 2.0f));
+		Grip->SetBoxExtent(Bounds.BoxExtent + FVector(2.0f, 3.0f, 2.0f));
 	}
 
 	Beam = CreateDefaultSubobject<USpotLightComponent>(TEXT("FlashlightBeam"));

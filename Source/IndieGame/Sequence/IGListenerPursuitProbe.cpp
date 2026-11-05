@@ -219,9 +219,9 @@ void AIGListenerPursuitProbe::UpdateShots()
 		}
 		return;
 	}
-	if (Phase == 12 || Phase == 13 || Phase == 14)
+	if (Phase >= 12 && Phase <= 15)
 	{
-		const TCHAR* Name = Phase == 14 ? TEXT("home-door-backout")
+		const TCHAR* Name = Phase == 15 ? TEXT("home-door-wall-backout") : Phase == 14 ? TEXT("home-door-backout")
 			: (Phase == 12 ? TEXT("home-door-wait") : TEXT("home-door-pass"));
 		if (!ViewFromShotCamera(IGPursuitProbe::HomeDoorCamera) && TotalSeconds - LastShotSeconds > 0.12
 			&& (Phase == 13 ? At.X > 145.0f : PhaseSeconds > 1.8f) && !ShotsTaken.Contains(FName(Name)))
@@ -797,6 +797,7 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 		break;
 	}
 	case 14:
+	case 15:
 	{
 		ClimbNoiseSeconds += DeltaSeconds;
 		if (ClimbNoiseSeconds >= 0.45f)
@@ -828,14 +829,22 @@ void AIGListenerPursuitProbe::Tick(const float DeltaSeconds)
 		}
 		if (PhaseSeconds > 2.4f)
 		{
-			Check(Listener->GetActorLocation().X < 0.0f, TEXT("body_backs_out_of_open_leaf"));
-			Check(DoorBoneSamples > 0 && DoorBoneDepth <= 5.0f, TEXT("bones_clear_of_open_leaf_while_waiting"));
+			const bool bAtWall = Phase == 15;
+			Check(Listener->GetActorLocation().X < 0.0f, bAtWall ? TEXT("body_backs_out_along_wall") : TEXT("body_backs_out_of_open_leaf"));
+			Check(DoorBoneSamples > 0 && DoorBoneDepth <= 5.0f, bAtWall ? TEXT("bones_clear_at_wall") : TEXT("bones_clear_of_open_leaf_while_waiting"));
 			Check(ProbedHomeDoor->IsOpen(), TEXT("backout_leaves_door_open_for_player"));
-			UE_LOG(LogIndieGame, Display, TEXT("PURSUIT_DOOR_BACKOUT bones=%d depth=%.1f at=%s"),
-				DoorBoneSamples, DoorBoneDepth, *Listener->GetActorLocation().ToCompactString());
-			Listener->ParkForBeat(FVector(-140.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ), 0.0f);
+			UE_LOG(LogIndieGame, Display, TEXT("PURSUIT_DOOR_BACKOUT wall=%d bones=%d depth=%.1f at=%s"),
+				bAtWall, DoorBoneSamples, DoorBoneDepth, *Listener->GetActorLocation().ToCompactString());
+			if (!bAtWall)
+			{
+				// 문 끝에서 비스듬히 물러나는 쪽에 복도 벽이 닿은 실제 위치다.
+				Listener->ParkForBeat(FVector(45.0f, -341.0f, AIGPrologueWorldScene::FourthFloorZ), 22.0f);
+			}
+			else { Listener->ParkForBeat(FVector(-140.0f, -305.0f, AIGPrologueWorldScene::FourthFloorZ), 0.0f); }
 			bHasLast = false;
-			Phase = 12;
+			Phase = bAtWall ? 12 : 15;
+			DoorBoneDepth = 0.0f;
+			DoorBoneSamples = 0;
 			PhaseSeconds = 0.0f;
 			ClimbNoiseSeconds = 1.0f;
 		}

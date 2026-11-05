@@ -816,8 +816,8 @@ void AIGMissingFloorNightTwoBeatDirector::ArmReturnChase(const bool bWithConclus
 				NSLOCTEXT(
 					"IGMissingFloor",
 					"P2ContradictionThought",
-					"26일에 짐을 다 뺐다는데, 벽 두드리는 소리는 31일까지 났어. 그때도 위에 누가 있었던 거야."),
-				5.0f);
+					"짐은 26일에 뺐다는데… 31일엔 누가 벽을 두드린 거지?"),
+				4.0f);
 			AIGHorrorHUD::PushThought(
 				this,
 				NSLOCTEXT(

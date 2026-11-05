@@ -1131,6 +1131,10 @@ void AIGManagerPatrol::BeginRetreat(const float RestAfterSeconds)
 
 void AIGManagerPatrol::BeginCatch()
 {
+	if (NightLoop.IsValid() && NightLoop->IsCaptureResetInFlight())
+	{
+		return;
+	}
 	UE_LOG(LogTemp, Display, TEXT("MANAGER_CATCH at=%s player=%s"), *GetFeet().ToCompactString(), *GetPlayerFeet().ToCompactString());
 	State = EIGManagerPatrolState::Catching;
 	StateStartSeconds = GetWorld()->GetTimeSeconds();
@@ -1201,7 +1205,8 @@ void AIGManagerPatrol::FinishCatch()
 	AIGPlayerCharacter* Character = Player.Get();
 	// 포획이 걸렸으면 화면이 다 덮일 때 안쪽 방으로 돌아간다(HandleCaptureSettled).
 	// 걸리지 못했으면(밤4 가면처럼 다른 대본이 잡고 있으면) 그냥 돌아간다.
-	if (Character && IsCaptureAllowed() && NightLoop.IsValid() && NightLoop->IsCaptureResetInFlight())
+	if (Character && IsCaptureAllowed() && NightLoop.IsValid() && NightLoop->IsCaptureResetInFlight()
+		&& NightLoop->GetLastCaptureKind() == EIGCaptureKind::Manager)
 	{
 		return;
 	}
@@ -1387,6 +1392,16 @@ void AIGManagerPatrol::UpdateArmRoom(const float DeltaSeconds)
 
 void AIGManagerPatrol::TickState(const float DeltaSeconds)
 {
+	if (const AIGNightLoopDirector* Loop = NightLoop.Get();
+		Loop && Loop->IsCaptureResetInFlight() && Loop->GetLastCaptureKind() != EIGCaptureKind::Manager)
+	{
+		// 다른 괴이에게 붙잡혀 있는 사람에게 손을 뻗으면 심부름을 끝낼 수 없다. 가던 길은 계속 간다.
+		if (bErrand && State == EIGManagerPatrolState::Patrolling)
+		{
+			TickErrand(DeltaSeconds);
+		}
+		return;
+	}
 	switch (State)
 	{
 	case EIGManagerPatrolState::Resting:
@@ -2967,7 +2982,8 @@ bool AIGManagerPatrol::IsPlayerWatching(const FVector& Where) const
 
 void AIGManagerPatrol::HandleNoise(const FIGNoiseEvent& Event)
 {
-	if (!bOnDuty || !bBodyShown || Event.Loudness < IGManagerPatrol::HearingThreshold)
+	if (!bOnDuty || !bBodyShown || Event.Loudness < IGManagerPatrol::HearingThreshold
+		|| (NightLoop.IsValid() && NightLoop->IsCaptureResetInFlight()))
 	{
 		return;
 	}

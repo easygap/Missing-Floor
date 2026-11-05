@@ -246,6 +246,7 @@ private:
 	void PhoneBuzz();
 	FVector GetPlayerFeet() const;
 	bool IsPlayerNear(const FVector& Where, float Radius, float MaxHeight = 200.0f) const;
+	bool CanHearManagerInOffice() const;
 	AIGLeftoverTarget* SpawnTarget(FName Key, const FVector& Location, const FRotator& Rotation, const FVector& Extent,
 		const FText& Prompt, float HoldSeconds, float Noise);
 	UStaticMeshComponent* SpawnProp(FName Key, UStaticMesh* Mesh, const FTransform& Transform, bool bCollision);

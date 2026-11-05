@@ -9,6 +9,7 @@
 #include "Engine/OverlapResult.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "Entity/IGBuildingNav.h"
 #include "Entity/IGListenerEntity.h"
 #include "Entity/IGListenerGreyboxDirector.h"
 #include "Entity/IGMissingFloorEpilogueDirector.h"
@@ -119,6 +120,7 @@ void AIGFullPlaythroughProbe::Configure(AIGPlayerCharacter* InPlayer, AIGListene
 {
 	Player = InPlayer;
 	Director = InDirector;
+	bUseStealthInputs = IGListenerTuning::ResolveActiveDifficulty() != EIGNightDifficulty::ListenOnly;
 	float Minutes = 0.0f;
 	if (FParse::Value(FCommandLine::Get(), TEXT("IGFullPlaythroughMinutes="), Minutes) && Minutes > 0.0f)
 	{
@@ -527,6 +529,11 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeGo(FVector Goal, float Tolerance,
 {
 	return [this, Goal, Tolerance, Name, Attempt, Waits, Refuge]()
 	{
+		if (Waits < IGFullPlaythrough::MaxBlockedWaits && ShouldWaitAtHome(Goal))
+		{
+			WaitAndRetry(Name, Waits, MakeGo(Goal, Tolerance, Name, Attempt, Waits + 1, Refuge), TEXT("hallway_patrol"), Refuge);
+			return;
+		}
 		TArray<FVector> Points;
 		FString Why;
 		const int32 MaxWaits = Refuge.IsSet() ? IGFullPlaythrough::MaxRefugeWaits : IGFullPlaythrough::MaxBlockedWaits;
@@ -760,6 +767,20 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeUse(FString Name, TFunction<AActo
 		FVector Extent = FVector::ZeroVector;
 		Target->GetActorBounds(false, Origin, Extent);
 		const FVector Aim = (Extent.IsNearlyZero() ? Target->GetActorLocation() : Origin) + AimOffset;
+		if (Target->IsA<AIGDroppedFlashlight>() && Waits < IGFullPlaythrough::MaxBlockedWaits && ShouldWaitAtHome(Aim))
+		{
+			WaitAndRetry(Name, Waits, MakeUse(Name, FindTarget, AimOffset, Done, Timeout, Stand, Presses, Attempt, Waits + 1), TEXT("hallway_patrol"));
+			return;
+		}
+		TArray<FVector> Stairs;
+		if (Target->IsA<AIGDroppedFlashlight>() && Waits < IGFullPlaythrough::MaxBlockedWaits + IGFullPlaythrough::MaxAttempts
+			&& PlanTorchStairs(Target->GetActorLocation(), Stairs))
+		{
+			for (const FVector& Point : Stairs) { Route.Walk(Point, IGFullPlaythrough::PassTolerance, TEXT("walk:torch_stairs")); }
+			Legs.Insert(FLeg{CurrentLeg, MakeUse(Name, FindTarget, AimOffset, Done, Timeout, Stand, Presses, Attempt, Waits + 1)}, LegIndex + 1);
+			UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_TORCH_STAIRS steps=%d end=%s"), Stairs.Num(), *Stairs.Last().ToCompactString());
+			return;
+		}
 		TArray<FVector> Path;
 		if (Stand.IsSet())
 		{
@@ -1334,6 +1355,58 @@ bool AIGFullPlaythroughProbe::PlanPath(const FVector& Goal, TArray<FVector>& Out
 	return true;
 }
 
+bool AIGFullPlaythroughProbe::ShouldWaitAtHome(const FVector& Goal) const
+{
+	if (!bUseStealthInputs || !NightPhase.IsValid() || !NightPhase->IsHourActive() || !Player.IsValid()) { return false; }
+	const FVector Here = Player->GetActorLocation();
+	const float DoorY = AIGPrologueWorldScene::HomeDoorY;
+	const float DoorX = AIGPrologueWorldScene::HomeDoorX + AIGPrologueWorldScene::WideDoorLeafWidth * 0.5f;
+	const AIGListenerEntity* Listener = FindFirst<AIGListenerEntity>();
+	if (!Listener || Listener->IsDormant() || !Listener->IsInsideHome(Here) || Listener->IsInsideHome(Goal)) { return false; }
+	const AIGPrologueWorldScene* Scene = FindFirst<AIGPrologueWorldScene>();
+	if (!Scene || !Scene->GetHomeDoor() || !Scene->GetHomeDoor()->IsFullyClosed()) { return false; }
+	const FVector At = Listener->GetActorLocation();
+	// 복도가 잠깐 비었다고 다가오는 그와 마주 걸어가지 않는다. 나갈 쪽 반대편으로 발소리가 지난 뒤 문을 연다.
+	const float OtherSide = Goal.X <= DoorX ? 1.0f : -1.0f;
+	return FMath::Abs(At.Z - Here.Z) < 140.0f && FMath::Abs(At.Y - DoorY) < 220.0f
+		&& (At.X - DoorX) * OtherSide < 135.0f;
+}
+
+bool AIGFullPlaythroughProbe::PlanTorchStairs(const FVector& Torch, TArray<FVector>& OutPoints)
+{
+	// 평지 격자는 위아래 층의 같은 칸을 잇지 않는다. 계단에서 놓친 손전등은 실제 계단 점을 따라 그 높이까지 간 뒤 줍는다.
+	PrepareQuery();
+	const FVector Feet = Player->GetActorLocation() - FVector(0.0f, 0.0f, BodyHalfHeight);
+	if (FMath::Abs(Feet.Z - Torch.Z) <= IGFullPlaythrough::StandFloorRange) { return false; }
+	const int32 FromFloor = FIGBuildingNav::FloorOfFeet(Feet.Z);
+	const int32 ToFloor = FIGBuildingNav::FloorOfFeet(Torch.Z);
+	if (FromFloor > 3 || ToFloor > 3) { return false; }
+	FVector Entry = Feet;
+	TArray<FVector> Approach;
+	if (!AIGPrologueWorldScene::IsInsideStairCore(Feet))
+	{
+		Entry = AIGPrologueWorldScene::GetStairDoorwayFeet(FromFloor);
+		FString Why;
+		if (!PlanPath(Entry, Approach, Why)) { return false; }
+	}
+	const FVector Exit = AIGPrologueWorldScene::IsInsideStairCore(Torch) ? Torch : AIGPrologueWorldScene::GetStairDoorwayFeet(ToFloor);
+	FIGBuildingNav Nav;
+	Nav.Build();
+	TArray<int32> NodePath;
+	const int32 From = Nav.FindNearest(GetWorld(), Entry, Player.Get());
+	const int32 To = Nav.FindNearest(GetWorld(), Exit, Player.Get());
+	if (From == INDEX_NONE || To == INDEX_NONE || !Nav.FindPath(From, To, NodePath) || NodePath.IsEmpty()) { return false; }
+	const TArray<FIGBuildingNavNode>& Nodes = Nav.GetNodes();
+	OutPoints = MoveTemp(Approach);
+	for (const int32 Node : NodePath) { OutPoints.Add(Nodes[Node].Feet); }
+	// 그래프에는 각 계단의 첫 단과 끝 단만 있다. 중간에 떨어진 것은 그 계단을 따라 손이 닿는 높이까지 간다.
+	if (AIGPrologueWorldScene::IsInsideStairCore(Torch) && FMath::Abs(Nodes[To].Feet.Z - Torch.Z) > IGFullPlaythrough::StandFloorRange)
+	{
+		OutPoints.Add(Torch);
+	}
+	return true;
+}
+
 void AIGFullPlaythroughProbe::FindStandSpots(const AActor* Target, const FVector& Aim, TArray<FVector>& OutSpots)
 {
 	using namespace IGFullPlaythrough;
@@ -1353,6 +1426,18 @@ void AIGFullPlaythroughProbe::FindStandSpots(const AActor* Target, const FVector
 		float Score;
 	};
 	TArray<FSpot> Spots;
+	if (Target->IsA<AIGDroppedFlashlight>())
+	{
+		// 디딤판 위에서는 옆으로 한 걸음만 옮겨도 높이가 달라진다. 지금 선 자리에서 보이고 닿으면 거기서 줍는다.
+		const FVector Eye = From + FVector(0.0f, 0.0f, EyeOffset);
+		FHitResult Hit;
+		if (FVector::Dist(Eye, Aim) < ReachDistance - 10.0f
+			&& GetWorld()->LineTraceSingleByChannel(Hit, Eye, Aim + (Aim - Eye).GetSafeNormal() * 6.0f, ECC_Visibility, Sight)
+			&& Hit.GetActor() == Target)
+		{
+			Spots.Add({FVector(From.X, From.Y, FromFloor), 0.0f});
+		}
+	}
 	// 설 자리가 하나도 없으면 왜 없는지 적는다. 바닥, 몸, 손 닿는 거리, 눈길 중 어디서 걸렸는지와 눈길을 처음
 	// 막은 것이다.
 	int32 NoFloor = 0;
@@ -1703,7 +1788,7 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 		const UIGMissingFloorNarrativeSubsystem* Narrative = WeakThis.IsValid() ? WeakThis->GetNarrative() : nullptr;
 		return Narrative && Narrative->IsPuzzleSolved(FName(TEXT("P2")));
 	}, 10.0f, TEXT("night2_p2"));
-	// 「아저씨가 깼어. 숨어야 해.」 책상 밑으로.
+	// 안쪽 방에 불이 켜지면 책상 밑으로 숨는다.
 	AddLeg(TEXT("light:night2_hide"), [this]()
 	{
 		const UIGFlashlightComponent* Light = Player.IsValid() ? Player->GetFlashlight() : nullptr;
@@ -1735,7 +1820,10 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 	// 사슬을 푸는 125초에 나가고 돌아오는 시간, 숨기 전에 시작한 수색 시간을 더 둔다.
 	WaitUntil(Beat(TEXT("Leftover.N2.Errand")), 210.0f, TEXT("night2_errand_over"));
 	WaitSeconds(3.0f, TEXT("night2_settle"));
-	PressKey(TEXT("night2_leave_hiding"), EKeys::E, 0.15f);
+	AddLeg(TEXT("key:night2_leave_hiding"), [this]()
+	{
+		if (Player.IsValid() && Player->IsInHidingSpot()) { Route.Press(0.15f, TEXT("key:night2_leave_hiding"), nullptr, EKeys::E); }
+	});
 	WaitUntil([WeakThis]()
 	{
 		const AIGPlayerCharacter* Character = WeakThis.IsValid() ? WeakThis->Player.Get() : nullptr;
@@ -1752,6 +1840,22 @@ void AIGFullPlaythroughProbe::BuildNightTwo()
 	});
 
 	Stage(TEXT("night2_return"));
+	AddLeg(TEXT("route:night2_escort"), [this]()
+	{
+		// 관리인이 데려다 놓은 회차에는 이미 403호에 있다. 실제 귀환 목표가 끝났을 때만 계단을 건너뛴다.
+		const UIGMissingFloorNarrativeSubsystem* Story = GetNarrative();
+		const AIGListenerEntity* Listener = FindFirst<AIGListenerEntity>();
+		if (Story && Story->HasBeatPlayed(FName(TEXT("Leftover.N2.Missed"))) && NightPhase.IsValid() && NightPhase->IsGoalComplete()
+			&& Player.IsValid() && Listener && Listener->IsInsideHome(Player->GetActorLocation()))
+		{
+			const int32 Goal = Legs.IndexOfByPredicate([](const FLeg& Leg) { return Leg.Name == TEXT("until:night2_goal"); });
+			if (Goal > LegIndex)
+			{
+				LegIndex = Goal - 1;
+				UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_ESCORT returned_home"));
+			}
+		}
+	});
 	GoTo(FVector(165.0f, -300.0f, 0.0f), 30.0f, TEXT("night2_booth_out"));
 	GoTo(FVector(-45.0f, -305.0f, 0.0f), 30.0f, TEXT("night2_back_to_stairs"));
 	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(0), 28.0f, TEXT("night2_ground_stair_door"));
@@ -2569,6 +2673,7 @@ void AIGFullPlaythroughProbe::Tick(const float DeltaSeconds)
 		StartNextLeg();
 		return;
 	}
+	Route.SetQuietDoorBreath(bUseStealthInputs && NightPhase.IsValid() && NightPhase->IsHourActive());
 	Route.Tick(DeltaSeconds);
 	if (PendingRetry)
 	{

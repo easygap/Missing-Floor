@@ -307,6 +307,7 @@ public:
 	 * 평소처럼 들어온다.
 	 */
 	void SetHomeDoor(AIGSwingDoor* Door, const FBox& Interior);
+	bool IsInsideHome(const FVector& Location) const;
 
 	/**
 	 * 위층으로 오르는 계단 아래. 그는 층을 오르지 못하므로 위에서 난 소리에는
@@ -410,7 +411,6 @@ private:
 	void PlayCeilingKnock();
 
 	// -- 닫힌 문 (§4.5) ------------------------------------------------------
-	bool IsInsideHome(const FVector& Location) const;
 	/**
 	 * 집 안에서 난 소리인가. 문짝 자체의 소리(닫히는 소리, 안에서 문에 대고 친
 	 * 노크)는 문면에서 나므로 낸 사람이 어느 쪽에 있는지로 가린다.

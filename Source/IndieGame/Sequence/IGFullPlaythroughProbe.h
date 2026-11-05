@@ -160,6 +160,8 @@ private:
 	int32 CellOf(const FVector2D& At) const;
 	FVector2D CellCenter(int32 Index) const;
 	bool PlanPath(const FVector& Goal, TArray<FVector>& OutPoints, FString& OutWhy);
+	bool PlanTorchStairs(const FVector& Torch, TArray<FVector>& OutPoints);
+	bool ShouldWaitAtHome(const FVector& Goal) const;
 	bool IsStraightClear(int32 From, int32 To);
 	/** 길을 못 찾았을 때, 닿은 칸들 가장자리에서 무엇이 몸을 막았는지 센다. */
 	FString DescribeBlockers(const TArray<uint8>& Closed, const FVector2D& Goal);
@@ -170,6 +172,7 @@ private:
 	TWeakObjectPtr<AIGListenerGreyboxDirector> Director;
 	TWeakObjectPtr<AIGNightPhaseDirector> NightPhase;
 	FIGInputRoute Route;
+	bool bUseStealthInputs = false;
 	TArray<FLeg> Legs;
 	int32 LegIndex = -1;
 	FString CurrentLeg;

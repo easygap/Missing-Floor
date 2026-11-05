@@ -55,6 +55,7 @@ public:
 	FString GetCurrentName() const { return Steps.IsValidIndex(Index) ? Steps[Index].Name : FString(); }
 	/** 걷던 키를 놓는다(검사를 끝내거나 길을 바꿀 때). */
 	void ReleaseKeys();
+	void SetQuietDoorBreath(bool bEnable) { bQuietDoorBreath = bEnable; }
 	AActor* GetFocusedActor() const;
 
 private:
@@ -75,6 +76,8 @@ private:
 	bool bForwardDown = false;
 	bool bDoorKeyDown = false;
 	float DoorHoldRemaining = 0.0f;
+	bool bQuietDoorBreath = false;
+	float BreathHoldRemaining = 0.0f;
 	float MouseYawScale = 0.0f;
 	float MousePitchScale = 0.0f;
 	int32 CalibrateStage = 0;
