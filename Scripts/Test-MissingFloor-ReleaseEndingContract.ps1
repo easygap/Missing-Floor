@@ -65,8 +65,7 @@ $narrativeSource = Read-ProjectText `
 	'Source/IndieGame/Narrative/IGMissingFloorNarrativeSubsystem.cpp'
 $worldSource = Read-ProjectText 'Source/IndieGame/Core/IGPrologueWorldScene.cpp'
 $toneSource = Read-ProjectText 'Source/IndieGame/Audio/IGToneSequenceSoundWave.cpp'
-$greyboxSource = Read-ProjectText `
-	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greyboxSource = ((Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 
 Assert-ContainsAll $story @(
 	'재플레이에서는 2초 홀드로 건너뛸 수 있다.',

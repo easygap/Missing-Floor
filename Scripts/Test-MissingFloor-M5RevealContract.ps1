@@ -43,8 +43,7 @@ $nightFourSource = Read-ProjectText `
 	'Source/IndieGame/Entity/IGMissingFloorNightFourDirector.cpp'
 $listenerHeader = Read-ProjectText 'Source/IndieGame/Entity/IGListenerEntity.h'
 $listenerSource = Read-ProjectText 'Source/IndieGame/Entity/IGListenerEntity.cpp'
-$greyboxSource = Read-ProjectText `
-	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greyboxSource = ((Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 
 Assert-ContainsAll $story @(
 	'## 30. v2.9 — 공동 리빌과 목한수 대치',

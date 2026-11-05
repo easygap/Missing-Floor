@@ -17,7 +17,7 @@ $listener = Read-Source 'Source/IndieGame/Entity/IGListenerEntity.cpp'
 $narrative = Read-Source 'Source/IndieGame/Narrative/IGMissingFloorNarrativeSubsystem.cpp'
 $nightFour = Read-Source 'Source/IndieGame/Entity/IGMissingFloorNightFourDirector.cpp'
 $nightPhase = Read-Source 'Source/IndieGame/Entity/IGNightPhaseDirector.cpp'
-$greybox = Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greybox = ((Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $assertions = 0
 
 function Require-All(

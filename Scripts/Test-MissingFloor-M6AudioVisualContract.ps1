@@ -53,8 +53,7 @@ $nightFourSource = Read-ProjectText `
 	'Source/IndieGame/Entity/IGMissingFloorNightFourDirector.cpp'
 $narrativeSource = Read-ProjectText `
 	'Source/IndieGame/Narrative/IGMissingFloorNarrativeSubsystem.cpp'
-$greyboxSource = Read-ProjectText `
-	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greyboxSource = ((Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $engineConfig = Read-ProjectText 'Config/DefaultEngine.ini'
 $gameConfig = Read-ProjectText 'Config/DefaultGame.ini'
 $buildRules = Read-ProjectText 'Source/IndieGame/IndieGame.Build.cs'

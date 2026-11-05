@@ -356,7 +356,7 @@ Assert-ContainsAll $nightThree @(
 	'AIGListenerEntity::AnswerRestMinSeconds;',
 	'AIGListenerEntity::AnswerRestMaxSeconds;'
 ) 'P4 shares the one cadence definition'
-$greybox = Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greybox = ((Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 Assert-ContainsAll $greybox @(
 	'case EProbeStep::AnswerReachContract:',
 	'MISSINGFLOOR_ANSWERREACH PASS',

@@ -86,8 +86,7 @@ $nightThreeSource = Read-ProjectText `
 	'Source/IndieGame/Entity/IGMissingFloorNightThreeDirector.cpp'
 $nightFourSource = Read-ProjectText `
 	'Source/IndieGame/Entity/IGMissingFloorNightFourDirector.cpp'
-$greyboxSource = Read-ProjectText `
-	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greyboxSource = ((Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $controllerSource = Read-ProjectText 'Source/IndieGame/Player/IGPlayerController.cpp'
 $controllerHeader = Read-ProjectText 'Source/IndieGame/Player/IGPlayerController.h'
 $hudSource = Read-ProjectText 'Source/IndieGame/Player/IGHorrorHUD.cpp'

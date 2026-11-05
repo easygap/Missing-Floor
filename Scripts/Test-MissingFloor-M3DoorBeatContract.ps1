@@ -33,7 +33,7 @@ function Read-Source([string]$RelativePath) {
 
 $beatHeader = Read-Source 'Source/IndieGame/Entity/IGMissingFloorNightTwoBeatDirector.h'
 $beat = Read-Source 'Source/IndieGame/Entity/IGMissingFloorNightTwoBeatDirector.cpp'
-$greybox = Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greybox = ((Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $greyboxHeader = Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.h'
 $puzzleTwo = Read-Source 'Source/IndieGame/Entity/IGMissingFloorPuzzleTwoDirector.cpp'
 $sceneHeader = Read-Source 'Source/IndieGame/Core/IGPrologueWorldScene.h'

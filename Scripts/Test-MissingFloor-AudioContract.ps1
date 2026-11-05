@@ -21,7 +21,7 @@ $worldScene = Read-Source 'Source/IndieGame/Core/IGPrologueWorldScene.cpp'
 $nightThree = Read-Source 'Source/IndieGame/Entity/IGMissingFloorNightThreeDirector.cpp'
 $nightFour = Read-Source 'Source/IndieGame/Entity/IGMissingFloorNightFourDirector.cpp'
 $nightPhaseScene = Read-Source 'Source/IndieGame/Entity/IGNightPhaseDirector.cpp'
-$greybox = Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greybox = ((Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $assertions = 0
 
 function Require-All(
@@ -120,6 +120,9 @@ $dryCueCount = 0
 foreach ($file in @(
 	'Source/IndieGame/Entity/IGListenerEntity.cpp',
 	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp',
+	'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp',
+	'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp',
+	'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h',
 	'Source/IndieGame/Entity/IGMissingFloorFifthDawnDirector.cpp',
 	'Source/IndieGame/Entity/IGMissingFloorNightThreeDirector.cpp',
 	'Source/IndieGame/Entity/IGMissingFloorNightFourDirector.cpp',

@@ -1597,7 +1597,7 @@ $expectedRadius = [double]$humRow.Groups['radius'].Value * 100.0
 # 그레이박스 디렉터가 냉장고와 보일러 둘을 든다.
 $humZones = 0
 foreach ($file in @(
-	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp',
+	'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h',
 	'Source/IndieGame/Entity/IGNightOneBeatDirector.cpp')) {
 	$text = Read-ProjectText $file
 	foreach ($radius in [regex]::Matches(
@@ -1821,8 +1821,7 @@ if ($story -notmatch '\*\*험은 들려야 험이다\.\*\*') {
 }
 
 # 벽장 자리는 씬이 든다. 험이 좌표를 따로 적으면 벽장만 옮겨진다.
-$boilerGreybox = Read-ProjectText `
-	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$boilerGreybox = ((Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $assertionCount++
 if ($boilerGreybox -notmatch
 	'AIGPrologueWorldScene::GetBoilerCupboardLocation\(\)') {
@@ -1832,8 +1831,7 @@ if ($boilerGreybox -notmatch
 # 험은 기계를 따라다녀야 한다. 냉장고 좌표가 두 벌이면 하나만 움직인다 —
 # 세계 장면이 냉장고를 옮겨도 험은 옛 자리에서 계속 울고, 플레이어가 배운
 # 「기계 옆이 안전하다」가 빈 벽을 가리킨다.
-$greyboxSource = Read-ProjectText `
-	'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greyboxSource = ((Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-ProjectText 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $fridgeSceneHeader = Read-ProjectText 'Source/IndieGame/Core/IGPrologueWorldScene.h'
 $fridgeSceneSource = Read-ProjectText 'Source/IndieGame/Core/IGPrologueWorldScene.cpp'
 

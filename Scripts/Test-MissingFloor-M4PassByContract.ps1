@@ -37,7 +37,7 @@ $listenerHeader = Read-Source 'Source/IndieGame/Entity/IGListenerEntity.h'
 $listener = Read-Source 'Source/IndieGame/Entity/IGListenerEntity.cpp'
 $nightTwoBeat = Read-Source 'Source/IndieGame/Entity/IGMissingFloorNightTwoBeatDirector.cpp'
 $nightLoop = Read-Source 'Source/IndieGame/Entity/IGNightLoopDirector.cpp'
-$greybox = Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp'
+$greybox = ((Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorProbe.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorCapture.cpp') + (Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirectorShared.h'))
 $greyboxHeader = Read-Source 'Source/IndieGame/Entity/IGListenerGreyboxDirector.h'
 $assertions = 0
 
