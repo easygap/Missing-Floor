@@ -42,6 +42,10 @@ function Invoke-EndingProcess([string]$Name, [string]$Mode, [string]$Ending, [st
     # 프로필을 세션 안에만 남기는 IGSkipFrontend/IGFreshOnboarding은 분기와 재시작 검사에 쓰지 않는다.
     $arguments = @('-unattended', '-nosplash', '-NoLoadingScreen', '-RenderOffscreen', '-nullrhi', '-nosound',
         '-ExecCmds=t.MaxFPS 60', "-UserDir=$UserDirectory", "-IGEndingResultPath=$receiptPath") + $ExtraArguments
+    if ($Mode -eq 'checkpoint') {
+        # 결말 선택에 도달하기 앞서 진행 검사가 멈춰도 Shipping에서 그 이유를 읽을 수 있게 한다.
+        $arguments += "-IGMissingFloorResultPath=$(Join-Path $caseRoot 'progress.txt')"
+    }
     $quotedArguments = @($arguments | ForEach-Object {
         if ($_.Contains('"')) { throw '실행 인자에 잘못된 따옴표가 있습니다.' }
         '"' + $_ + '"'
@@ -55,11 +59,22 @@ function Invoke-EndingProcess([string]$Name, [string]$Mode, [string]$Ending, [st
             & taskkill.exe /PID $process.Id /T /F | Out-Null
             throw "엔딩 검사 시간 초과: $Name"
         }
-        if ($process.ExitCode -ne 0) { throw "엔딩 검사 종료 코드 오류: $Name ($($process.ExitCode))" }
+        $exitCode = $process.ExitCode
     }
     finally { $process.Dispose() }
-    if (-not (Test-Path -LiteralPath $receiptPath -PathType Leaf) -or
-        (Get-Item -LiteralPath $receiptPath).LastWriteTimeUtc -lt $started) { throw "새 검사 영수증이 없습니다: $Name" }
+    $freshReceipt = (Test-Path -LiteralPath $receiptPath -PathType Leaf) -and
+        (Get-Item -LiteralPath $receiptPath).LastWriteTimeUtc -ge $started
+    if ($exitCode -ne 0 -or -not $freshReceipt) {
+        $failurePath = Join-Path $caseRoot 'progress.failure.txt'
+        if ((Test-Path -LiteralPath $failurePath -PathType Leaf) -and (Get-Item -LiteralPath $failurePath).LastWriteTimeUtc -ge $started) {
+            throw "엔딩 검사 중단: $Name — $(Get-Content -LiteralPath $failurePath -Raw -Encoding UTF8)"
+        }
+        if ($exitCode -ne 0) {
+            $reason = if ($freshReceipt) { (Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json).reason }
+            throw "엔딩 검사 종료 코드 오류: $Name ($exitCode) $reason"
+        }
+        throw "새 검사 영수증이 없습니다: $Name"
+    }
     $receipt = Get-Content -LiteralPath $receiptPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $profileEvidence = $null
     if ($receipt.probe -cne 'MISSINGFLOOR_ENDING_LIFECYCLE' -or $receipt.status -cne 'PASS' -or
