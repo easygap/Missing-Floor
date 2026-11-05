@@ -34,7 +34,7 @@ if material is None:
 edit.delete_all_material_expressions(material)
 material.set_editor_property('two_sided', False)
 # 이 장면에서 픽셀 애니메이션 플래그를 켜면 Basepass 비용이 늘었다.
-# 짧은 복원 동작은 기본 TSR로 처리한다. 비교 기록: Docs/BOOTH_REVIEW_20260917.md
+# 짧은 복원 동작은 기본 TSR로 처리한다.
 material.set_editor_property('has_pixel_animation', False)
 
 def node(kind, **props):

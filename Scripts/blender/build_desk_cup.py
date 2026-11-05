@@ -30,7 +30,7 @@ def build_desk_cup(out):
         parts.append(pencil)
     result=ig.build_asset('SM_DeskPencilCup','prop',parts,out,collision_parts=[],texture_size=512,
         sharp_angle=45,preview_yaw=45,
-        notes='J.Burrows 연필꽂이 실물 사진의 열린 입구·얇은 벽·바닥 구조. 관리실과 같은 육각 연필 세 자루. 장식 네 컴포넌트를 한 메시로 통합. 512 D/N/ORM 한 재질, 충돌 없음. 바닥 중심 원점, 탁자에 직접 놓는다. 사진 출처는 BEDROOM_REVIEW_20260917.md.')
+        notes='J.Burrows 연필꽂이 실물 사진의 열린 입구·얇은 벽·바닥 구조. 관리실과 같은 육각 연필 세 자루. 장식 네 컴포넌트를 한 메시로 통합. 512 D/N/ORM 한 재질, 충돌 없음. 바닥 중심 원점, 탁자에 직접 놓는다.')
     path=os.path.join(out,'SM_DeskPencilCup')
     ig.preview_material_from_bakes(bpy.data.objects['SM_DeskPencilCup'],
         {k:os.path.join(path,'SM_DeskPencilCup_'+k+'.png') for k in ('D','N','ORM')})
