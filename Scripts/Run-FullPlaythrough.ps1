@@ -15,7 +15,9 @@ param(
 	# C는 넷째 밤 벽을 열지 않고 새벽을 맞은 뒤 E로 다시 시작한다.
 	[ValidateSet('A', 'B', 'C')][string]$Ending = 'A',
 	# 실행하는 동안 위층 사람과 관리인, 이웃의 몸이 벽·문·소품을 얼마나 지나는지 잰다(CLIP_AUDIT, -IGClipAudit).
-	[switch]$ClipAudit
+	[switch]$ClipAudit,
+	# 0보다 크면 이 간격(게임 초)으로 화면을 남긴다. 실제 동선에서 보이는 화면을 훑어볼 때 쓴다.
+	[ValidateRange(0, 600)][int]$ShotEverySeconds = 0
 )
 
 # 새 게임을 처음부터 실제 키·마우스 입력으로만 해 본다(-IGFullPlaythrough). 순간 이동이나 상호작용 직접
@@ -62,6 +64,7 @@ $arguments = @(
 	('"-UserDir={0}"' -f $probeUser), ('"-abslog={0}"' -f $logPath)
 ) + $resumeArguments
 if ($ClipAudit) { $arguments += '-IGClipAudit' }
+if ($ShotEverySeconds -gt 0) { $arguments += "-IGFullPlaythroughShotEvery=$ShotEverySeconds" }
 $process = Start-Process -FilePath $editor -ArgumentList $arguments -WindowStyle Hidden -PassThru
 # Windows PowerShell 5.1은 핸들을 먼저 잡아 두지 않으면 ExitCode를 비워 둔다.
 $null = $process.Handle

@@ -133,6 +133,8 @@ private:
 	/** 그 자리에 몸을 세우면 걸리는 것(처음 셋)의 이름과 바운드. 설 자리가 없을 때 적는다. */
 	FString DescribeBodyBlock(const FVector2D& At, float FloorZ, float ExtraRadius) const;
 	bool HasStoryState(const TCHAR* Tag) const;
+	/** 관리인이 도로 가져간 열쇠 꾸러미를 찾으러 관리실에 다녀오는 일을 지금 일 다음에 끼운다. */
+	void InsertKeyringRefetch();
 
 	void BuildArrival();
 	void BuildNightOne();
@@ -192,12 +194,16 @@ private:
 	bool bFinished = false;
 	/** 포획 암전 중에는 입력을 놓고, 복귀가 끝난 뒤 떨어진 손전등과 현재 길을 다시 찾는다. */
 	bool bCaptureResumePending = false;
+	bool bHadStairKeyBeforeCapture = false;
 	TFunction<void()> CaptureResume;
 	FString CaptureResumeLeg;
 	int32 CaptureRecoveries = 0;
 	float TotalSeconds = 0.0f;
 	float LimitSeconds = 1800.0f;
 	float NextPositionLog = 0.0f;
+	/** 0보다 크면 이 간격(초)으로 화면을 남긴다(-IGFullPlaythroughShotEvery=). */
+	float ShotEverySeconds = 0.0f;
+	float NextPeriodicShot = 0.0f;
 	/** 누르는 동안 초점이 바뀌는지 본다. 홀드는 초점을 잃으면 끊긴다. */
 	TWeakObjectPtr<AActor> LastFocus;
 	double WallStartSeconds = 0.0;

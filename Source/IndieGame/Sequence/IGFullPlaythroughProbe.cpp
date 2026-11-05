@@ -122,6 +122,7 @@ void AIGFullPlaythroughProbe::Configure(AIGPlayerCharacter* InPlayer, AIGListene
 	Director = InDirector;
 	bUseStealthInputs = IGListenerTuning::ResolveActiveDifficulty() != EIGNightDifficulty::ListenOnly;
 	float Minutes = 0.0f;
+	FParse::Value(FCommandLine::Get(), TEXT("IGFullPlaythroughShotEvery="), ShotEverySeconds);
 	if (FParse::Value(FCommandLine::Get(), TEXT("IGFullPlaythroughMinutes="), Minutes) && Minutes > 0.0f)
 	{
 		LimitSeconds = Minutes * 60.0f;
@@ -282,6 +283,38 @@ void AIGFullPlaythroughProbe::Finish()
 void AIGFullPlaythroughProbe::AddLeg(const FString& Name, TFunction<void()> Build)
 {
 	Legs.Add(FLeg{Name, MoveTemp(Build)});
+}
+
+void AIGFullPlaythroughProbe::InsertKeyringRefetch()
+{
+	// GoTo·TakeStairs는 목록 끝에 일을 붙이므로 뒷부분을 잠시 떼어 두었다가 다시 잇는다.
+	TArray<FLeg> Tail;
+	for (int32 Index = LegIndex + 1; Index < Legs.Num(); ++Index)
+	{
+		Tail.Add(MoveTemp(Legs[Index]));
+	}
+	Legs.SetNum(LegIndex + 1);
+	TWeakObjectPtr<AIGFullPlaythroughProbe> WeakThis(this);
+	const int32 FromFloor = Player.IsValid()
+		? FIGBuildingNav::FloorOfFeet(Player->GetActorLocation().Z - BodyHalfHeight)
+		: 3;
+	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(FromFloor), 28.0f, TEXT("refetch_to_stairs"));
+	if (FromFloor > 0)
+	{
+		TakeStairs(FromFloor, 0);
+	}
+	GoTo(FVector(-45.0f, -305.0f, 0.0f), 30.0f, TEXT("refetch_ground_connector"));
+	GoTo(FVector(165.0f, -300.0f, 0.0f), 30.0f, TEXT("refetch_booth_front"));
+	UseNamed(TEXT("refetch_keyring"), TEXT("MissingFloorKeyring"), FVector::ZeroVector, [WeakThis]()
+	{
+		return WeakThis.IsValid() && WeakThis->HasStoryState(TEXT("State.MissingFloor.HasStairKey"));
+	}, 4.0f);
+	GoTo(FVector(165.0f, -300.0f, 0.0f), 30.0f, TEXT("refetch_booth_out"));
+	GoTo(FVector(-45.0f, -305.0f, 0.0f), 30.0f, TEXT("refetch_back_to_stairs"));
+	GoTo(AIGPrologueWorldScene::GetStairDoorwayFeet(0), 28.0f, TEXT("refetch_ground_stair_door"));
+	TakeStairs(0, FromFloor);
+	UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_KEY_REFETCH from_floor=%d legs=%d"), FromFloor, Legs.Num() - LegIndex - 1);
+	Legs.Append(MoveTemp(Tail));
 }
 
 void AIGFullPlaythroughProbe::StartNextLeg()
@@ -2624,6 +2657,7 @@ void AIGFullPlaythroughProbe::Tick(const float DeltaSeconds)
 		if (!bCaptureResumePending)
 		{
 			bCaptureResumePending = true;
+			bHadStairKeyBeforeCapture = HasStoryState(TEXT("State.MissingFloor.HasStairKey"));
 			CaptureResume = Retry ? Retry : (Legs.IsValidIndex(LegIndex) ? Legs[LegIndex].Build : TFunction<void()>());
 			CaptureResumeLeg = CurrentLeg;
 			UE_LOG(LogIndieGame, Display, TEXT("PLAYTHROUGH_CAPTURE pause leg=%s count=%d"), *CurrentLeg, Loop->GetCaptureCount());
@@ -2651,6 +2685,11 @@ void AIGFullPlaythroughProbe::Tick(const float DeltaSeconds)
 		PendingRetry = nullptr;
 		Legs.Insert(FLeg{CaptureResumeLeg, MoveTemp(CaptureResume)}, LegIndex + 1);
 		TWeakObjectPtr<AIGFullPlaythroughProbe> WeakThis(this);
+		// 관리인에게 잡히면 열쇠 꾸러미를 도로 가져간다. 사람처럼 관리실에 다시 다녀온 뒤 하던 일을 잇는다.
+		if (bHadStairKeyBeforeCapture && !HasStoryState(TEXT("State.MissingFloor.HasStairKey")))
+		{
+			InsertKeyringRefetch();
+		}
 		if (const UIGFlashlightComponent* Torch = Character->GetFlashlight(); Torch && Torch->IsDropped())
 		{
 			Legs.Insert(FLeg{TEXT("use:recover_dropped_torch"), MakeUse(TEXT("recover_dropped_torch"),
@@ -2711,6 +2750,12 @@ void AIGFullPlaythroughProbe::Tick(const float DeltaSeconds)
 	else
 	{
 		LastFocus = nullptr;
+	}
+	if (ShotEverySeconds > 0.0f && TotalSeconds >= NextPeriodicShot)
+	{
+		// 플레이어가 실제로 보는 화면을 일정한 간격으로 남긴다. 깨진 화면과 어색한 배치를 찾을 때 쓴다.
+		NextPeriodicShot = TotalSeconds + ShotEverySeconds;
+		Shoot(FString::Printf(TEXT("walk_%04d"), FMath::RoundToInt(TotalSeconds)));
 	}
 	if (TotalSeconds >= NextPositionLog)
 	{
