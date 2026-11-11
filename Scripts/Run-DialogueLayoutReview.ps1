@@ -162,10 +162,13 @@ try {
             if ($actualWidth -ne $width -or $actualHeight -ne $height) { throw "화면 캡처 크기가 다릅니다: $path" }
             $case.screenshots += @{ name = $name; sha256 = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash }
         }
-        # 전체 항목 검사에 쓴 79장은 성공한 실행에서만 지운다. 대표 화면 10장과 실패 화면은 남긴다.
+        # 전체 항목 검사에 쓴 캡처(79장, 녹음이 있는 판은 83장)는 성공한 실행에서만 지운다. 대표 화면 10장과
+        # 실패 화면은 남긴다. 녹음이 없는 판은 감춘 줄의 번호를 건너뛰므로 있는 파일을 센다.
+        $rowNames = @(Get-ChildItem -LiteralPath $screenshotsRoot -Filter 'settings-row-*.png' | Sort-Object Name | ForEach-Object { $_.Name })
+        if ($rowNames.Count -ne 79 -and $rowNames.Count -ne 83) { throw "설정 항목 캡처 수가 다릅니다: $($rowNames.Count)" }
         $rowCaptures = @(
-            foreach ($index in 0..78) {
-                $path = [IO.Path]::GetFullPath((Join-Path $screenshotsRoot ('settings-row-{0:D2}.png' -f $index)))
+            foreach ($rowName in $rowNames) {
+                $path = [IO.Path]::GetFullPath((Join-Path $screenshotsRoot $rowName))
                 if (-not (Test-IGArtifactPath $path $screenshotsRoot) -or
                     (Split-Path -Parent $path) -ine $screenshotsRoot -or
                     -not (Test-Path -LiteralPath $path -PathType Leaf)) {

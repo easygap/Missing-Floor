@@ -93,8 +93,12 @@ function Remove-FrontendSettingsRowCaptures {
 			$size = Get-PngDimensions -Path $file.FullName
 			if ($size.width -ne $width -or $size.height -ne $height) { throw "대표 화면 크기가 다릅니다: $name" }
 		}
-		$rows = @(foreach ($index in 0..78) {
-			$file = Get-Item -LiteralPath (Join-Path $caseRoot ('settings-row-{0:D2}.png' -f $index))
+		# 행별 캡처는 키보드 표본마다 한 장이라 표본 수의 절반이다(166 → 83, 녹음이 없어 줄 둘을 감춘 판은
+		# 158 → 79). 감춘 줄은 번호를 건너뛰므로 있는 파일을 센다.
+		$rowFiles = @(Get-ChildItem -LiteralPath $caseRoot -Filter 'settings-row-*.png' | Sort-Object Name)
+		if ($rowFiles.Count -ne 79 -and $rowFiles.Count -ne 83) { throw "행별 캡처 수가 다릅니다: $($rowFiles.Count)" }
+		$rows = @(foreach ($rowFile in $rowFiles) {
+			$file = Get-Item -LiteralPath $rowFile.FullName
 			if ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '행별 캡처가 연결 파일로 바뀌었습니다.' }
 			$size = Get-PngDimensions -Path $file.FullName
 			if ($size.width -ne $width -or $size.height -ne $height) { throw "행별 캡처 크기가 다릅니다: $($file.Name)" }
