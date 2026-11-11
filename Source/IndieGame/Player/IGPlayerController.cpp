@@ -693,8 +693,9 @@ void AIGPlayerController::TickFrontendShippingProbe()
 		WaitForInputProcessing(3);
 		return;
 	case 3:
+		// 인지 보조 바로 아래는 11월 5일에 넣은 대사 자막 행이다.
 		if (!bAccessibilityMenuVisible
-			|| AccessibilitySelection != IGSettingsMenuLayout::SoundCaptions
+			|| AccessibilitySelection != IGSettingsMenuLayout::DialogueSubtitles
 			|| !bUsingGamepadForHud)
 		{
 			FailFrontendShippingProbe(TEXT("gamepad_dpad_down"));
