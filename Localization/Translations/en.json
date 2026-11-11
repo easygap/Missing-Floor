@@ -755,7 +755,7 @@
  "IGHUD,AccessibilitySubtitle": "Adjust text, sound cues, and controls to suit you.",
  "IGHUD,AccessibilitySavedImmediately": "Saves instantly",
  "IGHUD,SettingsEffectHeading": "Description",
- "IGHUD,CaptionPreviewBody": "[above] something dragged across the ceiling",
+ "IGHUD,CaptionPreviewBody": "[above] dragging overhead",
  "IGHUD,CaptionPreviewSpeaker": "Preview",
  "IGHUD,AccessibilityControlsGamepad": "D-pad Navigate/Adjust  ·  A Select  ·  B Close",
  "IGHUD,AccessibilityControlsKeyboard": "Arrow keys Navigate/Adjust  ·  Enter Select  ·  Esc/F10 Close",
