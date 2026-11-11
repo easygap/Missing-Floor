@@ -149,7 +149,7 @@ try {
         if ($captionReceipt -notmatch '^MISSINGFLOOR_CAPTION_SETTINGS PASS fresh=off explicit_off=off important=important_only all=all legacy_on=kept_and_asked ') {
             throw "소리 설명 설정 확인 결과가 다릅니다: $captionReceipt"
         }
-        if ($settingsReceipt -cne 'MISSINGFLOOR_SETTINGS_LAYOUT PASS samples=158 text_failures=0' -or
+        if ($settingsReceipt -cne 'MISSINGFLOOR_SETTINGS_LAYOUT PASS samples=166 text_failures=0' -or
             $outOfBounds -ne 0 -or $outOfContainer -ne 0 -or $overlaps -ne 0) {
             throw "글자 배치를 확인해 주세요: $resolution, 화면 밖=$outOfBounds, 영역 밖=$outOfContainer, 겹침=$overlaps"
         }

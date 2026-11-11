@@ -319,7 +319,8 @@ function Invoke-FrontendCase {
 		throw "설정 전체 항목의 글자 검사 결과가 없습니다: $settingsLayoutReceiptPath"
 	}
 	$settingsLayoutReceipt = (Get-Content -Raw -Encoding UTF8 -LiteralPath $settingsLayoutReceiptPath).Trim()
-	if ($settingsLayoutReceipt -cne 'MISSINGFLOOR_SETTINGS_LAYOUT PASS samples=158 text_failures=0') {
+	# 표본 수는 2 × (화면 11 + 접근성 27 × 2 + 소리와 밝기 8 × 2 + 조작 2)다. 행을 더하면 같이 고친다.
+	if ($settingsLayoutReceipt -cne 'MISSINGFLOOR_SETTINGS_LAYOUT PASS samples=166 text_failures=0') {
 		throw "설정 글자가 겹치거나 영역을 벗어났습니다: $settingsLayoutReceipt"
 	}
 	$pattern = (
@@ -357,7 +358,7 @@ function Invoke-FrontendCase {
 		}
 		inputEvents = 11
 		layoutSamples = 11
-		settingsLayoutSamples = 158
+		settingsLayoutSamples = 166
 		settingsLayoutReceiptPath = $settingsLayoutReceiptPath
 		settingsLayoutReceiptSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $settingsLayoutReceiptPath).Hash
 		receipt = $receipt
