@@ -24,6 +24,10 @@
 	해시로 여긴다. PSO 사용 마스크가 기본값(-1)이면 9바이트 가변 정수로 저장되고, 쿠크는
 	그 뒤부터 어긋나게 읽다가 멈춘다. 그래서 기록할 때만 마스크를 1로 둔다. 게임은
 	r.ShaderPipelineCache.GameFileMaskEnabled가 꺼져 있어 마스크와 상관없이 모두 미리 컴파일한다.
+
+	엔진 수정판이 바뀌어도 다시 기록한다. 5.8.1로 기록한 캐시를 5.8.4 쿠크가 읽다가
+	RHI의 NumInlineElements 단언으로 죽었다(2026-11-11). 그때는 옛 .spc를 치우고 돌려야
+	기록용 Development 쿠크도 지나간다.
 #>
 [CmdletBinding()]
 param(
