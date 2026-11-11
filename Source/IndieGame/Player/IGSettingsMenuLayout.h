@@ -183,11 +183,11 @@ namespace IGSettingsMenuLayout
 		const float Scale = Result.Scale;
 		Result.PanelSize = FVector2D(
 			FMath::Min(ViewportWidth * 0.76f, 980.0f * Scale),
-			FMath::Min(ViewportHeight * 0.76f, 740.0f * Scale));
+			FMath::Min(ViewportHeight * 0.76f, 782.0f * Scale));
 		Result.PanelPosition = FVector2D(
 			(ViewportWidth - Result.PanelSize.X) * 0.5f,
 			(ViewportHeight - Result.PanelSize.Y) * 0.5f + 12.0f * Scale);
-		// 아래에서부터 쌓는다. 조작 안내, 설명 두 줄, 메뉴 일곱 줄 순서다.
+		// 아래에서부터 쌓는다. 조작 안내, 설명 두 줄, 메뉴 여덟 줄 순서다.
 		// 설명이 마지막 메뉴 줄과 같은 높이에 그려져 「저장하고 돌아가기」를
 		// 덮던 자리를 이렇게 떼어 놓았다.
 		const float PanelBottom = Result.PanelPosition.Y + Result.PanelSize.Y;
@@ -195,7 +195,9 @@ namespace IGSettingsMenuLayout
 		Result.NoteTop = PanelBottom - 98.0f * Scale;
 		Result.RowSpacing = 42.0f * Scale;
 		Result.RowCenterOffset = 12.0f * Scale;
-		Result.RowTop = PanelBottom - 386.0f * Scale;
+		// 목소리 줄을 더할 때 패널은 그대로 두고 줄만 늘려 마지막 줄이 설명에 묻혔다.
+		// 한 줄 늘 때마다 패널과 여기를 같이 42씩 키운다.
+		Result.RowTop = PanelBottom - 428.0f * Scale;
 		Result.DividerTop = Result.PanelPosition.Y + 122.0f * Scale;
 		Result.DividerBottom = FMath::Min(
 			Result.PanelPosition.Y + 324.0f * Scale,
