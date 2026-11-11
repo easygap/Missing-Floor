@@ -4396,10 +4396,12 @@ void AIGPrologueWorldScene::ApplyExteriorTimeOfDay()
 	const bool bMorning = !bTheHourSealed && Narrative && Narrative->GetNightIndex() > 0;
 	if (PreDawnSun)
 	{
-		PreDawnSun->SetWorldRotation(FRotator(bMorning ? -2.0f : 14.0f, 180.0f, 0.0f));
-		PreDawnSun->SetIntensity(bMorning ? 900.0f : 120000.0f);
+		// 낮은 구름 낀 날이다. 지평선에 붙은 해를 대기에 그대로 통과시키면 옥상 바닥과 물탱크만 주황색으로 달아올라
+		// 회색 하늘과 따로 놀았다. 조금 높이 띄우고 대기의 붉은 기를 상쇄하는 색으로 약하게 비춘다.
+		PreDawnSun->SetWorldRotation(FRotator(bMorning ? -11.0f : 14.0f, 180.0f, 0.0f));
+		PreDawnSun->SetIntensity(bMorning ? 75.0f : 120000.0f);
 		PreDawnSun->SetLightColor(bMorning
-			? FLinearColor(1.0f, 0.82f, 0.64f) : FLinearColor(1.0f, 0.86f, 0.72f));
+			? FLinearColor(0.92f, 0.90f, 1.0f) : FLinearColor(1.0f, 0.86f, 0.72f));
 		PreDawnSun->ForwardShadingPriority = bMorning ? 1 : 0;
 		// 2026-10-01 측정: 밤에 그림자를 꺼도 §11 V5 11지점 값이 소수 셋째 자리까지 같았다.
 		PreDawnSun->SetCastShadows(bMorning);

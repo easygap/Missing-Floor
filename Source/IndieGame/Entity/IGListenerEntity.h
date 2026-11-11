@@ -905,6 +905,8 @@ private:
 	double PerceptionGraceUntil = -1000.0;
 	/** 잡은 뒤 물러난 자리에서 다시 순찰에 나서는 시각(ReturnAfterCapture). */
 	double RetreatRestUntil = -1000.0;
+	/** 문간에 선 사람 때문에 열린 집 문을 못 닫고 기다린 시간. */
+	float HomeDoorWaitSeconds = 0.0f;
 
 	/** 포획 때 덮침 녹음의 숨 꼬리를 자르는 타이머. 노크 둘이 그 숨에 묻혔다. */
 	FTimerHandle CaptureGrabTrimTimer;

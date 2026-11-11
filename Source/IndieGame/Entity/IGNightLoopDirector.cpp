@@ -931,6 +931,37 @@ bool AIGNightLoopDirector::SpawnCaptureHandprint(AIGPlayerCharacter* Character)
 		QueryParams.AddIgnoredActor(Entity);
 	}
 
+	// 판 전체가 건물 벽에 닿는 자리에만 남긴다. 문짝에 붙이면 문이 움직인 뒤 복도 한가운데 판만 떠 있었고,
+	// 벽 끝이나 소품에 걸치면 판 일부가 허공으로 나왔다. 재는 치수는 아래 크기의 큰 쪽이다.
+	constexpr float HandprintHalfWidth = 31.0f;
+	constexpr float HandprintHalfHeight = 37.0f;
+	const auto IsBuildingSurface = [](const FHitResult& Hit)
+	{
+		const UPrimitiveComponent* Component = Hit.GetComponent();
+		return Cast<AIGPrologueWorldScene>(Hit.GetActor()) && Component && !Component->IsSimulatingPhysics();
+	};
+	const auto IsFlatWallBehindCard = [&](const FHitResult& Hit)
+	{
+		const FVector Normal = Hit.ImpactNormal.GetSafeNormal();
+		const FVector Right = FVector::CrossProduct(FVector::UpVector, Normal).GetSafeNormal();
+		const FVector Up = FVector::CrossProduct(Normal, Right).GetSafeNormal();
+		for (const float X : {-1.0f, 1.0f})
+		{
+			for (const float Z : {-1.0f, 1.0f})
+			{
+				const FVector Corner = Hit.ImpactPoint + Right * (X * HandprintHalfWidth) + Up * (Z * HandprintHalfHeight);
+				FHitResult CornerHit;
+				if (!World->LineTraceSingleByChannel(CornerHit, Corner + Normal * 4.0f, Corner - Normal * 4.0f, ECC_Visibility, QueryParams)
+					|| !IsBuildingSurface(CornerHit)
+					|| FVector::DotProduct(CornerHit.ImpactNormal, Normal) < 0.95f)
+				{
+					return false;
+				}
+			}
+		}
+		return true;
+	};
+
 	FHitResult BestHit;
 	float BestDistanceSquared = TNumericLimits<float>::Max();
 	constexpr int32 WallProbeCount = 8;
@@ -949,7 +980,9 @@ bool AIGNightLoopDirector::SpawnCaptureHandprint(AIGPlayerCharacter* Character)
 				TraceStart + Direction * WallProbeDistance,
 				ECC_Visibility,
 				QueryParams)
-			|| FMath::Abs(Hit.ImpactNormal.Z) > 0.35f)
+			|| FMath::Abs(Hit.ImpactNormal.Z) > 0.35f
+			|| !IsBuildingSurface(Hit)
+			|| !IsFlatWallBehindCard(Hit))
 		{
 			continue;
 		}

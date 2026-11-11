@@ -355,6 +355,8 @@ namespace IGListener
 
 	/** 돌 자리를 볼 때 무시하는 작은 물건의 크기(반폭). 소화기는 26 cm쯤이다. */
 	constexpr float TurnRoomSmallPropExtent = 35.0f;
+	/** 쫓다가 문간에 선 사람 때문에 열린 문을 못 닫을 때 기다리는 시간. */
+	constexpr float HomeDoorChaseWaitSeconds = 2.0f;
 
 	// -- 멈춘 몸 고쳐 앉기 ----------------------------------------------------------
 	/** 닿지 않는 자리를 찾는 범위. 8 cm마다 여섯 바퀴. 복도 가장자리에서 가운데 줄까지 닿는다. */
@@ -3759,8 +3761,11 @@ bool AIGListenerEntity::PushOpenHomeDoorAside(const FVector& Target, const FVect
 	// 문이 도는 자리에 사람이 있으면 기다린다. 열린 문은 캐릭터 충돌이 꺼져 있어 그냥 가면 문짝을 통과한다.
 	if (IsPlayerAtHomeDoorway())
 	{
-		return true;
+		// 쫓는 중에 문간에 선 사람을 마냥 기다리면 문짝 뒤에서 멈춘 채 서 있게 된다. 잠깐 기다려도 안 비키면 그대로 간다.
+		HomeDoorWaitSeconds += GetWorld() ? GetWorld()->GetDeltaSeconds() : 0.0f;
+		return State != EIGListenerState::Chasing || HomeDoorWaitSeconds < IGListener::HomeDoorChaseWaitSeconds;
 	}
+	HomeDoorWaitSeconds = 0.0f;
 	if (!Door->IsSwinging())
 	{
 		UE_LOG(LogIndieGame, Display, TEXT("LISTENER_PUSH_DOOR at=%s target=%s"), *Here.ToCompactString(), *Target.ToCompactString());

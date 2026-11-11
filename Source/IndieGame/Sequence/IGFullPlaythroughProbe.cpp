@@ -839,6 +839,12 @@ TFunction<void()> AIGFullPlaythroughProbe::MakeUse(FString Name, TFunction<AActo
 					Path.Reset();
 				}
 			}
+			// 계단 위 손전등은 디딤판마다 높이가 달라 설 자리가 안 나온다. 사람처럼 그쪽으로 한두 단 걸어가면 닿는다.
+			if (Path.Num() == 0 && Target->IsA<AIGDroppedFlashlight>()
+				&& AIGPrologueWorldScene::IsInsideStairCore(Target->GetActorLocation()))
+			{
+				Path.Add(Target->GetActorLocation());
+			}
 			if (Path.Num() == 0)
 			{
 				const FString Why = FString::Printf(TEXT("spots=%d"), Spots.Num());
