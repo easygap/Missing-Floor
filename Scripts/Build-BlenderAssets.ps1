@@ -8,8 +8,9 @@ param(
 # FBX·구운 텍스처·manifest.json·미리보기를 만든다. 다음 단계는
 # Import-BlenderAssets.ps1.
 #
-# Blender는 설치하지 않고 MSI를 사용자 폴더에 풀어 쓴다(관리자 권한 불필요).
-#   msiexec /a blender-5.2.0-windows-x64.msi /qn TARGETDIR=%LOCALAPPDATA%\Programs\Blender-5.2
+# Blender는 Program Files에 설치된 것 중 가장 높은 판을 쓴다(2026-11-11 기준 5.2.3 LTS).
+# 설치가 없으면 예전처럼 MSI를 사용자 폴더에 푼 포터블을 찾는다.
+#   msiexec /a blender-5.2.x-windows-x64.msi /qn TARGETDIR=%LOCALAPPDATA%\Programs\Blender-5.2
 # IG_BLENDER 환경 변수로 다른 blender.exe를 가리킬 수 있다.
 
 Set-StrictMode -Version Latest
@@ -26,15 +27,23 @@ New-Item -ItemType Directory -Force -Path $outRoot | Out-Null
 
 $candidates = @()
 if ($env:IG_BLENDER) { $candidates += $env:IG_BLENDER }
-$candidates += Join-Path $env:LOCALAPPDATA 'Programs\Blender-5.2\Blender Foundation\Blender 5.2\blender.exe'
 $installedBlenderRoot = Join-Path $env:ProgramFiles 'Blender Foundation'
 if (Test-Path -LiteralPath $installedBlenderRoot -PathType Container) {
-	$candidates += Get-ChildItem -LiteralPath $installedBlenderRoot -Filter 'blender.exe' -Recurse -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }
+	# 「Blender 5.2」처럼 폴더 이름에 판이 붙는다. 여러 판이 깔려 있으면 높은 판부터.
+	$installed = @(Get-ChildItem -LiteralPath $installedBlenderRoot -Filter 'blender.exe' -Recurse -ErrorAction SilentlyContinue |
+		Sort-Object -Descending -Property @{ Expression = {
+			$m = [regex]::Match($_.Directory.Name, '(\d+)\.(\d+)')
+			if ($m.Success) { [version]('{0}.{1}' -f $m.Groups[1].Value, $m.Groups[2].Value) } else { [version]'0.0' }
+		} })
+	$candidates += @($installed | ForEach-Object { $_.FullName })
 }
+$candidates += Join-Path $env:LOCALAPPDATA 'Programs\Blender-5.2\Blender Foundation\Blender 5.2\blender.exe'
 $blender = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
 if (-not $blender) {
-	throw 'blender.exe를 찾지 못했다. IG_BLENDER를 설정하거나 MSI를 %LOCALAPPDATA%\Programs\Blender-5.2에 풀어라.'
+	throw 'blender.exe를 찾지 못했다. Blender 5.2 LTS를 설치하거나 IG_BLENDER로 blender.exe를 가리켜라.'
 }
+$blenderVersion = (& $blender --version 2>$null | Select-Object -First 1)
+Write-Host ('Blender: {0} ({1})' -f $blender, $blenderVersion)
 
 # 빌더 하나가 에셋 여럿을 만들 수 있다. 어떤 빌더가 무엇을 만드는지는 여기 표가
 # 유일한 출처다. Import 쪽은 manifest만 보므로 표는 이쪽에만 필요하다.

@@ -3730,6 +3730,7 @@ bool AIGListenerEntity::PushOpenHomeDoorAside(const FVector& Target, const FVect
 	AIGSwingDoor* Door = HomeDoor.Get();
 	if (!Door || Door->IsFullyClosed() || !Door->GetDoorPivot())
 	{
+		HomeDoorWaitSeconds = 0.0f;
 		return false;
 	}
 	const FVector Here = GetActorLocation();
@@ -3737,6 +3738,8 @@ bool AIGListenerEntity::PushOpenHomeDoorAside(const FVector& Target, const FVect
 	const float Reach = IGListener::HomeDoorPushAhead + AIGPrologueWorldScene::WideDoorLeafWidth + IGListener::HomeDoorPushWidth;
 	if (FMath::Abs(Here.Z - Pivot.Z) > IGListener::HomeDoorPushHeight || FVector::DistSquared2D(Here, Pivot) > FMath::Square(Reach))
 	{
+		// 문간에서 기다린 시간은 이번에 문 앞에 섰을 때만 센다. 지난번에 쌓인 시간이 남으면 다음 추격에서 바로 문짝을 지난다.
+		HomeDoorWaitSeconds = 0.0f;
 		return false;
 	}
 	// 집 문은 바깥으로 95도 열려 문짝이 폭 140 cm 복도로 106 cm 나온다. 열린 문은 사람 충돌이 없어서 그대로 기면 몸이

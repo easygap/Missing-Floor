@@ -530,12 +530,10 @@ void AIGAudioPresentationProbe::Tick(const float DeltaSeconds)
 			}
 			const uint64 ComponentId = Component->GetAudioComponentID();
 			bool bFiltered = false;
-			FAudioThread::RunCommandOnAudioThread([Device, ComponentId, &bFiltered]()
+			// 한 컴포넌트가 소리를 여럿 낼 수 있어 엔진은 ID로 찾은 소리 모두에 명령을 돌린다. 하나라도 걸려 있으면 된다.
+			Device->SendCommandToActiveSounds(ComponentId, [&bFiltered](FActiveSound& Sound)
 			{
-				if (const FActiveSound* Sound = Device->FindActiveSound(ComponentId))
-				{
-					bFiltered = Sound->bEnableLowPassFilter && Sound->LowPassFilterFrequency < 20000.0f;
-				}
+				bFiltered |= Sound.bEnableLowPassFilter && Sound.LowPassFilterFrequency < 20000.0f;
 			});
 			FAudioCommandFence Fence;
 			Fence.BeginFence();

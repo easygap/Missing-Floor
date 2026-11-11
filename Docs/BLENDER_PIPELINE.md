@@ -37,7 +37,7 @@
 
 | 도구 | 위치 | 비고 |
 |---|---|---|
-| Blender 5.2.0 LTS | `%LOCALAPPDATA%\Programs\Blender-5.2\Blender Foundation\Blender 5.2\blender.exe` | Downloads의 서명된 MSI를 `msiexec /a`로 푼 포터블. 관리자 권한 불필요. `IG_BLENDER`로 덮어쓸 수 있다 |
+| Blender 5.2.3 LTS | `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe` | 2026-11-11부터 설치판을 쓴다. 여러 판이 있으면 `Build-BlenderAssets.ps1`이 높은 판을 고르고, 설치가 없으면 예전 포터블(`%LOCALAPPDATA%\Programs\Blender-5.2`)을 찾는다. `IG_BLENDER`로 덮어쓸 수 있다 |
 | ComfyUI 0.34.6 | `..\lunia_z\Reference\Tools\ComfyUI-0.34.6` | 옆 프로젝트가 2026-09-08에 받아 검증한 설치와 모델(15GB)을 빌려 쓴다. `IG_COMFYUI`로 덮어쓸 수 있다 |
 | 콘텐츠 전용 UE 프로젝트 | `%LOCALAPPDATA%\IndieGame\ArtImport` | `Import-BlenderAssets.ps1`이 만들고 관리한다 |
 
