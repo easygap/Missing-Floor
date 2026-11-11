@@ -11,6 +11,12 @@
  */
 namespace IGSettingsMenuLayout
 {
+	/**
+	 * 녹음된 대사가 하나라도 들어 있을 때만 대사 자막·목소리 크기 줄을 보인다(정의는 IGVoice.cpp).
+	 * 녹음 없이 내는 판에서는 두 줄을 바꿔도 달라지는 게 없었다.
+	 */
+	INDIEGAME_API bool AreVoiceRowsShown();
+
 	/** 다섯 설정 + 언어 + 접근성 + 소리·밝기 + 조작 + 적용/돌아가기 두 줄. */
 	constexpr int32 DisplayRowCount = 11;
 
@@ -152,6 +158,30 @@ namespace IGSettingsMenuLayout
 	 * 골라지고 있었다.
 	 */
 	constexpr int32 AudioCalibrationRowCount = 8;
+	/** 소리와 밝기의 목소리 줄. 녹음이 없으면 빼고 그 아래 줄을 한 칸씩 올린다. */
+	constexpr int32 AudioCalibrationVoiceRow = 3;
+
+	inline bool IsAudioCalibrationRowShown(const int32 Row)
+	{
+		return Row != AudioCalibrationVoiceRow || AreVoiceRowsShown();
+	}
+
+	inline int32 GetShownAudioCalibrationRowCount()
+	{
+		return AudioCalibrationRowCount - (AreVoiceRowsShown() ? 0 : 1);
+	}
+
+	/** 행 번호 → 화면에 그리는 칸 번호. */
+	inline int32 GetAudioCalibrationRowSlot(const int32 Row)
+	{
+		return !AreVoiceRowsShown() && Row > AudioCalibrationVoiceRow ? Row - 1 : Row;
+	}
+
+	/** 화면 칸 번호 → 행 번호. */
+	inline int32 GetAudioCalibrationRowFromSlot(const int32 Slot)
+	{
+		return !AreVoiceRowsShown() && Slot >= AudioCalibrationVoiceRow ? Slot + 1 : Slot;
+	}
 
 	struct FAudioCalibrationMetrics
 	{
@@ -183,7 +213,7 @@ namespace IGSettingsMenuLayout
 		const float Scale = Result.Scale;
 		Result.PanelSize = FVector2D(
 			FMath::Min(ViewportWidth * 0.76f, 980.0f * Scale),
-			FMath::Min(ViewportHeight * 0.76f, 782.0f * Scale));
+			FMath::Min(ViewportHeight * 0.76f, (446.0f + 42.0f * GetShownAudioCalibrationRowCount()) * Scale));
 		Result.PanelPosition = FVector2D(
 			(ViewportWidth - Result.PanelSize.X) * 0.5f,
 			(ViewportHeight - Result.PanelSize.Y) * 0.5f + 12.0f * Scale);
@@ -196,8 +226,8 @@ namespace IGSettingsMenuLayout
 		Result.RowSpacing = 42.0f * Scale;
 		Result.RowCenterOffset = 12.0f * Scale;
 		// 목소리 줄을 더할 때 패널은 그대로 두고 줄만 늘려 마지막 줄이 설명에 묻혔다.
-		// 한 줄 늘 때마다 패널과 여기를 같이 42씩 키운다.
-		Result.RowTop = PanelBottom - 428.0f * Scale;
+		// 보이는 줄이 하나 늘 때마다 패널과 여기를 같이 42씩 키운다(여덟 줄이면 782·428).
+		Result.RowTop = PanelBottom - (92.0f + 42.0f * GetShownAudioCalibrationRowCount()) * Scale;
 		Result.DividerTop = Result.PanelPosition.Y + 122.0f * Scale;
 		Result.DividerBottom = FMath::Min(
 			Result.PanelPosition.Y + 324.0f * Scale,
@@ -224,7 +254,9 @@ namespace IGSettingsMenuLayout
 		case 0: return {NightDifficulty, 2};       // 난이도와 힌트.
 		case 1: return {ReducedCameraMotion, 6};   // 화면 효과, 렌즈 왜곡, 가운데 점.
 		case 2: return {DirectionalFearCues, 5};   // 소리 안내와 노크 도움.
-		case 3: return {DialogueSubtitles, 6};     // 대사 자막, 소리 자막과 글자 모양.
+		case 3: return AreVoiceRowsShown()          // 대사 자막, 소리 자막과 글자 모양.
+			? FCategoryRange{DialogueSubtitles, 6}
+			: FCategoryRange{SoundCaptions, 5};
 		case 4: return {ToggleCrouch, 6};          // 입력과 조작 안내.
 		case 5: return {ResetDefaults, 2};         // General actions.
 		default: return {0, 0};
@@ -232,6 +264,11 @@ namespace IGSettingsMenuLayout
 	}
 
 	/** 자막 묶음에는 200% 미리 보기를 위한 높이를 남긴다. 클릭 판정에도 같은 간격을 쓴다. */
+	inline bool IsAccessibilityRowShown(const int32 Row)
+	{
+		return Row != DialogueSubtitles || AreVoiceRowsShown();
+	}
+
 	inline FPanelMetrics MakeAccessibilityPanelMetrics(
 		const float ViewportWidth,
 		const float ViewportHeight,

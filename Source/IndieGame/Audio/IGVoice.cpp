@@ -2,6 +2,9 @@
 
 #include "Audio/IGAudioHelpers.h"
 #include "Audio/IGMissingFloorAudioSubsystem.h"
+#include "AssetRegistry/AssetRegistryModule.h"
+#include "AssetRegistry/IAssetRegistry.h"
+#include "Player/IGSettingsMenuLayout.h"
 #include "Components/AudioComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -109,6 +112,33 @@ USoundBase* IGVoice::Find(const FName LineId)
 	}
 	FoundVoices().Add(LineId, Loaded);
 	return Loaded;
+}
+
+bool IGVoice::HasAnyRecordedLine()
+{
+	// 녹음 폴더에 자산이 있는지만 본다. 배포본은 쿠크한 자산 목록이 시작할 때 다 올라와 있다.
+	// 에디터에서는 목록을 다 읽기 전에 물으면 없다고 나오니, 다 읽은 뒤의 답만 기억한다.
+	static TOptional<bool> Cached;
+	if (Cached.IsSet())
+	{
+		return Cached.GetValue();
+	}
+	IAssetRegistry* Registry = IAssetRegistry::Get();
+	if (!Registry)
+	{
+		return false;
+	}
+	const bool bAny = Registry->HasAssets(FName(VoiceFolder), true);
+	if (!Registry->IsLoadingAssets())
+	{
+		Cached = bAny;
+	}
+	return bAny;
+}
+
+bool IGSettingsMenuLayout::AreVoiceRowsShown()
+{
+	return IGVoice::HasAnyRecordedLine();
 }
 
 UAudioComponent* IGVoice::Play(

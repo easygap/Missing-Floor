@@ -142,6 +142,9 @@ namespace IGAudioCalibration
 	static_assert(
 		RowCount == IGSettingsMenuLayout::AudioCalibrationRowCount,
 		"소리와 밝기 행 이름과 화면의 줄 수가 어긋났다");
+	static_assert(
+		Voice == IGSettingsMenuLayout::AudioCalibrationVoiceRow,
+		"감추는 목소리 줄 번호가 행 이름과 어긋났다");
 	constexpr int32 MusicStepCount = 5;
 	constexpr int32 AmbienceStepCount = 5;
 	// 음악은 0까지 내려간다. 작가가 얹은 것이라 없어도 사건은 남는다.
@@ -533,7 +536,12 @@ void AIGPlayerController::StartFrontendShippingProbe()
 					|| HitRow != Row || bCategoryHit) return false;
 			}
 		}
-		for (const int32 Count : Coverage) if (Count != 1) return false;
+		for (int32 Row = 0; Row < Coverage.Num(); ++Row)
+		{
+			const bool bShown = RowCount != IGSettingsMenuLayout::AccessibilityRowCount
+				|| IGSettingsMenuLayout::IsAccessibilityRowShown(Row);
+			if (Coverage[Row] != (bShown ? 1 : 0)) return false;
+		}
 		return true;
 	};
 	if (!VerifySettingsRows(IGSettingsMenuLayout::DisplayRowCount,
@@ -693,9 +701,10 @@ void AIGPlayerController::TickFrontendShippingProbe()
 		WaitForInputProcessing(3);
 		return;
 	case 3:
-		// 인지 보조 바로 아래는 11월 5일에 넣은 대사 자막 행이다.
+		// 인지 보조 바로 아래는 대사 자막 행이다. 녹음이 없는 판에서는 그 줄을 감춰 소리 자막으로 간다.
 		if (!bAccessibilityMenuVisible
-			|| AccessibilitySelection != IGSettingsMenuLayout::DialogueSubtitles
+			|| AccessibilitySelection != (IGSettingsMenuLayout::AreVoiceRowsShown()
+				? IGSettingsMenuLayout::DialogueSubtitles : IGSettingsMenuLayout::SoundCaptions)
 			|| !bUsingGamepadForHud)
 		{
 			FailFrontendShippingProbe(TEXT("gamepad_dpad_down"));
@@ -1507,7 +1516,26 @@ void AIGPlayerController::TickFrontendShippingProbe()
 			FrontendProbeNextActionTime = Now + 0.05;
 			return;
 		}
-		++FrontendSettingsReviewIndex;
+		{
+			const int32 AccessibilityStart = IGSettingsMenuLayout::DisplayRowCount;
+			const int32 AudioStart = AccessibilityStart + 2 * IGSettingsMenuLayout::AccessibilityRowCount;
+			const int32 KeysStart = AudioStart + 2 * IGSettingsMenuLayout::AudioCalibrationRowCount;
+			const auto IsHidden = [&](const int32 ReviewRow)
+			{
+				if (ReviewRow >= AccessibilityStart && ReviewRow < AudioStart)
+					return !IGSettingsMenuLayout::IsAccessibilityRowShown(
+						(ReviewRow - AccessibilityStart) % IGSettingsMenuLayout::AccessibilityRowCount);
+				if (ReviewRow >= AudioStart && ReviewRow < KeysStart)
+					return !IGSettingsMenuLayout::IsAudioCalibrationRowShown(
+						(ReviewRow - AudioStart) % IGSettingsMenuLayout::AudioCalibrationRowCount);
+				return false;
+			};
+			do
+			{
+				++FrontendSettingsReviewIndex;
+			}
+			while (FrontendSettingsReviewIndex / 2 < KeysStart && IsHidden(FrontendSettingsReviewIndex / 2));
+		}
 		if (FrontendSettingsReviewIndex < 2 * (IGSettingsMenuLayout::DisplayRowCount
 			+ 2 * IGSettingsMenuLayout::AccessibilityRowCount
 			+ 2 * IGSettingsMenuLayout::AudioCalibrationRowCount + 2))
@@ -2790,9 +2818,13 @@ void AIGPlayerController::MoveAccessibilitySelectionUp()
 		MoveSystemMenuSelection(-1);
 		return;
 	}
-	AccessibilitySelection =
-		(AccessibilitySelection + IGAccessibilityMenu::RowCount - 1)
-		% IGAccessibilityMenu::RowCount;
+	do
+	{
+		AccessibilitySelection =
+			(AccessibilitySelection + IGAccessibilityMenu::RowCount - 1)
+			% IGAccessibilityMenu::RowCount;
+	}
+	while (!IGSettingsMenuLayout::IsAccessibilityRowShown(AccessibilitySelection));
 	PlayMenuTick(false);
 	RefreshMenuHud();
 }
@@ -2804,8 +2836,12 @@ void AIGPlayerController::MoveAccessibilitySelectionDown()
 		MoveSystemMenuSelection(1);
 		return;
 	}
-	AccessibilitySelection =
-		(AccessibilitySelection + 1) % IGAccessibilityMenu::RowCount;
+	do
+	{
+		AccessibilitySelection =
+			(AccessibilitySelection + 1) % IGAccessibilityMenu::RowCount;
+	}
+	while (!IGSettingsMenuLayout::IsAccessibilityRowShown(AccessibilitySelection));
 	PlayMenuTick(false);
 	RefreshMenuHud();
 }
@@ -3593,10 +3629,14 @@ void AIGPlayerController::MoveAudioCalibrationSelection(const int32 Direction)
 	{
 		return;
 	}
-	AudioCalibrationSelection =
-		(AudioCalibrationSelection
-			+ (Direction < 0 ? IGAudioCalibration::RowCount - 1 : 1))
-		% IGAudioCalibration::RowCount;
+	do
+	{
+		AudioCalibrationSelection =
+			(AudioCalibrationSelection
+				+ (Direction < 0 ? IGAudioCalibration::RowCount - 1 : 1))
+			% IGAudioCalibration::RowCount;
+	}
+	while (!IGSettingsMenuLayout::IsAudioCalibrationRowShown(AudioCalibrationSelection));
 	PlayMenuTick(false);
 	RefreshMenuHud();
 }
@@ -4539,16 +4579,16 @@ void AIGPlayerController::UpdateMenuPointerHover()
 				ViewportWidth,
 				ViewportHeight);
 		if (TryGetMenuRowFromPointer(
-				IGAudioCalibration::RowCount,
+				IGSettingsMenuLayout::GetShownAudioCalibrationRowCount(),
 				Layout.RowTop + Layout.RowCenterOffset,
 				0.0f,
 				Layout.RowSpacing,
 				Layout.RowSpacing,
 				0.0f,
 				Row)
-			&& AudioCalibrationSelection != Row)
+			&& AudioCalibrationSelection != IGSettingsMenuLayout::GetAudioCalibrationRowFromSlot(Row))
 		{
-			AudioCalibrationSelection = Row;
+			AudioCalibrationSelection = IGSettingsMenuLayout::GetAudioCalibrationRowFromSlot(Row);
 			RefreshMenuHud();
 		}
 		return;
@@ -4629,7 +4669,7 @@ bool AIGPlayerController::HandleMenuPointerClick()
 				ViewportWidth,
 				ViewportHeight);
 		if (TryGetMenuRowFromPointer(
-			IGAudioCalibration::RowCount,
+			IGSettingsMenuLayout::GetShownAudioCalibrationRowCount(),
 			Layout.RowTop + Layout.RowCenterOffset,
 			0.0f,
 			Layout.RowSpacing,
@@ -4637,7 +4677,7 @@ bool AIGPlayerController::HandleMenuPointerClick()
 			0.0f,
 			Row))
 		{
-			AudioCalibrationSelection = Row;
+			AudioCalibrationSelection = IGSettingsMenuLayout::GetAudioCalibrationRowFromSlot(Row);
 			ConfirmAudioCalibrationSelection();
 		}
 		return true;

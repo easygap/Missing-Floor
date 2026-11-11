@@ -2,6 +2,7 @@
 #include "Player/IGInputBindingSubsystem.h"
 
 #include "Accessibility/IGAccessibilitySubsystem.h"
+#include "Audio/IGVoice.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
@@ -3281,7 +3282,10 @@ bool AIGHorrorHUD::DrawEndCredits()
 		EIGHudTextRole Role;
 		float TextScale;
 		float GapAfter;
+		/** 녹음된 대사가 없는 판에서는 목소리 줄을 싣지 않는다. */
+		bool bVoiceCredit = false;
 	};
+	const bool bShowVoiceCredit = IGVoice::HasAnyRecordedLine();
 	const FCreditLine Lines[] = {
 		{NSLOCTEXT("IGHUD", "CreditsGameTitle", "Missing Floor"), EIGHudTextRole::Objective, 1.35f, 90.0f},
 		{NSLOCTEXT("IGHUD", "CreditsDeveloper", "기획 · 개발    easygap"), EIGHudTextRole::Prompt, 1.0f, 46.0f},
@@ -3289,13 +3293,14 @@ bool AIGHorrorHUD::DrawEndCredits()
 		{NSLOCTEXT("IGHUD", "CreditsMaterials", "일부 재질    ambientCG · CC0"), EIGHudTextRole::Hint, 1.0f, 38.0f},
 		{NSLOCTEXT("IGHUD", "CreditsProps", "일부 소품    Poly Haven · CC0"), EIGHudTextRole::Hint, 1.0f, 38.0f},
 		{NSLOCTEXT("IGHUD", "CreditsSounds", "일부 소리    OpenGameArt · Kenney · Owlish Media · CC0"), EIGHudTextRole::Hint, 1.0f, 38.0f},
-		{NSLOCTEXT("IGHUD", "CreditsVoices", "목소리    Drama 3 · Built with Fish Audio"), EIGHudTextRole::Hint, 1.0f, 38.0f},
+		{NSLOCTEXT("IGHUD", "CreditsVoices", "목소리    Drama 3 · Built with Fish Audio"), EIGHudTextRole::Hint, 1.0f, 38.0f, true},
 		{NSLOCTEXT("IGHUD", "CreditsFonts", "글꼴    Pretendard · 고운바탕 · Noto Sans CJK · SIL OFL"), EIGHudTextRole::Hint, 1.0f, 140.0f},
 		{NSLOCTEXT("IGHUD", "EndCreditsThanks", "끝까지 플레이해 주셔서 감사합니다."), EIGHudTextRole::Prompt, 1.0f, 0.0f},
 	};
 	float ContentHeight = 0.0f;
 	for (const FCreditLine& Line : Lines)
 	{
+		if (Line.bVoiceCredit && !bShowVoiceCredit) continue;
 		ContentHeight += Line.GapAfter * Scale;
 	}
 	// 맨 아래에서 올라와 마지막 줄이 화면 가운데에 멈춘다. 멈춘 뒤 4초 두고 걷힌다.
@@ -3315,6 +3320,7 @@ bool AIGHorrorHUD::DrawEndCredits()
 	float Y = Canvas->ClipY - Offset;
 	for (const FCreditLine& Line : Lines)
 	{
+		if (Line.bVoiceCredit && !bShowVoiceCredit) continue;
 		if (Y > -80.0f * Scale && Y < Canvas->ClipY + 20.0f)
 		{
 			FLinearColor Color = Line.Role == EIGHudTextRole::Hint ? IGHorrorHUD::MutedGray : IGHorrorHUD::PaleGray;
@@ -7959,6 +7965,10 @@ void AIGHorrorHUD::DrawAudioCalibrationPanel()
 	const float RowSpacing = Layout.RowSpacing;
 	for (int32 Row = 0; Row < UE_ARRAY_COUNT(Labels); ++Row)
 	{
+		if (!IGSettingsMenuLayout::IsAudioCalibrationRowShown(Row))
+		{
+			continue;
+		}
 		const bool bSelected = Row == AudioCalibrationSelectedRow;
 		FString Label = FString(bSelected ? TEXT(">  ") : TEXT("   ")) + Labels[Row];
 		if (Row == 0 || Row == 1 || Row == 2 || Row == 3 || Row == 5)
@@ -7988,7 +7998,7 @@ void AIGHorrorHUD::DrawAudioCalibrationPanel()
 		const EIGHudTextRole RowRole = bSelected ? EIGHudTextRole::Prompt : EIGHudTextRole::Hint;
 		DrawCenteredText(
 			RowText,
-			RowStartY + Row * RowSpacing,
+			RowStartY + IGSettingsMenuLayout::GetAudioCalibrationRowSlot(Row) * RowSpacing,
 			// 고른 줄은 밝게, 나머지는 한 단계 흐리게. 평소 고르기에 빨강을 쓰지 않는다.
 			bSelected ? IGHorrorHUD::PromptInk : IGHorrorHUD::MutedGray,
 			RowRole,
@@ -8904,6 +8914,7 @@ void AIGHorrorHUD::DrawSystemMenuPanel()
 			EIGHudTextRole::Hint,
 			0.82f * SupportScale);
 
+		const FText CreditsVoicesLine = NSLOCTEXT("IGHUD", "CreditsVoices", "목소리    Drama 3 · Built with Fish Audio");
 		const FText CreditLines[] =
 		{
 			NSLOCTEXT("IGHUD", "CreditsDeveloper", "기획 · 개발    easygap"),
@@ -8911,17 +8922,23 @@ void AIGHorrorHUD::DrawSystemMenuPanel()
 			NSLOCTEXT("IGHUD", "CreditsMaterials", "일부 재질    ambientCG · CC0"),
 			NSLOCTEXT("IGHUD", "CreditsProps", "일부 소품    Poly Haven · CC0"),
 			NSLOCTEXT("IGHUD", "CreditsSounds", "일부 소리    OpenGameArt · Kenney · Owlish Media · CC0"),
-			NSLOCTEXT("IGHUD", "CreditsVoices", "목소리    Drama 3 · Built with Fish Audio"),
+			CreditsVoicesLine,
 			NSLOCTEXT("IGHUD", "CreditsFonts", "글꼴    Pretendard · 고운바탕 · Noto Sans CJK · SIL OFL"),
 			FText::FromString(TEXT("Copyright 2026 easygap. All rights reserved."))
 		};
+		const bool bShowVoiceCredit = IGVoice::HasAnyRecordedLine();
+		int32 DrawnLine = 0;
 		for (int32 Line = 0; Line < UE_ARRAY_COUNT(CreditLines); ++Line)
 		{
+			if (!bShowVoiceCredit && CreditLines[Line].IdenticalTo(CreditsVoicesLine))
+			{
+				continue;
+			}
 			DrawLeftAlignedText(
 				CreditLines[Line],
 				FVector2D(
 					Metrics.ContentLeft,
-					Metrics.MenuTop + Line * 34.0f * SupportScale),
+					Metrics.MenuTop + DrawnLine++ * 34.0f * SupportScale),
 				WithAlpha(
 					Line == 0
 						? IGHorrorHUD::FrontendIvory

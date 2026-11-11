@@ -42,6 +42,9 @@ namespace IGVoice
 	/** 그 줄의 녹음. 없으면 nullptr. 찾은 녹음은 약하게 들고 있어서 다 쓰면 메모리에서 내려간다. */
 	INDIEGAME_API USoundBase* Find(FName LineId);
 
+	/** 게임에 녹음된 대사가 하나라도 들어 있는가. 없으면 목소리 설정과 제작 정보의 목소리 줄을 감춘다. */
+	INDIEGAME_API bool HasAnyRecordedLine();
+
 	/**
 	 * 대사 한 줄. 녹음이 있으면 그 줄이 화면에 오를 때 Where가 가리키는 자리에서 목소리를
 	 * 내고, 자막은 음성 대사 자막 설정을 따른다. 녹음이 없으면 글로 된 줄을 그 칸(대화·장치)에

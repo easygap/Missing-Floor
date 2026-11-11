@@ -254,7 +254,10 @@ Assert-ContainsAll $hudSource @(
 Assert-ContainsAll $settingsLayout @(
 	'AccessibilityRowCount = 27',
 	'AccessibilityCategoryCount = 6',
-	'case 3: return {DialogueSubtitles, 6}',
+	# 녹음된 대사가 없으면 대사 자막 줄을 감춘다.
+	'? FCategoryRange{DialogueSubtitles, 6}',
+	': FCategoryRange{SoundCaptions, 5}',
+	'IsAccessibilityRowShown',
 	'case 4: return {ToggleCrouch, 6}',
 	'HitTestSettingsRow'
 ) '접근성 설정 항목·포인터 공용 계약'
@@ -277,9 +280,10 @@ Assert-ContainsAll $settingsLayout @(
 $accessibilityCategoryBody = [regex]::Match(
 	$settingsLayout,
 	'GetAccessibilityCategory\(const int32 Category\)[\s\S]*?default:').Value
+# 대사 자막 묶음은 녹음 여부로 고르는 조건식이다. 녹음이 있을 때의 범위(첫 중괄호)를 센다.
 $categoryRanges = [regex]::Matches(
 	$accessibilityCategoryBody,
-	'case \d: return \{(?<first>[A-Za-z]+), (?<count>\d+)\}')
+	'case \d: return [^{;]*?\{(?<first>[A-Za-z]+), (?<count>\d+)\}')
 Assert-True ($categoryRanges.Count -eq 6) '접근성 묶음 여섯 개'
 $rowNames = [regex]::Match(
 	$settingsLayout,
