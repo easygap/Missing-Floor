@@ -4012,6 +4012,7 @@ void AIGHorrorHUD::BeginLayoutValidationSample()
 	LayoutValidationElementCount = 0;
 	bLayoutValidationAllInsideCanvas = true;
 	bLayoutValidationAllInsideSettingsContainers = true;
+	LayoutValidationContainerOverflow.Reset();
 	bLayoutValidationSampleReady = false;
 }
 
@@ -5647,12 +5648,19 @@ void AIGHorrorHUD::ValidateSettingsTextRect(
 		return;
 	}
 	constexpr float PixelTolerance = 1.5f;
-	bLayoutValidationAllInsideSettingsContainers =
-		bLayoutValidationAllInsideSettingsContainers
-		&& Minimum.X >= ContainerMinimum.X - PixelTolerance
+	const bool bInside = Minimum.X >= ContainerMinimum.X - PixelTolerance
 		&& Minimum.Y >= ContainerMinimum.Y - PixelTolerance
 		&& Maximum.X <= ContainerMaximum.X + PixelTolerance
 		&& Maximum.Y <= ContainerMaximum.Y + PixelTolerance;
+	if (!bInside && LayoutValidationContainerOverflow.IsEmpty())
+	{
+		LayoutValidationContainerOverflow = FString::Printf(TEXT("%d_%d_%d_%d_in_%d_%d_%d_%d"),
+			FMath::RoundToInt(Minimum.X), FMath::RoundToInt(Minimum.Y),
+			FMath::RoundToInt(Maximum.X), FMath::RoundToInt(Maximum.Y),
+			FMath::RoundToInt(ContainerMinimum.X), FMath::RoundToInt(ContainerMinimum.Y),
+			FMath::RoundToInt(ContainerMaximum.X), FMath::RoundToInt(ContainerMaximum.Y));
+	}
+	bLayoutValidationAllInsideSettingsContainers = bLayoutValidationAllInsideSettingsContainers && bInside;
 }
 
 void AIGHorrorHUD::DrawFirstPersonKnock(const double CurrentTime)

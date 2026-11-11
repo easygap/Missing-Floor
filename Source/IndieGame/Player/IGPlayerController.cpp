@@ -1705,8 +1705,9 @@ bool AIGPlayerController::TryCaptureFrontendProbeLayout(
 	if (!bAllInsideSettingsContainers)
 	{
 		FailFrontendShippingProbe(FString::Printf(
-			TEXT("%s_container_overflow"),
-			PanelName));
+			TEXT("%s_container_overflow_%s"),
+			PanelName,
+			*HorrorHUD->GetLayoutValidationContainerOverflow()));
 		return false;
 	}
 	if (ElementCount < MinimumElementCount)

@@ -500,6 +500,9 @@ public:
 		bool& bOutAllInsideSettingsContainers,
 		uint64& OutFrameSerial) const;
 
+	/** 마지막 HUD 프레임에서 처음 칸 밖으로 나간 글자 상자. 없으면 빈 문자열이다. */
+	const FString& GetLayoutValidationContainerOverflow() const { return LayoutValidationContainerOverflow; }
+
 	/** 실제로 그린 글자의 겹침·영역 이탈을 배포본 검사 결과에도 남긴다. */
 	FString GetTextAuditFailureReport() const { return FString::Join(TextAuditFailures, TEXT("\n")); }
 	/** 마지막 HUD 프레임에 소리 자막을 실제로 그렸는지 검사한다. */
@@ -1313,6 +1316,8 @@ private:
 	uint64 LayoutValidationFrameSerial = 0;
 	bool bLayoutValidationAllInsideCanvas = false;
 	bool bLayoutValidationAllInsideSettingsContainers = false;
+	/** 검사가 실패만 알려서는 어느 글자가 넘쳤는지 몰랐다. 첫 상자와 그 칸의 좌표를 적어 둔다. */
+	FString LayoutValidationContainerOverflow;
 	bool bLayoutValidationSampleReady = false;
 	bool bLayoutValidationEnabled = false;
 	/**
