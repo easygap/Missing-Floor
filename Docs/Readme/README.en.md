@@ -10,7 +10,7 @@ Missing Floor is a first-person horror game set in an old apartment building in 
 
 The current build is 0.9.1 for Windows. Text is available in English, Korean, Japanese, and Simplified and Traditional Chinese.
 
-[Download the playtest (Windows, 0.9.1)](https://github.com/easygap/Missing-Floor/releases/download/v0.9.1/MissingFloor-0.9.1-Windows.zip) · [Trailer](https://github.com/easygap/Missing-Floor/releases/download/v0.9.0/MissingFloor-Trailer-en.mp4) · [Controls](#controls)
+[Download the playtest (Windows, 0.9.1)](https://github.com/easygap/Missing-Floor/releases/download/v0.1/MissingFloor-0.9.1-Windows.zip) · [Trailer](https://github.com/easygap/Missing-Floor/releases/download/v0.1/MissingFloor-Trailer-en.mp4) · [Controls](#controls)
 
 ## Day
 
@@ -64,7 +64,7 @@ Once you have found what the night had to show you, you can lie down in the bed 
 
 The current playtest is 0.9.1, a candidate for 1.0 that is being checked on more PCs and with first-time players before the full release.
 
-1. Download the [Windows ZIP](https://github.com/easygap/Missing-Floor/releases/download/v0.9.1/MissingFloor-0.9.1-Windows.zip).
+1. Download the [Windows ZIP](https://github.com/easygap/Missing-Floor/releases/download/v0.1/MissingFloor-0.9.1-Windows.zip).
 2. Extract everything and run `MissingFloor.exe`. The `Engine` and `IndieGame` folders have to stay next to it.
 3. Select Start Game. Progress saves automatically, and Continue picks up where you left off.
 
